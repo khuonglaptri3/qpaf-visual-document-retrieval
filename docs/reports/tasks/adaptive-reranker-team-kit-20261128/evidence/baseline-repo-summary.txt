@@ -1,0 +1,129 @@
+﻿failed at chunk [0,4); 0/4 validated scores before error: local checkpoint or backbone changed during model load
+ERROR: test_cli_e2e (unittest.loader._FailedTest.test_cli_e2e)
+ImportError: Failed to import test module: test_cli_e2e
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_exploratory12_recovery (unittest.loader._FailedTest.test_exploratory12_recovery)
+ImportError: Failed to import test module: test_exploratory12_recovery
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_m11_artifacts (unittest.loader._FailedTest.test_m11_artifacts)
+ImportError: Failed to import test module: test_m11_artifacts
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m11_pipeline (unittest.loader._FailedTest.test_m11_pipeline)
+ImportError: Failed to import test module: test_m11_pipeline
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m13_cli (unittest.loader._FailedTest.test_m13_cli)
+ImportError: Failed to import test module: test_m13_cli
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m13_corpus (unittest.loader._FailedTest.test_m13_corpus)
+ImportError: Failed to import test module: test_m13_corpus
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m13_splits (unittest.loader._FailedTest.test_m13_splits)
+ImportError: Failed to import test module: test_m13_splits
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m13_vidoseek (unittest.loader._FailedTest.test_m13_vidoseek)
+ImportError: Failed to import test module: test_m13_vidoseek
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_real_pdf_cli_uses_m13_splits_and_measures_shared_documents 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m18_runtime (unittest.loader._FailedTest.test_m18_runtime)
+ImportError: Failed to import test module: test_m18_runtime
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m21_data_splits (unittest.loader._FailedTest.test_m21_data_splits)
+ImportError: Failed to import test module: test_m21_data_splits
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m22_smoke (unittest.loader._FailedTest.test_m22_smoke)
+ImportError: Failed to import test module: test_m22_smoke
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m23_calibration (unittest.loader._FailedTest.test_m23_calibration)
+ImportError: Failed to import test module: test_m23_calibration
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_m23_policy (unittest.loader._FailedTest.test_m23_policy)
+ImportError: Failed to import test module: test_m23_policy
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_artifact_path_escape_is_rejected (test_m26_full_ocr.FullOCRTests.test_artifact_path_escape_is_rejected)
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_atomic_extraction_resumes_after_interrupted_temporary_write 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_corrupt_pdf_yields_terminal_failure_and_keeps_both_text_files 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_csv_environment_and_resources_are_checked_semantically 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_failure_with_successful_ocr_still_verifies_its_raw_text_hash 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_hard_termination_collects_committed_records_without_final_manifest 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_hash_tampering_is_rejected (test_m26_full_ocr.FullOCRTests.test_hash_tampering_is_rejected)
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_interrupted_page_recovery_preserves_existing_native_text_and_image 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_missing_duplicate_and_wrong_document_pages_are_rejected 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_mixed_policy_is_rejected (test_m26_full_ocr.FullOCRTests.test_mixed_policy_is_rejected)
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_no_text_page_keeps_visual_and_is_not_a_failure 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_partial_failed_image_is_preserved_without_claiming_valid_visual_input 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_partial_utf8_native_is_retained_as_failed_raw_evidence 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_real_files_verify_and_raw_file_hash_differs_from_stripped_text 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_rehashed_fabricated_failure_text_is_rejected 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_rehashed_wrong_final_text_fails_policy_replay 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_render_failure_is_retained_and_counts_against_all_scheduled_pages 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_schedule_validates_actual_counts_ids_hash_and_document_sequences 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_success_missing_raw_artifact_is_rejected 
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_worker_killed_before_pages_exist_exports_zero_terminal_partial_receipt 
+ModuleNotFoundError: No module named 'pypdfium2'
+ERROR: test_modal_contract (unittest.loader._FailedTest.test_modal_contract)
+ImportError: Failed to import test module: test_modal_contract
+ModuleNotFoundError: No module named 'modal'
+ERROR: test_score_extractor (unittest.loader._FailedTest.test_score_extractor)
+ImportError: Failed to import test module: test_score_extractor
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_vidoseek_coverage_audit (unittest.loader._FailedTest.test_vidoseek_coverage_audit)
+ImportError: Failed to import test module: test_vidoseek_coverage_audit
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_vidoseek_exploratory12 (unittest.loader._FailedTest.test_vidoseek_exploratory12)
+ImportError: Failed to import test module: test_vidoseek_exploratory12
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_exploratory24 (unittest.loader._FailedTest.test_vidoseek_exploratory24)
+ImportError: Failed to import test module: test_vidoseek_exploratory24
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_exploratory24_w66 (unittest.loader._FailedTest.test_vidoseek_exploratory24_w66)
+ImportError: Failed to import test module: test_vidoseek_exploratory24_w66
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_exploratory24_w66_optimized 
+ImportError: Failed to import test module: test_vidoseek_exploratory24_w66_optimized
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_extractor (unittest.loader._FailedTest.test_vidoseek_extractor)
+ImportError: Failed to import test module: test_vidoseek_extractor
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_vidoseek_fixed_profile_audit (unittest.loader._FailedTest.test_vidoseek_fixed_profile_audit)
+ImportError: Failed to import test module: test_vidoseek_fixed_profile_audit
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_p1_02r (unittest.loader._FailedTest.test_vidoseek_p1_02r)
+ImportError: Failed to import test module: test_vidoseek_p1_02r
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_vidoseek_p1_02r_full (unittest.loader._FailedTest.test_vidoseek_p1_02r_full)
+ImportError: Failed to import test module: test_vidoseek_p1_02r_full
+ModuleNotFoundError: No module named 'PIL'
+ERROR: test_vidoseek_p1_02r_oracle_safeguards (unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_safeguards)
+ImportError: Failed to import test module: test_vidoseek_p1_02r_oracle_safeguards
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_p1_02r_oracle_sharded (unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_sharded)
+ImportError: Failed to import test module: test_vidoseek_p1_02r_oracle_sharded
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_w66_resource_calibration (unittest.loader._FailedTest.test_vidoseek_w66_resource_calibration)
+ImportError: Failed to import test module: test_vidoseek_w66_resource_calibration
+ModuleNotFoundError: No module named 'matplotlib'
+ERROR: test_vidoseek_w66_resource_calibration_recovery 
+ImportError: Failed to import test module: test_vidoseek_w66_resource_calibration_recovery
+ModuleNotFoundError: No module named 'matplotlib'
+Ran 821 tests in 194.692s
+FAILED (errors=49, skipped=7)

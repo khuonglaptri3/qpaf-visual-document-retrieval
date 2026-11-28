@@ -23,3 +23,11 @@ Ruling: Use content identity for local checkpoints and propagate image hashes �
 Builder review: kit_builder_check returned four actionable contract clarifications; incorporated in spec before implementation. No unresolved design blocker.
 Baseline: 76 existing Jev tests passed, 2 skipped, 28.297s; baseline-jev.log.
 Task 1: starting; BASE 001175ac0023a0f71b81428c3af3e90f0b724466.
+Task 1: fix round 1/5 (implementation a7d9ff2 adds known-document-qrel rejection; review pending). Exact defect reproduced; focused RED and 20-test GREEN in task-1-report.md. No deferred minors.
+Generated diff packages are retained locally in evidence but ignored by Git; commit ranges and review reports reproduce them and avoid recursively embedding review diffs into final review.
+
+Task 1: fix round 1/5 (1 addressed, 0 open; commits 4df9b8e..a7d9ff2).
+Task 1: complete (commits 952e49a..a7d9ff2, review clean).
+Task 2: starting, BASE a7d9ff2658c7c0e71a3b158fc5fd545a9834b6b2; implementer adaptive_training, gpt-6.2-sol high. Existing focused Task1 tests20 and Jev contracts10 passed.
+
+Ruling: Add explicit training comparison mode allowing distinct students only for direct-S reports, while default routing comparison retains fixed-student checks — otherwise the training proposal cannot compare base versus KD — cost if wrong is a stricter explicit mode the team may need to extend for future ablations. Recorded before Task3 implementation.
