@@ -1,0 +1,98 @@
+{
+  "runtime": "3.13.7",
+  "site_packages_disabled": true,
+  "commands": [
+    [
+      "C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe",
+      "-S",
+      "scripts/run_adaptive_khuong.py",
+      "--help"
+    ],
+    [
+      "C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe",
+      "-S",
+      "scripts/run_adaptive_khuong.py",
+      "--config",
+      "configs/adaptive/khuong.json",
+      "--out",
+      "C:\\Users\\lanph\\AppData\\Local\\Temp\\tmpqvbpeylj\\demo"
+    ]
+  ],
+  "exit_codes": [
+    0,
+    0
+  ],
+  "offline": true,
+  "synthetic": true,
+  "action_costs": "assumed",
+  "train_query_ids": [
+    "q1",
+    "q2"
+  ],
+  "development_actions": {
+    "q3": "I",
+    "q4": "I"
+  },
+  "policies": [
+    "direct-S",
+    "direct-T",
+    "cascade-T",
+    "direct-I",
+    "cascade-I",
+    "routed"
+  ],
+  "verified": [
+    "loaded config",
+    "pair and teacher hashes",
+    "validation role",
+    "S/T/I model set",
+    "selected I action",
+    "six aggregate policies"
+  ],
+  "sha256": {
+    "aggregate/aggregate.csv": "c57835e703ecfb73dc9078a06e1e54148feec79ddaadb011853a682805812a5f",
+    "aggregate/aggregate.json": "e390430383afadc6ce862a1967c6ba6fe21b2e04e276b55720084002a092874a",
+    "aggregate/aggregate.md": "5616e4e1750414c35f7aa1ffd92e8ccb8c4167d8e8b5c51e97e8572815ec21fb",
+    "config.json": "578fdb0471c03cb05d4027c47192539f4f0150660b8e1631a33d7deb0dfcce4b",
+    "I-raw.json": "6c00acf835105e14744cb03f9f28d3af7622fbd5d29ee1d65f2946d28a6e0382",
+    "I.json": "faf9f4bf5b831ad1396bc37c24186786fa302cbd4d8c3eaff82ee0d7b16e4ff2",
+    "image-scoring-spec.json": "8e29f649b1db0c393bc9828f2600c55c83ae3388e6ab66230b255ef87abff3de",
+    "images/p1-answer.ppm": "e34f07cd09d83d8bdd032427aec6e8645530464ff53913953c9b93e8bcabcac3",
+    "images/p1-other.ppm": "4d89b39d9894eab2a46e3cd7507742cc3f17ddc06e1285860da137179bd8a2ce",
+    "images/p1-overview.ppm": "893ac730a91c3fbc3b81d7a47cbb6d0b81467aeac8422e718e45d60a83636151",
+    "images/p1-prior.ppm": "21c4c2f3f9606a72858821a5c21334b2bf0d7b7e27fb0495911b2b99adf797a9",
+    "images/p2-answer.ppm": "9bce326470c8b1df320bd4b338903fa3e7a8549c6f16afac965492fdefc59c91",
+    "images/p2-other.ppm": "3b51305ebb78fa9d1d9286b041b5cc611cf272ced17c26cc159afd7358079d1b",
+    "images/p2-overview.ppm": "7e4f9ae26dea2ee3bee9027830a0d5cfbc50269ab22660de5955446704377769",
+    "images/p2-prior.ppm": "90e28e821e973ab025148919f6ace42691a9df9157f314b55771f7974ad099dc",
+    "images/p3-answer.ppm": "5e848fc8b4bed081c7007474301d7340418408098ea12d634aaebb5d9f777fbb",
+    "images/p3-other.ppm": "ca1dab80098d4be7a21821eed1f2f8561e1252f9d67f1868efe9176cea8801c2",
+    "images/p3-overview.ppm": "c09b54b53e51975d723d3cd58c3b2cfcee3e8f5caf7bf665cf7c8ae27e740ecb",
+    "images/p3-prior.ppm": "d6bf54c5db0944c129c13e49904cd10376bfc52cc719fbeb15f3bcc0469cc3ca",
+    "images/p4-answer.ppm": "cea2dfb61dea9f16d95c6375e9710a6d21d1df103a48730eb27a05c0ca5c27e2",
+    "images/p4-other.ppm": "4c3f6fd9029f497f5e9f3f96d0ae97902abf9d785eb7a9293a4c6f4c48d2579f",
+    "images/p4-overview.ppm": "6e09f1f7db17d8ffe7928469ff07f34a482a9b332f0ee7903ccdb4c869373de2",
+    "images/p4-prior.ppm": "5c8375bb4b49de4bb47bf9aa30afdec57b50e817bc744815402ae8e749b1da4f",
+    "images/p5-answer.ppm": "0d144bd29a791ab2f2b9a9d33888fb8a6bda27ee4df0b0e45e274f1675e8d414",
+    "images/p5-other.ppm": "d51b53f565b3e35562120e9af81e0de39c305029e52f556e07ee688378eb9575",
+    "images/p5-overview.ppm": "4fb99590e48f9edf73c68c7137da8757d75137bd7b20dce271fab2804ed1b712",
+    "images/p5-prior.ppm": "c4f94d2c5c0be1987bc2684df0bee98ba40400efe355aa6a3f5962294165ebe6",
+    "images/p6-answer.ppm": "2200de2febb1aa568759da94519775b6a3fc3be8850c8c6c864a190397b57cf8",
+    "images/p6-other.ppm": "348d26e1a9acd81f51c3d29f25b4f26f5fdd3e9f0b0e8ad696fef3974a93ce1b",
+    "images/p6-overview.ppm": "8125d54d7ccf297cacb3ea38a9737aaeccfffd1b61a2f7efa8351ec32dfdab4f",
+    "images/p6-prior.ppm": "14ecde06623add43699f1ef0ebe8085797972f6594afc917385a2ea6cf633531",
+    "pairs.json": "864bdb172d6a8543d2c3c5d87fa86b0d8818f125ff36143651d31a939e35c577",
+    "qrels.json": "af55901a15175e74df16cad73718dc5c61aa087dc8cdf5d1d95d60be1b841cb1",
+    "reports/cascade-I/report.json": "ae41352058c2d056026430ea081045f2582f2135dacb1f4529a53e5af000be3f",
+    "reports/cascade-T/report.json": "9427e38ca756000fe363340c0d166c92092e3bf712f7d34abd617f86a2fb0373",
+    "reports/direct-I/report.json": "0376b619251bce5ec81699f9befade4aef28c7bdb5ffc5ae42b3135fc3bb9f98",
+    "reports/direct-S/report.json": "eb21e9ee7ea9a1c7870c8ecc693eb8f6c5d919c8fd317fa464efac96a86738b1",
+    "reports/direct-T/report.json": "ac164bbb8e30762fd74c9ea11d5084a2b0aa48b7275e786456270f313e8201dd",
+    "reports/routed/report.json": "4be78792d073f099a0c6b5918afbcd6061efb7d034f84ec08a335e003b71b763",
+    "route.json": "2fc851699a367f4bc4ca7651b7eeb0bfe717345e4f369efac1883eb88ac868f7",
+    "router.json": "4203f24066ecbedaf3b2bc214c1587e07ed80b06ec98406b2581755a0484ab9a",
+    "S.json": "f8c85329a893a96f63fd27e88adc2265e1da514dc8b439de517330aa9d80c170",
+    "T.json": "51758ac28fbe903645327d7f44b13a537ccfa1ce175a6d6957e0d0c400ec6a34",
+    "training-groups.json": "599bcc9ced4d9224a551e2736d0202adc0b11795aec161ce61557a79f2d10178"
+  }
+}

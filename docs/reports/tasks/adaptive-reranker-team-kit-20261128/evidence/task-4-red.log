@@ -1,0 +1,84 @@
+FFFFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+___________ test_demo_produces_replay_reports_that_aggregate_again ____________
+tests\test_adaptive_cli.py:41: in test_demo_produces_replay_reports_that_aggregate_again
+    demo = run_demo(tmp_path)
+           ^^^^^^^^^^^^^^^^^^
+tests\test_adaptive_cli.py:36: in run_demo
+    require_success(run_cli(CLI, "demo", "--out", out))
+tests\test_adaptive_cli.py:31: in require_success
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\a86d\\Artificial_Intelligent_Project\\scripts\\adaptive_study.py': [Errno 2] No such file or directory
+E
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...ees\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\adaptive_study.py': [Errno 2] No such file or directory\n").returncode
+_______________ test_owner_help_exposes_config_and_output[phat] _______________
+tests\test_adaptive_cli.py:62: in test_owner_help_exposes_config_and_output
+    require_success(result)
+tests\test_adaptive_cli.py:31: in require_success
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\a86d\\Artificial_Intelligent_Project\\scripts\\run_adaptive_phat.py': [Errno 2] No such file or directory
+E
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_phat.py': [Errno 2] No such file or directory\n").returncode
+______________ test_owner_help_exposes_config_and_output[thanh] _______________
+tests\test_adaptive_cli.py:62: in test_owner_help_exposes_config_and_output
+    require_success(result)
+tests\test_adaptive_cli.py:31: in require_success
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\a86d\\Artificial_Intelligent_Project\\scripts\\run_adaptive_thanh.py': [Errno 2] No such file or directory
+E
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_thanh.py': [Errno 2] No such file or directory\n").returncode
+______________ test_owner_help_exposes_config_and_output[khuong] ______________
+tests\test_adaptive_cli.py:62: in test_owner_help_exposes_config_and_output
+    require_success(result)
+tests\test_adaptive_cli.py:31: in require_success
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\a86d\\Artificial_Intelligent_Project\\scripts\\run_adaptive_khuong.py': [Errno 2] No such file or directory
+E
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_khuong.py': [Errno 2] No such file or directory\n").returncode
+____________ test_owner_consumes_config_and_refuses_reusing_output ____________
+tests\test_adaptive_cli.py:73: in test_owner_consumes_config_and_refuses_reusing_output
+    require_success(run_cli("run_adaptive_phat.py", "--config", path, "--out", out))
+tests\test_adaptive_cli.py:31: in require_success
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\a86d\\Artificial_Intelligent_Project\\scripts\\run_adaptive_phat.py': [Errno 2] No such file or directory
+E
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_phat.py': [Errno 2] No such file or directory\n").returncode
+__________________ test_owner_rejects_unknown_config_setting __________________
+tests\test_adaptive_cli.py:93: in test_owner_rejects_unknown_config_setting
+    assert result.returncode != 0 and "sead" in result.stderr
+E   assert (2 != 0 and 'sead' in "C:\\Users\\lanph\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\python.exe: can't open file 'C:\\\\...s\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_phat.py': [Errno 2] No such file or directory\n")
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_phat.py': [Errno 2] No such file or directory\n").returncode
+E    +  and   "C:\\Users\\lanph\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\python.exe: can't open file 'C:\\\\...s\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_phat.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\run_adaptive_phat.py': [Errno 2] No such file or directory\n").stderr
+_____ test_export_train_binds_teacher_snapshot_and_refuses_changed_pairs ______
+tests\test_adaptive_cli.py:98: in test_export_train_binds_teacher_snapshot_and_refuses_changed_pairs
+    demo = run_demo(tmp_path)
+           ^^^^^^^^^^^^^^^^^^
+tests\test_adaptive_cli.py:36: in run_demo
+    require_success(run_cli(CLI, "demo", "--out", out))
+tests\test_adaptive_cli.py:31: in require_success
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\a86d\\Artificial_Intelligent_Project\\scripts\\adaptive_study.py': [Errno 2] No such file or directory
+E
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...ees\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\adaptive_study.py': [Errno 2] No such file or directory\n").returncode
+_______ test_aggregate_rejects_malformed_report_without_writing_outputs _______
+tests\test_adaptive_cli.py:121: in test_aggregate_rejects_malformed_report_without_writing_outputs
+    assert result.returncode != 0 and "invalid evaluation report schema" in result.stderr
+E   assert (2 != 0 and 'invalid evaluation report schema' in "C:\\Users\\lanph\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\python.exe: can't open file 'C:\\\\...rees\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\adaptive_study.py': [Errno 2] No such file or directory\n")
+E    +  where 2 = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...ees\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\adaptive_study.py': [Errno 2] No such file or directory\n").returncode
+E    +  and   "C:\\Users\\lanph\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\python.exe: can't open file 'C:\\\\...rees\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\adaptive_study.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe', '-S', ...ees\\\\a86d\\\\Artificial_Intelligent_Project\\\\scripts\\\\adaptive_study.py': [Errno 2] No such file or directory\n").stderr
+=========================== short test summary info ===========================
+FAILED tests/test_adaptive_cli.py::test_demo_produces_replay_reports_that_aggregate_again
+FAILED tests/test_adaptive_cli.py::test_owner_help_exposes_config_and_output[phat]
+FAILED tests/test_adaptive_cli.py::test_owner_help_exposes_config_and_output[thanh]
+FAILED tests/test_adaptive_cli.py::test_owner_help_exposes_config_and_output[khuong]
+FAILED tests/test_adaptive_cli.py::test_owner_consumes_config_and_refuses_reusing_output
+FAILED tests/test_adaptive_cli.py::test_owner_rejects_unknown_config_setting
+FAILED tests/test_adaptive_cli.py::test_export_train_binds_teacher_snapshot_and_refuses_changed_pairs
+FAILED tests/test_adaptive_cli.py::test_aggregate_rejects_malformed_report_without_writing_outputs
+8 failed in 2.16s

@@ -1,0 +1,36 @@
+test_baseline_never_uses_pair_order (tests.test_jev_contracts.ContractsTest.test_baseline_never_uses_pair_order) ... ok
+test_cache_is_bound_to_raw_bytes_and_preserves_details (tests.test_jev_contracts.ContractsTest.test_cache_is_bound_to_raw_bytes_and_preserves_details) ... ok
+test_duplicate_pair_and_missing_text_rejected (tests.test_jev_contracts.ContractsTest.test_duplicate_pair_and_missing_text_rejected) ... ok
+test_empty_ocr_remains_a_valid_page (tests.test_jev_contracts.ContractsTest.test_empty_ocr_remains_a_valid_page) ... ok
+test_explicit_base_selection_keeps_scores_aligned_with_page_order (tests.test_jev_contracts.ContractsTest.test_explicit_base_selection_keeps_scores_aligned_with_page_order) ... ok
+test_explicit_channel_weights_use_query_local_normalization (tests.test_jev_contracts.ContractsTest.test_explicit_channel_weights_use_query_local_normalization) ... ok
+test_invalid_existing_cache_fails_even_with_matching_hash (tests.test_jev_contracts.ContractsTest.test_invalid_existing_cache_fails_even_with_matching_hash) ... ok
+test_invalid_write_leaves_previous_cache_intact (tests.test_jev_contracts.ContractsTest.test_invalid_write_leaves_previous_cache_intact) ... ok
+test_split_validation_checks_group_leakage_even_outside_pool (tests.test_jev_contracts.ContractsTest.test_split_validation_checks_group_leakage_even_outside_pool) ... ok
+test_writer_rejects_pair_changes_since_scoring (tests.test_jev_contracts.ContractsTest.test_writer_rejects_pair_changes_since_scoring) ... ok
+test_demo_writes_cache_and_evaluation_marked_as_synthetic (tests.test_jev_cli.CliTest.test_demo_writes_cache_and_evaluation_marked_as_synthetic) ... ok
+test_doctor_diagnoses_missing_private_inputs (tests.test_jev_cli.CliTest.test_doctor_diagnoses_missing_private_inputs) ... ok
+test_imported_f9_bytes_allow_existing_cache_evaluation (tests.test_jev_cli.CliTest.test_imported_f9_bytes_allow_existing_cache_evaluation) ... ok
+test_missing_import_sidecars_name_the_path_and_next_command (tests.test_jev_cli.CliTest.test_missing_import_sidecars_name_the_path_and_next_command) ... ok
+test_native_partition_uses_manifest_ids_instead_of_held_out_defaults (tests.test_jev_cli.CliTest.test_native_partition_uses_manifest_ids_instead_of_held_out_defaults) ... ok
+test_native_vimdoc_bundle_reads_only_label_free_inputs (tests.test_jev_cli.CliTest.test_native_vimdoc_bundle_reads_only_label_free_inputs) ... ok
+test_partition_requires_the_complete_expected_import_cohort (tests.test_jev_cli.CliTest.test_partition_requires_the_complete_expected_import_cohort) ... ok
+test_partition_rewrites_paired_scores_and_keeps_only_its_queries (tests.test_jev_cli.CliTest.test_partition_rewrites_paired_scores_and_keeps_only_its_queries) ... ok
+test_raw_csv_preparation_and_explicit_baseline_comparison (tests.test_jev_cli.CliTest.test_raw_csv_preparation_and_explicit_baseline_comparison) ... ok
+test_comparison_preserves_matching_protocol_fields (tests.test_jev_evaluation.EvaluationTest.test_comparison_preserves_matching_protocol_fields) ... ok
+test_comparison_rejects_explicit_protocol_mismatches (tests.test_jev_evaluation.EvaluationTest.test_comparison_rejects_explicit_protocol_mismatches) ... ok
+test_comparison_rejects_mismatched_cohorts (tests.test_jev_evaluation.EvaluationTest.test_comparison_rejects_mismatched_cohorts) ... ok
+test_document_pooling_uses_max_and_retains_out_of_pool_gold (tests.test_jev_evaluation.EvaluationTest.test_document_pooling_uses_max_and_retains_out_of_pool_gold) ... ok
+test_explicit_blend_minmaxes_each_score_vector (tests.test_jev_evaluation.EvaluationTest.test_explicit_blend_minmaxes_each_score_vector) ... ok
+test_graded_relevance_uses_exponential_gain (tests.test_jev_evaluation.EvaluationTest.test_graded_relevance_uses_exponential_gain) ... ok
+test_group_bootstrap_samples_whole_groups (tests.test_jev_evaluation.EvaluationTest.test_group_bootstrap_samples_whole_groups) ... ok
+test_incomplete_coverage_fails_explicitly (tests.test_jev_evaluation.EvaluationTest.test_incomplete_coverage_fails_explicitly) ... ok
+test_known_vimdoc_requires_page_to_document_mapping (tests.test_jev_evaluation.EvaluationTest.test_known_vimdoc_requires_page_to_document_mapping) ... ok
+test_missing_legacy_protocol_fields_remain_unknown (tests.test_jev_evaluation.EvaluationTest.test_missing_legacy_protocol_fields_remain_unknown) ... ok
+test_queries_without_hits_stay_in_mean (tests.test_jev_evaluation.EvaluationTest.test_queries_without_hits_stay_in_mean) ... ok
+test_tied_units_follow_unit_id_even_when_page_order_differs (tests.test_jev_evaluation.EvaluationTest.test_tied_units_follow_unit_id_even_when_page_order_differs) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 31 tests in 10.861s
+System.Management.Automation.RemoteException
+OK

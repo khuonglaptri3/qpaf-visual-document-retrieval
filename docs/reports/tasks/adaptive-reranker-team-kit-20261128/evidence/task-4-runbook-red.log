@@ -1,0 +1,2 @@
+Checksum pipeline failed on its own output file:
+The file 'C:\Users\lanph\AppData\Local\Temp\adaptive-manifest-red-4ce77e2938b142a3b09199a29bc5be0c\checksums.csv' cannot be read: The process cannot access the file 'C:\Users\lanph\AppData\Local\Temp\adaptive-manifest-red-4ce77e2938b142a3b09199a29bc5be0c\checksums.csv' because it is being used by another process.

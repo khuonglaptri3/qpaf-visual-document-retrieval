@@ -1,0 +1,29 @@
+test_aggregate_rejects_malformed_report_without_writing_outputs (test_adaptive_cli.AdaptiveCLITest.test_aggregate_rejects_malformed_report_without_writing_outputs) ... ok
+test_demo_imports_image_cache_and_routes_a_query_to_it (test_adaptive_cli.AdaptiveCLITest.test_demo_imports_image_cache_and_routes_a_query_to_it) ... ERROR
+test_demo_produces_replay_reports_that_aggregate_again (test_adaptive_cli.AdaptiveCLITest.test_demo_produces_replay_reports_that_aggregate_again) ... ok
+test_export_train_binds_teacher_snapshot_and_refuses_changed_pairs (test_adaptive_cli.AdaptiveCLITest.test_export_train_binds_teacher_snapshot_and_refuses_changed_pairs) ... ok
+test_owner_consumes_config_and_refuses_reusing_output (test_adaptive_cli.AdaptiveCLITest.test_owner_consumes_config_and_refuses_reusing_output) ... ok
+test_owner_help_exposes_config_and_output (test_adaptive_cli.AdaptiveCLITest.test_owner_help_exposes_config_and_output) ... ok
+test_owner_rejects_unknown_config_setting (test_adaptive_cli.AdaptiveCLITest.test_owner_rejects_unknown_config_setting) ... ok
+System.Management.Automation.RemoteException
+======================================================================
+ERROR: test_demo_imports_image_cache_and_routes_a_query_to_it (test_adaptive_cli.AdaptiveCLITest.test_demo_imports_image_cache_and_routes_a_query_to_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_cli.py", line 64, in test_demo_imports_image_cache_and_routes_a_query_to_it
+    cache = load(demo / "I.json")
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_cli.py", line 27, in load
+    return json.loads(path.read_bytes())
+                      ~~~~~~~~~~~~~~~^^
+  File "C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\lanph\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lanph\\AppData\\Local\\Temp\\tmpgrmctgdr\\demo\\I.json'
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 4.175s
+System.Management.Automation.RemoteException
+FAILED (errors=1)

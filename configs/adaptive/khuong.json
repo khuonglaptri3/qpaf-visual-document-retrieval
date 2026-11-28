@@ -1,0 +1,11 @@
+{
+  "owner": "khuong",
+  "role": "development",
+  "gain": "linear",
+  "k": 4,
+  "seed": 42,
+  "ridge": 1,
+  "eta": 0,
+  "include_image": true,
+  "output_root": "docs/reports/tasks/adaptive-khuong-handoff-20261128/evidence/runs"
+}
