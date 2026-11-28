@@ -3,6 +3,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from qpaf.adaptive import scoring
 from qpaf.adaptive.contracts import read_action
@@ -20,17 +21,18 @@ class ActionScoringTests(unittest.TestCase):
         write_json(self.pairs, self.bundle)
         self.payload = {
             "scores": [[query, page, index] for index, (query, page) in enumerate(self.bundle["pairs"])][::-1],
+            "scoring_spec_sha256": "a" * 64,
             "cost_ms": {query: 12.5 for query in self.bundle["queries"]},
             "images_sha256": {
                 page: sha256(page.encode()).hexdigest() for _, page in self.bundle["pairs"]
             },
         }
 
-    def import_images(self):
+    def import_images(self, revision="e" * 40):
         write_json(self.raw, self.payload)
         return scoring.import_action(
             self.pairs, self.raw, self.output, action="I",
-            model_id="example/vision-model", revision="e" * 40, timing_kind="assumed",
+            model_id="example/vision-model", revision=revision, timing_kind="assumed",
         )
 
     def test_import_aligns_rows_and_preserves_image_and_timing_provenance(self):
@@ -43,7 +45,73 @@ class ActionScoringTests(unittest.TestCase):
         self.assertEqual(cache["manifest"]["model_id"], "example/vision-model")
         self.assertEqual(cache["manifest"]["revision"], "e" * 40)
         self.assertEqual(cache["manifest"]["raw_sha256"], sha256_file(self.raw))
+        self.assertEqual(cache["manifest"]["scoring_spec_sha256"], "a" * 64)
         self.assertTrue(cache["manifest"]["synthetic"])
+
+    def test_import_rejects_mutable_checkpoint_revisions(self):
+        for revision in ("dev", "refs/heads/stable", "4" * 39):
+            with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, "revision"):
+                self.import_images(revision)
+        self.assertFalse(self.output.exists())
+
+    def test_import_requires_a_valid_scoring_spec_digest(self):
+        del self.payload["scoring_spec_sha256"]
+        with self.assertRaisesRegex(ValueError, "scoring_spec_sha256"):
+            self.import_images()
+        for invalid in ("f" * 40, "b" * 63 + "z", True):
+            self.payload["scoring_spec_sha256"] = invalid
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "scoring_spec_sha256"):
+                self.import_images()
+        self.assertFalse(self.output.exists())
+
+    def test_scoring_spec_identity_survives_raw_payload_changes(self):
+        first = self.import_images("c" * 64)["manifest"]
+        self.payload["cost_ms"]["q1"] = 15
+        second = self.import_images("c" * 64)["manifest"]
+        self.assertEqual(second["revision"], "c" * 64)
+        self.assertEqual(first["scoring_spec_sha256"], second["scoring_spec_sha256"])
+        self.assertNotEqual(first["raw_sha256"], second["raw_sha256"])
+
+    def test_saved_external_action_requires_scoring_spec_and_pinned_revision(self):
+        cache = self.import_images()
+        for field, invalid in (("scoring_spec_sha256", None), ("revision", "refs/heads/dev")):
+            manifest = {**cache["manifest"], field: invalid}
+            write_json(self.output, {**cache, "manifest": manifest})
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                read_action(self.output, self.pairs)
+
+    def test_rejects_local_adapter_config_before_loading_weights(self):
+        checkpoint = self.pairs.parent / "local-model"
+        checkpoint.mkdir()
+        (checkpoint / "model.safetensors").write_bytes(b"weights blob")
+        write_json(checkpoint / "adapter_config.json", {"base_model_name_or_path": "example/base"})
+        with patch("qpaf.adaptive.scoring._torch_device", side_effect=AssertionError("runtime entered")):
+            with self.assertRaisesRegex(ValueError, "adapter"):
+                scoring.score_action(self.pairs, self.output, action="T", backend="bge", model_path=checkpoint)
+        self.assertFalse(self.output.exists())
+
+    @unittest.skipUnless(find_spec("transformers"), "requires Transformers metadata lookup")
+    def test_rejects_pinned_remote_adapter_before_loading_weights(self):
+        revision = "a" * 40
+        with patch("transformers.utils.peft_utils.find_adapter_config_file", return_value="adapter_config.json") as check:
+            with patch("qpaf.adaptive.scoring._torch_device", side_effect=AssertionError("runtime entered")):
+                with self.assertRaisesRegex(ValueError, "adapter"):
+                    scoring.score_action(self.pairs, self.output, action="T", backend="qwen",
+                                         model_path="example/adapter", revision=revision)
+            check.assert_called_once_with("example/adapter", revision=revision)
+        self.assertFalse(self.output.exists())
+
+    def test_rejects_adapter_loaded_with_complete_weight_report(self):
+        class AdapterLoader:
+            @staticmethod
+            def from_pretrained(*args, **kwargs):
+                class Model:
+                    _hf_peft_config_loaded = True
+
+                return Model(), {"missing_keys": [], "mismatched_keys": []}
+
+        with self.assertRaisesRegex(ValueError, "adapter"):
+            scoring._load_complete_model(AdapterLoader, "example/model", "a" * 40)
 
     def test_import_rejects_incomplete_or_invalid_score_rows(self):
         rows = self.payload["scores"]

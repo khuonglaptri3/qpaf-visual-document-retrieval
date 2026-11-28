@@ -3,6 +3,7 @@ from pathlib import Path
 from shutil import copytree
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from qpaf.adaptive import scoring, training
 from qpaf.adaptive.contracts import read_action
@@ -49,6 +50,20 @@ class TrainingInputTests(unittest.TestCase):
             write_json(path, artifact)
             with self.assertRaisesRegex(ValueError, "role"):
                 training.train_encoder(path, root / "nonexistent-model", output)
+            self.assertFalse(output.exists())
+
+    def test_rejects_adapter_checkpoint_before_training(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            _, artifact = group_artifact(root)
+            path, output, checkpoint = root / "groups.json", root / "output", root / "checkpoint"
+            write_json(path, artifact)
+            checkpoint.mkdir()
+            (checkpoint / "model.safetensors").write_bytes(b"weights blob")
+            (checkpoint / "adapter_model.safetensors").write_bytes(b"adapter weights blob")
+            with patch("qpaf.adaptive.training._torch_device", side_effect=AssertionError("runtime entered")):
+                with self.assertRaisesRegex(ValueError, "adapter"):
+                    training.train_encoder(path, checkpoint, output)
             self.assertFalse(output.exists())
 
     def test_gold_requires_a_judged_positive(self):

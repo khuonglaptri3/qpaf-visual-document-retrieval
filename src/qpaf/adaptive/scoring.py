@@ -11,18 +11,22 @@ from qpaf.jev.contracts import (
     decode_json, encode_json, number, positive_int, score_vector, sha256_file, text_id, write_json,
 )
 
-from .contracts import ACTIONS, validate_action, validate_bundle
+from .contracts import ACTIONS, _is_checkpoint_revision, _is_sha256, validate_action, validate_bundle
 
 
 TRAINING_MANIFEST = "training_manifest.json"
 _TEXT_BACKENDS = ("encoder", "bge", "qwen")
 _HUB_ID = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?")
 _COMMIT = re.compile(r"[0-9a-f]{40}")
+_ADAPTER_FILES = ("adapter_config.json", "adapter_model.safetensors", "adapter_model.bin")
+_ADAPTER_ERROR = "adapter-backed checkpoints are unsupported, supply a merged full checkpoint"
 
 
 def _checkpoint_digest(path):
     """Hash local model files with their relative names, independent of checkpoint location."""
     path = Path(path)
+    if any((path / name).exists() or (path / name).is_symlink() for name in _ADAPTER_FILES):
+        raise ValueError(_ADAPTER_ERROR)
     weights = _weight_files(path)
     if not weights:
         raise ValueError(f"no supported model weights found in local checkpoint {path}")
@@ -57,6 +61,12 @@ def _model_reference(model_path, revision):
         raise ValueError(f"expected an existing local checkpoint directory or a repository ID: {model_path}")
     if not isinstance(revision, str) or not _COMMIT.fullmatch(revision):
         raise ValueError("remote model revision must be pinned to a full 40-character commit SHA")
+    try:
+        from transformers.utils.peft_utils import find_adapter_config_file
+    except ImportError as exc:
+        raise ValueError("install requirements/adaptive-models.txt to inspect remote model metadata") from exc
+    if find_adapter_config_file(str(model_path), revision=revision) is not None:
+        raise ValueError(_ADAPTER_ERROR)
     return str(model_path), revision, {"model_id": str(model_path), "revision": revision}
 
 
@@ -79,8 +89,11 @@ def _torch_device(device):
 
 def _load_complete_model(loader, model, hub_revision, **kwargs):
     encoder, report = loader.from_pretrained(
-        model, revision=hub_revision, local_files_only=hub_revision is None, output_loading_info=True, **kwargs
+        model, revision=hub_revision, local_files_only=hub_revision is None, output_loading_info=True,
+        adapter_kwargs={"revision": hub_revision, "local_files_only": hub_revision is None}, **kwargs,
     )
+    if getattr(encoder, "_hf_peft_config_loaded", False) or getattr(encoder, "peft_config", None):
+        raise ValueError(_ADAPTER_ERROR)
     if report["missing_keys"] or report["mismatched_keys"]:
         raise ValueError("checkpoint must supply all trained model parameters")
     return encoder
@@ -196,13 +209,18 @@ def import_action(pairs_path, raw_path, output_path, *, action, model_id, revisi
     """Import an external scorer's complete scores, timings and (for I) image digests."""
     if action not in ACTIONS:
         raise ValueError(f"action: expected one of {ACTIONS}")
-    if not text_id(model_id) or not text_id(revision) or revision.strip().lower() in {"main", "master", "latest"}:
-        raise ValueError("external scorer requires a model ID and checkpoint revision")
+    if not text_id(model_id):
+        raise ValueError("external scorer requires a model ID")
+    if not _is_checkpoint_revision(revision):
+        raise ValueError("external scorer revision must be a full 40-digit commit or SHA-256 digest")
     bundle, pairs_sha256 = _pairs_snapshot(pairs_path, output_path, raw_path)
     raw = Path(raw_path).read_bytes()
     payload = decode_json(raw, raw_path)
     if not isinstance(payload, dict) or not isinstance(payload.get("scores"), list):
         raise ValueError("external scores: expected an object with a scores array")
+    scoring_spec = payload.get("scoring_spec_sha256")
+    if not _is_sha256(scoring_spec):
+        raise ValueError("external scoring_spec_sha256: expected a SHA-256 digest")
     expected = {tuple(pair) for pair in bundle["pairs"]}
     indexed = {}
     for index, row in enumerate(payload["scores"]):
@@ -220,7 +238,8 @@ def import_action(pairs_path, raw_path, output_path, *, action, model_id, revisi
 
     manifest = {
         "model_id": model_id,
-        "revision": revision,
+        "revision": revision.lower(),
+        "scoring_spec_sha256": scoring_spec.lower(),
         "timing_kind": timing_kind,
         "backend": "external",
         "readout": "external_score",

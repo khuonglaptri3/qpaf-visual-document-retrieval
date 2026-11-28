@@ -74,6 +74,10 @@ def _is_sha256(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{64}", value) is not None
 
 
+def _is_checkpoint_revision(value):
+    return _is_sha256(value) or (isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{40}", value) is not None)
+
+
 def validate_action(cache, bundle, pairs_sha256):
     """Check each score, cost, and provenance field against the given pair snapshot."""
     validate_bundle(bundle)
@@ -98,6 +102,11 @@ def validate_action(cache, bundle, pairs_sha256):
     for field in ("model_id", "revision"):
         if not text_id(manifest.get(field)):
             raise ValueError(f"manifest.{field}: expected a nonempty string")
+    if manifest.get("backend") == "external":
+        if not _is_checkpoint_revision(manifest.get("revision")):
+            raise ValueError("manifest.revision: external checkpoint needs a full 40-digit commit or SHA-256 digest")
+        if not _is_sha256(manifest.get("scoring_spec_sha256")):
+            raise ValueError("manifest.scoring_spec_sha256: expected a SHA-256 digest")
     if type(manifest.get("synthetic")) is not bool or manifest["synthetic"] != bundle.get("synthetic", False):
         raise ValueError("manifest.synthetic must be boolean and match the pairs bundle")
     if manifest.get("timing_kind") not in ("measured", "assumed"):
