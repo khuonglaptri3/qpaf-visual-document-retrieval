@@ -50,3 +50,12 @@ Legacy comparison: verify_legacy.py ran821 existing tests, errors49/skips7, exac
 Task 3: fix round1/5 (2 Important and1 Minor addressed,0open; commits3fa4548..e6b37af).
 Task 3: complete (commits2565654..e6b37af, review clean).
 Task 4: starting BASEe6b37af, adaptive_cli, gpt-6.2-sol high. Root owns legacy comparison/publication/clean exports and final verification. No new source changes to old modules; no reason to repeat entire legacy suite for subsequent new CLI/docs only.
+
+Task4 implementer hit service usage limit after staging completed code/docs and writing report. Observed logs:64 adaptive tests pass,31 affected Jev tests pass,3owner -S demos recorded; preliminary task layout/local-link validator89files/0errors. User explicitly requested continuation. Recovery implementer adaptive_cli_finish (gpt-6.1-sol high) assigned only final self-review/commit, preserving staged work and avoiding duplicated implementation; independent gate still pending.
+
+Task4 recovery committed0b971bb, fresh8CLI pass. Independent gate functionally clean; fixround1 requires UTF16-BOM evidence transcode toUTF8 preserving content, metadata before/after hashes. Minor raw diagnostic noise retained and carried to final review. Current delivery validator90files/0errors with tracked links; root helper updates remain unstaged until final integration metadata commit.
+
+Ruling: Preserve exact decoded historical console output when transcoding11 UTF16-BOM evidence files; scope -whitespace attributes to those exact receipts/logs following repository precedent — trimming would alter evidence — cost if wrong is disabling whitespace diagnostics for those historical captures only, never source/config/Markdown.
+
+Task4: fixround1/5 (UTF8 requirement addressed,0Important open; commits0b971bb..652c74c). Reviewer independently verified all11 normalization hashes/content reconstruction.
+Task4: complete for code/docs implementation gate (commits e6b37af..652c74c, review clean). Root finishing checklist remains OPEN: whole-branch review, final tests/portable hashes, owner branch receipts/clean exports/publication. Do not redispatch Task4 implementation after resumption; continue root finishing phase. Project task is not yet complete.

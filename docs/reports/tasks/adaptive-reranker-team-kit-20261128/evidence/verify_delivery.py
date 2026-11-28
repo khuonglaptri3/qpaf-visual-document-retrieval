@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -16,8 +17,14 @@ NAMES = ["adaptive-reranker-team-kit-20261128"] + [
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-hashes", action="store_true")
+    parser.add_argument("--tracked-links", action="store_true")
     options = parser.parse_args()
     errors, files = [], set()
+    tracked = set()
+    if options.tracked_links:
+        listing = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True,
+                                 capture_output=True).stdout.decode("utf-8")
+        tracked = {name.replace("\\", "/") for name in listing.split("\0") if name}
     for name in NAMES:
         task = TASKS / name
         actual = {p.name for p in task.iterdir()} if task.is_dir() else set()
@@ -36,17 +43,29 @@ def main():
             target = target.strip().strip("<>").split("#", 1)[0]
             if not target or re.match(r"^[a-z]+://|^mailto:", target, flags=re.I):
                 continue
-            if not (path.parent / target).exists():
+            destination = (path.parent / target).resolve()
+            if not destination.exists():
                 errors.append(f"{path.relative_to(ROOT)}: missing link {target}")
+            elif options.tracked_links:
+                try:
+                    name = destination.relative_to(ROOT).as_posix()
+                except ValueError:
+                    errors.append(f"{path.relative_to(ROOT)}: nonportable link {target}")
+                    continue
+                if name not in tracked and not (destination.is_dir() and any(
+                        entry.startswith(name + "/") for entry in tracked)):
+                    errors.append(f"{path.relative_to(ROOT)}: untracked link {target}")
     for pattern in ("src/qpaf/adaptive/*.py", "tests/test_adaptive*.py",
                     "scripts/*adaptive*.py", "configs/adaptive/*.json",
-                    "requirements/adaptive-models.txt"):
+                    "requirements/adaptive-models.txt", ".gitattributes", "docs/README.md"):
         files.update(ROOT.glob(pattern))
     manifest = Path(__file__).with_name("sha256.json")
     files.discard(manifest)
     files.discard(Path(__file__).with_name("delivery-verification.json"))
     hashes = {str(p.relative_to(ROOT)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
               for p in sorted(files) if "__pycache__" not in p.parts}
+    if options.tracked_links:
+        errors.extend(f"untracked delivery artifact: {name}" for name in hashes if name not in tracked)
     if options.write_hashes and not errors:
         manifest.write_text(json.dumps(hashes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     elif manifest.exists():
