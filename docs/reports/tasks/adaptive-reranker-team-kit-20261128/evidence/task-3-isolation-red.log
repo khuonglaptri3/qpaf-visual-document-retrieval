@@ -1,0 +1,19 @@
+test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs (test_adaptive_routing.RoutingTests.test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs) ... ok
+test_fit_rejects_nontrain_role_missing_heavy_and_costs (test_adaptive_routing.RoutingTests.test_fit_rejects_nontrain_role_missing_heavy_and_costs) ... ok
+test_held_out_pool_cannot_reuse_training_query_family_or_document (test_adaptive_routing.RoutingTests.test_held_out_pool_cannot_reuse_training_query_family_or_document) ... FAIL
+test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once (test_adaptive_routing.RoutingTests.test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once) ... ok
+test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings (test_adaptive_routing.RoutingTests.test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings) ... ok
+
+======================================================================
+FAIL: test_held_out_pool_cannot_reuse_training_query_family_or_document (test_adaptive_routing.RoutingTests.test_held_out_pool_cannot_reuse_training_query_family_or_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_routing.py", line 84, in test_held_out_pool_cannot_reuse_training_query_family_or_document
+    with self.assertRaisesRegex(ValueError, 'train'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.310s
+
+FAILED (failures=1)

@@ -1,0 +1,126 @@
+test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals (test_adaptive_evaluation.EvaluationTests.test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals) ... ERROR
+test_cluster_connections_are_transitive_over_family_and_candidate_documents (test_adaptive_evaluation.EvaluationTests.test_cluster_connections_are_transitive_over_family_and_candidate_documents) ... ERROR
+test_direct_and_cascade_charge_distinct_cost_paths (test_adaptive_evaluation.EvaluationTests.test_direct_and_cascade_charge_distinct_cost_paths) ... ERROR
+test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages (test_adaptive_evaluation.EvaluationTests.test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages) ... ERROR
+test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail (test_adaptive_evaluation.EvaluationTests.test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail) ... ERROR
+test_missing_role_judgments_and_incomplete_nonselected_action_rejected (test_adaptive_evaluation.EvaluationTests.test_missing_role_judgments_and_incomplete_nonselected_action_rejected) ... ERROR
+test_training_comparison_allows_only_direct_students_and_routing_freezes_student (test_adaptive_evaluation.EvaluationTests.test_training_comparison_allows_only_direct_students_and_routing_freezes_student) ... ERROR
+test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs (test_adaptive_routing.RoutingTests.test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs) ... ERROR
+test_fit_rejects_nontrain_role_missing_heavy_and_costs (test_adaptive_routing.RoutingTests.test_fit_rejects_nontrain_role_missing_heavy_and_costs) ... ERROR
+test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once (test_adaptive_routing.RoutingTests.test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once) ... ERROR
+test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings (test_adaptive_routing.RoutingTests.test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings) ... ERROR
+
+======================================================================
+ERROR: test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals (test_adaptive_evaluation.EvaluationTests.test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 89, in test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals
+    self.report(k=1)
+    ~~~~~~~~~~~^^^^^
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_cluster_connections_are_transitive_over_family_and_candidate_documents (test_adaptive_evaluation.EvaluationTests.test_cluster_connections_are_transitive_over_family_and_candidate_documents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 107, in test_cluster_connections_are_transitive_over_family_and_candidate_documents
+    self.report()
+    ~~~~~~~~~~~^^
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_direct_and_cascade_charge_distinct_cost_paths (test_adaptive_evaluation.EvaluationTests.test_direct_and_cascade_charge_distinct_cost_paths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 71, in test_direct_and_cascade_charge_distinct_cost_paths
+    r = self.report(policy=policy, shared_ms=2)
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages (test_adaptive_evaluation.EvaluationTests.test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 59, in test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages
+    r = self.report(gain=gain, k=2)
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail (test_adaptive_evaluation.EvaluationTests.test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 127, in test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail
+    self.report()
+    ~~~~~~~~~~~^^
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_missing_role_judgments_and_incomplete_nonselected_action_rejected (test_adaptive_evaluation.EvaluationTests.test_missing_role_judgments_and_incomplete_nonselected_action_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 79, in test_missing_role_judgments_and_incomplete_nonselected_action_rejected
+    self.report()
+    ~~~~~~~~~~~^^
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_training_comparison_allows_only_direct_students_and_routing_freezes_student (test_adaptive_evaluation.EvaluationTests.test_training_comparison_allows_only_direct_students_and_routing_freezes_student)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 114, in test_training_comparison_allows_only_direct_students_and_routing_freezes_student
+    self.report()
+    ~~~~~~~~~~~^^
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_evaluation.py", line 42, in report
+    from qpaf.adaptive.evaluation import evaluate_run
+ModuleNotFoundError: No module named 'qpaf.adaptive.evaluation'
+
+======================================================================
+ERROR: test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs (test_adaptive_routing.RoutingTests.test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_routing.py", line 23, in test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs
+    from qpaf.adaptive.routing import select_actions
+ModuleNotFoundError: No module named 'qpaf.adaptive.routing'
+
+======================================================================
+ERROR: test_fit_rejects_nontrain_role_missing_heavy_and_costs (test_adaptive_routing.RoutingTests.test_fit_rejects_nontrain_role_missing_heavy_and_costs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_routing.py", line 39, in test_fit_rejects_nontrain_role_missing_heavy_and_costs
+    self.fit(role=role)
+    ~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_routing.py", line 19, in fit
+    from qpaf.adaptive.routing import fit_router
+ModuleNotFoundError: No module named 'qpaf.adaptive.routing'
+
+======================================================================
+ERROR: test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once (test_adaptive_routing.RoutingTests.test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_routing.py", line 66, in test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once
+    from qpaf.adaptive.routing import route
+ModuleNotFoundError: No module named 'qpaf.adaptive.routing'
+
+======================================================================
+ERROR: test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings (test_adaptive_routing.RoutingTests.test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\AppData\Local\Temp\tmpfqelny00\tests\test_adaptive_routing.py", line 51, in test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings
+    from qpaf.adaptive.routing import select_actions
+ModuleNotFoundError: No module named 'qpaf.adaptive.routing'
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.187s
+
+FAILED (errors=11)
