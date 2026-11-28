@@ -1,4 +1,4 @@
-﻿# SDD ledger — plan: docs/reports/tasks/adaptive-reranker-team-kit-20261128/superpowers/plan.md
+# SDD ledger — plan: docs/reports/tasks/adaptive-reranker-team-kit-20261128/superpowers/plan.md
 
 Canonical ledger retained in task evidence per owner instruction; skill scratch is only a generator staging area.
 
@@ -31,3 +31,12 @@ Task 1: complete (commits 952e49a..a7d9ff2, review clean).
 Task 2: starting, BASE a7d9ff2658c7c0e71a3b158fc5fd545a9834b6b2; implementer adaptive_training, gpt-6.2-sol high. Existing focused Task1 tests20 and Jev contracts10 passed.
 
 Ruling: Add explicit training comparison mode allowing distinct students only for direct-S reports, while default routing comparison retains fixed-student checks — otherwise the training proposal cannot compare base versus KD — cost if wrong is a stricter explicit mode the team may need to extend for future ablations. Recorded before Task3 implementation.
+Task 2: implementation 67436dd, 33 focused offline tests passed (task-2-green.log), independent review adaptive_training_review pending. Stable scorer identity fields passed to next task: model_id,revision,synthetic,backend,readout,max_length,precision,prompt_sha256. Timing/raw/image map are input/run provenance, not stable model identity.
+Continuation: user explicitly said Tiếp tục đi. Resumed same canonical ledger; Task1 remains complete, Task2 original implementer resumed rather than redispatched.
+
+Task 2: review important external mutable scorer/config identity and adapter-backed full-checkpoint boundary; fix round1 started at67436dd. Minor test diagnostic capture noted. External scoring_spec_sha256 added to Task3/4 integration contracts.
+Ruling: External imported scorer revision must be full checkpoint commit/content hash plus frozen scoring configuration digest — input hashes alone cannot detect cross-pool scorer drift — cost if wrong is one additional required metadata field/config file for each external scorer.
+
+Task 2: fix round 1/5 (2 addressed, 0 open; commits67436dd..2565654).
+Task 2: complete (commits a7d9ff2..2565654, review clean).
+Task 3: starting BASE2565654; adaptive_routing, gpt-6.2-astra high, one sequential implementer. Task2 manifest identity refinement included verbatim in brief.
