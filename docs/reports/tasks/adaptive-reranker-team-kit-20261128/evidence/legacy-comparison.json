@@ -1,0 +1,88 @@
+{
+  "tests": 821,
+  "errors": [
+    "test_m16_real_audit.RealAuditTests.test_real_pdf_cli_uses_m13_splits_and_measures_shared_documents",
+    "test_m26_full_ocr.FullOCRTests.test_artifact_path_escape_is_rejected",
+    "test_m26_full_ocr.FullOCRTests.test_atomic_extraction_resumes_after_interrupted_temporary_write",
+    "test_m26_full_ocr.FullOCRTests.test_corrupt_pdf_yields_terminal_failure_and_keeps_both_text_files",
+    "test_m26_full_ocr.FullOCRTests.test_csv_environment_and_resources_are_checked_semantically",
+    "test_m26_full_ocr.FullOCRTests.test_failure_with_successful_ocr_still_verifies_its_raw_text_hash",
+    "test_m26_full_ocr.FullOCRTests.test_hard_termination_collects_committed_records_without_final_manifest",
+    "test_m26_full_ocr.FullOCRTests.test_hash_tampering_is_rejected",
+    "test_m26_full_ocr.FullOCRTests.test_interrupted_page_recovery_preserves_existing_native_text_and_image",
+    "test_m26_full_ocr.FullOCRTests.test_missing_duplicate_and_wrong_document_pages_are_rejected",
+    "test_m26_full_ocr.FullOCRTests.test_mixed_policy_is_rejected",
+    "test_m26_full_ocr.FullOCRTests.test_no_text_page_keeps_visual_and_is_not_a_failure",
+    "test_m26_full_ocr.FullOCRTests.test_partial_failed_image_is_preserved_without_claiming_valid_visual_input",
+    "test_m26_full_ocr.FullOCRTests.test_partial_utf8_native_is_retained_as_failed_raw_evidence",
+    "test_m26_full_ocr.FullOCRTests.test_real_files_verify_and_raw_file_hash_differs_from_stripped_text",
+    "test_m26_full_ocr.FullOCRTests.test_rehashed_fabricated_failure_text_is_rejected",
+    "test_m26_full_ocr.FullOCRTests.test_rehashed_wrong_final_text_fails_policy_replay",
+    "test_m26_full_ocr.FullOCRTests.test_render_failure_is_retained_and_counts_against_all_scheduled_pages",
+    "test_m26_full_ocr.FullOCRTests.test_schedule_validates_actual_counts_ids_hash_and_document_sequences",
+    "test_m26_full_ocr.FullOCRTests.test_success_missing_raw_artifact_is_rejected",
+    "test_m26_full_ocr.FullOCRTests.test_worker_killed_before_pages_exist_exports_zero_terminal_partial_receipt",
+    "unittest.loader._FailedTest.test_cli_e2e",
+    "unittest.loader._FailedTest.test_exploratory12_recovery",
+    "unittest.loader._FailedTest.test_m11_artifacts",
+    "unittest.loader._FailedTest.test_m11_pipeline",
+    "unittest.loader._FailedTest.test_m13_cli",
+    "unittest.loader._FailedTest.test_m13_corpus",
+    "unittest.loader._FailedTest.test_m13_splits",
+    "unittest.loader._FailedTest.test_m13_vidoseek",
+    "unittest.loader._FailedTest.test_m18_runtime",
+    "unittest.loader._FailedTest.test_m21_data_splits",
+    "unittest.loader._FailedTest.test_m22_smoke",
+    "unittest.loader._FailedTest.test_m23_calibration",
+    "unittest.loader._FailedTest.test_m23_policy",
+    "unittest.loader._FailedTest.test_modal_contract",
+    "unittest.loader._FailedTest.test_score_extractor",
+    "unittest.loader._FailedTest.test_vidoseek_coverage_audit",
+    "unittest.loader._FailedTest.test_vidoseek_exploratory12",
+    "unittest.loader._FailedTest.test_vidoseek_exploratory24",
+    "unittest.loader._FailedTest.test_vidoseek_exploratory24_w66",
+    "unittest.loader._FailedTest.test_vidoseek_exploratory24_w66_optimized",
+    "unittest.loader._FailedTest.test_vidoseek_extractor",
+    "unittest.loader._FailedTest.test_vidoseek_fixed_profile_audit",
+    "unittest.loader._FailedTest.test_vidoseek_p1_02r",
+    "unittest.loader._FailedTest.test_vidoseek_p1_02r_full",
+    "unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_safeguards",
+    "unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_sharded",
+    "unittest.loader._FailedTest.test_vidoseek_w66_resource_calibration",
+    "unittest.loader._FailedTest.test_vidoseek_w66_resource_calibration_recovery"
+  ],
+  "failures": [],
+  "skips": [
+    {
+      "id": "test_audit.AuditTests.test_symlink_is_not_followed",
+      "reason": "Host does not permit unprivileged symlinks"
+    },
+    {
+      "id": "test_jev_backends.ActualRuntimeTest.test_real_baseline_forwards_and_trained_checkpoint_reload",
+      "reason": "set JEV_MODEL_TESTS=1 in the pinned Kev environment"
+    },
+    {
+      "id": "test_jev_backends.LocalWeightIdentityTest.test_shard_index_binds_a_file_through_a_nested_symlinked_directory",
+      "reason": "creating Windows directory symlinks is not permitted"
+    },
+    {
+      "id": "test_m43_freeze.RealFreezeTests.test_real_freeze_record",
+      "reason": "sealed M3.1 score cache is not restored"
+    },
+    {
+      "id": "test_m43_freeze.RealFreezeTests.test_verify_refuses_tampered_record",
+      "reason": "sealed M3.1 score cache is not restored"
+    },
+    {
+      "id": "test_m44_evaluation.RealContextTests.test_real_context",
+      "reason": "M4.2 bundle payload is not restored"
+    },
+    {
+      "id": "test_r7_test172.PreflightTests.test_preflight_scores_test_without_reading_labels",
+      "reason": "M4.2 payload not restored"
+    }
+  ],
+  "baseline_error_count": 49,
+  "new_errors": [],
+  "resolved_errors": []
+}

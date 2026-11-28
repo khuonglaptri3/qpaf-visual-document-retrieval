@@ -40,3 +40,13 @@ Ruling: External imported scorer revision must be full checkpoint commit/content
 Task 2: fix round 1/5 (2 addressed, 0 open; commits67436dd..2565654).
 Task 2: complete (commits a7d9ff2..2565654, review clean).
 Task 3: starting BASE2565654; adaptive_routing, gpt-6.2-astra high, one sequential implementer. Task2 manifest identity refinement included verbatim in brief.
+
+Task 3: implemented3fa4548; 53 adaptive tests pass, site-disabled evaluation7/routing5 pass. Self-review found/fixed held-out cross-bundle train identity leakage with RED/GREEN evidence. Independent task review adaptive_routing_review pending; no completion claim yet.
+
+Task 3: fix round1 started3fa4548 for known document/page qrel mismatch and malformed/nonfinite aggregate report partial publication. Minor uncertainty presentation carried into same bounded fix; earlier raw model diagnostics retained. See task-3-review.md.
+
+Legacy comparison: verify_legacy.py ran821 existing tests, errors49/skips7, exact same error ID set as baseline (zero new failures/errors),279.541s. JSON retains all error/skip names and reasons; command exit0 indicates baseline equality, not suite green. Newadaptive tests verified separately. No old source modified.
+
+Task 3: fix round1/5 (2 Important and1 Minor addressed,0open; commits3fa4548..e6b37af).
+Task 3: complete (commits2565654..e6b37af, review clean).
+Task 4: starting BASEe6b37af, adaptive_cli, gpt-6.2-sol high. Root owns legacy comparison/publication/clean exports and final verification. No new source changes to old modules; no reason to repeat entire legacy suite for subsequent new CLI/docs only.

@@ -49,10 +49,10 @@ Bundle additions: doc_ids map page→document, query_groups map query→group, r
 **Consumes:** Task1 bundle/actions. Root can refine exact signatures in brief; no incompatible format changes.
 **Produces:** evaluation.evaluate_run(pairs_path,qrels_path,action_paths,output_dir,*,run_id,role='development',gain='linear',k=10,shared_ms=0.0,policy=None)->dict; evaluation.aggregate_reports(report_paths,output_dir,*,reference,bootstrap_samples=1000,seed=42)->dict. Reports carry query IDs/groups, per-query metrics/cost/actions, all pairing/protocol fingerprints and content hashes. routing.fit_router(pairs_path,qrels_path,action_paths,output_path,*,role='train',gain='linear',k=10,ridge=1.0,eta=0.0)->dict; routing.select_actions(bundle,actions,router)->dict query→S/T/I. Fit regularized mean gain using predecision query/retrieval/S/OCR features only; persist normalization, schema and stable action model identities, reject stale student/teacher or role misuse. No third-party numpy requirement for core if feasible; stable linear solve and finite checks.
 
-- [ ] Write hand-calculated metric tests including positives outside pool, mapped units, graded gains; reject mixed hashes/gains/roles/synthetic and duplicate run IDs; paired group-bootstrap reproducibility.
-- [ ] Write router tests with positive/negative action gains, expensive action penalties, shifted student identity, role rejection, missing action/cost, and whole-query action rankings.
-- [ ] Run RED then implement. Cost reports separate direct-T/I, cascade-always and policy S+selected action; explicit timing_kind. Do not fit/tune from final qrels.
-- [ ] Run all Task1–3 tests; Expected: PASS, correct costs and anti-leakage. Commit task.
+- [x] Write hand-calculated metric tests including positives outside pool, mapped units, graded gains; reject mixed hashes/gains/roles/synthetic and duplicate run IDs; paired group-bootstrap reproducibility.
+- [x] Write router tests with positive/negative action gains, expensive action penalties, shifted student identity, role rejection, missing action/cost, and whole-query action rankings.
+- [x] Run RED then implement. Cost reports separate direct-T/I, cascade-always and policy S+selected action; explicit timing_kind. Do not fit/tune from final qrels.
+- [x] Run all Task1–3 tests; Expected: PASS, correct costs and anti-leakage. Commit task.
 
 ### Task 4: CLI, owner workflows, runbook and delivery
 
