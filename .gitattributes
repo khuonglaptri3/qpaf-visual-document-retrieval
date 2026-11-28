@@ -115,3 +115,16 @@ vimdoc_archive_audit_modal.py -text
 
 # M5.6 manifest and post-run check bind exact run bytes (CSV, JSON, gz predictions, checkpoints).
 /results/m5.6/** -text -eol -whitespace
+
+# Encoding-normalized historical console captures preserve their decoded whitespace.
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/baseline-jev.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/baseline-repo.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/integration-legacy.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/preserved-jev-branches.txt -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/preserved-original-status.txt -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-green.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-incomplete-checkpoint-red.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-red.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-review-green.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-review-red.log -whitespace
+/docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-4-recovery-cli.log -whitespace

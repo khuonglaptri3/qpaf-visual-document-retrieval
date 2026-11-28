@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-28",
+  "base_commit": "0b971bb129e70bef4eb62f2fcc44e8b9f37a3308",
+  "scope": [
+    "docs/reports/tasks/adaptive-reranker-team-kit-20261128",
+    "docs/reports/tasks/adaptive-phat-handoff-20261128",
+    "docs/reports/tasks/adaptive-thanh-handoff-20261128",
+    "docs/reports/tasks/adaptive-khuong-handoff-20261128"
+  ],
+  "tracked_files_scanned": 67,
+  "normalization": "Path.write_bytes(original.decode('utf-16').encode('utf-8'))",
+  "content_preserved": "Exact decoded characters, including all original CR/LF, warnings and PowerShell wrappers; only encoding/BOM changes.",
+  "verification": "UTF-16 re-encode equals original bytes; UTF-8 decode equals original decoded text; post-scan has no UTF-16 BOM in scoped tracked files.",
+  "remaining_utf16_bom_files_in_scope": [],
+  "files": [
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/baseline-jev.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "06c8a858bb5c497fa90dc13eea15b8b6ece0b7ab11837a85bc590c4282e21b37",
+      "new_sha256": "4e6abaaa409f8ad7a529c15e946346df012c71a94511881f78c670913137dfd7",
+      "old_bytes": 27212,
+      "new_bytes": 13605,
+      "decoded_characters": 13605,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/baseline-repo.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "be0081beb56bc736d4b4d8c473f71cf7cd0c80b54f720fb2939329c6b6fbfedb",
+      "new_sha256": "40ed373420285554f9166d65127571029403041ee2bb3c462f39856c1a182951",
+      "old_bytes": 413670,
+      "new_bytes": 206834,
+      "decoded_characters": 206834,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/integration-legacy.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "4ad9e0a8248dddde2c93bb4139e838f2ff6273cf3ce48e2f450db62e9ba2260b",
+      "new_sha256": "2aae696e07d3243a83cae3898e1857293747278364cdcb554b7900c38556bd04",
+      "old_bytes": 413906,
+      "new_bytes": 206952,
+      "decoded_characters": 206952,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/preserved-jev-branches.txt",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "1c52c28cdb2bdbfa98fa104ebb58bd669fd0dcb89d2ab0a029c91f0eed305750",
+      "new_sha256": "5f4b16222aab8a90ed3001653958f0beeee3209ffcd2cc37c3382bee01ef31ae",
+      "old_bytes": 422,
+      "new_bytes": 210,
+      "decoded_characters": 210,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/preserved-original-status.txt",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "0a3c72cff0a5d7b3083549904575f694d2138eb99c0a35895ce10010312adc75",
+      "new_sha256": "835cb3ccd8ffe3f23fa0b9844e8d55d36f2e406ca5b75bc9e55f2ca2ee16dc92",
+      "old_bytes": 322,
+      "new_bytes": 160,
+      "decoded_characters": 160,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-green.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "a4423302a738bf484b0d27f182236b40ef80da47e5ed053bb1242f2aa7b7f3dc",
+      "new_sha256": "03299a9a415b0faa127128433d9853fabc25e10d0e6849d1f11da76e1f1695ec",
+      "old_bytes": 11262,
+      "new_bytes": 5630,
+      "decoded_characters": 5630,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-incomplete-checkpoint-red.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "c26901815c269117e0014aefaf96474bfa61f9bb6105297a1df3188b5d50d6da",
+      "new_sha256": "53fde8a7d33a9c910c4a1d81b72a82f62d5d3189c8bb45c18e59c095ca06bb85",
+      "old_bytes": 4578,
+      "new_bytes": 2288,
+      "decoded_characters": 2288,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-red.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "e906acd4178e375243af1276939a646fcc5bfd3bb222302837630cf7605dfe83",
+      "new_sha256": "8d441c6235b41e97af1424be5f95038240484600b7bcb27b42382f3363961154",
+      "old_bytes": 11536,
+      "new_bytes": 5767,
+      "decoded_characters": 5767,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-review-green.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "45d4ddf2504e4958bcf8f7c7ea12565d977e23f7c59809896ab2250d8843514a",
+      "new_sha256": "357ca8a7f3794ebb4d1455f14aee69ce0af28df2ff3f1abb0726eb1c0a31407a",
+      "old_bytes": 13848,
+      "new_bytes": 6923,
+      "decoded_characters": 6923,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-2-review-red.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "28e14d77f9f973369cc173b28c103609f66836c0af26c34383a6b60e8bb5de47",
+      "new_sha256": "8f1ab009d88be24ab82d5950a215a751f5b33501af7afd139b7f6b98222419b6",
+      "old_bytes": 41346,
+      "new_bytes": 20672,
+      "decoded_characters": 20672,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    },
+    {
+      "path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/task-4-recovery-cli.log",
+      "old_encoding": "utf-16-le with BOM",
+      "new_encoding": "utf-8 without BOM",
+      "old_sha256": "1644f54d758aba9d2e1831698f7e1586c8fafede8a0e90ee17eff917d0405758",
+      "new_sha256": "2dc14f54426591bd54129248bf72eaa13d5d7e2b425bd3c638ca52af0841fa41",
+      "old_bytes": 3310,
+      "new_bytes": 1654,
+      "decoded_characters": 1654,
+      "decoded_content_equal": true,
+      "original_utf16_roundtrip_equal": true
+    }
+  ],
+  "whitespace_policy": "Exact-path -whitespace attributes for the 11 historical captures preserve original CR/LF and trailing spaces; source, Markdown and configuration checks remain enabled.",
+  "process_skills_read_and_applied": [
+    "C:/Users/lanph/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/receiving-code-review/SKILL.md",
+    "C:/Users/lanph/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/systematic-debugging/SKILL.md",
+    "C:/Users/lanph/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/verification-before-completion/SKILL.md"
+  ],
+  "format_check_commands": [
+    "git diff --check",
+    "git diff --cached --check"
+  ]
+}
