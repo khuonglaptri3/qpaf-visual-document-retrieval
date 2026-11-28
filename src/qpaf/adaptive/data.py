@@ -27,7 +27,7 @@ def prepare(pairs_path, documents_path, groups_path, roles_path, out_dir):
     return bundle
 
 
-def _query_grades(qrels, query_id):
+def _query_grades(qrels, query_id, document_only_ids):
     labels = qrels.get(query_id, {})
     if not isinstance(labels, dict):
         raise ValueError(f"qrels[{query_id!r}]: expected a mapping from page IDs to relevance grades")
@@ -36,6 +36,8 @@ def _query_grades(qrels, query_id):
         if not text_id(page_id):
             raise ValueError(f"qrels[{query_id!r}]: expected nonempty page IDs")
         field = f"qrels[{query_id!r}][{page_id!r}].relevance"
+        if page_id in document_only_ids:
+            raise ValueError(f"{field}: expected page relevance, found a document ID")
         grades[page_id] = number(grade, field)
         if grades[page_id] < 0:
             raise ValueError(f"{field}: expected a nonnegative grade")
@@ -116,8 +118,9 @@ def training_groups(bundle, qrels, teacher_cache, *, role="train", size=20, stra
 
     groups = []
     docs = bundle["doc_ids"]
+    document_only_ids = set(docs.values()) - bundle["pages"].keys()
     for query_id, candidates in rows.items():
-        grades = _query_grades(qrels, query_id)
+        grades = _query_grades(qrels, query_id, document_only_ids)
         selected = _sample(candidates, docs, grades, size, strategy, Random(f"{seed}:{query_id}"), query_id)
         groups.append({
             "query_id": query_id,

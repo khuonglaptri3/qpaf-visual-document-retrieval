@@ -199,6 +199,14 @@ class TrainingGroupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "page"):
             self.make_groups()
 
+    def test_document_label_without_units_is_rejected_in_training(self):
+        bundle, _ = data.demo_bundle()
+        teacher = action_fixture()
+        teacher["scores"] = [0] * len(bundle["pairs"])
+        teacher["cost_ms"] = dict.fromkeys(bundle["queries"], 0)
+        with self.assertRaisesRegex(ValueError, "page relevance"):
+            data.training_groups(bundle, {"q1": {"harbor-report": 2}}, teacher)
+
     def test_invalid_train_grade_is_rejected(self):
         self.qrels["q"]["sibling"] = -1
         with self.assertRaisesRegex(ValueError, "relevance"):

@@ -1,0 +1,15 @@
+test_document_label_without_units_is_rejected_in_training (test_adaptive_data.TrainingGroupTests.test_document_label_without_units_is_rejected_in_training) ... FAIL
+
+======================================================================
+FAIL: test_document_label_without_units_is_rejected_in_training (test_adaptive_data.TrainingGroupTests.test_document_label_without_units_is_rejected_in_training)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 207, in test_document_label_without_units_is_rejected_in_training
+    with self.assertRaisesRegex(ValueError, "page relevance"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

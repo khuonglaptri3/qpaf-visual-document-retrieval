@@ -32,3 +32,19 @@ SHA-256 uses LF-normalized evidence text. RED evidence omits the absolute checko
 ## Self-review and integration
 
 Checked the data and action schemas against the brief. The full-suite baseline and branch verification are controller-owned. Verification here used synthetic data and the local CPU runtime. The in-memory group builder preserves source metadata. File-based export must verify exact pair and teacher bytes before constructing groups. The group builder can sample only scored candidates, so a positive outside the candidate pool remains outside the training artifact.
+
+## Round 1 review fix
+
+Verified the review finding against `4df9b8e`. Without explicit `units`, a judgment on the demo document `harbor-report` produced four null page grades. The page-grade parser now rejects known document IDs that have no matching page ID. The existing pool-positive regression continues to cover an off-pool page judgment.
+
+Applied Superpowers 7.0.1 `receiving-code-review`, `systematic-debugging`, `test-driven-development`, and `verification-before-completion`. Ran both commands with `PYTHONPATH=src` in the same local CPU runtime.
+
+| Command | Observed result | Evidence |
+| --- | --- | --- |
+| `python -m unittest discover -s tests -p test_adaptive_data.py -k test_document_label_without_units_is_rejected_in_training -v` | Exit 1, expected `ValueError` was absent | [RED](task-1-review-red.txt) |
+| `python -m unittest discover -s tests -p test_adaptive_data.py -v` | Exit 0, 20 passed | [GREEN](task-1-review-green.txt) |
+
+SHA-256 for the LF-normalized review logs follows.
+
+- `task-1-review-red.txt` `f92b9e700701dd0f51e96c4f5ff872cf2fb921f87f96d9021b700f372bfd5d65`
+- `task-1-review-green.txt` `4119b158abfaffb0cf8df7763b1edfc372edb4a9e7d1915319561c2d8ec2b4a3`
