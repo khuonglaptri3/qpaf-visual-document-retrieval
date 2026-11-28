@@ -33,6 +33,15 @@ class RoutingTests(Fixture):
         costly = self.fit(eta=2)
         self.assertEqual(set(select_actions(self.bundle,self.actions,costly).values()), {'S'})
 
+    def test_fit_requires_explicit_units_for_document_judgments(self):
+        self.labels['q1'] = {'harbor-report': 2}
+        write_json(self.qrels, self.labels)
+        with self.assertRaisesRegex(ValueError, 'units'):
+            self.fit()
+        self.bundle['units'] = self.bundle['doc_ids'].copy()
+        self.freeze()
+        self.assertEqual(self.fit()['unit'], 'mapped')
+
     def test_fit_rejects_nontrain_role_missing_heavy_and_costs(self):
         for role in ('test','development','calibration'):
             with self.assertRaisesRegex(ValueError, 'train'):

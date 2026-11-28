@@ -1,3 +1,5 @@
+import copy
+import json
 import math
 from pathlib import Path
 import tempfile
@@ -64,6 +66,55 @@ class EvaluationTests(Fixture):
             self.assertEqual(r['per_query']['q4']['ndcg'], 0)
             self.assertEqual(set(r['per_query']), {'q3', 'q4'})
 
+
+    def test_page_mode_requires_units_for_document_qrels_and_known_document_dataset(self):
+        self.labels['q3'] = {'ferry-report': 1}
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, 'units'):
+            self.report(k=1)
+        self.bundle['units'] = self.bundle['doc_ids'].copy()
+        self.freeze()
+        self.assertEqual(self.report(k=1)['per_query']['q3']['recall'], 1)
+        del self.bundle['units']
+        self.labels['q3'] = {'p3-prior': 1, 'unseen-page': 1}
+        self.freeze()
+        self.assertEqual(self.report(k=1)['per_query']['q3']['recall'], .5)
+        self.bundle['dataset'] = ' ViMDoc '
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, 'units'):
+            self.report()
+
+    def test_invalid_received_reports_publish_no_tables_or_json(self):
+        clean = self.report()
+        for path, value in [
+            (('per_query','q3','ndcg'), float('nan')),
+            (('per_query','q3','cost_ms'), float('inf')),
+            (('per_query','q3','recall'), 2),
+            (('per_query','q3','action_ms'), {'S': -1}),
+            (('per_query','q3','action'), 'T'),
+            (('per_query','q3','cluster'), 'missing-query'),
+            (('per_query','q3','query_group'), None),
+            (('per_query','q3','timing_kind'), 'unknown'),
+            (('policy',), 'unknown'),
+            (('query_count',), 999),
+            (('protocol','gain'), None),
+            (('protocol','qrels_sha256'), None),
+            (('action_sha256',), {}),
+        ]:
+            with self.subTest(path=path):
+                corrupted = copy.deepcopy(clean)
+                owner = corrupted
+                for key in path[:-1]:
+                    owner = owner[key]
+                if value is None:
+                    del owner[path[-1]]
+                else:
+                    owner[path[-1]] = value
+                (self.root/'base'/'report.json').write_text(json.dumps(corrupted), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    self.compare(['base'])
+                self.assertFalse((self.root/'summary').exists())
+
     def test_direct_and_cascade_charge_distinct_cost_paths(self):
         for policy, expected in [('direct-S', 5), ('direct-T', 9), ('direct-I', 13),
                                  ('cascade-T', 12), ('cascade-I', 16)]:
@@ -108,6 +159,10 @@ class EvaluationTests(Fixture):
         self.assertEqual(result['bootstrap']['cluster_count'], 1)
         self.assertFalse(result['bootstrap']['informative'])
         self.assertIsNone(result['rows'][0]['delta_ndcg_ci95'])
+        for ext in ('csv', 'md'):
+            content = (self.root/'summary'/('aggregate.'+ext)).read_text(encoding='utf-8')
+            self.assertIn('cluster_count', content)
+            self.assertIn('single cluster', content)
 
     def test_training_comparison_allows_only_direct_students_and_routing_freezes_student(self):
         self.report()

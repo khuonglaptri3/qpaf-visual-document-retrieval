@@ -1,0 +1,186 @@
+test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals (test_adaptive_evaluation.EvaluationTests.test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals) ... ok
+test_cluster_connections_are_transitive_over_family_and_candidate_documents (test_adaptive_evaluation.EvaluationTests.test_cluster_connections_are_transitive_over_family_and_candidate_documents) ... FAIL
+test_direct_and_cascade_charge_distinct_cost_paths (test_adaptive_evaluation.EvaluationTests.test_direct_and_cascade_charge_distinct_cost_paths) ... ok
+test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) ... 
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'ndcg')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'cost_ms')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'recall')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'action_ms')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'action')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'cluster')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'query_group')) ... ERROR
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'timing_kind')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('policy',)) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('query_count',)) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('protocol', 'gain')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('protocol', 'qrels_sha256')) ... FAIL
+  test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('action_sha256',)) ... FAIL
+test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages (test_adaptive_evaluation.EvaluationTests.test_metrics_for_graded_units_count_outside_judgments_and_collapse_duplicate_pages) ... ok
+test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail (test_adaptive_evaluation.EvaluationTests.test_mismatched_protocols_snapshots_and_duplicate_run_ids_fail) ... ok
+test_missing_role_judgments_and_incomplete_nonselected_action_rejected (test_adaptive_evaluation.EvaluationTests.test_missing_role_judgments_and_incomplete_nonselected_action_rejected) ... ok
+test_page_mode_requires_units_for_document_qrels_and_known_document_dataset (test_adaptive_evaluation.EvaluationTests.test_page_mode_requires_units_for_document_qrels_and_known_document_dataset) ... FAIL
+test_training_comparison_allows_only_direct_students_and_routing_freezes_student (test_adaptive_evaluation.EvaluationTests.test_training_comparison_allows_only_direct_students_and_routing_freezes_student) ... ok
+test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs (test_adaptive_routing.RoutingTests.test_fit_learns_signed_improvement_uses_only_train_rows_and_train_costs) ... ok
+test_fit_rejects_nontrain_role_missing_heavy_and_costs (test_adaptive_routing.RoutingTests.test_fit_rejects_nontrain_role_missing_heavy_and_costs) ... ok
+test_fit_requires_explicit_units_for_document_judgments (test_adaptive_routing.RoutingTests.test_fit_requires_explicit_units_for_document_judgments) ... FAIL
+test_held_out_pool_cannot_reuse_training_query_family_or_document (test_adaptive_routing.RoutingTests.test_held_out_pool_cannot_reuse_training_query_family_or_document) ... ok
+test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once (test_adaptive_routing.RoutingTests.test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once) ... ok
+test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings (test_adaptive_routing.RoutingTests.test_router_rejects_stale_identity_but_accepts_new_external_source_images_and_timings) ... ok
+
+======================================================================
+ERROR: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'query_group'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 115, in test_invalid_received_reports_publish_no_tables_or_json
+    self.compare(['base'])
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 48, in compare
+    return aggregate_reports([self.root/name/'report.json' for name in names], self.root/'summary',
+                             reference=names[0], bootstrap_samples=64, seed=7, **opts)
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\src\qpaf\adaptive\evaluation.py", line 294, in aggregate_reports
+    if any(row[key] != ref["per_query"][q][key] for key in ("query_group", "cluster")):
+       ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\src\qpaf\adaptive\evaluation.py", line 294, in <genexpr>
+    if any(row[key] != ref["per_query"][q][key] for key in ("query_group", "cluster")):
+           ~~~^^^^^
+KeyError: 'query_group'
+
+======================================================================
+FAIL: test_cluster_connections_are_transitive_over_family_and_candidate_documents (test_adaptive_evaluation.EvaluationTests.test_cluster_connections_are_transitive_over_family_and_candidate_documents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 164, in test_cluster_connections_are_transitive_over_family_and_candidate_documents
+    self.assertIn('cluster_count', content)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cluster_count' not found in 'run_id,policy,query_count,ndcg,recall,mrr,candidate_recall,delta_ndcg,delta_ndcg_ci95,positive_harm,student_coverage,action_frequency,mean_cost_ms,timing_kind,model_identities\nbase,direct-S,3,0.6666666666666666,1.0,0.5555555555555555,1.0,0.0,,0.0,1.0,"{""I"": 0.0, ""S"": 1.0, ""T"": 0.0}",3.0,assumed,"{""I"": {""model_id"": ""I"", ""revision"": ""fixture"", ""synthetic"": true}, ""S"": {""model_id"": ""S"", ""revision"": ""fixture"", ""synthetic"": true}, ""T"": {""model_id"": ""T"", ""revision"": ""fixture"", ""synthetic"": true}}"\n'
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'ndcg'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 116, in test_invalid_received_reports_publish_no_tables_or_json
+    self.assertFalse((self.root/'summary').exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'cost_ms'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 116, in test_invalid_received_reports_publish_no_tables_or_json
+    self.assertFalse((self.root/'summary').exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'recall'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'action_ms'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'action'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'cluster'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('per_query', 'q3', 'timing_kind'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('policy',))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('query_count',))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('protocol', 'gain'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('protocol', 'qrels_sha256'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_received_reports_publish_no_tables_or_json (test_adaptive_evaluation.EvaluationTests.test_invalid_received_reports_publish_no_tables_or_json) (path=('action_sha256',))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 114, in test_invalid_received_reports_publish_no_tables_or_json
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_page_mode_requires_units_for_document_qrels_and_known_document_dataset (test_adaptive_evaluation.EvaluationTests.test_page_mode_requires_units_for_document_qrels_and_known_document_dataset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 73, in test_page_mode_requires_units_for_document_qrels_and_known_document_dataset
+    with self.assertRaisesRegex(ValueError, 'units'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fit_requires_explicit_units_for_document_judgments (test_adaptive_routing.RoutingTests.test_fit_requires_explicit_units_for_document_judgments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_routing.py", line 39, in test_fit_requires_explicit_units_for_document_judgments
+    with self.assertRaisesRegex(ValueError, 'units'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.602s
+
+FAILED (failures=15, errors=1)

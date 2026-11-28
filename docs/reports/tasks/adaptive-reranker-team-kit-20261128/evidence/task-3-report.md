@@ -16,7 +16,7 @@ Route files embed the original fitted JSON text and bind the exact pair, model-c
 
 The focused tests first failed with seven missing evaluation API errors and four missing routing API errors. [Captured RED replay](task-3-red.log) repeated these 11 failures against an isolated export of the baseline source using the original 11 test cases. The first focused GREEN run passed all 11. During self-review, a separate-pool fixture initially included extra image IDs. After aligning its image map to the candidate rows, the [isolation regression](task-3-isolation-red.log) showed the router accepted overlapping training identities. The final guard rejects those overlaps.
 
-The [Task 1â€“3 suite log](task-3-green.log) records 53 passing tests in 18.074 seconds. The site-disabled focused runs passed 7 evaluation tests and 5 routing tests. Commands used the existing runtime with synthetic fixtures and offline model loading.
+The [Task 1-3 suite log](task-3-green.log) records 53 passing tests in 18.074 seconds. The site-disabled focused runs passed 7 evaluation tests and 5 routing tests. Commands used the existing runtime with synthetic fixtures and offline model loading.
 
 ```powershell
 $runtime = 'C:/Users/lanph/AppData/Local/codex-jev-cpu-runtime-20261120/Scripts/python.exe'
@@ -27,3 +27,9 @@ $env:TRANSFORMERS_OFFLINE = '1'
 & $runtime -S -m unittest discover -s tests -p 'test_adaptive_evaluation.py'
 & $runtime -S -m unittest discover -s tests -p 'test_adaptive_routing.py'
 ```
+
+## Independent review fixes
+
+Superpowers 7.0.1 receiving-code-review, systematic-debugging, test-driven-development and verification-before-completion were applied to the [independent findings](task-3-review.md). The [review RED log](task-3-review-red.log) reproduces accepted document judgments in page mode and malformed report publication. The shared judgment validator now requires explicit units for ViMDoc and for known document-only judgments. An unseen page positive remains in the recall denominator. Received reports are validated for protocol, model and action metadata, query membership, metrics and replay costs before writing. Aggregate JSON is serialized ahead of table publication. The CSV and Markdown include the cluster count and the reason a single-cluster interval is uninformative.
+
+From the worktree with the runtime defined above, `$env:PYTHONPATH='src;tests'` and `& $runtime -S -m unittest -v test_adaptive_evaluation test_adaptive_routing` produced [15 passing focused tests](task-3-review-green.log). Task 4 integration and the whole-repository comparison remain with the controller.
