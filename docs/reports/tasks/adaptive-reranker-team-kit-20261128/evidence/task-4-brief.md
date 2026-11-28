@@ -1,5 +1,7 @@
 ### Task 4: CLI, owner workflows, runbook and delivery
 
+Final review amendment (2026-11-28): import-action additionally requires --scoring-spec PATH. Raw producer output must bind original pairs_sha256 and scoring_spec_sha256 before scoring; receiver verifies both frozen files, never overwrites producer digests after execution. Report cost_comparison_to_reference must expose unknown/different/assumed measurement contexts; paired quality remains usable. Current README/final-fix-report.md document the corrected interface.
+
 Controller delivery clarifications: implement code/config/tests and the common Vietnamese README; create all three owner handoff task bundles in this commit, each exactly README.md, evidence/, superpowers/{spec.md,plan.md}. Use task names adaptive-phat-handoff-20261128, adaptive-thanh-handoff-20261128, adaptive-khuong-handoff-20261128. Each links common spec/plan and has a concrete owner checklist, inputs/outputs and verification evidence of its demo. Root alone handles final whole-repository comparison, broad review, branch-specific active-owner config/branch receipt, clean-export smoke, hashes and publication. No other implementers concurrently.
 
 External raw scores additionally require scoring_spec_sha256 (hash of frozen configuration file specifying prompt/render/preprocessing/readout), propagated by Task2 importer; external revision must be a pinned full checkpoint commit/content hash. Supply exact Get-FileHash command and retain that config file in handoff.

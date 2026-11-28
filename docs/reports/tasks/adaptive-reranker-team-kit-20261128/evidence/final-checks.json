@@ -1,0 +1,11 @@
+{
+  "code_commit": "b602254",
+  "command": "python -m unittest discover -s tests -p test_adaptive*.py -v",
+  "tests": 68,
+  "skipped": 0,
+  "exit_code": 0,
+  "log": "final-fix-adaptive.log",
+  "log_sha256": "bcb5a12273b5367d757846dc7bb7072af9080d868886fef95df8c10abc523e6f",
+  "independent_review": "final-review.md",
+  "capture": "native merged stdout/stderr UTF-8"
+}

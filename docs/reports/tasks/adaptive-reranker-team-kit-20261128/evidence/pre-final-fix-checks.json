@@ -1,0 +1,17 @@
+{
+  "command": [
+    "C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_adaptive*.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "code_commit": "c4f475bbd1bbe32c8cbcb6474099eecb933155e5",
+  "capture": "native merged stdout/stderr, UTF-8, normalized newlines",
+  "log_sha256": "bdf421983886510db90c5b434d2d6eb314931aa84a81b339e2ab22f324812762"
+}

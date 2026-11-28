@@ -59,3 +59,9 @@ Ruling: Preserve exact decoded historical console output when transcoding11 UTF1
 
 Task4: fixround1/5 (UTF8 requirement addressed,0Important open; commits0b971bb..652c74c). Reviewer independently verified all11 normalization hashes/content reconstruction.
 Task4: complete for code/docs implementation gate (commits e6b37af..652c74c, review clean). Root finishing checklist remains OPEN: whole-branch review, final tests/portable hashes, owner branch receipts/clean exports/publication. Do not redispatch Task4 implementation after resumption; continue root finishing phase. Project task is not yet complete.
+
+Whole-branch reviewc4f475b:4Important findings in final-review.md; one consolidated final fix wave starts atc4f475b. Fresh root64adaptive test run exit0 recorded final-checks.json/final-adaptive.log, but reproduced uncovered defects require new regressions and amended verification. No owner branches published yet. Accepted declined scope: no real-data/GPU/conformal claims; no repair to unchanged legacy dependency failures.
+
+The pre-fix64-test capture has been archived as pre-final-fix-checks.json/pre-final-fix-adaptive.log before amended final verification. Those results apply toc4f475b, not the upcoming fixed code. Root has not overwritten historical test evidence.
+
+Final fix wave b602254: all4Important fixed,68adaptive/zero skips,3owner -S demos + byte-identical I reimport. One scoped re-review approved all4; no residual Important/new breakage. Code review gates COMPLETE. Root finishing now active; DO NOT repeat implementation or review wave. Remaining: shared metadata/hash commit,3newowner refs,cleanexportsmoke,push+remoteSHA,final report/index/hash/preservation validation.

@@ -36,7 +36,7 @@ Bundle additions: doc_ids map page→document, query_groups map query→group, r
 
 **Files:** Create src/qpaf/adaptive/{training,scoring}.py, tests/test_adaptive_training.py, tests/test_adaptive_scoring.py, requirements/adaptive-models.txt.
 **Consumes:** Task1 bundle/action/group schemas.
-**Produces:** training.train_encoder(groups_path,model_path,output_dir,*,revision=None,epochs=1,learning_rate=2e-5,temperature=1.0,pair_weight=0.0,seed=42,max_length=512,device='cpu',objective='kd')->dict. Complete save_pretrained checkpoint + tokenizer, training manifest with source hash/role/model identity. scoring.score_action(pairs_path,output_path,*,action,backend,model_path=None,revision=None,device='cpu',max_length=512)->dict and scoring.import_action(pairs_path,raw_path,output_path,*,action,model_id,revision,timing_kind)->dict. Import raw format {scores:[[query_id,page_id,score],...],cost_ms:{query_id:ms},images_sha256:{page_id:sha256} for I}; complete coverage, no silent fallback. BGE/Qwen adapter mapping must use official input/readout; local encoder checkpoint tested.
+**Produces:** training.train_encoder(groups_path,model_path,output_dir,*,revision=None,epochs=1,learning_rate=2e-5,temperature=1.0,pair_weight=0.0,seed=42,max_length=512,device='cpu',objective='kd')->dict. Complete save_pretrained checkpoint + tokenizer, training manifest with source hash/role/model identity. scoring.score_action(pairs_path,output_path,*,action,backend,model_path=None,revision=None,device='cpu',max_length=512)->dict and scoring.import_action(pairs_path,raw_path,output_path,*,scoring_spec_path,action,model_id,revision,timing_kind)->dict. Import raw format {pairs_sha256,scoring_spec_sha256,scores:[[query_id,page_id,score],...],cost_ms:{query_id:ms},images_sha256:{page_id:sha256} for I}; both producer digests are verified against frozen files; complete coverage, no silent fallback. BGE/Qwen adapter mapping must use official input/readout; local encoder checkpoint tested.
 
 - [x] Write meaningful loss/mask/guard tests plus tiny local Bert sequence-classifier + tokenizer step/save/reload integration and action import coverage/provenance tests.
 - [x] Run focused tests, capture RED. Expected: absent training/scoring behavior; no downloads.
@@ -60,10 +60,10 @@ Bundle additions: doc_ids map page→document, query_groups map query→group, r
 **Consumes:** Tasks1–3 public APIs.
 **Produces:** Runnable CLI subcommands prepare, export-train, train, score, import-action, evaluate, fit-router, route/evaluate, aggregate, demo. Owner wrapper defaults to its clearly synthetic demo; accepts --help and config-driven role paths. Full demo creates train/development/calibration/test synthetic groups, binds action caches, fits router on train and evaluates development, writes aggregate.
 
-- [ ] Write CLI integration tests exercising actual subprocess demo→aggregate, bad artifact rejection and owner --help. Capture RED.
-- [ ] Implement CLI/configs and Vietnamese runbook with exact commands, branch ownership, JSON contracts, ordering, transfer, result bundle checksum, aggregation command and completion checklist. Document external official VLM import path and CPU-tested vs real experiment boundaries.
-- [ ] Run all adaptive tests and affected Jev tests, tiny encoder test, three owner demos and whole-repo baseline comparison. Capture complete failures/skips by name; fix introduced failures.
-- [ ] Independent task review, whole-branch review; fix consequential issues with RED/GREEN evidence.
+- [x] Write CLI integration tests exercising actual subprocess demo→aggregate, bad artifact rejection and owner --help. Capture RED.
+- [x] Implement CLI/configs and Vietnamese runbook with exact commands, branch ownership, JSON contracts, ordering, transfer, result bundle checksum, aggregation command and completion checklist. Document external official VLM import path and CPU-tested vs real experiment boundaries.
+- [x] Run all adaptive tests and affected Jev tests, tiny encoder test, three owner demos and whole-repo baseline comparison. Capture complete failures/skips by name; fix introduced failures.
+- [x] Independent task review, whole-branch review; fix consequential issues with RED/GREEN evidence.
 - [ ] Commit shared code/docs, create each owner branch with owner-specific README/spec/plan/evidence, verify clean export demos, publish only new branches and verify remote SHA. No force pushes or default-branch merges.
 - [ ] Final artifact/link/hash validation and local handoff index; preserve all pre-existing uncommitted work.
 

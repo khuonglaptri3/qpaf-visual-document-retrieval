@@ -2,6 +2,8 @@
 
 Bộ công cụ dùng chung cho Phát, Thanh và Khương. Dùng student BGE cho action S, teacher văn bản cho T và điểm từ scorer ảnh chính thức cho I. Router học gain kỳ vọng từ train, rồi chọn một action cho toàn bộ ranking của từng query. Nghiên cứu gốc nằm ở `docs/reports/tasks/reranker-training-and-adaptive-reading-study-20261127/` trong workspace nghiên cứu.
 
+Code đã qua rà soát độc lập toàn nhánh và bản sửa cuối tại `b602254`: **68 test adaptive pass, không skip**, cùng ba demo offline và đối chiếu cache ảnh qua CLI. Xem [kiểm chứng cuối](evidence/final-checks.json), [bản sửa và test hồi quy](evidence/final-fix-report.md), [kết luận rà soát](evidence/final-review.md). Đây là kết quả kiểm chứng bộ công cụ; hiệu quả trên dữ liệu thật vẫn cần thí nghiệm của nhóm.
+
 | Nhánh | Người phụ trách | Bàn giao |
 | --- | --- | --- |
 | `research/adaptive-phat-data` | Phát | Pair pool, chia vai trò, teacher cache và nhóm train. [Hướng dẫn Phát](../adaptive-phat-handoff-20261128/README.md) |
