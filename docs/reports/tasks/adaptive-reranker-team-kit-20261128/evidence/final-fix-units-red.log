@@ -1,0 +1,25 @@
+test_mapped_units_reject_a_known_page_only_judgment (test_adaptive_evaluation.EvaluationTests.test_mapped_units_reject_a_known_page_only_judgment) ... FAIL
+test_fit_requires_explicit_units_for_document_judgments (test_adaptive_routing.RoutingTests.test_fit_requires_explicit_units_for_document_judgments) ... FAIL
+
+======================================================================
+FAIL: test_mapped_units_reject_a_known_page_only_judgment (test_adaptive_evaluation.EvaluationTests.test_mapped_units_reject_a_known_page_only_judgment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_evaluation.py", line 75, in test_mapped_units_reject_a_known_page_only_judgment
+    with self.assertRaisesRegex(ValueError, 'p3-prior'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fit_requires_explicit_units_for_document_judgments (test_adaptive_routing.RoutingTests.test_fit_requires_explicit_units_for_document_judgments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_routing.py", line 45, in test_fit_requires_explicit_units_for_document_judgments
+    with self.assertRaisesRegex(ValueError, 'p2-answer'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.160s
+
+FAILED (failures=2)

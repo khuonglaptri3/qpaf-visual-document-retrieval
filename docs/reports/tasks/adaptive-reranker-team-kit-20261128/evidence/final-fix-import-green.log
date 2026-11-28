@@ -1,0 +1,19 @@
+test_existing_input_cannot_be_overwritten_by_import (test_adaptive_scoring.ActionScoringTests.test_existing_input_cannot_be_overwritten_by_import) ... ok
+test_image_and_unknown_backends_do_not_fall_back_to_text (test_adaptive_scoring.ActionScoringTests.test_image_and_unknown_backends_do_not_fall_back_to_text) ... ok
+test_import_aligns_rows_and_preserves_image_and_timing_provenance (test_adaptive_scoring.ActionScoringTests.test_import_aligns_rows_and_preserves_image_and_timing_provenance) ... ok
+test_import_rejects_incomplete_or_invalid_score_rows (test_adaptive_scoring.ActionScoringTests.test_import_rejects_incomplete_or_invalid_score_rows) ... ok
+test_import_rejects_missing_images_and_costs (test_adaptive_scoring.ActionScoringTests.test_import_rejects_missing_images_and_costs) ... ok
+test_import_rejects_mutable_checkpoint_revisions (test_adaptive_scoring.ActionScoringTests.test_import_rejects_mutable_checkpoint_revisions) ... ok
+test_import_requires_a_valid_scoring_spec_digest (test_adaptive_scoring.ActionScoringTests.test_import_requires_a_valid_scoring_spec_digest) ... ok
+test_no_model_download_without_an_explicit_remote_commit (test_adaptive_scoring.ActionScoringTests.test_no_model_download_without_an_explicit_remote_commit) ... ok
+test_rejects_adapter_loaded_with_complete_weight_report (test_adaptive_scoring.ActionScoringTests.test_rejects_adapter_loaded_with_complete_weight_report) ... ok
+test_rejects_local_adapter_config_before_loading_weights (test_adaptive_scoring.ActionScoringTests.test_rejects_local_adapter_config_before_loading_weights) ... ok
+test_rejects_pinned_remote_adapter_before_loading_weights (test_adaptive_scoring.ActionScoringTests.test_rejects_pinned_remote_adapter_before_loading_weights) ... ok
+test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) ... ok
+test_saved_external_action_requires_scoring_spec_and_pinned_revision (test_adaptive_scoring.ActionScoringTests.test_saved_external_action_requires_scoring_spec_and_pinned_revision) ... ok
+test_scoring_spec_identity_survives_raw_payload_changes (test_adaptive_scoring.ActionScoringTests.test_scoring_spec_identity_survives_raw_payload_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.375s
+
+OK

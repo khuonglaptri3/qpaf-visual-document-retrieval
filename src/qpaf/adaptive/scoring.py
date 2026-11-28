@@ -3,6 +3,7 @@
 from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
+import platform
 import re
 from time import perf_counter
 
@@ -11,7 +12,7 @@ from qpaf.jev.contracts import (
     decode_json, encode_json, number, positive_int, score_vector, sha256_file, text_id, write_json,
 )
 
-from .contracts import ACTIONS, _is_checkpoint_revision, _is_sha256, validate_action, validate_bundle
+from .contracts import ACTIONS, _is_checkpoint_revision, _is_sha256, timing_context, validate_action, validate_bundle
 
 
 TRAINING_MANIFEST = "training_manifest.json"
@@ -190,12 +191,18 @@ def score_action(pairs_path, output_path, *, action, backend, model_path=None, r
         for (index, _), value in zip(candidates, score_vector(values, len(batch)), strict=True):
             scores[index] = value
 
+    hardware = None
+    if target.type == "cuda":
+        hardware = torch.cuda.get_device_name(target)
+    elif target.type == "cpu":
+        hardware = platform.processor() or None
     manifest = {
         **identity,
         "backend": backend,
         "readout": "raw_classifier_logit" if spec is None else spec["readout"],
         "max_length": max_length,
         "device": str(target),
+        "hardware": hardware,
         "precision": precision,
         "timing_kind": "measured",
         "timing_scope": "per_query_tokenization_forward_score_transfer",
@@ -205,7 +212,7 @@ def score_action(pairs_path, output_path, *, action, backend, model_path=None, r
     return _write_action(output_path, bundle, pairs_sha256, action, scores, costs, manifest)
 
 
-def import_action(pairs_path, raw_path, output_path, *, action, model_id, revision, timing_kind):
+def import_action(pairs_path, raw_path, output_path, *, scoring_spec_path, action, model_id, revision, timing_kind):
     """Import an external scorer's complete scores, timings and (for I) image digests."""
     if action not in ACTIONS:
         raise ValueError(f"action: expected one of {ACTIONS}")
@@ -213,14 +220,16 @@ def import_action(pairs_path, raw_path, output_path, *, action, model_id, revisi
         raise ValueError("external scorer requires a model ID")
     if not _is_checkpoint_revision(revision):
         raise ValueError("external scorer revision must be a full 40-digit commit or SHA-256 digest")
-    bundle, pairs_sha256 = _pairs_snapshot(pairs_path, output_path, raw_path)
+    bundle, pairs_sha256 = _pairs_snapshot(pairs_path, output_path, raw_path, scoring_spec_path)
     raw = Path(raw_path).read_bytes()
     payload = decode_json(raw, raw_path)
     if not isinstance(payload, dict) or not isinstance(payload.get("scores"), list):
         raise ValueError("external scores: expected an object with a scores array")
-    scoring_spec = payload.get("scoring_spec_sha256")
-    if not _is_sha256(scoring_spec):
-        raise ValueError("external scoring_spec_sha256: expected a SHA-256 digest")
+    for field, expected_digest in (("pairs_sha256", pairs_sha256),
+                                   ("scoring_spec_sha256", sha256_file(scoring_spec_path))):
+        digest = payload.get(field)
+        if not _is_sha256(digest) or digest.lower() != expected_digest:
+            raise ValueError(f"external {field} must match the frozen input bytes")
     expected = {tuple(pair) for pair in bundle["pairs"]}
     indexed = {}
     for index, row in enumerate(payload["scores"]):
@@ -239,10 +248,11 @@ def import_action(pairs_path, raw_path, output_path, *, action, model_id, revisi
     manifest = {
         "model_id": model_id,
         "revision": revision.lower(),
-        "scoring_spec_sha256": scoring_spec.lower(),
+        "scoring_spec_sha256": payload["scoring_spec_sha256"].lower(),
         "timing_kind": timing_kind,
         "backend": "external",
         "readout": "external_score",
+        **timing_context(payload),
         "raw_sha256": sha256(raw).hexdigest(),
     }
     if action == "I":

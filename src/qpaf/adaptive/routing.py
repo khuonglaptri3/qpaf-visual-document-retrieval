@@ -3,13 +3,14 @@
 from hashlib import sha256
 import math
 from pathlib import Path
+import platform
 from statistics import fmean
 from time import perf_counter_ns
 
 from qpaf.jev.contracts import decode_json, number, score_vector, write_json
 from .contracts import validate_action, validate_bundle
 from .evaluation import (
-    _distinct_output, _document_only_labels, _identities, _inputs, _labels, _metric_config, _metrics, _nonnegative, _positions,
+    _distinct_output, _incompatible_label_ids, _identities, _inputs, _labels, _metric_config, _metrics, _nonnegative, _positions,
     _ranking, _snapshot, _unit,
 )
 
@@ -99,9 +100,9 @@ def fit_router(pairs_path, qrels_path, action_paths, output_path, *, role="train
     gram = [[math.fsum(x*y for x, y in zip(left, right)) + (ridge if i == j else 0.0)
              for j, right in enumerate(columns)] for i, left in enumerate(columns)]
     outcomes = {a: [] for a in actions}
-    document_only = _document_only_labels(bundle)
+    incompatible_ids = _incompatible_label_ids(bundle)
     for q in train:
-        grades = _labels(qrels, q, document_only)
+        grades = _labels(qrels, q, incompatible_ids)
         for a, cache in actions.items():
             ranking = _ranking(bundle, positions[q], cache)
             outcomes[a].append(_metrics(ranking, bundle.get("units", {}), grades, gain, k)["ndcg"])
@@ -204,6 +205,7 @@ def route(pairs_path, action_paths, router_path, output_path):
     artifact = {
         "schema_version": 1, "pairs_sha256": pairs_hash, "action_sha256": hashes,
         "router_sha256": sha256(raw).hexdigest(), "router_json": raw.decode("utf-8"),
+        "router_device": "cpu", "router_hardware": platform.processor() or None,
         "router_timing_kind": "measured", "router_timing_scope": "features_and_decision_per_query",
         "queries": queries,
     }

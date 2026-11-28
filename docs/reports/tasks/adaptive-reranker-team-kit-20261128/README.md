@@ -91,7 +91,7 @@ foreach ($strategy in @('top', 'stratified', 'sibling')) {
 }
 ```
 
-Score ghi thời gian per query từ tokenization qua forward đến chuyển điểm về máy chủ. Chi phí này bỏ qua thời gian nạp model và retrieval. Giữ base chung cho cả ba sampler. `gold` dùng nhãn đã xét, `kd` khớp phân bố teacher, `kd-pair` thêm loss so sánh positive với negative được xác minh bằng nhãn 0. Trang chưa xét không trở thành negative trong pair loss. Các sampler giữ mọi candidate positive, sau đó lấy theo điểm cao, tầng điểm hoặc cùng document. Ma trận là lệnh cho thí nghiệm tương lai. File groups ghi hash byte gốc của pair và teacher cache. Checkpoint có `training_manifest.json` ghi nguồn dữ liệu, model khởi tạo, digest và tham số.
+Score ghi thời gian per query từ tokenization qua forward đến chuyển điểm về máy chủ. Chi phí này bỏ qua thời gian nạp model và retrieval. Giữ base chung cho cả ba sampler. `gold` cần ít nhất hai trang đã xét và một positive mỗi nhóm; `kd` cần ít nhất hai candidate. Manifest ghi `groups_skipped_by_reason` và `steps` thực tế. Nếu mọi nhóm đều bị bỏ, lệnh báo lỗi trước khi nạp model. `gold` dùng nhãn đã xét, `kd` khớp phân bố teacher, `kd-pair` thêm loss so sánh positive với negative được xác minh bằng nhãn 0. Trang chưa xét không trở thành negative trong pair loss. Các sampler giữ mọi candidate positive, sau đó lấy theo điểm cao, tầng điểm hoặc cùng document. Ma trận là lệnh cho thí nghiệm tương lai. File groups ghi hash byte gốc của pair và teacher cache. Checkpoint có `training_manifest.json` ghi nguồn dữ liệu, model khởi tạo, digest và tham số.
 
 Thanh so sánh student trên development trước khi chọn một checkpoint cho router. Dùng cùng k, gain và pool cho cả hai loại so sánh.
 
@@ -112,13 +112,17 @@ Invoke-Adaptive aggregate --comparison training --reference base --reports @trai
 
 Chạy scorer chính thức của checkpoint VLM đã chọn trên đúng file ảnh ứng với từng page ID, cùng query và thứ tự candidate. Khóa full commit 40 hex hoặc content digest SHA-256 64 hex cho checkpoint. Tạo `vlm-scoring-spec.json` trước khi chạy, ghi `model_id`, `revision`, phiên bản scorer và processor, prompt nguyên văn, thiết lập render (DPI, crop và màu), resize/token cap, dtype và cách đọc score. Lưu SHA-256 của byte từng ảnh thực sự đã đưa vào model, sau render. Tính thời gian theo query cùng phạm vi xử lý với policy đem so sánh và ghi phạm vi này trong config.
 
-Dữ liệu scorer xuất ra `I-scorer-results.json` có đúng một hàng `[query_id,page_id,score]` cho mỗi pair, `cost_ms` có mọi query và `images_sha256` có mọi candidate page. Ví dụ cấu trúc cho pool một pair sau khi gắn digest, các chuỗi hex dưới đây minh họa định dạng.
+Dữ liệu scorer xuất ra `I-scorer-results.json` có đúng một hàng `[query_id,page_id,score]` cho mỗi pair, `cost_ms` có mọi query và `images_sha256` có mọi candidate page. Scorer phải tính SHA-256 trên snapshot byte của pairs và scoring spec trước khi chấm, dùng đúng các snapshot đó để chạy và ghi cả hai digest gốc vào kết quả. Ví dụ cho pool một pair dùng các chuỗi hex minh họa.
 
 ```json
 {
   "scores": [["q1", "p1", 0.81]],
   "cost_ms": {"q1": 52.4},
+  "device": "cuda:0",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "timing_scope": "per_query_render_tokenize_forward_transfer",
   "images_sha256": {"p1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "pairs_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "scoring_spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 }
 ```
@@ -127,13 +131,14 @@ Dữ liệu scorer xuất ra `I-scorer-results.json` có đúng một hàng `[qu
 $specPath = "$private/vlm-scoring-spec.json"
 $vlm = Get-Content -Raw -Encoding UTF8 -LiteralPath $specPath | ConvertFrom-Json
 $specDigest = (Get-FileHash -Algorithm SHA256 -LiteralPath $specPath).Hash.ToLowerInvariant()
-$raw = Get-Content -Raw -Encoding UTF8 -LiteralPath "$private/I-scorer-results.json" | ConvertFrom-Json
-$raw | Add-Member -NotePropertyName scoring_spec_sha256 -NotePropertyValue $specDigest -Force
-[IO.File]::WriteAllText("$run/I-raw.json", ($raw | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
-Invoke-Adaptive import-action --pairs $pairs --raw "$run/I-raw.json" --action I --model-id $vlm.model_id --revision $vlm.revision --timing-kind measured --out "$run/actions/I.json"
+$pairsDigest = (Get-FileHash -Algorithm SHA256 -LiteralPath $pairs).Hash.ToLowerInvariant()
+Copy-Item -LiteralPath "$private/I-scorer-results.json" -Destination "$run/I-raw.json"
+$raw = Get-Content -Raw -Encoding UTF8 -LiteralPath "$run/I-raw.json" | ConvertFrom-Json
+if ($raw.pairs_sha256 -ne $pairsDigest -or $raw.scoring_spec_sha256 -ne $specDigest) { throw 'Producer digest mismatch' }
+Invoke-Adaptive import-action --pairs $pairs --scoring-spec $specPath --raw "$run/I-raw.json" --action I --model-id $vlm.model_id --revision $vlm.revision --timing-kind measured --out "$run/actions/I.json"
 ```
 
-Chỉ dùng `measured` khi scorer thực sự đo thời gian, đồng bộ thiết bị nếu cần. Nếu timing là giả định, dùng `--timing-kind assumed`. Import đối chiếu coverage và lưu digest scoring spec, raw và ảnh riêng. Giữ file scoring spec chính xác đã hash trong gói chuyển giao, cùng raw nếu người nhận cần import lại.
+Chỉ dùng `measured` khi scorer thực sự đo thời gian, đồng bộ thiết bị nếu cần. Nếu timing là giả định, dùng `--timing-kind assumed`. Import đối chiếu hai digest gốc, kiểm coverage và lưu digest raw, ảnh cùng thông tin `device`, `hardware`, `timing_scope` mà scorer xuất. Giữ file scoring spec chính xác đã hash trong gói chuyển giao, cùng raw nếu người nhận cần import lại.
 
 ## 4. Fit router, route và so sánh
 
@@ -176,7 +181,7 @@ Invoke-Adaptive aggregate --comparison routing --reference direct-S --reports @r
 
 Router dự đoán nDCG gain so với S từ đặc trưng query, candidate, OCR và đầu ra S. Phạt theo trung bình cost của action trên train. File route ghép action đã chọn với ranking nguyên vẹn của cache đó, giữ score theo page và thời gian quyết định per query. Với replay, `direct-T` và `direct-I` chỉ trả chi phí action đích, `cascade-T` và `cascade-I` trả S cộng action đích. Router trả S cộng router overhead, cộng action bổ sung nếu chọn T/I. Chi phí offline replay không phản ánh latency end-to-end thực đo của hệ thống online.
 
-Bảng CSV, JSON và Markdown chứa nDCG, MRR, Recall, độ phủ S, tần suất action, cost, chênh lệch nDCG có bootstrap theo cụm document/query family và positive harm trung bình. Một cụm duy nhất không đủ ước lượng khoảng tin cậy. Positive harm là số liệu thực nghiệm, chưa có chứng nhận conformal risk control.
+Bảng CSV, JSON và Markdown chứa nDCG, MRR, Recall, độ phủ S, tần suất action, cost, chênh lệch nDCG có bootstrap theo cụm document/query family và positive harm trung bình. Cột `timing_context` giữ `device`, `hardware` và `timing_scope` cho từng thành phần tính phí. Đọc `cost_comparison_to_reference` trước khi diễn giải `mean_cost_ms`. Chỉ `comparable replay` cho phép so chi phí replay với baseline. `incomparable` ghi rõ chi phí giả định, thiếu ngữ cảnh hoặc khác thiết bị/phần cứng/phạm vi đo; các chỉ số chất lượng vẫn ghép cặp được. Một cụm duy nhất không đủ ước lượng khoảng tin cậy. Positive harm là số liệu thực nghiệm, chưa có chứng nhận conformal risk control.
 
 ## 5. Chuyển giao và gộp
 

@@ -1,0 +1,36 @@
+test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) ... 
+  test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) (stale='pairs_sha256') ... FAIL
+  test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) (stale='scoring_spec_sha256') ... FAIL
+test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) ... FAIL
+
+======================================================================
+FAIL: test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) (stale='pairs_sha256')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_scoring.py", line 67, in test_rejects_producer_digests_from_different_or_unidentified_inputs
+    with self.subTest(stale=field), self.assertRaisesRegex(ValueError, field):
+                                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs) (stale='scoring_spec_sha256')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_scoring.py", line 67, in test_rejects_producer_digests_from_different_or_unidentified_inputs
+    with self.subTest(stale=field), self.assertRaisesRegex(ValueError, field):
+                                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rejects_producer_digests_from_different_or_unidentified_inputs (test_adaptive_scoring.ActionScoringTests.test_rejects_producer_digests_from_different_or_unidentified_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\a86d\Artificial_Intelligent_Project\tests\test_adaptive_scoring.py", line 71, in test_rejects_producer_digests_from_different_or_unidentified_inputs
+    with self.assertRaisesRegex(ValueError, "pairs_sha256"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.130s
+
+FAILED (failures=3)

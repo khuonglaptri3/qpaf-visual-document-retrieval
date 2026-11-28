@@ -1,5 +1,6 @@
 """Fine-tune a single-logit encoder from train-only listwise teacher or page-label groups."""
 
+from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 from random import Random
@@ -133,15 +134,24 @@ def train_encoder(groups_path, model_path, output_dir, *, revision=None, epochs=
     _new_output(output)
     raw = Path(groups_path).read_bytes()
     artifact = decode_json(raw, groups_path)
-    groups = _validate_groups(artifact)
-    available = len(groups)
-    if objective == "gold":
-        groups = [
-            row for row in groups
-            if any(page["relevance"] is not None and page["relevance"] > 0 for page in row["pages"])
-        ]
-        if not groups:
-            raise ValueError("gold objective requires at least one query with a judged positive")
+    groups, skipped = [], Counter()
+    for row in _validate_groups(artifact):
+        pages = row["pages"]
+        if objective == "gold":
+            judged = [page["relevance"] for page in pages if page["relevance"] is not None]
+            if not any(judged):
+                skipped["no_judged_positive"] += 1
+                continue
+            if len(judged) == 1:
+                skipped["single_judged_candidate"] += 1
+                continue
+        elif len(pages) == 1:
+            skipped["single_candidate"] += 1
+            continue
+        groups.append(row)
+    if not groups:
+        support = "two judged candidates including a judged positive" if objective == "gold" else "two candidates"
+        raise ValueError(f"no informative {objective} groups: each needs at least {support}; skipped {dict(skipped)}")
 
     model, hub_revision, identity = _model_reference(model_path, revision)
     if hub_revision is None and output.resolve().is_relative_to(Path(model)):
@@ -208,7 +218,9 @@ def train_encoder(groups_path, model_path, output_dir, *, revision=None, epochs=
         "transformers_version": transformers.__version__,
         "steps": epochs * len(groups),
         "groups_trained": len(groups),
-        "groups_without_judged_positive_skipped": available - len(groups),
+        "groups_skipped": sum(skipped.values()),
+        "groups_skipped_by_reason": dict(skipped),
+        "groups_without_judged_positive_skipped": skipped["no_judged_positive"],
         "epoch_losses": epoch_losses,
     }
     if "teacher_cache_sha256" in artifact:

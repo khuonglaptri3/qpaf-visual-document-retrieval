@@ -40,6 +40,12 @@ class RoutingTests(Fixture):
             self.fit()
         self.bundle['units'] = self.bundle['doc_ids'].copy()
         self.freeze()
+        self.labels['q2'] = {'p2-answer': 1}
+        write_json(self.qrels, self.labels)
+        with self.assertRaisesRegex(ValueError, 'p2-answer'):
+            self.fit()
+        self.labels['q2'] = {'outside-document': 1}
+        write_json(self.qrels, self.labels)
         self.assertEqual(self.fit()['unit'], 'mapped')
 
     def test_fit_rejects_nontrain_role_missing_heavy_and_costs(self):
@@ -99,6 +105,10 @@ class RoutingTests(Fixture):
         self.fit()
         output = self.root/'route.json'
         routed = route(self.pairs, self.paths, self.router_path, output)
+        replay = self.report('context', policy=routed, k=1)
+        self.assertEqual(replay.get('timing_context', {}).get('router', {}).get('device'), 'cpu')
+        self.assertEqual(replay['timing_context']['router']['timing_scope'], routed['router_timing_scope'])
+        self.assertIn('hardware', replay['timing_context']['router'])
         self.assertEqual(routed['router_sha256'], sha256_file(self.router_path))
         self.assertEqual(routed['action_sha256']['T'], sha256_file(self.paths['T']))
         row = routed['queries']['q3']

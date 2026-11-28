@@ -1,0 +1,17 @@
+test_cost_comparison_exposes_measured_context_changes_and_missing_context (test_adaptive_evaluation.EvaluationTests.test_cost_comparison_exposes_measured_context_changes_and_missing_context) ... ok
+test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals (test_adaptive_evaluation.EvaluationTests.test_aggregate_uses_paired_query_deltas_harm_action_coverage_and_cluster_intervals) ... ok
+test_import_aligns_rows_and_preserves_image_and_timing_provenance (test_adaptive_scoring.ActionScoringTests.test_import_aligns_rows_and_preserves_image_and_timing_provenance) ... ok
+test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once (test_adaptive_routing.RoutingTests.test_route_binds_bytes_and_selected_whole_rankings_and_charges_router_once) ... ok
+test_actual_encoder_update_reload_and_content_identity (test_adaptive_training.TorchTrainingTests.test_actual_encoder_update_reload_and_content_identity) ... [transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: C:\Users\lanph\AppData\Local\Temp\tmp_mptg0ps\copy
+Key               | Status  | 
+------------------+---------+-
+classifier.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.020s
+
+OK

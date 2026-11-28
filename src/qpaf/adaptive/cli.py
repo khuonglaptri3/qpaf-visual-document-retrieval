@@ -67,7 +67,7 @@ def _score(args):
 
 
 def _import_action(args):
-    import_action(args.pairs, args.raw, args.out, action=args.action, model_id=args.model_id,
+    import_action(args.pairs, args.raw, args.out, scoring_spec_path=args.scoring_spec, action=args.action, model_id=args.model_id,
                   revision=args.revision, timing_kind=args.timing_kind)
     return args.out
 
@@ -107,12 +107,18 @@ def _aggregate(args):
     return args.out / "aggregate.json"
 
 
-def _demo_import_image(bundle, pairs, output):
+def _demo_import_image(pairs, output):
     spec_file = output / "image-scoring-spec.json"
     write_json(spec_file, {
         "synthetic": True, "scorer": "hand-authored scores", "prompt": None,
         "render": "1-pixel PPM fixture", "preprocessing": None, "readout": "assumed ranking score",
     })
+    pairs_bytes = pairs.read_bytes()
+    bundle = decode_json(pairs_bytes, pairs)
+    frozen = {
+        "pairs_sha256": sha256(pairs_bytes).hexdigest(),
+        "scoring_spec_sha256": sha256(spec_file.read_bytes()).hexdigest(),
+    }
     images = output / "images"
     images.mkdir()
     digests = {}
@@ -123,13 +129,13 @@ def _demo_import_image(bundle, pairs, output):
     scores = [0.2, 0.3, 0.95, 0.1] * len(bundle["queries"])
     raw = output / "I-raw.json"
     write_json(raw, {
-        "scoring_spec_sha256": sha256(spec_file.read_bytes()).hexdigest(),
+        **frozen,
         "scores": [[*pair, score] for pair, score in zip(bundle["pairs"], scores, strict=True)],
         "cost_ms": dict.fromkeys(bundle["queries"], 25.0),
         "images_sha256": digests,
     })
     cache = output / "I.json"
-    import_action(pairs, raw, cache, action="I", model_id="synthetic-demo-I",
+    import_action(pairs, raw, cache, scoring_spec_path=spec_file, action="I", model_id="synthetic-demo-I",
                   revision=sha256(b"adaptive synthetic image score fixture v1").hexdigest(), timing_kind="assumed")
     return cache
 
@@ -180,7 +186,7 @@ def run_demo(config, output=None, *, output_root=DEMO_OUTPUT_ROOT):
                    size=3, strategy="sibling", seed=config["seed"])
     policies = ["direct-S", "direct-T", "cascade-T"]
     if config["include_image"]:
-        action_paths["I"] = _demo_import_image(bundle, pairs, output)
+        action_paths["I"] = _demo_import_image(pairs, output)
         policies.extend(("direct-I", "cascade-I"))
     router_file, route_file = output / "router.json", output / "route.json"
     fit_router(pairs, qrels, action_paths, router_file, gain=gain, k=k, ridge=config["ridge"], eta=config["eta"])
@@ -264,7 +270,7 @@ def _parser():
     sub.add_argument("--backend", choices=("encoder", "bge", "qwen"), required=True)
 
     sub = add("import-action", _import_action, "Bind complete external scorer results to a pair pool")
-    _path_arguments(sub, "pairs", "raw", "out")
+    _path_arguments(sub, "pairs", "raw", "scoring-spec", "out")
     sub.add_argument("--action", choices=ACTIONS, required=True)
     sub.add_argument("--model-id", required=True)
     sub.add_argument("--revision", required=True)

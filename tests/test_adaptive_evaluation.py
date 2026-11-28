@@ -67,8 +67,18 @@ class EvaluationTests(Fixture):
             self.assertEqual(set(r['per_query']), {'q3', 'q4'})
 
 
+    def test_mapped_units_reject_a_known_page_only_judgment(self):
+        self.bundle['units'] = self.bundle['doc_ids'].copy()
+        self.labels['q3'] = {'p3-prior': 0, 'unseen-document': 1}
+        self.labels['q4'] = {}
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, 'p3-prior'):
+            self.report()
+        self.assertFalse((self.root/'base'/'report.json').exists())
+
     def test_page_mode_requires_units_for_document_qrels_and_known_document_dataset(self):
         self.labels['q3'] = {'ferry-report': 1}
+        self.labels['q4'] = {}
         self.freeze()
         with self.assertRaisesRegex(ValueError, 'units'):
             self.report(k=1)
@@ -143,11 +153,41 @@ class EvaluationTests(Fixture):
         rows = {r['run_id']: r for r in data['rows']}
         self.assertEqual(rows['teacher']['delta_ndcg'], 0)
         self.assertEqual(rows['teacher']['positive_harm'], .5)
+        self.assertEqual(rows['teacher']['cost_comparison_to_reference'], 'incomparable: assumed cost')
         self.assertEqual(rows['teacher']['delta_ndcg_ci95'], [-1., 1.])
         self.assertEqual(rows['teacher']['action_frequency']['T'], 1)
         self.assertEqual(rows['base']['student_coverage'], 1)
         for suffix in ('json','csv','md'):
             self.assertTrue((self.root/'summary'/('aggregate.'+suffix)).is_file())
+
+    def test_cost_comparison_exposes_measured_context_changes_and_missing_context(self):
+        student = self.actions['S']
+        student['manifest'].update(device='cpu', hardware='CPU A', timing_scope='tokenize_and_forward',
+                                   timing_kind='measured')
+        student['cost_ms'] = dict.fromkeys(self.bundle['queries'], 10)
+        write_json(self.paths['S'], student)
+        reference = self.report()
+        for field, changed in [('device', 'cuda'), ('hardware', 'CPU B'), ('timing_scope', 'forward_only')]:
+            cache = copy.deepcopy(student)
+            cache['manifest'][field] = changed
+            cache['cost_ms'] = dict.fromkeys(self.bundle['queries'], 1)
+            write_json(self.paths['S'], cache)
+            self.report(field)
+            comparison = self.compare(['base', field])['rows']
+            self.assertEqual(comparison[1]['mean_cost_ms'], 1)
+            self.assertEqual(comparison[1].get('cost_comparison_to_reference'), 'incomparable: different contexts')
+            self.assertEqual(comparison[1]['timing_context']['S'][field], changed)
+            self.assertEqual(comparison[0]['cost_comparison_to_reference'], 'comparable replay')
+            for ext in ('csv', 'md'):
+                table = (self.root/'summary'/('aggregate.'+ext)).read_text(encoding='utf-8')
+                self.assertIn('incomparable: different contexts', table)
+                self.assertIn(changed, table)
+        self.assertEqual(reference['timing_context']['S']['hardware'], 'CPU A')
+        self.assertNotIn('hardware', reference['model_identities']['S'])
+        del reference['timing_context']
+        write_json(self.root/'base'/'report.json', reference)
+        self.assertEqual(self.compare(['base'])['rows'][0]['cost_comparison_to_reference'],
+                         'incomparable: unknown context')
 
     def test_cluster_connections_are_transitive_over_family_and_candidate_documents(self):
         self.bundle['roles']['q5'] = 'development'

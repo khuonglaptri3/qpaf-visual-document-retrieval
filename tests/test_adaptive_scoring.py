@@ -19,9 +19,12 @@ class ActionScoringTests(unittest.TestCase):
         self.pairs, self.raw, self.output = (root / name for name in ("pairs.json", "raw.json", "cache.json"))
         self.bundle, _ = demo_bundle()
         write_json(self.pairs, self.bundle)
+        self.spec = root / "spec.json"
+        self.spec.write_bytes(b"frozen config")
         self.payload = {
+            "pairs_sha256": sha256_file(self.pairs),
             "scores": [[query, page, index] for index, (query, page) in enumerate(self.bundle["pairs"])][::-1],
-            "scoring_spec_sha256": "a" * 64,
+            "scoring_spec_sha256": sha256_file(self.spec),
             "cost_ms": {query: 12.5 for query in self.bundle["queries"]},
             "images_sha256": {
                 page: sha256(page.encode()).hexdigest() for _, page in self.bundle["pairs"]
@@ -31,12 +34,15 @@ class ActionScoringTests(unittest.TestCase):
     def import_images(self, revision="e" * 40):
         write_json(self.raw, self.payload)
         return scoring.import_action(
-            self.pairs, self.raw, self.output, action="I",
+            self.pairs, self.raw, self.output, scoring_spec_path=self.spec, action="I",
             model_id="example/vision-model", revision=revision, timing_kind="assumed",
         )
 
     def test_import_aligns_rows_and_preserves_image_and_timing_provenance(self):
+        self.payload.update(device="cuda:1", hardware="GPU B", timing_scope="render_and_forward")
         cache = self.import_images()
+        for field in ("device", "hardware", "timing_scope"):
+            self.assertEqual(cache["manifest"].get(field), self.payload[field])
         self.assertEqual(cache, read_action(self.output, self.pairs))
         self.assertEqual(cache["scores"], list(range(24)))
         self.assertEqual(cache["cost_ms"]["q1"], 12.5)
@@ -45,13 +51,28 @@ class ActionScoringTests(unittest.TestCase):
         self.assertEqual(cache["manifest"]["model_id"], "example/vision-model")
         self.assertEqual(cache["manifest"]["revision"], "e" * 40)
         self.assertEqual(cache["manifest"]["raw_sha256"], sha256_file(self.raw))
-        self.assertEqual(cache["manifest"]["scoring_spec_sha256"], "a" * 64)
+        self.assertEqual(cache["manifest"]["scoring_spec_sha256"], sha256_file(self.spec))
         self.assertTrue(cache["manifest"]["synthetic"])
 
     def test_import_rejects_mutable_checkpoint_revisions(self):
         for revision in ("dev", "refs/heads/stable", "4" * 39):
             with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, "revision"):
                 self.import_images(revision)
+        self.assertFalse(self.output.exists())
+
+    def test_rejects_producer_digests_from_different_or_unidentified_inputs(self):
+        for field, old, new in [
+            ("pairs_sha256", self.pairs, self.pairs.read_bytes() + b" "),
+            ("scoring_spec_sha256", self.spec, b"changed config"),
+        ]:
+            original = old.read_bytes()
+            old.write_bytes(new)
+            with self.subTest(stale=field), self.assertRaisesRegex(ValueError, field):
+                self.import_images()
+            old.write_bytes(original)
+        del self.payload["pairs_sha256"]
+        with self.assertRaisesRegex(ValueError, "pairs_sha256"):
+            self.import_images()
         self.assertFalse(self.output.exists())
 
     def test_import_requires_a_valid_scoring_spec_digest(self):
@@ -153,7 +174,7 @@ class ActionScoringTests(unittest.TestCase):
         before = self.raw.read_bytes()
         with self.assertRaises(ValueError):
             scoring.import_action(
-                self.pairs, self.raw, self.raw, action="I", model_id="example/vision-model",
+                self.pairs, self.raw, self.raw, scoring_spec_path=self.spec, action="I", model_id="example/vision-model",
                 revision="e" * 40, timing_kind="measured",
             )
         self.assertEqual(self.raw.read_bytes(), before)

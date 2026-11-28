@@ -16,6 +16,16 @@ from qpaf.jev.contracts import (
 
 ROLES = ("train", "development", "calibration", "test")
 ACTIONS = ("S", "T", "I")
+TIMING_FIELDS = ("device", "hardware", "timing_scope")
+
+
+def timing_context(metadata):
+    """Read optional producer timing metadata; absent fields stay explicitly unknown."""
+    context = {field: metadata.get(field) for field in TIMING_FIELDS}
+    for field, value in context.items():
+        if value is not None and not text_id(value):
+            raise ValueError(f"timing context {field} must be a nonempty string or null")
+    return context
 
 
 def _covered_map(value, ids, name):
@@ -109,6 +119,7 @@ def validate_action(cache, bundle, pairs_sha256):
             raise ValueError("manifest.scoring_spec_sha256: expected a SHA-256 digest")
     if type(manifest.get("synthetic")) is not bool or manifest["synthetic"] != bundle.get("synthetic", False):
         raise ValueError("manifest.synthetic must be boolean and match the pairs bundle")
+    timing_context(manifest)
     if manifest.get("timing_kind") not in ("measured", "assumed"):
         raise ValueError("manifest.timing_kind must be measured or assumed")
     if action == "I":

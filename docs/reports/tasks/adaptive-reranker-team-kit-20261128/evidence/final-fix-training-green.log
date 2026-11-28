@@ -1,0 +1,20 @@
+test_actual_encoder_update_reload_and_content_identity (test_adaptive_training.TorchTrainingTests.test_actual_encoder_update_reload_and_content_identity) ... [transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: C:\Users\lanph\AppData\Local\Temp\tmpq_0uqwtw\copy
+Key               | Status  | 
+------------------+---------+-
+classifier.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ok
+test_supervised_loss_uses_only_judged_support (test_adaptive_training.TorchTrainingTests.test_supervised_loss_uses_only_judged_support) ... ok
+test_unknown_page_participates_in_temperature_scaled_kl (test_adaptive_training.TorchTrainingTests.test_unknown_page_participates_in_temperature_scaled_kl) ... ok
+test_verified_pair_term_ignores_unknown_pages (test_adaptive_training.TorchTrainingTests.test_verified_pair_term_ignores_unknown_pages) ... ok
+test_gold_requires_a_judged_positive (test_adaptive_training.TrainingInputTests.test_gold_requires_a_judged_positive) ... ok
+test_no_informative_groups_fail_before_model_loading_or_checkpoint_creation (test_adaptive_training.TrainingInputTests.test_no_informative_groups_fail_before_model_loading_or_checkpoint_creation) ... ok
+test_rejects_adapter_checkpoint_before_training (test_adaptive_training.TrainingInputTests.test_rejects_adapter_checkpoint_before_training) ... ok
+test_rejects_mixed_role_groups_before_importing_model_runtime (test_adaptive_training.TrainingInputTests.test_rejects_mixed_role_groups_before_importing_model_runtime) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 10.464s
+
+OK

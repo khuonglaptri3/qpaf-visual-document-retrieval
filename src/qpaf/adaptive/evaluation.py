@@ -13,7 +13,7 @@ from statistics import fmean
 from qpaf.jev.contracts import (
     atomic_write, decode_json, encode_json, number, positive_int, text_id, write_json,
 )
-from .contracts import ACTIONS, ROLES, _is_sha256, _is_checkpoint_revision, validate_action, validate_bundle
+from .contracts import ACTIONS, ROLES, TIMING_FIELDS, timing_context, _is_sha256, _is_checkpoint_revision, validate_action, validate_bundle
 
 
 IDENTITY_FIELDS = (
@@ -78,23 +78,23 @@ def _unit(bundle):
     return "mapped" if any(p != u for p, u in bundle.get("units", {}).items()) else "page"
 
 
-def _document_only_labels(bundle):
+def _incompatible_label_ids(bundle):
     if bundle["dataset"].strip().casefold() == "vimdoc" and "units" not in bundle:
         raise ValueError("ViMDoc requires explicit page-to-document units")
     if _unit(bundle) == "mapped":
-        return set()
+        return (bundle["pages"].keys() | bundle["units"].keys()) - set(bundle["units"].values())
     return set(bundle["doc_ids"].values()) - bundle["pages"].keys()
 
 
-def _labels(qrels, query, document_only):
+def _labels(qrels, query, incompatible_ids):
     if not isinstance(qrels, dict) or not isinstance(qrels.get(query), dict):
         raise ValueError(f"missing or invalid qrels for query {query!r}")
     grades = {}
     for unit, value in qrels[query].items():
         if not text_id(unit):
             raise ValueError("qrels require nonempty label-unit IDs")
-        if unit in document_only:
-            raise ValueError(f"document judgment {unit!r} for {query!r} requires explicit units")
+        if unit in incompatible_ids:
+            raise ValueError(f"judgment {unit!r} for {query!r} is incompatible with the evaluation units")
         grade = number(value, f"qrels[{query!r}][{unit!r}]")
         if grade < 0:
             raise ValueError("qrels grades must be nonnegative")
@@ -192,7 +192,7 @@ def evaluate_run(pairs_path, qrels_path, action_paths, output_dir, *, run_id,
             raise ValueError(f"missing required action: {sorted(missing)}")
 
     rows = {}
-    document_only = _document_only_labels(bundle)
+    incompatible_ids = _incompatible_label_ids(bundle)
     for q in queries:
         if name == "routed":
             decision = policy["queries"][q]
@@ -206,12 +206,16 @@ def evaluate_run(pairs_path, qrels_path, action_paths, output_dir, *, run_id,
         timing = "assumed" if shared_ms or any(caches[a]["manifest"]["timing_kind"] == "assumed"
                                               for a in charged) else "measured"
         rows[q] = {
-            **_metrics(ranking, bundle.get("units", {}), _labels(qrels, q, document_only), gain, k),
+            **_metrics(ranking, bundle.get("units", {}), _labels(qrels, q, incompatible_ids), gain, k),
             "query_group": bundle["query_groups"][q], "cluster": clusters[q], "action": action,
             "action_ms": costs, "router_ms": router_ms, "shared_ms": shared_ms,
             "cost_ms": math.fsum([*costs.values(), shared_ms, router_ms]), "timing_kind": timing,
         }
+    contexts = {a: timing_context(cache["manifest"]) for a, cache in caches.items()}
+    if name == "routed":
+        contexts["router"] = timing_context({field: policy.get(f"router_{field}") for field in TIMING_FIELDS})
     report = {
+        "timing_context": contexts,
         "schema_version": 1, "run_id": run_id, "policy": name, "protocol": {
             "dataset": bundle["dataset"], "synthetic": bundle.get("synthetic", False),
             "pairs_sha256": pairs_hash, "qrels_sha256": qrels_hash, "role": role,
@@ -239,6 +243,33 @@ def _paired_interval(groups, deltas, samples, seed):
     return [values[math.ceil(p*samples)-1] for p in (0.025, 0.975)]
 
 
+def _charged_contexts(report):
+    components = {action for row in report["per_query"].values() for action in row["action_ms"]}
+    if report["policy"] == "routed":
+        components.add("router")
+    # Schema-1 reports predating timing provenance retain their quality measurements.
+    contexts = report.get("timing_context", {})
+    return {key: timing_context(contexts.get(key, {})) for key in sorted(components)}
+
+
+def _cost_comparison(report, ref):
+    if any(row["timing_kind"] == "assumed" for run in (report, ref) for row in run["per_query"].values()):
+        return "incomparable: assumed cost"
+    by_run = [_charged_contexts(run) for run in (report, ref)]
+    unknown = {"unknown", "unspecified", "unavailable", "n/a", "none"}
+    if any(value is None or value.strip().casefold() in unknown
+           for components in by_run for context in components.values() for value in context.values()):
+        return "incomparable: unknown context"
+    # Compare scorer measurement boundaries across charged actions. The router has
+    # its own decision timer, comparable to the corresponding timer in another route.
+    for router in (False, True):
+        contexts = [context for components in by_run for key, context in components.items()
+                    if (key == "router") == router]
+        if contexts and any(context != contexts[0] for context in contexts[1:]):
+            return "incomparable: different contexts"
+    return "comparable replay"
+
+
 def _summary_row(report, ref, groups, samples, seed):
     rows = report["per_query"]
     delta = {q: rows[q]["ndcg"] - ref["per_query"][q]["ndcg"] for q in rows}
@@ -252,6 +283,8 @@ def _summary_row(report, ref, groups, samples, seed):
         "interval_status": "estimable" if len(groups) > 1 else "uninformative (single cluster)",
         "student_coverage": counts["S"] / len(rows),
         "action_frequency": {a: counts[a]/len(rows) for a in ACTIONS},
+        "cost_comparison_to_reference": _cost_comparison(report, ref),
+        "timing_context": _charged_contexts(report),
         "mean_cost_ms": fmean(row["cost_ms"] for row in rows.values()),
         "timing_kind": "assumed" if any(r["timing_kind"] == "assumed" for r in rows.values()) else "measured",
         "model_identities": report["model_identities"],
@@ -295,6 +328,15 @@ def _report_models(report, protocol):
             or not isinstance(hashes, dict) or hashes.keys() != identities.keys()
             or not isinstance(timings, dict) or timings.keys() != identities.keys()):
         raise ValueError("inconsistent action identity, hash or timing coverage")
+    if "timing_context" in report:
+        contexts = report["timing_context"]
+        components = set(identities) | ({"router"} if report["policy"] == "routed" else set())
+        if not isinstance(contexts, dict) or contexts.keys() != components:
+            raise ValueError("invalid timing context coverage")
+        for context in contexts.values():
+            if not isinstance(context, dict):
+                raise ValueError("invalid timing context")
+            timing_context(context)
     for a, identity in identities.items():
         if (not isinstance(identity, dict) or identity.get("synthetic") is not protocol["synthetic"]
                 or not all(text_id(identity.get(key)) for key in ("model_id", "revision"))

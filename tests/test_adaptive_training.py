@@ -66,6 +66,22 @@ class TrainingInputTests(unittest.TestCase):
                     training.train_encoder(path, checkpoint, output)
             self.assertFalse(output.exists())
 
+    def test_no_informative_groups_fail_before_model_loading_or_checkpoint_creation(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            _, artifact = group_artifact(root)
+            path, output = root / "groups.json", root / "checkpoint"
+            for objective in ("gold", "kd"):
+                for group in artifact["groups"]:
+                    if objective == "kd":
+                        group["pages"] = group["pages"][:1]
+                    for index, page in enumerate(group["pages"]):
+                        page["relevance"] = 1 if index == 0 else None
+                write_json(path, artifact)
+                with self.subTest(objective=objective), self.assertRaisesRegex(ValueError, "informative"):
+                    training.train_encoder(path, root / "missing-model", output, objective=objective)
+                self.assertFalse(output.exists())
+
     def test_gold_requires_a_judged_positive(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -143,6 +159,9 @@ class TorchTrainingTests(unittest.TestCase):
             original.save_pretrained(model)
             pairs, groups = group_artifact(root)
             groups_path = root / "groups.json"
+            extra = dict(groups["groups"][0], query_id="singleton", pages=groups["groups"][0]["pages"][:1])
+            extra["pages"] = [dict(extra["pages"][0], relevance=1)]
+            groups["groups"].append(extra)
             write_json(groups_path, groups)
             manifest = training.train_encoder(
                 groups_path, model, output, learning_rate=0.01, pair_weight=0.2, seed=9, max_length=32,
@@ -154,6 +173,14 @@ class TorchTrainingTests(unittest.TestCase):
             self.assertEqual(manifest["teacher_cache_sha256"], groups["teacher_cache_sha256"])
             self.assertEqual(manifest["pairs_sha256"], groups["pairs_sha256"])
             self.assertEqual(manifest["steps"], 2)
+            self.assertEqual(manifest["groups_skipped_by_reason"], {"single_candidate": 1})
+            for page in groups["groups"][1]["pages"]:
+                page["relevance"] = None
+            write_json(groups_path, groups)
+            gold = training.train_encoder(groups_path, model, root / "gold", objective="gold", max_length=32)
+            self.assertEqual(gold["steps"], 1)
+            self.assertEqual(gold["groups_skipped_by_reason"], {"no_judged_positive": 1, "single_judged_candidate": 1})
+            self.assertEqual(gold["groups_without_judged_positive_skipped"], 1)
             self.assertTrue(all(0 < loss < 10 for loss in manifest["epoch_losses"]))
             self.assertEqual(len(manifest["epoch_losses"]), 1)
             with self.assertRaisesRegex(ValueError, "already exists"):
@@ -179,6 +206,7 @@ class TorchTrainingTests(unittest.TestCase):
             torch.testing.assert_close(torch.tensor(cache["scores"][:4]), expected)
             self.assertTrue(all(value > 0 for value in cache["cost_ms"].values()))
             self.assertEqual(cache["manifest"]["timing_kind"], "measured")
+            self.assertIn("hardware", cache["manifest"])
             self.assertEqual(cache["manifest"]["readout"], "raw_classifier_logit")
             self.assertEqual(cache["manifest"]["revision"], manifest["checkpoint_sha256"])
 
