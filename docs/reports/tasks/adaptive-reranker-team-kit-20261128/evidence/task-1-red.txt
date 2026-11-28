@@ -1,0 +1,174 @@
+test_action_requires_valid_model_and_timing_provenance (test_adaptive_data.ActionTests.test_action_requires_valid_model_and_timing_provenance) ... FAIL
+test_image_hashes_cover_exactly_the_candidate_pages (test_adaptive_data.ActionTests.test_image_hashes_cover_exactly_the_candidate_pages) ... FAIL
+test_nonfinite_scores_or_invalid_costs_are_rejected (test_adaptive_data.ActionTests.test_nonfinite_scores_or_invalid_costs_are_rejected) ... FAIL
+test_pair_hash_binds_exact_file_bytes (test_adaptive_data.ActionTests.test_pair_hash_binds_exact_file_bytes) ... FAIL
+test_score_and_cost_holes_are_rejected (test_adaptive_data.ActionTests.test_score_and_cost_holes_are_rejected) ... FAIL
+test_assignment_maps_cover_exactly_the_identified_items (test_adaptive_data.BundleTests.test_assignment_maps_cover_exactly_the_identified_items) ... FAIL
+test_distinct_pages_of_one_document_cannot_span_roles (test_adaptive_data.BundleTests.test_distinct_pages_of_one_document_cannot_span_roles) ... FAIL
+test_legacy_test_partition_cannot_be_reclassified_for_training (test_adaptive_data.BundleTests.test_legacy_test_partition_cannot_be_reclassified_for_training) ... FAIL
+test_prepare_checks_role_assignments_before_writing (test_adaptive_data.BundleTests.test_prepare_checks_role_assignments_before_writing) ... FAIL
+test_query_family_cannot_span_roles (test_adaptive_data.BundleTests.test_query_family_cannot_span_roles) ... FAIL
+test_demo_has_each_role_and_page_level_judgments (test_adaptive_data.TrainingGroupTests.test_demo_has_each_role_and_page_level_judgments) ... FAIL
+test_document_label_units_are_rejected_in_training (test_adaptive_data.TrainingGroupTests.test_document_label_units_are_rejected_in_training) ... FAIL
+test_invalid_train_grade_is_rejected (test_adaptive_data.TrainingGroupTests.test_invalid_train_grade_is_rejected) ... FAIL
+test_positive_overflow_cannot_silently_discard_labels (test_adaptive_data.TrainingGroupTests.test_positive_overflow_cannot_silently_discard_labels) ... FAIL
+test_sibling_sampling_prefers_same_document_with_unknown_relevance (test_adaptive_data.TrainingGroupTests.test_sibling_sampling_prefers_same_document_with_unknown_relevance) ... FAIL
+test_smaller_pool_is_kept_and_explicit_zero_remains_judged (test_adaptive_data.TrainingGroupTests.test_smaller_pool_is_kept_and_explicit_zero_remains_judged) ... FAIL
+test_stratified_sampling_is_reproducible_and_covers_score_bands (test_adaptive_data.TrainingGroupTests.test_stratified_sampling_is_reproducible_and_covers_score_bands) ... FAIL
+test_test_role_cannot_produce_training_groups (test_adaptive_data.TrainingGroupTests.test_test_role_cannot_produce_training_groups) ... FAIL
+test_top_sampling_reserves_pool_positives_before_higher_teacher_scores (test_adaptive_data.TrainingGroupTests.test_top_sampling_reserves_pool_positives_before_higher_teacher_scores) ... FAIL
+======================================================================
+FAIL: test_action_requires_valid_model_and_timing_provenance (test_adaptive_data.ActionTests.test_action_requires_valid_model_and_timing_provenance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 105, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_image_hashes_cover_exactly_the_candidate_pages (test_adaptive_data.ActionTests.test_image_hashes_cover_exactly_the_candidate_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 105, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_nonfinite_scores_or_invalid_costs_are_rejected (test_adaptive_data.ActionTests.test_nonfinite_scores_or_invalid_costs_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 105, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_pair_hash_binds_exact_file_bytes (test_adaptive_data.ActionTests.test_pair_hash_binds_exact_file_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 105, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_score_and_cost_holes_are_rejected (test_adaptive_data.ActionTests.test_score_and_cost_holes_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 105, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_assignment_maps_cover_exactly_the_identified_items (test_adaptive_data.BundleTests.test_assignment_maps_cover_exactly_the_identified_items)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 52, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_distinct_pages_of_one_document_cannot_span_roles (test_adaptive_data.BundleTests.test_distinct_pages_of_one_document_cannot_span_roles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 52, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_legacy_test_partition_cannot_be_reclassified_for_training (test_adaptive_data.BundleTests.test_legacy_test_partition_cannot_be_reclassified_for_training)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 52, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_prepare_checks_role_assignments_before_writing (test_adaptive_data.BundleTests.test_prepare_checks_role_assignments_before_writing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 52, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_query_family_cannot_span_roles (test_adaptive_data.BundleTests.test_query_family_cannot_span_roles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 52, in setUp
+    self.assertIsNotNone(contracts, "adaptive contracts must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive contracts must be available
+======================================================================
+FAIL: test_demo_has_each_role_and_page_level_judgments (test_adaptive_data.TrainingGroupTests.test_demo_has_each_role_and_page_level_judgments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_document_label_units_are_rejected_in_training (test_adaptive_data.TrainingGroupTests.test_document_label_units_are_rejected_in_training)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_invalid_train_grade_is_rejected (test_adaptive_data.TrainingGroupTests.test_invalid_train_grade_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_positive_overflow_cannot_silently_discard_labels (test_adaptive_data.TrainingGroupTests.test_positive_overflow_cannot_silently_discard_labels)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_sibling_sampling_prefers_same_document_with_unknown_relevance (test_adaptive_data.TrainingGroupTests.test_sibling_sampling_prefers_same_document_with_unknown_relevance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_smaller_pool_is_kept_and_explicit_zero_remains_judged (test_adaptive_data.TrainingGroupTests.test_smaller_pool_is_kept_and_explicit_zero_remains_judged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_stratified_sampling_is_reproducible_and_covers_score_bands (test_adaptive_data.TrainingGroupTests.test_stratified_sampling_is_reproducible_and_covers_score_bands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_test_role_cannot_produce_training_groups (test_adaptive_data.TrainingGroupTests.test_test_role_cannot_produce_training_groups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+======================================================================
+FAIL: test_top_sampling_reserves_pool_positives_before_higher_teacher_scores (test_adaptive_data.TrainingGroupTests.test_top_sampling_reserves_pool_positives_before_higher_teacher_scores)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_adaptive_data.py", line 162, in setUp
+    self.assertIsNotNone(data, "adaptive training-group builder must be available")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : adaptive training-group builder must be available
+----------------------------------------------------------------------
+Ran 19 tests in 0.005s
+FAILED (failures=19)

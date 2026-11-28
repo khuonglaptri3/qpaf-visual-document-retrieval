@@ -1,0 +1,15 @@
+test_baseline_never_uses_pair_order (test_jev_contracts.ContractsTest.test_baseline_never_uses_pair_order) ... ok
+test_cache_is_bound_to_raw_bytes_and_preserves_details (test_jev_contracts.ContractsTest.test_cache_is_bound_to_raw_bytes_and_preserves_details) ... ok
+test_duplicate_pair_and_missing_text_rejected (test_jev_contracts.ContractsTest.test_duplicate_pair_and_missing_text_rejected) ... ok
+test_empty_ocr_remains_a_valid_page (test_jev_contracts.ContractsTest.test_empty_ocr_remains_a_valid_page) ... ok
+test_explicit_base_selection_keeps_scores_aligned_with_page_order (test_jev_contracts.ContractsTest.test_explicit_base_selection_keeps_scores_aligned_with_page_order) ... ok
+test_explicit_channel_weights_use_query_local_normalization (test_jev_contracts.ContractsTest.test_explicit_channel_weights_use_query_local_normalization) ... ok
+test_invalid_existing_cache_fails_even_with_matching_hash (test_jev_contracts.ContractsTest.test_invalid_existing_cache_fails_even_with_matching_hash) ... ok
+test_invalid_write_leaves_previous_cache_intact (test_jev_contracts.ContractsTest.test_invalid_write_leaves_previous_cache_intact) ... ok
+test_split_validation_checks_group_leakage_even_outside_pool (test_jev_contracts.ContractsTest.test_split_validation_checks_group_leakage_even_outside_pool) ... ok
+test_writer_rejects_pair_changes_since_scoring (test_jev_contracts.ContractsTest.test_writer_rejects_pair_changes_since_scoring) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.068s
+
+OK
