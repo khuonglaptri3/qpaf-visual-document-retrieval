@@ -6,6 +6,8 @@ Code đã qua rà soát độc lập toàn nhánh và bản sửa cuối tại `
 
 [Checksum bàn giao](evidence/sha256.json) được kiểm tra bằng `python -S docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/verify_delivery.py --tracked-links`.
 
+**Bàn giao hoàn tất ngày 29/11/2026:** ba nhánh đã lên remote và được đối chiếu SHA; ba bản export sạch chạy demo không dùng site-packages, 333 hash file được kiểm tra trực tiếp với Git. Xem [biên nhận xuất bản và bảo toàn workspace](evidence/publication.json), [kiểm thử export sạch](evidence/clean-exports.json), [quyết định kỹ thuật và giới hạn](evidence/progress.md). Các nhánh dùng chung code đã duyệt, có README và biên nhận riêng theo thành viên.
+
 | Nhánh | Người phụ trách | Bàn giao |
 | --- | --- | --- |
 | `research/adaptive-phat-data` | Phát | Pair pool, chia vai trò, teacher cache và nhóm train. [Hướng dẫn Phát](../adaptive-phat-handoff-20261128/README.md) |

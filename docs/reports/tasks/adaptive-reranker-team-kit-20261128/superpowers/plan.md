@@ -64,8 +64,8 @@ Bundle additions: doc_ids map page→document, query_groups map query→group, r
 - [x] Implement CLI/configs and Vietnamese runbook with exact commands, branch ownership, JSON contracts, ordering, transfer, result bundle checksum, aggregation command and completion checklist. Document external official VLM import path and CPU-tested vs real experiment boundaries.
 - [x] Run all adaptive tests and affected Jev tests, tiny encoder test, three owner demos and whole-repo baseline comparison. Capture complete failures/skips by name; fix introduced failures.
 - [x] Independent task review, whole-branch review; fix consequential issues with RED/GREEN evidence.
-- [ ] Commit shared code/docs, create each owner branch with owner-specific README/spec/plan/evidence, verify clean export demos, publish only new branches and verify remote SHA. No force pushes or default-branch merges.
-- [ ] Final artifact/link/hash validation and local handoff index; preserve all pre-existing uncommitted work.
+- [x] Commit shared code/docs, create each owner branch with owner-specific README/spec/plan/evidence, verify clean export demos, publish only new branches and verify remote SHA. No force pushes or default-branch merges.
+- [x] Final artifact/link/hash validation and local handoff index; preserve all pre-existing uncommitted work.
 
 ## Execution decisions
 

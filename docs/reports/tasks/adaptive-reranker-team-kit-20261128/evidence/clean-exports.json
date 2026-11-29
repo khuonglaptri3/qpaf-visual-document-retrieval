@@ -1,0 +1,68 @@
+[
+  {
+    "owner": "phat",
+    "branch": "research/adaptive-phat-data",
+    "commit": "7cd2ed987228aafe7febe79545f080ea23c36765",
+    "archive_sha256": "e478bd6f04483a9567baa7eb52d6c7d54bed36808e5713197f7cc6916c6d72a3",
+    "export": "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-phat-h5bt8xxk",
+    "command": [
+      "C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe",
+      "-S",
+      "scripts/run_adaptive_phat.py",
+      "--out",
+      "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-phat-h5bt8xxk\\synthetic-run"
+    ],
+    "exit_code": 0,
+    "site_packages_disabled": true,
+    "synthetic": true,
+    "policies": 6,
+    "selected_actions": [
+      "I"
+    ],
+    "stdout": "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-phat-h5bt8xxk\\synthetic-run\n"
+  },
+  {
+    "owner": "thanh",
+    "branch": "research/adaptive-thanh-evaluation",
+    "commit": "458d09986ae6b90a612bb4f40962abf1c6c44daa",
+    "archive_sha256": "a945edbb094539a17f18f0a0da72e99a10f3e99744a547f30c2a74b68f5973d9",
+    "export": "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-thanh-fr62omfd",
+    "command": [
+      "C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe",
+      "-S",
+      "scripts/run_adaptive_thanh.py",
+      "--out",
+      "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-thanh-fr62omfd\\synthetic-run"
+    ],
+    "exit_code": 0,
+    "site_packages_disabled": true,
+    "synthetic": true,
+    "policies": 6,
+    "selected_actions": [
+      "I"
+    ],
+    "stdout": "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-thanh-fr62omfd\\synthetic-run\n"
+  },
+  {
+    "owner": "khuong",
+    "branch": "research/adaptive-khuong-training-routing",
+    "commit": "87dbcf617528c706ab56df5d65603dcd6cff8bd8",
+    "archive_sha256": "3075fba97a874b817d7dbe66d6d434ce12a938c7486e0204e7c09ddc21e3d66e",
+    "export": "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-khuong-n3w_7xxs",
+    "command": [
+      "C:\\Users\\lanph\\AppData\\Local\\codex-jev-cpu-runtime-20261120\\Scripts\\python.exe",
+      "-S",
+      "scripts/run_adaptive_khuong.py",
+      "--out",
+      "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-khuong-n3w_7xxs\\synthetic-run"
+    ],
+    "exit_code": 0,
+    "site_packages_disabled": true,
+    "synthetic": true,
+    "policies": 6,
+    "selected_actions": [
+      "I"
+    ],
+    "stdout": "C:\\Users\\lanph\\AppData\\Local\\Temp\\adaptive-clean-khuong-n3w_7xxs\\synthetic-run\n"
+  }
+]

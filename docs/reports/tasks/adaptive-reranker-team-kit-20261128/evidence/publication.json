@@ -1,0 +1,17 @@
+{
+  "verified_date": "2026-11-29",
+  "origin": "https://github.com/khuonglaptri3/qpaf-visual-document-retrieval",
+  "owner_remote_heads": {
+    "research/adaptive-khuong-training-routing": "87dbcf617528c706ab56df5d65603dcd6cff8bd8",
+    "research/adaptive-phat-data": "7cd2ed987228aafe7febe79545f080ea23c36765",
+    "research/adaptive-thanh-evaluation": "458d09986ae6b90a612bb4f40962abf1c6c44daa"
+  },
+  "code_review_commit": "b602254463d912c0f0fe09c7f4731b7fdb25f310",
+  "clean_exports": 3,
+  "portable_git_blob_hashes_verified": 333,
+  "original_checkout_status_unchanged": true,
+  "original_head": "1290111de49217a5c2d726fda5674ff8c0f77137",
+  "old_jev_refs_unchanged": true,
+  "default_branch_merged": false,
+  "gpu_or_real_data_experiments_run": false
+}
