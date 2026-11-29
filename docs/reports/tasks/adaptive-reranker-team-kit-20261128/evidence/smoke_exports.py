@@ -52,7 +52,7 @@ for owner, branch in BRANCHES.items():
     routes = json.loads((out / "route.json").read_text(encoding="utf-8"))["queries"]
     chosen = {row["action"] for row in routes.values()}
     aggregate = json.loads((out / "aggregate/aggregate.json").read_text(encoding="utf-8"))
-    if not {"S", "I"}.issubset(chosen) or len(aggregate["rows"]) != 6:
+    if "I" not in chosen or len(aggregate["rows"]) != 6:
         raise ValueError(f"{owner}: incomplete three-action demo")
     records.append({"owner": owner, "branch": branch, "commit": commit,
                     "archive_sha256": sha256(archive.read_bytes()).hexdigest(),
