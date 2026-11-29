@@ -28,3 +28,9 @@ Kiểm `pairs.json`, `T.json`, `training-groups.json`. Cache T phải khớp has
 - [ ] Kiểm nhãn page, giữ nhiều positive và cả positive ngoài pool. Dùng grade 0 cho negative đã xét, giữ trang chưa xét ở trạng thái chưa xét.
 - [ ] Chạy `score` hoặc `import-action` cho T. Kiểm revision, coverage, `pairs_sha256`, thời gian từng query và hash cache.
 - [ ] Chạy `export-train` cho ba sampler K20, kiểm nhóm chỉ có query train. Gửi đúng byte file cùng file cấu hình và SHA-256.
+
+## Branch receipt
+
+Active branch: `research/adaptive-phat-data`. Shared verified kit: `46f3ca1e641b49f263ee0b11345a146b83aed1c9`.
+
+[Branch provenance](evidence/branch.json). Scientific experiments remain pending.
