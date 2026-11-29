@@ -28,3 +28,9 @@ Kiểm `reports/*/report.json` cùng protocol development và `aggregate/aggrega
 - [ ] Tạo `direct-S`, `direct-T`, `cascade-T` cùng `direct-I`, `cascade-I` khi có I. Kiểm direct T/I chỉ tính action đích và cascade tính cả S.
 - [ ] Đánh giá các route đã khóa, kiểm mỗi query có một action và chi phí S, router, action bổ sung được tính một lần.
 - [ ] Gộp training với `--comparison training` và routing với `--comparison routing`. Báo cáo bootstrap theo cụm, độ phủ S, positive harm và chi phí replay.
+
+## Branch receipt
+
+Active branch: `research/adaptive-thanh-evaluation`. Shared verified kit: `46f3ca1e641b49f263ee0b11345a146b83aed1c9`.
+
+[Branch provenance](evidence/branch.json). Scientific experiments remain pending.
