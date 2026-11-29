@@ -1,0 +1,8 @@
+{
+  "owner": "khuong",
+  "branch": "research/adaptive-khuong-training-routing",
+  "shared_commit": "46f3ca1e641b49f263ee0b11345a146b83aed1c9",
+  "created_date": "2026-11-29",
+  "entry_point": "scripts/run_adaptive_khuong.py",
+  "scope": "Verified kit setup; real-data experiments pending"
+}

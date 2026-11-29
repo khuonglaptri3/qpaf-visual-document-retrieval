@@ -28,3 +28,9 @@ Kiểm `router.json` có `train_query_ids` và hai model gain T/I. `route.json` 
 - [ ] Gửi report `direct-S` để Thanh chọn student trên development. Khóa danh tính S/T/I và cache trước khi fit router.
 - [ ] Fit gain từ train và chạy route trên candidate pool đã khóa. Giữ nguyên ranking và điểm của action đã chọn, kiểm route liên kết hash cache và router.
 - [ ] Phối hợp Thanh chọn eta trên development, ghi lựa chọn trước bước calibration hoặc test theo giao thức. Gửi router, route, config và checksum.
+
+## Branch receipt
+
+Active branch: `research/adaptive-khuong-training-routing`. Shared verified kit: `46f3ca1e641b49f263ee0b11345a146b83aed1c9`.
+
+[Branch provenance](evidence/branch.json). Scientific experiments remain pending.
