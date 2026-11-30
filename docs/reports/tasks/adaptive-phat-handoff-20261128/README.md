@@ -24,13 +24,14 @@ Kiểm `pairs.json`, `T.json`, `training-groups.json`. Cache T phải khớp has
 
 ## Checklist chuyển giao
 
-- [ ] Khóa F9/OCR và top-k. Tách document và query family theo role trước khi dựng pool. Chạy `prepare` với ba map ID đầy đủ.
-- [ ] Kiểm nhãn page, giữ nhiều positive và cả positive ngoài pool. Dùng grade 0 cho negative đã xét, giữ trang chưa xét ở trạng thái chưa xét.
-- [ ] Chạy `score` hoặc `import-action` cho T. Kiểm revision, coverage, `pairs_sha256`, thời gian từng query và hash cache.
-- [ ] Chạy `export-train` cho ba sampler K20, kiểm nhóm chỉ có query train. Gửi đúng byte file cùng file cấu hình và SHA-256.
+- [x] Đóng băng pool ViDoSeek và OCR theo thứ tự F9, tối đa 20 trang. Đã kiểm document và query family tách biệt giữa bốn role.
+- [x] Giữ nhãn page train/development, gồm bốn positive ngoài pool. Các trang thiếu nhãn vẫn là chưa xét.
+- [x] Chấm Qwen3-Reranker-4B trên 15.175 cặp, có thời gian cho cả 759 query.
+- [x] Xuất ba sampler K20 cho 693 query train, đóng gói riêng cho Khương và Thanh, kiểm checksum.
+- [ ] Xác nhận người nhận đã nhận gói qua kênh nội bộ.
 
 ## Branch receipt
 
 Active branch: `research/adaptive-phat-data`. Shared verified kit: `46f3ca1e641b49f263ee0b11345a146b83aed1c9`.
 
-[Branch provenance](evidence/branch.json). Scientific experiments remain pending.
+[Branch provenance](evidence/branch.json). [Biên bản chạy ViDoSeek](evidence/vidoseek-disjoint-v1.json) ghi SHA-256 để đối chiếu hai gói nội bộ. Ba sampler trả cùng 20 trang cho từng query train. Qrels chỉ có positive và trang chưa xét.

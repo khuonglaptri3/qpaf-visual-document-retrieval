@@ -221,10 +221,10 @@ class TorchTrainingTests(unittest.TestCase):
             write_json(tokenizer_config, config)
             self.assertNotEqual(scoring._checkpoint_digest(copied), manifest["checkpoint_sha256"])
 
-            from safetensors.torch import load_file, save_file
+            from safetensors.torch import load, save_file
 
             weights = copied / "model.safetensors"
-            incomplete = load_file(weights)
+            incomplete = load(weights.read_bytes())
             del incomplete["classifier.weight"]
             save_file(incomplete, weights, metadata={"format": "pt"})
             with self.assertRaisesRegex(ValueError, "all trained model parameters"):

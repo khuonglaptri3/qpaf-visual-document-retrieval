@@ -13,9 +13,10 @@
   "docs/reports/tasks/adaptive-phat-handoff-20261128/evidence/.gitignore": "247681cefffa8448d973f21147c92b38b63f492a98a50aca3b3c490bc97499e1",
   "docs/reports/tasks/adaptive-phat-handoff-20261128/evidence/branch.json": "80b512af29c91d9383f4b4d46f3f750d09f7b3414c962e0d13dce4920cf2d384",
   "docs/reports/tasks/adaptive-phat-handoff-20261128/evidence/demo.json": "b0dceddac865ad0c8f51a2c6d6d8bcade3ac2caaff015bcdb0e7939c48804d67",
+  "docs/reports/tasks/adaptive-phat-handoff-20261128/evidence/vidoseek-disjoint-v1.json": "ed8ec478de91766625dd6bbebbc5e545f5120d6299da825d769f512dab32b3ce",
   "docs/reports/tasks/adaptive-phat-handoff-20261128/evidence/workflow.md": "89e4f9d9821c5cf103629043ad196e72baa5bd141d2fa6c5b1544a0ce1d1ebfd",
-  "docs/reports/tasks/adaptive-phat-handoff-20261128/README.md": "7cd150d4fcc9c56c9ce96bb87c1d10e41669c10840884c441f023c43193bacc1",
-  "docs/reports/tasks/adaptive-phat-handoff-20261128/superpowers/plan.md": "7de14878394a6c3c0b560e7add0e794e3374c5d54f8eb401ac674f3525b7bda6",
+  "docs/reports/tasks/adaptive-phat-handoff-20261128/README.md": "22f2435d6810fd0496ef7a7714160498a405646f4aaebe601da77027b59ee427",
+  "docs/reports/tasks/adaptive-phat-handoff-20261128/superpowers/plan.md": "6ed402399b2897aabde829f471708cc77895c21b7731cbc2bd98bff928dbc18d",
   "docs/reports/tasks/adaptive-phat-handoff-20261128/superpowers/spec.md": "812a5a8c66999402d9449c92c2573b9ecca02b3892e52c0e7d62f202fad891b6",
   "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/.gitignore": "3997cacd5a28c0fff2653f67043349832cafd080d8e98928441a9a263c8f4c26",
   "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/baseline-jev.log": "4e6abaaa409f8ad7a529c15e946346df012c71a94511881f78c670913137dfd7",
@@ -109,5 +110,5 @@
   "tests/test_adaptive_evaluation.py": "0d3db407a27cf6e3ec45977b2544df3b6757c940ce898393e7573076ad0c9973",
   "tests/test_adaptive_routing.py": "1c65386dd3f09dccf9ed2649f814539075779c9187f8fcdd4f5109d5cf907ce1",
   "tests/test_adaptive_scoring.py": "635f01382ead9330edd08e61e464bfe13ec908752c2ed4df7de8af4365e24bda",
-  "tests/test_adaptive_training.py": "3fa96cf895740f2aeaec2f5b7222812ecd2e71ae4b1f316fd32dd0d8a396c492"
+  "tests/test_adaptive_training.py": "23bc2d36342128f0eb9acac30cfa812d0146454ba65d7277d271051fbbd2d1b6"
 }

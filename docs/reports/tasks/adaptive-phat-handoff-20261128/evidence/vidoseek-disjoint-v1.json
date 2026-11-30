@@ -1,0 +1,52 @@
+{
+  "dataset": "vidoseek",
+  "commit": "7cd2ed987228aafe7febe79545f080ea23c36765",
+  "roles": {
+    "queries": {
+      "test": 15,
+      "train": 693,
+      "development": 20,
+      "calibration": 31
+    },
+    "source_role_exclusions": 383
+  },
+  "teacher": {
+    "model_id": "Qwen/Qwen3-Reranker-4B",
+    "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+    "backend": "qwen",
+    "readout": "yes_minus_no_logit",
+    "max_length": 1024,
+    "device": "cuda",
+    "hardware": "NVIDIA L40S",
+    "precision": "bfloat16",
+    "timing_kind": "measured",
+    "timing_scope": "per_query_tokenization_forward_score_transfer",
+    "prompt_sha256": "d999bce9bef26e46df75760f4c8d8621046cb70b6bd21aa7e7e6c4de22072c5c",
+    "synthetic": false
+  },
+  "judgments": "Train and development page positives only. Missing grades remain unknown.",
+  "sampling": "All train pools contain 20 candidates. All three K20 strategies return the same pages.",
+  "candidate_pool": "First 20 eligible pages in frozen gate order within archived retrieval candidates",
+  "scores": 15175,
+  "queries_timed": 759,
+  "query_median_ms": 998.2008350000342,
+  "sum_query_seconds": 787.6847158510012,
+  "groups_per_strategy": 693,
+  "rows_per_strategy": {
+    "top": 13860,
+    "stratified": 13860,
+    "sibling": 13860
+  },
+  "artifacts": {
+    "vidoseek-adaptive-khuong.zip": "8024f75695e88d733bea183a911a40de8582a77dc1b8708b580d559a710ee03e",
+    "vidoseek-adaptive-thanh.zip": "1e2810e95792bdc4f8f320b049fc470fdd2dcbed6b314e274cb474dbc1b0ac76"
+  },
+  "file_sha256": {
+    "prepared/pairs.json": "8c8ab4d214b4e9de93e4a3c9a370ceb6012a9cc396e055615ada2d12f4c37b1d",
+    "qrels.json": "a092fae571907fb1e4efc365b6847ec44d1241248863d2a397c6eb4820d377ff",
+    "T.json": "cb43c2366cce238cdad573e873706c4806cc2df0d8346c05417a1d88aff5745a",
+    "groups/top.json": "12bb0088dc0bf487fb19992d8e0f2af8b5e4ff4e71ce86d4dee0fd20e8b19e6d",
+    "groups/stratified.json": "0ddfa9ba1536c46382e5c3dd19ad77e79454df13a30231892887ac82296e4d6e",
+    "groups/sibling.json": "5bb04221bc91bd53de6229e81a4be41094eb83785049b5f8994ab33bedec443c"
+  }
+}
