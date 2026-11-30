@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "comparison": "training",
+  "reference": "direct-S",
+  "protocol": {
+    "dataset": "vidoseek",
+    "synthetic": false,
+    "pairs_sha256": "8c8ab4d214b4e9de93e4a3c9a370ceb6012a9cc396e055615ada2d12f4c37b1d",
+    "qrels_sha256": "a092fae571907fb1e4efc365b6847ec44d1241248863d2a397c6eb4820d377ff",
+    "role": "development",
+    "unit": "page",
+    "gain": "linear",
+    "k": 10,
+    "shared_ms": 0.0,
+    "metric": "ndcg-recall-mrr-at-k/v1"
+  },
+  "report_sha256": {
+    "direct-S": "3315ee4648d05a44bd3ed6bfe16808425314da73b52bfcc69c01a83d66204b1b",
+    "top-kd": "6bdb56254221c779fd2c9846f10dd5cc914b581a1ba23eb1e99b3d91dd5506e0"
+  },
+  "cost_scope": "offline_replay",
+  "harm_scope": "empirical",
+  "bootstrap": {
+    "method": "paired_component_percentile",
+    "cluster_count": 1,
+    "informative": false,
+    "samples": 1000,
+    "seed": 42
+  },
+  "rows": [
+    {
+      "run_id": "direct-S",
+      "policy": "direct-S",
+      "query_count": 20,
+      "ndcg": 0.9215338279036697,
+      "recall": 1.0,
+      "mrr": 0.8958333333333334,
+      "candidate_recall": 1.0,
+      "delta_ndcg": 0.0,
+      "delta_ndcg_ci95": null,
+      "positive_harm": 0.0,
+      "cluster_count": 1,
+      "interval_status": "uninformative (single cluster)",
+      "student_coverage": 1.0,
+      "action_frequency": {
+        "S": 1.0,
+        "T": 0.0,
+        "I": 0.0
+      },
+      "cost_comparison_to_reference": "comparable replay",
+      "timing_context": {
+        "S": {
+          "device": "cuda",
+          "hardware": "NVIDIA L40S",
+          "timing_scope": "per_query_tokenization_forward_score_transfer"
+        }
+      },
+      "mean_cost_ms": 62.064502999999505,
+      "timing_kind": "measured",
+      "model_identities": {
+        "S": {
+          "model_id": "BAAI/bge-reranker-v2-m3",
+          "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+          "synthetic": false,
+          "backend": "bge",
+          "readout": "raw_classifier_logit",
+          "max_length": 512,
+          "precision": "float16"
+        },
+        "T": {
+          "model_id": "Qwen/Qwen3-Reranker-4B",
+          "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+          "synthetic": false,
+          "backend": "qwen",
+          "readout": "yes_minus_no_logit",
+          "max_length": 1024,
+          "precision": "bfloat16",
+          "prompt_sha256": "d999bce9bef26e46df75760f4c8d8621046cb70b6bd21aa7e7e6c4de22072c5c"
+        }
+      }
+    },
+    {
+      "run_id": "top-kd",
+      "policy": "direct-S",
+      "query_count": 20,
+      "ndcg": 0.8930676558073394,
+      "recall": 1.0,
+      "mrr": 0.8583333333333334,
+      "candidate_recall": 1.0,
+      "delta_ndcg": -0.028466172096330344,
+      "delta_ndcg_ci95": null,
+      "positive_harm": 0.053466172096330346,
+      "cluster_count": 1,
+      "interval_status": "uninformative (single cluster)",
+      "student_coverage": 1.0,
+      "action_frequency": {
+        "S": 1.0,
+        "T": 0.0,
+        "I": 0.0
+      },
+      "cost_comparison_to_reference": "comparable replay",
+      "timing_context": {
+        "S": {
+          "device": "cuda",
+          "hardware": "NVIDIA L40S",
+          "timing_scope": "per_query_tokenization_forward_score_transfer"
+        }
+      },
+      "mean_cost_ms": 62.34379024999157,
+      "timing_kind": "measured",
+      "model_identities": {
+        "S": {
+          "model_id": "local-checkpoint",
+          "revision": "ad2f536bf6f045a57809c6dafc6b9c548cd91fd8c81b12cee6702ea3ea2266a5",
+          "synthetic": false,
+          "backend": "bge",
+          "readout": "raw_classifier_logit",
+          "max_length": 512,
+          "precision": "float16"
+        }
+      }
+    }
+  ]
+}

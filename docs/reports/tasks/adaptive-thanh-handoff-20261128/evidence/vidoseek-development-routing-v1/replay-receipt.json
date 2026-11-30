@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-30",
+  "evaluation_commit": "458d09986ae6b90a612bb4f40962abf1c6c44daa",
+  "producer_commit": "87dbcf617528c706ab56df5d65603dcd6cff8bd8",
+  "input_revision": "vidoseek-disjoint-v1",
+  "runtime": {
+    "python": "3.14.5",
+    "platform": "win32",
+    "offline_cpu_replay": true
+  },
+  "handoff": {
+    "filename": "ViDoSeek-development-routing-muc-3-cho-Thanh.zip",
+    "sha256": "2400794177ffe2aa1cde5be75451f53b929592248c8d92c21f5b1ac3541babd3",
+    "verified_entries": 26
+  },
+  "protocol": {
+    "dataset": "vidoseek",
+    "synthetic": false,
+    "pairs_sha256": "8c8ab4d214b4e9de93e4a3c9a370ceb6012a9cc396e055615ada2d12f4c37b1d",
+    "qrels_sha256": "a092fae571907fb1e4efc365b6847ec44d1241248863d2a397c6eb4820d377ff",
+    "role": "development",
+    "unit": "page",
+    "gain": "linear",
+    "k": 10,
+    "shared_ms": 0.0,
+    "metric": "ndcg-recall-mrr-at-k/v1"
+  },
+  "query_count": 20,
+  "student": {
+    "selected_on_development_for_this_evaluation": "base",
+    "base_run_id": "direct-S",
+    "development_ndcg10": {
+      "base": 0.9215338279036697,
+      "top-kd": 0.8930676558073394
+    },
+    "top_kd_input": "separately supplied per-query report"
+  },
+  "router": {
+    "actions": [
+      "S",
+      "T"
+    ],
+    "eta_grid": [
+      0,
+      0.002,
+      0.01
+    ]
+  },
+  "inputs_sha256": {
+    "actions/S.json": "8b30b5e698367d5b77663560d341b1f3e9df194007725e3d675bd1de3a486e54",
+    "actions/T.json": "cb43c2366cce238cdad573e873706c4806cc2df0d8346c05417a1d88aff5745a",
+    "eta-0.002/route.json": "71edf41ea4934b26dd1029660e2261541ed68c9207d0c3368a378756ff7405da",
+    "eta-0.002/router.json": "c9bfbb3f5a9bc871d21193abfd986f67eb641ef2342d9022e2c776e60ea2f257",
+    "eta-0.01/route.json": "33f924ee156625d3ba5471b4dfd3d933e575c6233e57b27bdb3f059801c62fe7",
+    "eta-0.01/router.json": "bbf66774a011b46a98ae762fce48ab24299ef4ea780776199587a2576df03ccf",
+    "eta-0/route.json": "406bece7700e83951d3743efba3d958623cb323400a93adc2d8cf9dae21df744",
+    "eta-0/router.json": "8efd4835173c3bb7c1f8d704bdf8e50306a163976cfef8f9c8ab5c059029fc47",
+    "pairs.json": "8c8ab4d214b4e9de93e4a3c9a370ceb6012a9cc396e055615ada2d12f4c37b1d",
+    "qrels.json": "a092fae571907fb1e4efc365b6847ec44d1241248863d2a397c6eb4820d377ff"
+  },
+  "reports_sha256": {
+    "direct-S": "3315ee4648d05a44bd3ed6bfe16808425314da73b52bfcc69c01a83d66204b1b",
+    "direct-T": "8fb894eac99c6296e33c1d39611b225a96f1cde803b3b9430faa99cfc2a30c5b",
+    "cascade-T": "fd79fea233baf07d0a4d044467434ec2d932a43a30bf70a0189632cb49e6a08a",
+    "routed-eta-0": "ef494d9f59c9f051f131546baa733ab05b78722007dc08560cc3e9be20364eeb",
+    "routed-eta-0.002": "bf331222590c26baaf4433ded23afebb365030422cfacfb06f39f2905e27c2cc",
+    "routed-eta-0.01": "9dbadb28e7eb7c4aee0804c7d66f234cf544e78fdbe2a39de6a64fc1e894b0d0"
+  },
+  "outputs_sha256": {
+    "aggregate.json": "e32d4e85ec84e843994647c687b8df620ac4301d1f10b766c2ae4cbc8aa744c7",
+    "aggregate.csv": "77a502d0c296564a2d1e189c2da0778229e6681aa85f63bdaf78fcddc2aea3b6",
+    "aggregate.md": "7a1055e451396cf5b5e14af0da1ccff928e2c808502cf6861a36b19a236c7722"
+  },
+  "matches_handoff": {
+    "reports": 6,
+    "aggregate_tables": 3
+  },
+  "training_comparison": {
+    "reference": "direct-S",
+    "reports_sha256": {
+      "direct-S": "3315ee4648d05a44bd3ed6bfe16808425314da73b52bfcc69c01a83d66204b1b",
+      "top-kd": "6bdb56254221c779fd2c9846f10dd5cc914b581a1ba23eb1e99b3d91dd5506e0"
+    },
+    "outputs_sha256": {
+      "training/aggregate.json": "9a3df1cdc3ae067a26190c3c8d3119fdd24264b97f7fc3d4e50da8e68bdd3d12",
+      "training/aggregate.csv": "d5bca6e08863aa69dae691907e2769a1238003c30dd6273d35eea5e33bbf6631",
+      "training/aggregate.md": "e20bdd9c55b45a367a792029a489c8dfafebbcfa12ea744111a792cc4f853cae"
+    }
+  }
+}
