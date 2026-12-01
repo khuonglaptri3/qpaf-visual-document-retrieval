@@ -1,0 +1,19 @@
+{
+  "base": {
+    "teacher_better": 2,
+    "student_better": 4,
+    "equal": 14,
+    "oracle_gain_over_student": 0.031546487678572877
+  },
+  "top-kd": {
+    "teacher_better": 1,
+    "student_better": 3,
+    "equal": 16,
+    "oracle_gain_over_student": 0.010012659774903223
+  },
+  "action_changes_on_student_substitution": {
+    "0": 9,
+    "0.002": 0,
+    "0.01": 0
+  }
+}

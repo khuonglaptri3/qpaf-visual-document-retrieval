@@ -1,0 +1,16 @@
+{
+  "commit": "b5b9790f80cc6ff36309cfe600ed5976c739aeff",
+  "primary": "BGE base S vs direct-T, cascade-T and refit S/T routing",
+  "secondary": "fixed top-kd student substitution with its own train-fitted routers; exploratory",
+  "metric": "page nDCG@10, linear",
+  "selection": "no new eta selection",
+  "eta": [
+    "0",
+    "0.002",
+    "0.01"
+  ],
+  "ridge": 1,
+  "seed": 42,
+  "evaluation": "development only",
+  "compute": "CPU, cached model scores"
+}
