@@ -22,15 +22,17 @@ python -S scripts/run_adaptive_khuong.py --config configs/adaptive/khuong.json
 
 Kiểm `router.json` có `train_query_ids` và hai model gain T/I. `route.json` có đầy đủ trang/score của action đã chọn và report routed chỉ dùng development mặc định. Demo dùng điểm và cost S/T/I giả định. [Kết quả kiểm tra](evidence/demo.json)
 
-## Checklist chuyển giao
+## Kết quả bàn giao ViDoSeek ngày 30/11/2026
 
-- [ ] Chạy ma trận base/gold/KD/KD-pair qua các sampler top/stratified/sibling. Giữ seed, cap và checkpoint khởi tạo cho phép so sánh.
-- [ ] Gửi report `direct-S` để Thanh chọn student trên development. Khóa danh tính S/T/I và cache trước khi fit router.
-- [ ] Fit gain từ train và chạy route trên candidate pool đã khóa. Giữ nguyên ranking và điểm của action đã chọn, kiểm route liên kết hash cache và router.
-- [ ] Phối hợp Thanh chọn eta trên development, ghi lựa chọn trước bước calibration hoặc test theo giao thức. Gửi router, route, config và checksum.
+Khương đã chạy training và routing S/T trên `vidoseek-disjoint-v1`. Thanh đã chạy lại sáu báo cáo đánh giá và đối chiếu ba bảng tổng hợp với gói bàn giao. [Biên nhận replay của Thanh](https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/342076a04a82cc29aa1e6af6c7796f714f31bea1/docs/reports/tasks/adaptive-thanh-handoff-20261128/evidence/vidoseek-development-routing-v1/replay-receipt.json)
+
+- [x] So sánh hai student phân biệt được trên dữ liệu hiện có. Ba sampler cho cùng các nhóm train theo cùng thứ tự. Gold có 0 nhóm đủ điều kiện. KD-pair thiếu cặp dương–âm, nên chỉ cần chạy top-KD để so với BGE gốc. [Giao thức](evidence/vidoseek-development-v1/protocol.json)
+- [x] Bàn giao direct-S. Trên 20 query development, BGE gốc đạt nDCG@10 bằng **0,9215**, top-KD đạt **0,8931**. Thanh chọn BGE gốc cho lần đánh giá routing này. [Kết quả student](evidence/vidoseek-development-v1/training.csv)
+- [x] Fit router trên train và bàn giao cache S/T, router, route và checksum. Trên development, eta bằng 0 chọn T cho 15/20 query và đạt **0,8643**. Eta bằng 0,002 hoặc 0,01 đều chọn S cho 20/20 query và đạt **0,9215**, bằng direct-S. [Kết quả routing](evidence/vidoseek-development-v1/routing.csv)
+- [ ] Khương và Thanh chốt một giá trị eta trước khi dùng calibration hoặc test. Kết quả hiện tại chỉ bao phủ development.
 
 ## Branch receipt
 
 Active branch: `research/adaptive-khuong-training-routing`. Shared verified kit: `46f3ca1e641b49f263ee0b11345a146b83aed1c9`.
 
-[Branch provenance](evidence/branch.json). Scientific experiments remain pending.
+[Branch provenance](evidence/branch.json).

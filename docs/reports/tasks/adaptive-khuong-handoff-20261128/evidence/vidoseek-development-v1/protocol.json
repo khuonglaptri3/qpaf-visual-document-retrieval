@@ -1,0 +1,54 @@
+{
+  "source_commit": "87dbcf617528c706ab56df5d65603dcd6cff8bd8",
+  "dataset": "ViDoSeek",
+  "input_revision": "vidoseek-disjoint-v1",
+  "pairs_sha256": "8c8ab4d214b4e9de93e4a3c9a370ceb6012a9cc396e055615ada2d12f4c37b1d",
+  "qrels_sha256": "a092fae571907fb1e4efc365b6847ec44d1241248863d2a397c6eb4820d377ff",
+  "teacher_sha256": "cb43c2366cce238cdad573e873706c4806cc2df0d8346c05417a1d88aff5745a",
+  "model": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "cuda_precision": "fp16",
+    "readout": "raw_classifier_logit"
+  },
+  "eligibility": {
+    "gold": "0 eligible groups in all three exports",
+    "samplers": "identical ordered groups; top is representative",
+    "kd-pair": "no observed positive-negative pair; same objective as kd; no independent run claimed"
+  },
+  "planned_distinct_students": [
+    "base",
+    "top-kd"
+  ],
+  "train": {
+    "groups_sha256": "12bb0088dc0bf487fb19992d8e0f2af8b5e4ff4e71ce86d4dee0fd20e8b19e6d",
+    "epochs": 1,
+    "learning_rate": 2e-05,
+    "temperature": 1,
+    "pair_weight": 0,
+    "max_length": 512,
+    "seed": 42,
+    "role": "train"
+  },
+  "router": {
+    "actions": [
+      "S",
+      "T"
+    ],
+    "role": "train",
+    "ridge": 1,
+    "eta_grid": [
+      0,
+      0.002,
+      0.01
+    ]
+  },
+  "evaluation": {
+    "role": "development",
+    "k": 10,
+    "gain": "linear",
+    "shared_ms": 0,
+    "selection_owner": "Thanh",
+    "labels_for_calibration_or_test_used": false
+  }
+}
