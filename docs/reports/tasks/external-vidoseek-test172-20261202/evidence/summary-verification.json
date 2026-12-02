@@ -1,0 +1,83 @@
+{
+  "current_scope": {
+    "run_comparators": [
+      "HEAVEN",
+      "ViDoRAG"
+    ],
+    "bibliographic_only": [
+      "PREMIR",
+      "SCOUT"
+    ]
+  },
+  "new_model_inference": false,
+  "files": {
+    "f9_replay": {
+      "path": "docs/reports/tasks/external-vidoseek-test172-20261202/evidence/f9-replay.json",
+      "sha256": "c5052f3d8081e64077bd270dc5872dd44d4826a00b247aafc4bb7fec3187ac38"
+    },
+    "archived_f9": {
+      "path": "results/lab/vidoseek/heldout/heldout_result.json",
+      "sha256": "273894426cfba13d404fecd335e49d2db18f6b9d01148836306117460f39f1d6"
+    },
+    "l4_rankings": {
+      "path": "C:/Users/lanph/.codex/worktrees/ec12/Artificial_Intelligent_Project/docs/reports/tasks/jev-khuong-full-evaluation-20261122/evidence/vidoseek-evaluation.json",
+      "sha256": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c"
+    },
+    "l4_timing": {
+      "path": "C:/Users/lanph/.codex/worktrees/ec12/Artificial_Intelligent_Project/docs/reports/tasks/jev-khuong-full-evaluation-20261122/evidence/vidoseek-timings.json",
+      "sha256": "c7ab712269d95f2ee9d898e9dc7e3de4abf4a7bc513f7d7c221eac3bfa3d058f"
+    }
+  },
+  "test_queries": 172,
+  "f9_replay": {
+    "recall@1": 0.8197674418604651,
+    "recall@3": 0.9244186046511628,
+    "ndcg@10": 0.8979961978347776
+  },
+  "f9_all_1142": {
+    "ndcg10": 0.9158468170421533,
+    "recall1": 0.8327495621716288,
+    "recall3": 0.9457092819614711
+  },
+  "l4_results": {
+    "gate": {
+      "recall@1_hits": 114,
+      "recall@3_hits": 154,
+      "ndcg@10": 0.825485428972319
+    },
+    "gate_bge": {
+      "recall@1_hits": 124,
+      "recall@3_hits": 159,
+      "ndcg@10": 0.8633966119345915,
+      "timing_ms": {
+        "mean_ms": 153.64881429069797,
+        "p50_ms": 145.6651395000037,
+        "p95_ms": 274.4568570499993
+      },
+      "estimated_gpu_usd_per_1000": 0.03165165574388378
+    },
+    "gate_qwen": {
+      "recall@1_hits": 140,
+      "recall@3_hits": 159,
+      "ndcg@10": 0.8966116600856084,
+      "timing_ms": {
+        "mean_ms": 2134.991482517445,
+        "p50_ms": 2032.1473780000047,
+        "p95_ms": 3464.244517699989
+      },
+      "estimated_gpu_usd_per_1000": 0.4398082453985937
+    },
+    "cascade": {
+      "recall@1_hits": 129,
+      "recall@3_hits": 159,
+      "ndcg@10": 0.8715479959014641,
+      "timing_ms": {
+        "mean_ms": 645.9263668837217,
+        "p50_ms": 171.78953549999852,
+        "p95_ms": 3156.471314549996
+      },
+      "estimated_gpu_usd_per_1000": 0.13306083157804666
+    }
+  },
+  "public_l4_usd_per_second_used_in_previous_summary": 0.000206
+}

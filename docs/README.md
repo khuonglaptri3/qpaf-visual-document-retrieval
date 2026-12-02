@@ -40,4 +40,4 @@ cho commit nguồn; dùng Git history khi cần đọc tài liệu đã được
 [`catalog.json`](catalog.json) là danh mục tài liệu và ghi nhận các đường dẫn cũ
 đã loại bỏ; danh mục này không phải biên bản nghiệm thu nghiên cứu.
 
-[Đối chứng ngoài ViDoSeek TEST-172](reports/tasks/external-vidoseek-test172-20261202/README.md) có bộ xuất và chấm chung cho HEAVEN, ViDoRAG và PREMIR, cùng trạng thái chạy SCOUT.
+[Đối chứng ngoài ViDoSeek TEST-172](reports/tasks/external-vidoseek-test172-20261202/README.md) tổng hợp kết quả của nhóm, lộ trình chạy lại HEAVEN và ViDoRAG, cùng số công bố tham khảo của PREMIR và SCOUT.

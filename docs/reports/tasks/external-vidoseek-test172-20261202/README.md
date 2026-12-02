@@ -1,19 +1,35 @@
-# Đối chứng ngoài trên ViDoSeek TEST-172
+# Tổng hợp đối chứng ngoài trên ViDoSeek TEST-172
 
-**02/12/2026.** Đã chuẩn bị cohort 172 query, danh mục 5.385 trang, đầu ra native không nhãn và bộ chấm chung. Replay lịch sử F9 khớp **81,98% Recall@1**, **92,44% Recall@3** và **0,897996 nDCG@10**. PREMIR có đủ **172/172 ID và văn bản câu hỏi trùng TEST-172** trong dữ liệu tác giả. [Kết quả replay](evidence/f9-replay.json) · [Kiểm chứng và hash](evidence/replay-verification.json)
+**Phạm vi ngày 02/12/2026.** HEAVEN và ViDoRAG là hai đối chứng cần chạy lại trên TEST-172. PREMIR và SCOUT dùng số liệu công bố để tham khảo. Đã chuẩn bị bộ chạy và bộ chấm chung cho 172 câu, 5.385 trang. Lượt cập nhật này đối chiếu artifact đã có. HEAVEN và ViDoRAG chưa có kết quả inference mới.
 
-| Phương pháp | Bước đã làm | Điều kiện của lượt chạy model |
-|---|---|---|
-| HEAVEN | Xuất `test.json` không nhãn và chuẩn bị launcher gọi hai tầng chính thức rồi xuất điểm mức trang | Dựng index ViDoSeek và VS-pages của HEAVEN, chạy preprocessing và inference trên máy Linux có GPU |
-| ViDoRAG | Xuất `rag_dataset.json` không nhãn và chuẩn bị launcher hybrid retrieval giữ đúng thứ tự context từ mã tác giả | Dựng ảnh và hai index text/visual trên toàn bộ corpus |
-| PREMIR | Khóa cohort trùng dữ liệu công khai, xuất query-only và hỗ trợ CSV Q-cluster gốc | Nạp PreQ embedding/index do tác giả cung cấp. Bản closed-source cần API token cho query embedding và GPT-4o clustering. Token OpenAI hiện chưa có trong môi trường |
-| SCOUT | Kiểm tra preprint, nguồn phát hành và GPU của Modal | Chưa tìm thấy mã chạy, snapshot bản tóm tắt hoặc index của tác giả. Preprint ghi RTX 6000 mà chưa nêu biến thể. Modal liệt kê RTX PRO 6000. Chưa mở job GPU |
+## Kết quả của nhóm trên TEST-172
 
-Số đo của F9 đang là replay trên candidate pool, do đó khi chạy hệ thống ngoài từ toàn kho, ghi `full_corpus` cho lượt ngoài và giữ `provided_candidate_pool` cho F9 lịch sử. Dùng cùng bộ metrics và ghi rõ phạm vi khi đọc bảng. Để so thời gian, đo F9 và phương pháp ngoài trên cùng GPU và cùng đường thực thi phục vụ truy xuất. Kết quả của lượt mới vẫn là post-hoc vì TEST-172 đã được nhóm đánh giá trước.
+| Cấu hình | Recall@1 | Recall@3 | nDCG@10 | Rerank trung bình | Rerank p50 / p95 | GPU L4 / 1.000 câu, ước tính |
+|---|---:|---:|---:|---:|---:|---:|
+| QPAF không rerank | 66,28% | 89,53% | 0,8255 | — | — | 0 USD ở tầng rerank |
+| QPAF + BGE | 72,09% | 92,44% | 0,8634 | 154 ms | 146 / 274 ms | 0,032 USD |
+| QPAF + Qwen4B, lượt L4 | 81,40% | 92,44% | 0,8966 | 2.135 ms | 2.032 / 3.464 ms | 0,440 USD |
+| BGE → Qwen có chọn lọc, replay | 75,00% | 92,44% | 0,8715 | 646 ms | 172 / 3.156 ms | 0,133 USD |
+| F9 lịch sử, replay | 81,98% | 92,44% | 0,8980 | — | — | — |
 
-## Chuẩn bị Python và cohort
+Trên cùng L4 và cùng top-20, BGE và Qwen đều tìm được trang đúng trong top-3 ở 159/172 câu. Qwen đưa trang đúng lên hạng 1 thêm 16 câu, dùng 13,9 lần thời gian chấm trung bình. Chi phí L4 được quy đổi theo mức 0,000206 USD/giây đã dùng trong bản tổng hợp. Các số L4 chỉ đo tầng reranking khi model đã nạp. [Số liệu và hash nguồn](evidence/summary-verification.json) · [Replay F9](evidence/f9-replay.json)
 
-Bộ xuất và bộ chấm chạy bằng Python stdlib cùng mã repo. Model runner dùng môi trường Python riêng của từng upstream. Chạy từ root QPAF. Tạo thư mục đầu ra mới cho mỗi lượt.
+Đối chứng ColQwen2.5 mà nhóm đã chạy trên TEST-172 đạt **66,28% Recall@1**, **89,53% Recall@3**, **0,8250 nDCG@10**. So với hàng này, F9 tăng Recall@1 **15,70 điểm phần trăm**. F7 trong lượt lịch sử tăng Recall@1 từ **65,12%** của fusion tĩnh lên **80,23%** khi thêm Qwen. [Kết quả ColQwen2.5 R7](https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/develop/results/r7/RUN-QPAF-R7-TEST-001-20261028T034438Z-A01/metrics_table.json) · [Kết quả F7 và F9](https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/842176c/docs/feature_lab/F9_heldout_vidoseek.md)
+
+## Kết quả công bố và trạng thái đối chứng
+
+| Bài báo hoặc cấu hình | Recall@1 | Recall@3 | nDCG@10 | Thời gian hoặc tính toán công bố | Vai trò |
+|---|---:|---:|---:|---|---|
+| HEAVEN | 75,04% | 91,33% | — | 0,623 tỷ FLOPs/câu | Đối chứng cần chạy lại TEST-172. [Bảng kết quả](https://arxiv.org/html/2510.22215v2#S6) |
+| ViDoRAG, baseline ColQwen2 | 75,40% | 89,70% | — | — | Mốc của bài gốc. Lượt chạy lại dự kiến lấy đầu ra hybrid của ViDoRAG. [Bảng 3](https://aclanthology.org/2025.emnlp-main.464.pdf#page=7) |
+| PREMIR closed-source | 79,70% | 91,80% | — | — | Chỉ tham khảo. [Bảng 1](https://aclanthology.org/2025.emnlp-main.1324.pdf#page=4) |
+| SCOUT | — | — | 0,8829 | 453 ms/câu, truy xuất online trên RTX 6000 | Chỉ tham khảo. [Bảng 15](https://arxiv.org/html/2610.20367v1) |
+
+Trên cùng danh sách 1.142 câu, F9 báo **83,27% Recall@1 và 94,57% Recall@3**, cao hơn số công bố của HEAVEN. Hàng F9 gộp 970 dự đoán dev ngoài fold và 172 test, rồi xếp hạng trên hợp ứng viên. HEAVEN truy xuất toàn kho. Cần kết quả cùng giao thức trước khi kết luận F9 vượt HEAVEN. Tương tự, thời gian SCOUT gồm truy xuất online, còn số L4 của nhóm chỉ tính reranking. [Phạm vi so sánh F9](https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/842176c/docs/feature_lab/KET_LUAN.md#5-so-sánh-với-bài-báo-heaven)
+
+## Chuẩn bị hai đối chứng trên TEST-172
+
+Bộ xuất và bộ chấm chạy bằng Python stdlib cùng mã repo. Mỗi upstream dùng môi trường Python riêng. Chạy từ root QPAF và tạo thư mục đầu ra riêng cho từng lượt.
 
 ```powershell
 $bundle = 'results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle'
@@ -21,28 +37,32 @@ $pages = 'results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/pa
 $run = Join-Path ([IO.Path]::GetTempPath()) ('external-test172-' + [guid]::NewGuid())
 $cohort = Join-Path $run 'cohort.json'
 python scripts/external_test172.py prepare --bundle $bundle --page-manifest $pages --out $cohort
-foreach ($method in @('heaven', 'vidorag', 'premir')) {
+foreach ($method in @('heaven', 'vidorag')) {
     python scripts/external_test172.py export-upstream --cohort $cohort --format $method --out "$run/$method-queries.json"
 }
 ```
 
-Các file native giữ trường cần cho parser, với câu trả lời và nhãn trống. Qrels gốc chỉ dùng ở lệnh `score`. Kho PDF cũ có đủ 292 file tại `data/raw/vidoseek-e91a92b/pdfs/pdf` trong checkout gốc. Manifest trang dùng số trang từ 1.
+Qrels gốc chỉ dùng ở lệnh `score`. Kho PDF có 292 file tại `data/raw/vidoseek-e91a92b/pdfs/pdf` trong checkout gốc. Số trang trong manifest bắt đầu từ 1.
 
-## HEAVEN
+### HEAVEN
 
-Clone [HEAVEN](https://github.com/juyeonnn/HEAVEN/tree/3eea5ca61f492d3fa18594d455ee10024932f851), checkout commit trong link. Trên Linux, mã tác giả dùng gốc `/data/HEAVEN`. Dựng ảnh trang, embedding DSE và ColQwen2.5 rồi dựng VS-pages bằng `indexing/encode/encoder.py`, `indexing/vs-page/DLA.py` và `indexing/vs-page/assemble.py` với folder `ViDoSeek`. Dùng `heaven-queries.json` làm `/data/HEAVEN/benchmark/ViDoSeek/test.json` ngay từ bước encode để cache query có đúng thứ tự. Dùng file `embeddings_mapping.json` của index cùng nguồn để ánh xạ từng cột thành một trang.
+Dùng commit `3eea5ca61f492d3fa18594d455ee10024932f851`. Trên Linux, gắn cùng thư mục benchmark vào `/data/HEAVEN/benchmark`, `/mnt/HEAVEN/benchmark` và `/workspace/HEAVEN-main/benchmark`. Mã upstream dùng ba đường dẫn này ở các bước khác nhau. Đặt ảnh trang trong `benchmark/ViDoSeek/pages` và dùng `heaven-queries.json` làm `benchmark/ViDoSeek/test.json` từ lúc encode để cache query có đúng thứ tự. Dùng file `embeddings_mapping.json` do cùng index sinh ra. [Mã HEAVEN đã pin](https://github.com/juyeonnn/HEAVEN/tree/3eea5ca61f492d3fa18594d455ee10024932f851)
 
 ```bash
+python indexing/encode/encoder.py --dataset ViDoSeek --encoder_type dse
+python indexing/encode/encoder.py --dataset ViDoSeek --encoder_type colqwen25
+python indexing/vs-page/DLA.py --dataset ViDoSeek --device 0
+python indexing/vs-page/assemble.py --dataset ViDoSeek --encoder_type dse --reduction_factor 15
 python /path/to/qpaf/scripts/run_external_vidoseek.py heaven \
   --repo /data/HEAVEN --cohort /path/to/run/cohort.json \
   --out /path/to/run/heaven-rankings.jsonl
 ```
 
-Launcher giữ mức trang bằng cách xuất ma trận điểm sau hai tầng upstream và trước bước gộp document trong CLI gốc. Nó kiểm đúng commit, đủ 5.385 trang, quy ước thứ tự cột và test query không nhãn. Dùng tham số mặc định của API chính thức và ghi cấu hình trong log của lượt chạy. Launcher chạy theo lô, nên cần đo riêng nếu muốn công bố p50/p95 online.
+Launcher xuất điểm mức trang ngay trước bước gộp document của CLI tác giả. Nó kiểm đúng commit, đủ 5.385 trang và thứ tự của 172 câu trong dữ liệu đã tokenize. Launcher chấm theo lô. Cần phép đo online riêng để báo p50/p95.
 
-## ViDoRAG
+### ViDoRAG
 
-Clone [ViDoRAG](https://github.com/Alibaba-NLP/ViDoRAG/tree/2c1ec39c5e3a04daa01f91545feaaa79512134bf), checkout commit trong link. Đặt `vidorag-queries.json` vào `data/ViDoSeek/rag_dataset.json`. Theo tài liệu tác giả, dựng ảnh và các node index từ toàn bộ PDF bằng `scripts/pdf2images.py`, OCR và `ingestion.py`. Launcher dùng `HybridSearchEngine` với ColQwen2 và NV-Embed-v2, có thêm một query warm-up trước khi đo.
+Dùng commit `2c1ec39c5e3a04daa01f91545feaaa79512134bf`. Đặt `vidorag-queries.json` vào `data/ViDoSeek/rag_dataset.json`. Dùng `scripts/pdf2images.py`, OCR và `ingestion.py` của tác giả để dựng đủ `img/`, `colqwen_ingestion/`, `nv_ingestion/` và `bge_ingestion/`. HybridSearchEngine truy xuất bằng ColQwen2 và NV-Embed-v2, rồi đọc `bge_ingestion/` để dựng context OCR. [Mã ViDoRAG đã pin](https://github.com/Alibaba-NLP/ViDoRAG/tree/2c1ec39c5e3a04daa01f91545feaaa79512134bf)
 
 ```bash
 python /path/to/qpaf/scripts/run_external_vidoseek.py vidorag \
@@ -53,28 +73,9 @@ python /path/to/qpaf/scripts/external_test172.py normalize \
   --input /path/to/run/vidorag-native.json --out /path/to/run/vidorag-rankings.jsonl
 ```
 
-ViDoRAG sắp trang theo PDF khi chuẩn bị context cho generator. Khi chấm output này, ghi **thứ tự context của ViDoRAG** và giữ nguyên thứ tự. Nếu cần tái lập hàng ColQwen2 trong Bảng 3 của bài, chạy retriever ColQwen2 riêng và xuất thứ tự relevance theo từng query.
+Khi chấm, ghi **thứ tự context của hybrid ViDoRAG** vì tác giả sắp lại trang theo PDF trước khi chuyển cho generator. Tái lập hàng ColQwen2 trong Bảng 3 của bài cần một lượt retriever ColQwen2 riêng với thứ tự relevance.
 
-## PREMIR
-
-Clone [PREMIR](https://github.com/yejinc00/PREMIR/tree/6df9841dfdd2f3d87474948911126adbf8e2b298), checkout commit trong link. Dùng `premir-queries.json` thay file `data/vidoseek/test_vidoseek.json` trong bản chạy riêng. CSV Q-cluster tham chiếu query theo văn bản, 172 câu này đều có văn bản duy nhất. Tải PreQ và index từ link chính thức trong README upstream. Chạy từ `src` bằng môi trường và token của nhóm.
-
-```bash
-mkdir -p ../result/vidoseek
-python retrieval.py --dataset_type vidoseek --preq_type VQTQMQ_50
-python /path/to/qpaf/scripts/run_external_vidoseek.py premir \
-  --repo /path/to/PREMIR --cohort /path/to/run/cohort.json \
-  --input ../result/vidoseek/vidoseek_VQTQMQ_50_False_None_retrieval_result.csv \
-  --out /path/to/run/premir-native.csv
-python /path/to/qpaf/scripts/external_test172.py normalize \
-  --format premir-csv --cohort /path/to/run/cohort.json \
-  --input /path/to/run/premir-native.csv \
-  --out /path/to/run/premir-rankings.jsonl
-```
-
-Bộ chuyển đổi hiểu tên trang upstream `document_id_pageNumber.txt` với số trang từ 1. Dùng `--page-map` trỏ tới JSON ánh xạ **tên native → ID chuẩn** nếu bản xuất dùng quy ước tên khác. Bộ chấm giữ thứ tự ranking và phát hiện query, trang thiếu ánh xạ hoặc trùng.
-
-## Niêm phong và chấm
+### Niêm phong và chấm
 
 ```powershell
 $method = 'heaven'
@@ -85,8 +86,6 @@ python scripts/external_test172.py score --cohort $cohort --rankings $ranking `
     --seal "$run/$method-seal.json" --qrels "$bundle/qrels_test_sealed.json" --out "$run/$method-result.json"
 ```
 
-Đầu vào chung là một dòng JSON cho mỗi query, ví dụ `{"query_id":"...","page_ids":["..."],"latency_ms":120.5}`. Với timing từng câu, dùng `--device` và `--timing-scope online_retrieval` hoặc `rerank`; bắt buộc timing đủ cả 172 câu. Với GPU-giây đo được, thêm `--gpu-seconds` và `--usd-per-gpu-second` để quy đổi chi phí. Đối chiếu hóa đơn riêng khi có lượt máy thật. SCOUT cũng có thể dùng định dạng này nếu có prediction hoặc mã tác giả. [Preprint SCOUT](https://arxiv.org/abs/2610.20367) · [GPU Modal](https://modal.com/docs/guide/gpu)
-
-?? ch?y 12 ki?m th? m?i v? 21 ki?m th? li?n quan, v?i 1 skip c?a R7 do thi?u payload M4.2. L??t to?n b? test d?ng ? timeout 100 gi?y. Launcher upstream ?? qua ki?m th? CPU v? ??c m? ngu?n pin. Ch?a c? smoke inference v?i index th?t.
+Dùng `vidorag` cho lượt hybrid ViDoRAG. Với timing từng câu, thêm `--device` và `--timing-scope online_retrieval` hoặc `rerank` ở bước niêm phong. Với số GPU-giây đo được, thêm `--gpu-seconds` và `--usd-per-gpu-second`. Ghi kết quả mới là post-hoc vì TEST-172 đã được nhóm đánh giá trước.
 
 [Spec](superpowers/spec.md) · [Plan](superpowers/plan.md) · [Quy trình và xác minh](evidence/workflow.md) · [SHA-256](evidence/hashes.json)

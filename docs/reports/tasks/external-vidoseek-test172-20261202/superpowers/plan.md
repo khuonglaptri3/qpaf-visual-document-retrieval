@@ -1,21 +1,25 @@
 # External ViDoSeek TEST-172 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For agentic workers:** Use superpowers:executing-plans for future implementation on these two baselines.
 
-**Goal:** Chuẩn bị lượt đối chứng có thể chạy và tái lập trên TEST-172.
-**Architecture:** Xuất cohort không nhãn, chuẩn hóa ranking native, niêm phong bằng SHA-256 rồi chấm trong tiến trình riêng. Dùng score cache lịch sử để chứng minh evaluator đã khớp F9.
-**Tech Stack:** Python 3 stdlib và evaluator `qpaf.jev.evaluation`.
-**Spec:** [Đặc tả](spec.md).
+**Goal:** Tổng hợp bằng chứng hiện có và giữ đường chạy HEAVEN, ViDoRAG trên TEST-172.
 
-## Ràng buộc
+**Architecture:** Dùng cohort không nhãn, ranking native được niêm phong và bộ chấm xanh đã bàn giao ở `c97cba9`.
 
-172 query, nhãn trang F9, mã upstream được pin. Dùng artifact đo thực cho latency, giá và GPU-giây. Lượt GPU SCOUT là có điều kiện.
+**Tech Stack:** Python stdlib và `qpaf.jev.evaluation`.
 
-## Các bước
+**Spec:** [Đặc tả hiện hành](spec.md).
 
-- [x] Ghi test CLI trong `tests/test_external_test172.py` cho xuất query chỉ đúng cohort, niêm phong trước chấm, từ chối ranking sửa sau seal và ranking trùng, giữ query rỗng và báo timing thiếu thay vì điền 0.
-- [x] Chạy test và xác nhận RED do thiếu CLI.
-- [x] Tạo `scripts/external_test172.py` với `prepare`, `normalize`, `replay-f9`, `seal`, `score`. Dùng JSONL trung lập `query_id`, `page_ids` và timing tùy chọn. Ghi rõ `full_corpus` hoặc `provided_candidate_pool` và timing scope.
-- [x] Chạy test GREEN và suite liên quan; chạy lại F9 từ artifact chính thức. Kiểm tra đúng 172 query, Recall@1 141/172, Recall@3 159/172 và nDCG@10 0,8979961978347776.
-- [x] Chốt runbook HEAVEN, ViDoRAG và PREMIR theo nguồn pin. Xác minh điều kiện SCOUT. Lưu kết quả, log và hash trong evidence, cập nhật index và README.
-- [x] Add a thin native runner for HEAVEN page scores and ViDoRAG context ranks. Test ordered score columns, timed query output, one-based IDs. PREMIR uses its native two-step CLI and the common adapter.
+## Cập nhật theo yêu cầu ngày 02/12/2026
+
+- [x] Đối chiếu kết quả replay F9, bảng R7 và artifact **L4 TEST-172** cho nDCG, Recall và timing.
+- [x] Cập nhật README và mục lục thành hai đối chứng HEAVEN, ViDoRAG. Đưa PREMIR và SCOUT vào bảng kết quả công bố, bỏ chúng khỏi ví dụ lệnh chạy.
+- [x] Xác minh các nguồn, số liệu, trạng thái từng lượt, link nội bộ, cấu trúc và SHA-256 của bộ báo cáo.
+
+## Lượt đánh giá còn chờ sau bản tổng hợp
+
+- [ ] Tạo index ViDoSeek và VS-pages, chạy HEAVEN với bản xuất 172 query không nhãn.
+- [ ] Tạo ảnh trang và index ViDoRAG, chạy hybrid retrieval với cùng cohort.
+- [ ] Niêm phong và chấm hai lượt, ghi kèm phạm vi, cấu hình và giới hạn so với F9 lịch sử.
+
+Kế hoạch triển khai đã hoàn thành ở bước chuẩn bị ban đầu được lưu trong lịch sử Git tại `c97cba9`. Phạm vi hiện hành của PREMIR và SCOUT là tham khảo.

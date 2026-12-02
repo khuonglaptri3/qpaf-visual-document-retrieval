@@ -1,10 +1,11 @@
 # Đối chứng ngoài trên ViDoSeek TEST-172
 
-Ngày 02/12/2026. Yêu cầu trực tiếp là chuẩn bị lượt chạy HEAVEN, ViDoRAG và PREMIR trên cùng TEST-172 và chạy SCOUT ngay nếu có thể dùng bản chạy và GPU thích hợp.
+## Phạm vi hiện hành
 
-- Dùng đúng 172 ID, văn bản truy vấn và qrels trang đã đóng băng của F9. Chốt thứ tự trang trước khi đọc nhãn. So sánh với F9 trên cùng cohort và ghi rõ phạm vi candidate.
-- Giữ mã suy luận của tác giả tại commit đã xác minh. Bộ đối chứng dùng Python stdlib và bộ đo của repo. Phải xuất ranking trang từ từng engine, bảo toàn thứ tự, ánh xạ ID trang chính xác và từ chối query hoặc trang lặp. Query có ranking rỗng được chấm 0.
-- Ghi Recall@1, Recall@3, nDCG@10, số query, SHA-256, phạm vi đo, p50/p95, GPU-giây và chi phí nếu có dữ liệu đo. Chỉ so trực tiếp độ trễ khi phần cứng và phạm vi đo trùng.
-- Hai đường triển khai đã xem xét là sửa trực tiếp từng repo upstream và dùng đầu ra ranking trung lập từ repo upstream đã pin. Chọn đầu ra trung lập để giữ hành vi của mã tác giả và dùng chung evaluator. Kết quả paper hiện có giữ vai trò tham chiếu.
-- SCOUT nguyên bản cần mã triển khai và snapshot/cấu hình tóm tắt của tác giả. GPU khác có thể tạo số đo mới về sau với tên thiết bị thực tế. Điều kiện về SCOUT đã được kiểm tra trước khi cấp máy.
-- Bàn giao script xuất query, chuyển ranking native với page map khi cần, niêm phong, chấm điểm và hướng dẫn chạy từng phương pháp. Kiểm tra bằng prediction lịch sử F9, không sử dụng số mô phỏng làm kết quả của paper.
+Theo yêu cầu cập nhật ngày 02/12/2026, hai đối chứng cần chạy lại là **HEAVEN** và **ViDoRAG**. **PREMIR** và **SCOUT** chỉ xuất hiện dưới dạng kết quả tham khảo từ bài báo. Bản tổng hợp dùng bộ báo cáo TEST-172 đã kiểm chứng để ghi rõ số của nhóm, số công bố, và các lượt inference còn chờ.
+
+- Dùng đúng 172 ID, văn bản truy vấn và qrels trang đã đóng băng của F9. Chốt thứ tự trang trước khi đọc nhãn. Ghi đầy đủ phạm vi ứng viên khi đối chiếu.
+- Xuất ranking mức trang từ mã tác giả đã pin. Với ViDoRAG, ghi rõ đầu ra là thứ tự context của hybrid retrieval.
+- Ghi Recall@1, Recall@3 và nDCG@10. Tách thời gian reranking, thời gian truy xuất online và chi phí GPU. Chỉ so trực tiếp tốc độ khi phần cứng và phạm vi đo trùng.
+- Báo cáo lượt chạy mới là post-hoc vì TEST-172 đã được nhóm đánh giá trước. Các số công bố PREMIR và SCOUT giữ nguyên giao thức của tác giả.
+- Yêu cầu ban đầu bao gồm chuẩn bị PREMIR và kiểm tra khả năng chạy SCOUT. Các artifact chuẩn bị đã có là bằng chứng lịch sử của commit `c97cba9`.
