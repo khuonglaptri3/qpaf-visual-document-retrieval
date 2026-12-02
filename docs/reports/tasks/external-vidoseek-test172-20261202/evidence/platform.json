@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-02",
+  "official_revisions": {
+    "heaven": {
+      "repo": "https://github.com/juyeonnn/HEAVEN",
+      "commit": "3eea5ca61f492d3fa18594d455ee10024932f851",
+      "prepared": "native query export and page ranking launcher"
+    },
+    "vidorag": {
+      "repo": "https://github.com/Alibaba-NLP/ViDoRAG",
+      "commit": "2c1ec39c5e3a04daa01f91545feaaa79512134bf",
+      "prepared": "native query export, hybrid context-order launcher and rankings adapter"
+    },
+    "premir": {
+      "repo": "https://github.com/yejinc00/PREMIR",
+      "commit": "6df9841dfdd2f3d87474948911126adbf8e2b298",
+      "prepared": "native query export, order-preserving GPT-4o Q-cluster launcher, CSV adapter"
+    }
+  },
+  "measurement_preflight": {
+    "local_gpu": "NVIDIA GeForce RTX 2050 4096 MiB",
+    "modal_version": "1.5.5",
+    "modal_gpu_catalog": "https://modal.com/docs/guide/gpu",
+    "scout_paper": "https://arxiv.org/html/2610.20367v1",
+    "scout_paper_gpu_name": "NVIDIA RTX 6000 GPU",
+    "modal_catalog_similar_gpu": "RTX-PRO-6000",
+    "scout_official_runner_found": false,
+    "scout_summary_index_found": false,
+    "scout_job_launched": false,
+    "premir_openai_environment_key_present": false,
+    "local_pdf_count": 292
+  }
+}

@@ -1,0 +1,15 @@
+test_approved_record_passes (test_r7_test172.ApprovalTests.test_approved_record_passes) ... ok
+test_refusals (test_r7_test172.ApprovalTests.test_refusals) ... ok
+test_two_contrasts_per_seed_with_qpaf_first (test_r7_test172.ContrastTests.test_two_contrasts_per_seed_with_qpaf_first) ... ok
+test_changed_candidates_are_refused (test_r7_test172.LabelFreeRecordTests.test_changed_candidates_are_refused) ... ok
+test_matches_build_records_without_labels (test_r7_test172.LabelFreeRecordTests.test_matches_build_records_without_labels) ... ok
+test_refuses_unknown_nonfinite_or_missing_rows (test_r7_test172.LabelFreeRecordTests.test_refuses_unknown_nonfinite_or_missing_rows) ... ok
+test_preflight_scores_test_without_reading_labels (test_r7_test172.PreflightTests.test_preflight_scores_test_without_reading_labels) ... skipped 'M4.2 payload not restored'
+test_execute_seals_before_it_opens_and_preflight_never_opens (test_r7_test172.SealTests.test_execute_seals_before_it_opens_and_preflight_never_opens) ... ok
+test_seal_detects_changed_predictions (test_r7_test172.SealTests.test_seal_detects_changed_predictions) ... ok
+test_pinned_bytes_and_exact_ids (test_r7_test172.SealedQrelsTests.test_pinned_bytes_and_exact_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.086s
+
+OK (skipped=1)

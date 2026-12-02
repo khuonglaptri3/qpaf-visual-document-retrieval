@@ -1,0 +1,22 @@
+======================================================================
+ERROR: test_heaven_rejects_reordered_labels_or_duplicate_query_ids (test_external_upstream_export.UpstreamExportTests.test_heaven_rejects_reordered_labels_or_duplicate_query_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_upstream_export.py", line 63, in test_heaven_rejects_reordered_labels_or_duplicate_query_ids
+    self.runner.check_heaven_query_order(rows, queries)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'run_external_vidoseek' has no attribute 'check_heaven_query_order'
+
+======================================================================
+ERROR: test_vidorag_preflight_requires_bge_context_nodes_with_nv_index (test_external_upstream_export.UpstreamExportTests.test_vidorag_preflight_requires_bge_context_nodes_with_nv_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_upstream_export.py", line 81, in test_vidorag_preflight_requires_bge_context_nodes_with_nv_index
+    self.runner.check_vidorag_pages(dataset, [page])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'run_external_vidoseek' has no attribute 'check_vidorag_pages'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.061s
+
+FAILED (errors=2)

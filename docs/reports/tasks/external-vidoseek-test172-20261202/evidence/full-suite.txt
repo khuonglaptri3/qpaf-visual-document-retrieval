@@ -1,0 +1,12 @@
+Jev: wrong official Kev commit
+Jev: stale scoring configuration in C:\Users\lanph\AppData\Local\Temp\tmp591sdth8\chunks; use a fresh --chunks directory
+Jev: stale scoring configuration in C:\Users\lanph\AppData\Local\Temp\tmp179mjrge\chunks; use a fresh --chunks directory
+Jev: Kev head.pt must declare an existing local backbone or a Hub backbone pinned to a full commit SHA
+Jev: kev scoring failed at chunk [0,4); 0/4 validated scores before error: local checkpoint or backbone changed during model load
+Jev: stale scoring configuration in C:\Users\lanph\AppData\Local\Temp\tmpb3d924h4\chunks; use a fresh --chunks directory
+Wrote 4 scores to C:\Users\lanph\AppData\Local\Temp\tmpx1m20qzm\scores
+Wrote 4 scores to C:\Users\lanph\AppData\Local\Temp\tmp591sdth8\scores
+Wrote 4 scores to C:\Users\lanph\AppData\Local\Temp\tmp179mjrge\scores-64
+Wrote 4 scores to C:\Users\lanph\AppData\Local\Temp\tmpb3d924h4\scores
+Saved adapter, pointer head and run provenance to C:\Users\lanph\AppData\Local\Temp\tmpagd2iv96\new
+Materialized and hash-verified 1 source PDFs

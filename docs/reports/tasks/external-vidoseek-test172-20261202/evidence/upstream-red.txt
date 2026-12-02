@@ -1,0 +1,16 @@
+======================================================================
+ERROR: setUpClass (test_external_upstream_export.UpstreamExportTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_upstream_export.py", line 14, in setUpClass
+    spec.loader.exec_module(cls.runner)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lanph\\.codex\\worktrees\\b8dd\\Artificial_Intelligent_Project\\scripts\\run_external_vidoseek.py'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.002s
+
+FAILED (errors=1)

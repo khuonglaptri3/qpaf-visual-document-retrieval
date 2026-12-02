@@ -1,0 +1,22 @@
+{
+  "test_queries": 172,
+  "corpus_pages": 5385,
+  "f9_metrics": {
+    "recall@1": 0.8197674418604651,
+    "recall@3": 0.9244186046511628,
+    "ndcg@10": 0.8979961978347776
+  },
+  "f9_score_artifact_sha256": "c5052f3d8081e64077bd270dc5872dd44d4826a00b247aafc4bb7fec3187ac38",
+  "exports": {
+    "cohort.json": "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698",
+    "heaven.json": "65bd31a13bc259b015ef1290fb7e1f5eed71dd167a737d008f0aca235e96885a",
+    "premir.json": "b1aacf025fd5d2298bcad2686deb51acd746b1072bba690d437ec3801ddd6ec3",
+    "vidorag.json": "b1aacf025fd5d2298bcad2686deb51acd746b1072bba690d437ec3801ddd6ec3",
+    "f9-seal.json": "9abe51c6322369eb5aa1f072d1fb74de8c8d54d9591861f7c96b8118fdf952ba"
+  },
+  "premir_public_source": "https://raw.githubusercontent.com/yejinc00/PREMIR/6df9841dfdd2f3d87474948911126adbf8e2b298/data/vidoseek/test_vidoseek.json",
+  "premir_public_sha256": "ca4949bfc16231d129cd7565f20e07683854ab5aa8d05f05a86a12a9b71a7fab",
+  "premir_corpus_queries": 1142,
+  "premir_exact_test_id_and_text_matches": 172,
+  "new_model_inference": false
+}

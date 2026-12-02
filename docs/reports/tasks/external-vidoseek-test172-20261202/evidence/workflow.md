@@ -1,0 +1,11 @@
+# Provenance 02/12/2026
+
+- Yêu cầu gốc là tạo đường chạy đối chứng HEAVEN, ViDoRAG, PREMIR trên ViDoSeek TEST-172 và chạy SCOUT nếu điều kiện kỹ thuật cho phép.
+- Đã đọc Superpowers 7.0.1 từ `C:/Users/lanph/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/`. Dùng `using-superpowers`, `brainstorming`, `writing-plans`, `using-git-worktrees`, `test-driven-development` và `verification-before-completion` cho khảo sát, kế hoạch, cô lập workspace, RED/GREEN và xác minh. Yêu cầu chạy trực tiếp của người dùng xác định cách thực hiện trong phiên. Dùng hướng dẫn `executing-plans` để làm tuần tự và ghi bằng chứng. Đã đọc `.agents/skills/modal/SKILL.md` v1.5.5 để kiểm GPU.
+- Hai tài liệu có trước code là [spec](../superpowers/spec.md) và [plan](../superpowers/plan.md). Native Codex tạo worktree từ `87dbcf6`. Baseline kiểm thử evaluator Jev 12 pass, R7 9 pass và 1 skip. Python hệ thống thiếu Torch cho suite F9.
+- D?ng `systematic-debugging` 7.0.1 khi GREEN ban ??u b?o SHA sai. Ki?m byte checkout v? Git blob cho th?y CRLF l?ch s? ???c gi? nguy?n. Nguy?n nh?n l? g? sai m?t k? t? trong digest ?? pin. S?a ??ng digest r?i ch?y l?i c? test.
+- D?ng `requesting-code-review` 7.0.1 ?? g?i review ??c l?p. Ki?m th? b? sung gi? nguy?n logic suy lu?n native v? d?ng d? li?u m?u t?i adapter, c?n F9 ???c ph?t l?i t? prediction th?t.
+- Run tr??c b?n giao. 12 test m?i pass, test Jev evaluator 12 pass, test R7 9 pass v? 1 skip. Full suite th? b?ng Python h? th?ng d?ng ? timeout 100 gi?y. Suite F9 g?c kh?ng import ???c Torch v?i Python h? th?ng, c?n venv c? Torch l?i Windows `shm.dll`. K?t qu? replay d?ng evaluator stdlib v? input F9 ?? hash.
+- `replay-verification.json` ghi hash c?c b?n xu?t native, hash v? metric F9, SHA-256 d? li?u PREMIR v? 172/172 query text kh?p. `platform.json` ghi commit upstream v? ?i?u ki?n SCOUT. L??t model th?t v?n ??i index, credential ho?c m? tri?n khai. Ch?a g?i job GPU hay g?i API t?nh ph?.
+
+Review ??c l?p ph?t hi?n v? ?? s?a l?i kh?i t?o CLI HEAVEN, th? t? query/cache HEAVEN, ba mount path HEAVEN, lookup BGE c?a ViDoRAG, th? t? futures v? CSV ??u v?o c?a PREMIR, hash cohort v? ?nh x? ???ng d?n Windows. Ki?m th? RED/GREEN li?n quan n?m trong evidence. Review ngu?n ch? d?ng m? c?ng khai v? ch?y CPU c?c b?.

@@ -1,0 +1,20 @@
+test_premir_export_and_native_rankings_with_timing (test_external_test172.ExternalTest172Tests.test_premir_export_and_native_rankings_with_timing) ... FAIL
+
+======================================================================
+FAIL: test_premir_export_and_native_rankings_with_timing (test_external_test172.ExternalTest172Tests.test_premir_export_and_native_rankings_with_timing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 91, in test_premir_export_and_native_rankings_with_timing
+    self.command("export-upstream", "--cohort", cohort, "--format", "premir", "--out", native)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 21, in command
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : usage: external_test172.py [-h] {prepare,normalize,replay-f9,seal,score} ...
+external_test172.py: error: argument command: invalid choice: 'export-upstream' (choose from 'prepare', 'normalize', 'replay-f9', 'seal', 'score')
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.816s
+
+FAILED (failures=1)

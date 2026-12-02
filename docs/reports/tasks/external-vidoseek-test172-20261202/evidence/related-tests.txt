@@ -1,0 +1,20 @@
+python : ----------------------------------------------------------------------
+At line:14 char:1
++ python -m unittest discover -s tests -p 'test_jev_evaluation.py' -q 2 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (---------------...---------------:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Ran 12 tests in 0.007s
+
+OK
+python : ----------------------------------------------------------------------
+At line:16 char:1
++ python -m unittest discover -s tests -p 'test_r7_test172.py' -q 2>&1  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (---------------...---------------:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Ran 10 tests in 0.081s
+
+OK (skipped=1)

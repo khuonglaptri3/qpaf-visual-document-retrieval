@@ -1,0 +1,22 @@
+======================================================================
+ERROR: test_heaven_import_supplies_stage2_cli_model_default (test_external_upstream_export.UpstreamExportTests.test_heaven_import_supplies_stage2_cli_model_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_upstream_export.py", line 47, in test_heaven_import_supplies_stage2_cli_model_default
+    self.assertEqual(self.runner.initialize_heaven(factory, native_stage2, "ViDoSeek", "0"), "ViDoSeek")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'run_external_vidoseek' has no attribute 'initialize_heaven'
+
+======================================================================
+ERROR: test_premir_handles_futures_in_submission_order (test_external_upstream_export.UpstreamExportTests.test_premir_handles_futures_in_submission_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_upstream_export.py", line 56, in test_premir_handles_futures_in_submission_order
+    [future.result() for future in self.runner.premir_submission_order(dict.fromkeys(futures))],
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'run_external_vidoseek' has no attribute 'premir_submission_order'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.094s
+
+FAILED (errors=2)

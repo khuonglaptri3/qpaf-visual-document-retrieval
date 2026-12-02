@@ -1,0 +1,52 @@
+======================================================================
+FAIL: test_empty_rankings_remain_in_denominator_and_duplicate_is_rejected (test_external_test172.ExternalTest172Tests.test_empty_rankings_remain_in_denominator_and_duplicate_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 73, in test_empty_rankings_remain_in_denominator_and_duplicate_is_rejected
+    cohort, manifest = self.prepare(target)
+                       ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 27, in prepare
+    self.command("prepare", "--bundle", BUNDLE, "--page-manifest", OCR / "page_hashes.csv", "--out", cohort)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 20, in command
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : C:\ProgramData\anaconda3\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\b8dd\\Artificial_Intelligent_Project\\scripts\\external_test172.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_prepare_exports_exact_label_free_cohort (test_external_test172.ExternalTest172Tests.test_prepare_exports_exact_label_free_cohort)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 44, in test_prepare_exports_exact_label_free_cohort
+    _, cohort = self.prepare(Path(name))
+                ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 27, in prepare
+    self.command("prepare", "--bundle", BUNDLE, "--page-manifest", OCR / "page_hashes.csv", "--out", cohort)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 20, in command
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : C:\ProgramData\anaconda3\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\b8dd\\Artificial_Intelligent_Project\\scripts\\external_test172.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_sealed_f9_replay_reproduces_published_metrics (test_external_test172.ExternalTest172Tests.test_sealed_f9_replay_reproduces_published_metrics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 54, in test_sealed_f9_replay_reproduces_published_metrics
+    cohort, _ = self.prepare(target)
+                ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 27, in prepare
+    self.command("prepare", "--bundle", BUNDLE, "--page-manifest", OCR / "page_hashes.csv", "--out", cohort)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 20, in command
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : C:\ProgramData\anaconda3\python.exe: can't open file 'C:\\Users\\lanph\\.codex\\worktrees\\b8dd\\Artificial_Intelligent_Project\\scripts\\external_test172.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.339s
+
+FAILED (failures=3)

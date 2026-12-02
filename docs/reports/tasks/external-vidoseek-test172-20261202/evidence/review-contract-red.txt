@@ -1,0 +1,42 @@
+======================================================================
+ERROR: test_premir_retrieval_csv_rejects_answers_and_sources (test_external_upstream_export.UpstreamExportTests.test_premir_retrieval_csv_rejects_answers_and_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_upstream_export.py", line 92, in test_premir_retrieval_csv_rejects_answers_and_sources
+    self.runner.check_premir_csv(path, {"a": "query"})
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'run_external_vidoseek' has no attribute 'check_premir_csv'
+
+======================================================================
+FAIL: test_premir_export_and_native_rankings_with_timing (test_external_test172.ExternalTest172Tests.test_premir_export_and_native_rankings_with_timing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 117, in test_premir_export_and_native_rankings_with_timing
+    self.command("normalize", "--cohort", cohort, "--input", native_csv,
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 "--format", "premir-csv", "--out", canonical)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 21, in command
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : error: 0003504fb992941d93dee794e4d017b76bc5e5f8_1: ranking contains an unknown or invalid page ID
+
+
+======================================================================
+FAIL: test_prepare_rejects_edited_cohort_before_export (test_external_test172.ExternalTest172Tests.test_prepare_rejects_edited_cohort_before_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 93, in test_prepare_rejects_edited_cohort_before_export
+    result = self.command(
+        "export-upstream", "--cohort", cohort, "--format", "heaven",
+        "--out", target / "bad.json", succeeds=False,
+    )
+  File "C:\Users\lanph\.codex\worktrees\b8dd\Artificial_Intelligent_Project\tests\test_external_test172.py", line 23, in command
+    self.assertNotEqual(result.returncode, 0, result.stdout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 :
+
+----------------------------------------------------------------------
+Ran 12 tests in 7.193s
+
+FAILED (failures=2, errors=1)

@@ -1,0 +1,17 @@
+test_empty_rankings_remain_in_denominator_and_duplicate_is_rejected (test_external_test172.ExternalTest172Tests.test_empty_rankings_remain_in_denominator_and_duplicate_is_rejected) ... ok
+test_premir_export_and_native_rankings_with_timing (test_external_test172.ExternalTest172Tests.test_premir_export_and_native_rankings_with_timing) ... ok
+test_prepare_exports_exact_label_free_cohort (test_external_test172.ExternalTest172Tests.test_prepare_exports_exact_label_free_cohort) ... ok
+test_prepare_rejects_edited_cohort_before_export (test_external_test172.ExternalTest172Tests.test_prepare_rejects_edited_cohort_before_export) ... ok
+test_sealed_f9_replay_reproduces_published_metrics (test_external_test172.ExternalTest172Tests.test_sealed_f9_replay_reproduces_published_metrics) ... ok
+test_heaven_import_supplies_stage2_cli_model_default (test_external_upstream_export.UpstreamExportTests.test_heaven_import_supplies_stage2_cli_model_default) ... ok
+test_heaven_mapping_uses_score_column_indices (test_external_upstream_export.UpstreamExportTests.test_heaven_mapping_uses_score_column_indices) ... ok
+test_heaven_rejects_reordered_labels_or_duplicate_query_ids (test_external_upstream_export.UpstreamExportTests.test_heaven_rejects_reordered_labels_or_duplicate_query_ids) ... ok
+test_premir_handles_futures_in_submission_order (test_external_upstream_export.UpstreamExportTests.test_premir_handles_futures_in_submission_order) ... ok
+test_premir_retrieval_csv_rejects_answers_and_sources (test_external_upstream_export.UpstreamExportTests.test_premir_retrieval_csv_rejects_answers_and_sources) ... ok
+test_vidorag_exports_ordered_context_and_times_queries (test_external_upstream_export.UpstreamExportTests.test_vidorag_exports_ordered_context_and_times_queries) ... ok
+test_vidorag_preflight_requires_bge_context_nodes_with_nv_index (test_external_upstream_export.UpstreamExportTests.test_vidorag_preflight_requires_bge_context_nodes_with_nv_index) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 9.290s
+
+OK
