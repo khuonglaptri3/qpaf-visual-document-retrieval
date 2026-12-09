@@ -1,0 +1,208 @@
+{
+  "check_hashes_enabled": false,
+  "checks": {
+    "1_unit_tests": {
+      "passed": true,
+      "suites": {
+        "ablation": {
+          "duration_seconds": 10.011,
+          "min_expected": 21,
+          "passed": true,
+          "ran_tests": 21,
+          "returncode": 0
+        },
+        "baseline_external": {
+          "duration_seconds": 5.951,
+          "min_expected": 12,
+          "passed": true,
+          "ran_tests": 12,
+          "returncode": 0
+        }
+      }
+    },
+    "2_seals_and_opening": {
+      "aggregate_vidore_seal_ok": true,
+      "passed": true,
+      "policy_qrels_test_read": false,
+      "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+      "seals": {
+        "vidore-hr": {
+          "cache_file_found": true,
+          "cache_sha256_matches": true,
+          "cache_size_matches": true,
+          "opened_utc": "2026-12-09T10:15:21+00:00",
+          "passed": true,
+          "policy_sha256_matches": true,
+          "qrels_read": false,
+          "query_count": 318,
+          "result_seal_exact_match": true,
+          "sealed_before_opened": true,
+          "sealed_utc": "2026-12-09T10:14:02+00:00"
+        },
+        "vidore-industrial": {
+          "cache_file_found": true,
+          "cache_sha256_matches": true,
+          "cache_size_matches": true,
+          "opened_utc": "2026-12-09T10:15:25+00:00",
+          "passed": true,
+          "policy_sha256_matches": true,
+          "qrels_read": false,
+          "query_count": 283,
+          "result_seal_exact_match": true,
+          "sealed_before_opened": true,
+          "sealed_utc": "2026-12-09T10:14:14+00:00"
+        },
+        "vidore-pharmaceuticals": {
+          "cache_file_found": true,
+          "cache_sha256_matches": true,
+          "cache_size_matches": true,
+          "opened_utc": "2026-12-09T10:15:23+00:00",
+          "passed": true,
+          "policy_sha256_matches": true,
+          "qrels_read": false,
+          "query_count": 364,
+          "result_seal_exact_match": true,
+          "sealed_before_opened": true,
+          "sealed_utc": "2026-12-09T10:14:09+00:00"
+        },
+        "vidore-pooled": {
+          "cache_file_found": true,
+          "cache_sha256_matches": true,
+          "cache_size_matches": true,
+          "opened_utc": "2026-12-09T10:15:29+00:00",
+          "passed": true,
+          "policy_sha256_matches": true,
+          "qrels_read": false,
+          "query_count": 965,
+          "result_seal_exact_match": true,
+          "sealed_before_opened": true,
+          "sealed_utc": "2026-12-09T10:14:34+00:00"
+        },
+        "vidoseek-clean": {
+          "cache_file_found": true,
+          "cache_sha256_matches": true,
+          "cache_size_matches": true,
+          "opened_utc": "2026-12-09T08:59:09+00:00",
+          "passed": true,
+          "policy_sha256_matches": true,
+          "qrels_read": false,
+          "query_count": 228,
+          "result_seal_exact_match": true,
+          "sealed_before_opened": true,
+          "sealed_utc": "2026-12-09T08:58:47+00:00"
+        },
+        "vidoseek-test172": {
+          "cache_file_found": true,
+          "cache_sha256_matches": true,
+          "cache_size_matches": true,
+          "opened_utc": "2026-12-09T08:59:07+00:00",
+          "passed": true,
+          "policy_sha256_matches": true,
+          "qrels_read": false,
+          "query_count": 172,
+          "result_seal_exact_match": true,
+          "sealed_before_opened": true,
+          "sealed_utc": "2026-12-09T08:58:44+00:00"
+        }
+      }
+    },
+    "3_historical_replay": {
+      "evidence_parity_max_abs_diff": 0.0,
+      "independent_max_abs_diff_vs_evidence": 8.881784197001252e-16,
+      "independent_max_abs_diff_vs_heldout": 8.881784197001252e-16,
+      "mean_diffs_vs_heldout": {
+        "f7_static_qwen4b": {
+          "ndcg10": 6.661338147750939e-16,
+          "recall1": 0.0,
+          "recall3": 0.0
+        },
+        "f9_qpaf_qwen4b": {
+          "ndcg10": 5.551115123125783e-16,
+          "recall1": 0.0,
+          "recall3": 0.0
+        },
+        "qarf": {
+          "ndcg10": 8.881784197001252e-16,
+          "recall1": 0.0,
+          "recall3": 0.0
+        },
+        "qpaf": {
+          "ndcg10": 5.551115123125783e-16,
+          "recall1": 0.0,
+          "recall3": 0.0
+        },
+        "static": {
+          "ndcg10": 8.881784197001252e-16,
+          "recall1": 0.0,
+          "recall3": 0.0
+        }
+      },
+      "passed": true,
+      "queries": 172
+    },
+    "4_results_and_invariants": {
+      "clean_ni_matches": true,
+      "corpus_note": "93 unique corpus PDFs (14 hr + 52 pharmaceuticals + 27 industrial) = 97 HF pdfs/ entries minus 4 non-PDF metadata files",
+      "macro_domain_max_abs_diff": 1.7763568394002505e-15,
+      "macro_domain_ok": true,
+      "nonfinite_values": {},
+      "passed": true,
+      "pooled_counts_ok": true,
+      "primary_confirmatory_recomputed": {
+        "hit1_ci95_lower": -0.008438945809347849,
+        "hit1_pass": true,
+        "hit1_tol": -0.01,
+        "ndcg10_ci95_lower": -0.003536028532646056,
+        "ndcg10_pass": true,
+        "ndcg_tol": -0.005,
+        "passed": true
+      },
+      "primary_verdict_matches": true,
+      "test172_ni_matches": true,
+      "vidore_counts_ok": true,
+      "vidoseek_counts_and_disjointness_ok": true
+    },
+    "5_budget_ledger": {
+      "cap_usd": 5.0,
+      "entry_count": 7,
+      "max_recompute_diff": 0.0,
+      "passed": true,
+      "recomputed_gpu_seconds": 8177.045984798001,
+      "recomputed_total_usd": 1.684471472868388,
+      "remaining_usd": 3.3155285271316117,
+      "stage1_summary_matches_ledger": true,
+      "within_cap": true
+    },
+    "6_git_hygiene": {
+      "forbidden_in_branch_or_status": [],
+      "forbidden_in_task": [],
+      "outside_task_branch_changes": [],
+      "outside_task_working_tree": [],
+      "passed": true,
+      "task_file_count": 55
+    },
+    "7_markdown_links": {
+      "files": {
+        "README.md": {
+          "broken_relative_links": [],
+          "modal_app_links_checked": 8,
+          "passed": true,
+          "relative_links_checked": 52,
+          "unknown_modal_app_links": []
+        },
+        "workflow.md": {
+          "broken_relative_links": [],
+          "modal_app_links_checked": 8,
+          "passed": true,
+          "relative_links_checked": 54,
+          "unknown_modal_app_links": []
+        }
+      },
+      "passed": true
+    }
+  },
+  "overall_passed": true,
+  "schema_version": "1.0",
+  "task_dir": "docs/reports/tasks/qpaf-controlled-ablation-20261209",
+  "verified_utc": "2026-12-09T10:42:00+00:00"
+}
