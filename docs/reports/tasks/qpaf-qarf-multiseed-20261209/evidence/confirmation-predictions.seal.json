@@ -1,0 +1,36 @@
+{
+  "manifest_file": "confirmation-queries-manifest.json",
+  "manifest_sha256": "d4eeff73c5670829850a3f40eae9656cee25769c28345af3192d6d9c71398d18",
+  "models": [
+    "trained_static",
+    "qarf_v1",
+    "qpaf_v1",
+    "qarf_sa",
+    "qpaf_sa"
+  ],
+  "policy_file": "frozen-policy.json",
+  "policy_sha256": "54f99d203b76c6b2aa6931c05281fa2268d69991ae0dce1a595936bab5879cb6",
+  "predictions_file": "predictions_sealed.json",
+  "predictions_sha256": "58c1338b07baeb2d32070e81d3665aeca7966626c46c15d87217de1df679fdba",
+  "predictions_size_bytes": 282124543,
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "sealed_utc": "2026-12-09T16:46:19.734422+00:00",
+  "seeds": [
+    20260820,
+    20260821,
+    20260822
+  ],
+  "subset_locked_counts": {
+    "biomedical": 160,
+    "economics": 58,
+    "esg": 57,
+    "finance_en": 309
+  },
+  "total_locked_queries": 584,
+  "tracks": [
+    "tuned",
+    "shared_recipe"
+  ],
+  "v2_locked_queries": 275
+}
