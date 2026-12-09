@@ -1348,5 +1348,498 @@ class TestAblationEngine(unittest.TestCase):
             self.assertEqual(json.loads(res_path.read_text(encoding="utf-8"))["queries"], 4)
 
 
+def _make_modal_stub(*, is_local: bool):
+    """Build a minimal `modal` module stub for offline unit tests."""
+    import types
+
+    stub = types.ModuleType("modal")
+    stub.is_local = lambda: is_local
+
+    class _StubImage:
+        def pip_install_from_requirements(self, *_args, **_kwargs):
+            return self
+
+        def pip_install(self, *_args, **_kwargs):
+            return self
+
+        def env(self, *_args, **_kwargs):
+            return self
+
+        def add_local_dir(self, *_args, **_kwargs):
+            return self
+
+        def add_local_file(self, *_args, **_kwargs):
+            return self
+
+    class _StubImageNamespace:
+        @staticmethod
+        def debian_slim(**_kwargs):
+            return _StubImage()
+
+    class _StubVolume:
+        def __init__(self, name: str):
+            self.name = name
+
+        @classmethod
+        def from_name(cls, name: str, **_kwargs):
+            return cls(name)
+
+        def with_mount_options(self, **_kwargs):
+            raise AssertionError("Volume must remain writable (do not use read_only=True)")
+
+    class _StubApp:
+        def __init__(self, name: str):
+            self.name = name
+            self.app_id = "ap-stub"
+            self.functions = {}
+
+        def function(self, **kwargs):
+            def _decorator(fn):
+                self.functions[fn.__name__] = kwargs
+                return fn
+
+            return _decorator
+
+        def local_entrypoint(self):
+            def _decorator(fn):
+                return fn
+
+            return _decorator
+
+    stub.Image = _StubImageNamespace
+    stub.Volume = _StubVolume
+    stub.App = _StubApp
+    return stub
+
+
+def _import_worker_with_stub(module_name: str, *, is_local: bool = False):
+    """Import an evidence Modal worker module with a stub `modal` module."""
+    import importlib
+    from unittest.mock import patch
+
+    sys.modules.pop(module_name, None)
+    with patch.dict(sys.modules, {"modal": _make_modal_stub(is_local=is_local)}):
+        return importlib.import_module(module_name)
+
+
+class TestWorkersAndBudget(unittest.TestCase):
+    """Task 4: Budget guard, label-leak refusal, shard merging, and isolated /root/ Modal imports."""
+
+    def test_budget_guard_tracks_spend_and_blocks_overrun(self) -> None:
+        from budget_guard import (
+            BudgetExceededError,
+            DEFAULT_CAP_USD,
+            L4_USD_PER_SECOND,
+            check_can_spend,
+            load_ledger,
+            record_spend,
+        )
+
+        self.assertAlmostEqual(L4_USD_PER_SECOND, 0.000206, places=12)
+        self.assertAlmostEqual(DEFAULT_CAP_USD, 5.0, places=12)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ledger_path = Path(tmpdir) / "budget-ledger.json"
+
+            empty = load_ledger(ledger_path)
+            self.assertEqual(empty["total_usd"], 0.0)
+            self.assertEqual(empty["remaining_usd"], 5.0)
+            self.assertEqual(empty["entries"], [])
+
+            gpu_s = 2.10 / L4_USD_PER_SECOND
+            updated = record_spend(
+                ledger_path,
+                "stage1:hr",
+                gpu_s,
+                metadata={"domain": "vidore/vidore_v3_hr"},
+            )
+            self.assertTrue(ledger_path.is_file())
+            self.assertAlmostEqual(updated["total_usd"], 2.10, places=12)
+            self.assertAlmostEqual(updated["remaining_usd"], 2.90, places=12)
+
+            reloaded = load_ledger(ledger_path)
+            self.assertAlmostEqual(reloaded["total_usd"], 2.10, places=12)
+            self.assertEqual(len(reloaded["entries"]), 1)
+
+            allowed = check_can_spend(ledger_path, 2.50)
+            self.assertTrue(allowed["allowed"])
+            self.assertAlmostEqual(allowed["projected_total_usd"], 4.60, places=12)
+
+            with self.assertRaises(BudgetExceededError):
+                check_can_spend(ledger_path, 3.00)
+
+            with self.assertRaises(ValueError):
+                check_can_spend(ledger_path, -0.01)
+            with self.assertRaises(ValueError):
+                record_spend(ledger_path, "bad", float("nan"))
+
+    def test_trainer_rejects_test_query_ids_in_qrels(self) -> None:
+        trainer_mod = _import_worker_with_stub("modal_train_gates", is_local=False)
+        assert_no_test_label_leak = trainer_mod.assert_no_test_label_leak
+
+        qrels_train = {"q_tr_1": {"p1": 1}, "q_tr_2": {"p2": 1}}
+        qrels_val = {"q_val_1": {"p3": 1}}
+        forbidden_test = {"q_test_1", "q_test_2"}
+
+        assert_no_test_label_leak(qrels_train, qrels_val, forbidden_test)
+
+        with self.assertRaises(ValueError):
+            assert_no_test_label_leak(
+                {**qrels_train, "q_test_1": {"p9": 1}},
+                qrels_val,
+                forbidden_test,
+            )
+
+        with self.assertRaises(ValueError):
+            assert_no_test_label_leak(
+                qrels_train,
+                {**qrels_val, "q_test_2": {"p8": 1}},
+                forbidden_test,
+            )
+
+    def test_qwen_shard_merge_rejects_duplicates_missing_and_nonfinite(self) -> None:
+        qwen_mod = _import_worker_with_stub("modal_qwen_score", is_local=False)
+        merge_qwen_shards = qwen_mod.merge_qwen_shards
+
+        self.assertEqual(qwen_mod.PROMPT_SHA256, DEFAULT_CACHE_META["prompt_sha256"])
+
+        expected_pairs = [["q1", "p1"], ["q1", "p2"], ["q2", "p1"], ["q2", "p3"]]
+        shard_0 = {
+            "pairs": [["q1", "p1"], ["q2", "p1"]],
+            "scores": [1.5, -0.25],
+            "gpu_seconds": 12.5,
+            "gpu": "NVIDIA L4",
+        }
+        shard_1 = {
+            "pairs": [["q1", "p2"], ["q2", "p3"]],
+            "scores": [0.75, 3.0],
+            "gpu_seconds": 17.5,
+            "gpu": "NVIDIA L4",
+        }
+
+        merged = merge_qwen_shards([shard_1, shard_0], expected_pairs)
+        self.assertEqual(merged["pairs"], expected_pairs)
+        self.assertEqual(merged["scores"], [1.5, 0.75, -0.25, 3.0])
+        self.assertAlmostEqual(merged["gpu_seconds"], 30.0, places=12)
+
+        # Duplicate pair across shards must be rejected.
+        with self.assertRaises(ValueError):
+            merge_qwen_shards(
+                [
+                    shard_0,
+                    {
+                        "pairs": [["q1", "p1"], ["q1", "p2"], ["q2", "p3"]],
+                        "scores": [1.5, 0.75, 3.0],
+                        "gpu_seconds": 5.0,
+                    },
+                ],
+                expected_pairs,
+            )
+
+        # Missing pair must be rejected.
+        with self.assertRaises(ValueError):
+            merge_qwen_shards(
+                [
+                    shard_0,
+                    {"pairs": [["q1", "p2"]], "scores": [0.75], "gpu_seconds": 5.0},
+                ],
+                expected_pairs,
+            )
+
+        # Non-finite (NaN / Inf) scores must be rejected.
+        for bad_score in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(ValueError):
+                merge_qwen_shards(
+                    [
+                        shard_0,
+                        {
+                            "pairs": [["q1", "p2"], ["q2", "p3"]],
+                            "scores": [bad_score, 3.0],
+                            "gpu_seconds": 5.0,
+                        },
+                    ],
+                    expected_pairs,
+                )
+
+    def test_stage1_check_rejects_wrong_counts(self) -> None:
+        stage1_mod = _import_worker_with_stub("modal_vidore_stage1", is_local=False)
+        merge_stage1_check = stage1_mod.merge_stage1_check
+
+        valid_manifest = {
+            "domain": "vidore/vidore_v3_hr",
+            "page_count": 1110,
+            "query_count": 318,
+            "doc_count": 16,
+            "gpu_seconds": 95.4,
+        }
+        merge_stage1_check(valid_manifest, expected_pages=1110, expected_queries=318)
+
+        with self.assertRaises(ValueError):
+            merge_stage1_check(valid_manifest, expected_pages=1109, expected_queries=318)
+        with self.assertRaises(ValueError):
+            merge_stage1_check(valid_manifest, expected_pages=1110, expected_queries=317)
+        with self.assertRaises(ValueError):
+            merge_stage1_check(
+                {**valid_manifest, "gpu_seconds": -1.0},
+                expected_pages=1110,
+                expected_queries=318,
+            )
+
+        bm25 = stage1_mod.BM25Index(["revenue margin table", "chart layout"])
+        scores = bm25.search("margin")
+        self.assertGreater(float(scores[0]), float(scores[1]))
+        self.assertEqual(float(scores[1]), 0.0)
+
+    def test_modal_workers_import_cleanly_at_root_path_without_local_repo(self) -> None:
+        import importlib.util
+        import shutil
+        from unittest.mock import patch
+
+        worker_names = (
+            "modal_train_gates",
+            "modal_vidore_stage1",
+            "modal_qwen_score",
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            isolated_dir = Path(tmpdir)
+            for name in worker_names:
+                src = EVIDENCE_DIR / f"{name}.py"
+                dst = isolated_dir / f"{name}.py"
+                shutil.copy2(src, dst)
+
+            stub = _make_modal_stub(is_local=False)
+            cleaned_path = [
+                p for p in sys.path if Path(p or ".").resolve() != EVIDENCE_DIR.resolve()
+            ]
+            for name in worker_names:
+                dst = isolated_dir / f"{name}.py"
+                mod_key = f"_isolated_root_{name}"
+                spec = importlib.util.spec_from_file_location(mod_key, dst)
+                self.assertIsNotNone(spec)
+                module = importlib.util.module_from_spec(spec)
+                with (
+                    patch.dict(sys.modules, {"modal": stub}),
+                    patch.object(sys, "path", [str(isolated_dir), *cleaned_path]),
+                ):
+                    spec.loader.exec_module(module)
+                self.assertTrue(hasattr(module, "app"))
+                for fn_cfg in module.app.functions.values():
+                    self.assertEqual(fn_cfg.get("timeout"), 1800)
+                    self.assertEqual(fn_cfg.get("retries"), 0)
+                    if "gpu" in fn_cfg:
+                        self.assertEqual(fn_cfg.get("gpu"), "L4")
+                        self.assertEqual(fn_cfg.get("max_containers"), 4)
+                        self.assertIn("/jev", fn_cfg.get("volumes", {}))
+
+    def test_worker_entrypoints_enforce_budget_and_write_calls_journal(self) -> None:
+        import contextlib
+        import io
+        from unittest.mock import patch
+        from budget_guard import BudgetExceededError, L4_USD_PER_SECOND, load_ledger
+
+        trainer_mod = _import_worker_with_stub("modal_train_gates", is_local=False)
+        stage1_mod = _import_worker_with_stub("modal_vidore_stage1", is_local=False)
+        qwen_mod = _import_worker_with_stub("modal_qwen_score", is_local=False)
+
+        class _DummyCall:
+            def __init__(self, obj_id: str, payload: bytes):
+                self.object_id = obj_id
+                self._payload = payload
+
+            def get(self, timeout: int = 1800) -> bytes:
+                return self._payload
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            ledger_path = root / "budget-ledger.json"
+
+            # 1. modal_train_gates.main rejects wrong raw_scores SHA-256 before spawning.
+            bad_raw = root / "raw_scores.parquet"
+            bad_raw.write_bytes(b"wrong")
+            ckpt = root / "best.pt"
+            ckpt.write_bytes(b"wrong-ckpt")
+            bundle = root / "bundle"
+            (bundle / "splits").mkdir(parents=True)
+            for fname in ("train_ids.txt", "val_ids.txt", "test_ids.txt"):
+                (bundle / "splits" / fname).write_text("q1\n", encoding="utf-8")
+            (bundle / "queries.json").write_text('{"q1": "q"}\n', encoding="utf-8")
+            (bundle / "qrels_development.json").write_text('{"q1": {"p1": 1}}\n', encoding="utf-8")
+            clean_dir = root / "clean"
+            clean_dir.mkdir()
+            (clean_dir / "splits_clean.json").write_text(
+                json.dumps({"splits": {"train_clean": ["q1"], "val_clean": [], "test_clean": ["q2"]}}),
+                encoding="utf-8",
+            )
+            (clean_dir / "qrels_train_clean.json").write_text('{"q1": {"p1": 1}}\n', encoding="utf-8")
+            (clean_dir / "qrels_val_clean.json").write_text("{}\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                trainer_mod.main(
+                    str(bad_raw),
+                    str(bundle),
+                    str(clean_dir),
+                    str(ckpt),
+                    str(root / "gates.json"),
+                )
+
+            # 2. modal_vidore_stage1.main checks budget, handles visual_shards=2, writes calls + ledger.
+            policy_path = root / "policy.json"
+            policy_path.write_text('{"transfer": {"anchor": [0.0, 0.1, 0.9]}}\n', encoding="utf-8")
+            qpack_path = root / "queries.json"
+            qpack_path.write_text(
+                json.dumps(
+                    {
+                        "dataset": "vidore/vidore_v3_industrial",
+                        "revision": "rev123",
+                        "queries": [["q1", "First question?"], ["q2", "Second question?"]],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            summary_path = root / "stage1-summary.json"
+            cache_dir = root / "stage1-cache"
+
+            with self.assertRaises(BudgetExceededError):
+                stage1_mod.main(
+                    "vidore/vidore_v3_industrial",
+                    "rev123",
+                    str(policy_path),
+                    str(qpack_path),
+                    str(summary_path),
+                    str(cache_dir),
+                    str(ledger_path),
+                    visual_shards=2,
+                    projected_usd=5.50,
+                )
+
+            vis_calls = []
+
+            def _fake_vis_spawn(domain, revision, shard_idx, num_shards):
+                vis_calls.append((domain, revision, shard_idx, num_shards))
+                payload = json.dumps(
+                    {
+                        "shard_index": shard_idx,
+                        "num_shards": num_shards,
+                        "gpu_seconds": 100.0 + shard_idx,
+                    }
+                ).encode("utf-8")
+                return _DummyCall(f"fc-vis-{shard_idx}", payload)
+
+            def _fake_stage1_spawn(domain, revision, policy_bytes, query_rows, visual_shards):
+                payload = json.dumps(
+                    {
+                        "manifest": {
+                            "domain": domain,
+                            "revision": revision,
+                            "page_count": 5244,
+                            "query_count": len(query_rows),
+                            "doc_count": 28,
+                            "union_pair_count": 2,
+                            "union_pairs_path": "/jev/controlled-ablation-20261209/vidore_v3_industrial/union_pairs.json.gz",
+                            "gpu_seconds": 50.0,
+                        },
+                        "dataset_pack": {
+                            "dataset": domain,
+                            "query_ids": [r[0] for r in query_rows],
+                            "page_ids_by_query": {r[0]: ["p1", "p2"] for r in query_rows},
+                        },
+                        "gate_scores": {
+                            "static": {r[0]: {"p1": 0.9, "p2": 0.1} for r in query_rows},
+                            "qpaf_sa": {r[0]: {"p1": 0.8, "p2": 0.2} for r in query_rows},
+                        },
+                        "page_to_doc": {f"p{i}": f"doc_{i % 28}" for i in range(5244)},
+                        "union_pairs": [["q1", "p1"], ["q2", "p2"]],
+                        "gpu_seconds": 50.0,
+                    }
+                ).encode("utf-8")
+                return _DummyCall("fc-stage1", payload)
+
+            with (
+                patch.object(stage1_mod.encode_visual_shard, "spawn", side_effect=_fake_vis_spawn, create=True),
+                patch.object(stage1_mod.run_domain_stage1, "spawn", side_effect=_fake_stage1_spawn, create=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                stage1_mod.main(
+                    "vidore/vidore_v3_industrial",
+                    "rev123",
+                    str(policy_path),
+                    str(qpack_path),
+                    str(summary_path),
+                    str(cache_dir),
+                    str(ledger_path),
+                    visual_shards=2,
+                    projected_usd=0.45,
+                )
+
+            self.assertEqual(len(vis_calls), 2)
+            self.assertTrue(summary_path.is_file())
+            self.assertTrue(summary_path.with_suffix(".calls.json").is_file())
+            self.assertTrue((cache_dir / "gate_scores.json").is_file())
+            ledger_after_s1 = load_ledger(ledger_path)
+            self.assertAlmostEqual(ledger_after_s1["total_gpu_seconds"], 251.0, places=12)
+
+            # 3. modal_qwen_score.main checks budget, spawns shards, merges, records spend.
+            pairs_path = root / "pairs.json"
+            pairs_path.write_text(
+                json.dumps(
+                    {
+                        "queries": {"q1": "Q1?", "q2": "Q2?"},
+                        "pages": {"p1": "Doc 1", "p2": "Doc 2"},
+                        "pairs": [["q1", "p1"], ["q2", "p2"]],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            qwen_out = root / "qwen_out.json"
+            with self.assertRaises(BudgetExceededError):
+                qwen_mod.main(
+                    "test-run",
+                    str(pairs_path),
+                    str(qwen_out),
+                    str(ledger_path),
+                    num_shards=2,
+                    projected_usd=5.0,
+                )
+
+            def _fake_qwen_spawn(shard_id, run_tag, payload_bytes, volume_pairs_path=""):
+                req = json.loads(payload_bytes.decode("utf-8"))
+                payload = json.dumps(
+                    {
+                        "shard_id": shard_id,
+                        "run_tag": run_tag,
+                        "pairs": req["pairs"],
+                        "scores": [1.0 + shard_id for _ in req["pairs"]],
+                        "cache_keys": [f"ck_{shard_id}_{i}" for i in range(len(req["pairs"]))],
+                        "gpu_seconds": 10.0 + shard_id,
+                        "gpu": "NVIDIA L4",
+                    }
+                ).encode("utf-8")
+                return _DummyCall(f"fc-qwen-{shard_id}", payload)
+
+            with (
+                patch.object(qwen_mod.score_qwen_shard, "spawn", side_effect=_fake_qwen_spawn, create=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                qwen_mod.main(
+                    "test-run",
+                    str(pairs_path),
+                    str(qwen_out),
+                    str(ledger_path),
+                    num_shards=4,
+                    projected_usd=0.25,
+                )
+
+            merged = json.loads(qwen_out.read_text(encoding="utf-8"))
+            self.assertEqual(merged["pairs"], [["q1", "p1"], ["q2", "p2"]])
+            self.assertEqual(merged["scores"], [1.0, 2.0])
+            self.assertAlmostEqual(merged["gpu_seconds"], 21.0, places=12)
+            self.assertTrue(qwen_out.with_suffix(".calls.json").is_file())
+            self.assertTrue(qwen_out.with_suffix(".cache.json").is_file())
+            ledger_final = load_ledger(ledger_path)
+            self.assertAlmostEqual(ledger_final["total_gpu_seconds"], 272.0, places=12)
+            self.assertAlmostEqual(
+                ledger_final["total_usd"], 272.0 * L4_USD_PER_SECOND, places=12
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

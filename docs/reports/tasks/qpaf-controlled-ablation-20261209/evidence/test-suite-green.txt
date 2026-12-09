@@ -1,0 +1,26 @@
+test_cli_build_pairs_and_seal_support_dict_ocr_and_optional_sha (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_cli_build_pairs_and_seal_support_dict_ocr_and_optional_sha) ... ok
+test_cli_replay_seal_and_open_subcommands (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_cli_replay_seal_and_open_subcommands) ... ok
+test_connected_doc_clusters_and_cluster_bootstrap (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_connected_doc_clusters_and_cluster_bootstrap) ... ok
+test_graded_ndcg_and_hit_match_vidore_formula (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_graded_ndcg_and_hit_match_vidore_formula) ... ok
+test_historical_vidoseek_test172_replay_matches_within_1e12 (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_historical_vidoseek_test172_replay_matches_within_1e12) ... ok
+test_matrix_isolation_shortlist_vs_prior (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_matrix_isolation_shortlist_vs_prior) ... ok
+test_primary_non_inferiority_rule_checks_both_lower_bounds (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_primary_non_inferiority_rule_checks_both_lower_bounds) ... ok
+test_seal_and_open_reject_tamper_and_overwrite (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationEngine.test_seal_and_open_reject_tamper_and_overwrite) ... ok
+test_cache_key_matching_and_bf16_parity (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationMath.test_cache_key_matching_and_bf16_parity) ... ok
+test_score_full_pool_matches_f9_formula_and_preserves_full_order_at_lambda_zero (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationMath.test_score_full_pool_matches_f9_formula_and_preserves_full_order_at_lambda_zero) ... ok
+test_score_in_shortlist_never_promotes_outside_pages_and_preserves_order_at_lambda_zero (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationMath.test_score_in_shortlist_never_promotes_outside_pages_and_preserves_order_at_lambda_zero) ... ok
+test_utf8_tie_breaking_and_union_dedup (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestAblationMath.test_utf8_tie_breaking_and_union_dedup) ... ok
+test_clean_split_has_zero_doc_and_family_overlap (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestCleanSplit.test_clean_split_has_zero_doc_and_family_overlap) ... ok
+test_clean_split_on_real_vidoseek_inputs (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestCleanSplit.test_clean_split_on_real_vidoseek_inputs) ... ok
+test_verify_sha256_rejects_wrong_file (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestCleanSplit.test_verify_sha256_rejects_wrong_file) ... ok
+test_budget_guard_tracks_spend_and_blocks_overrun (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_budget_guard_tracks_spend_and_blocks_overrun) ... ok
+test_modal_workers_import_cleanly_at_root_path_without_local_repo (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_modal_workers_import_cleanly_at_root_path_without_local_repo) ... ok
+test_qwen_shard_merge_rejects_duplicates_missing_and_nonfinite (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_qwen_shard_merge_rejects_duplicates_missing_and_nonfinite) ... ok
+test_stage1_check_rejects_wrong_counts (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_stage1_check_rejects_wrong_counts) ... ok
+test_trainer_rejects_test_query_ids_in_qrels (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_trainer_rejects_test_query_ids_in_qrels) ... ok
+test_worker_entrypoints_enforce_budget_and_write_calls_journal (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_worker_entrypoints_enforce_budget_and_write_calls_journal) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 6.462s
+
+OK
