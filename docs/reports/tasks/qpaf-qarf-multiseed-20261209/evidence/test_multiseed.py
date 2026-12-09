@@ -1698,5 +1698,917 @@ class TestMultiseedMathAndEngine(unittest.TestCase):
             self.assertEqual(multi_diag["total_queries"], 4)
 
 
+def _make_modal_stub(*, is_local: bool):
+    """Build a minimal `modal` module stub for offline worker unit tests."""
+    import types
+
+    stub = types.ModuleType("modal")
+    stub.is_local = lambda: is_local
+
+    class _StubImage:
+        def apt_install(self, *_args, **_kwargs):
+            return self
+
+        def pip_install_from_requirements(self, *_args, **_kwargs):
+            return self
+
+        def pip_install(self, *_args, **_kwargs):
+            return self
+
+        def env(self, *_args, **_kwargs):
+            return self
+
+        def add_local_dir(self, *_args, **_kwargs):
+            return self
+
+        def add_local_file(self, *_args, **_kwargs):
+            return self
+
+    class _StubImageNamespace:
+        @staticmethod
+        def debian_slim(**_kwargs):
+            return _StubImage()
+
+    class _StubVolume:
+        def __init__(self, name: str):
+            self.name = name
+
+        @classmethod
+        def from_name(cls, name: str, **_kwargs):
+            return cls(name)
+
+        def with_mount_options(self, **_kwargs):
+            raise AssertionError("Volume must remain writable (do not use read_only=True)")
+
+    class _StubApp:
+        def __init__(self, name: str):
+            self.name = name
+            self.app_id = "ap-stub"
+            self.functions = {}
+
+        def function(self, **kwargs):
+            def _decorator(fn):
+                self.functions[fn.__name__] = kwargs
+                return fn
+
+            return _decorator
+
+        def local_entrypoint(self):
+            def _decorator(fn):
+                return fn
+
+            return _decorator
+
+    stub.Image = _StubImageNamespace
+    stub.Volume = _StubVolume
+    stub.App = _StubApp
+    return stub
+
+
+def _import_worker_with_stub(module_name: str, *, is_local: bool = False):
+    """Import an evidence Modal worker module with a stub `modal` module."""
+    import importlib
+    from unittest.mock import patch
+
+    sys.modules.pop(module_name, None)
+    with patch.dict(sys.modules, {"modal": _make_modal_stub(is_local=is_local)}):
+        return importlib.import_module(module_name)
+
+
+class TestModalWorkersAndGrid(unittest.TestCase):
+    """Task 3: V2 OCR worker, Stage-1 L4 extractor, 72-run CPU trainer/scorer, and /root/ imports."""
+
+    def test_v1_shared_recipe_allows_independent_best_epochs_and_tie_break_order(self) -> None:
+        trainer_mod = _import_worker_with_stub("modal_train_eval_cpu", is_local=False)
+
+        self.assertEqual(trainer_mod.SEEDS, (20260820, 20260821, 20260822))
+        self.assertEqual(trainer_mod.CANONICAL_CONFIG, (0.01, 0.0))
+        self.assertEqual(
+            trainer_mod.TUNING_GRID,
+            (
+                (0.005, 0.0),
+                (0.005, 1e-4),
+                (0.01, 0.0),
+                (0.01, 1e-4),
+                (0.02, 0.0),
+                (0.02, 1e-4),
+            ),
+        )
+
+        # 1. Clear winner (> tie_tol above canonical) must win.
+        clear_scores = {
+            (0.005, 0.0): {20260820: 0.84, 20260821: 0.84, 20260822: 0.84},
+            (0.005, 1e-4): {20260820: 0.85, 20260821: 0.85, 20260822: 0.85},
+            (0.01, 0.0): {20260820: 0.86, 20260821: 0.86, 20260822: 0.86},
+            (0.01, 1e-4): {20260820: 0.861, 20260821: 0.861, 20260822: 0.861},
+            (0.02, 0.0): {20260820: 0.855, 20260821: 0.855, 20260822: 0.855},
+            (0.02, 1e-4): {20260820: 0.85, 20260821: 0.85, 20260822: 0.85},
+        }
+        self.assertEqual(trainer_mod.select_best_grid_config(clear_scores), (0.01, 1e-4))
+
+        # 2. Tie within 1e-12 with canonical (0.01, 0.0) prefers canonical even if another is +5e-13 higher.
+        canonical_tie = dict(clear_scores)
+        canonical_tie[(0.01, 1e-4)] = {20260820: 0.85, 20260821: 0.85, 20260822: 0.85}
+        canonical_tie[(0.005, 0.0)] = {
+            20260820: 0.86 + 5e-13,
+            20260821: 0.86 + 5e-13,
+            20260822: 0.86 + 5e-13,
+        }
+        self.assertEqual(trainer_mod.select_best_grid_config(canonical_tie), (0.01, 0.0))
+
+        # 3. Tie within 1e-12 excluding canonical prefers smaller lr, then smaller weight_decay.
+        noncanonical_tie = {
+            (0.005, 0.0): {20260820: 0.87 - 4e-13, 20260821: 0.87 - 4e-13, 20260822: 0.87 - 4e-13},
+            (0.005, 1e-4): {20260820: 0.87, 20260821: 0.87, 20260822: 0.87},
+            (0.01, 0.0): {20260820: 0.85, 20260821: 0.85, 20260822: 0.85},
+            (0.01, 1e-4): {20260820: 0.85, 20260821: 0.85, 20260822: 0.85},
+            (0.02, 0.0): {20260820: 0.87, 20260821: 0.87, 20260822: 0.87},
+            (0.02, 1e-4): {20260820: 0.85, 20260821: 0.85, 20260822: 0.85},
+        }
+        self.assertEqual(trainer_mod.select_best_grid_config(noncanonical_tie), (0.005, 0.0))
+
+        # 4. Shared-recipe v1 records independent best_epoch per gate & seed and plugs into lock_policy.
+        synthetic_runs = []
+        for gate in ("qarf_v1", "qpaf_v1", "qarf_sa", "qpaf_sa"):
+            for lr, wd in trainer_mod.TUNING_GRID:
+                for seed in SEEDS:
+                    is_qpaf = gate.startswith("qpaf")
+                    is_canon = (lr, wd) == (0.01, 0.0)
+                    val_score = 0.86 if (is_canon and is_qpaf) else 0.85
+                    if gate == "qarf_v1" and (lr, wd) == (0.02, 0.0):
+                        val_score = 0.865
+                    run_row = {
+                        "gate": gate,
+                        "formulation": "v1" if gate.endswith("_v1") else "sa",
+                        "granularity": "page" if is_qpaf else "query",
+                        "lr": lr,
+                        "weight_decay": wd,
+                        "seed": seed,
+                        "val_clean_ndcg10": val_score,
+                        "state_dict_sha256": f"sha_{gate}_{lr}_{wd}_{seed}",
+                    }
+                    if gate.endswith("_v1"):
+                        run_row["best_epoch"] = 19 if is_qpaf else 7
+                    else:
+                        run_row["epochs"] = 40
+                        run_row["average_from"] = 20
+                    synthetic_runs.append(run_row)
+
+        grid_summary = trainer_mod.build_training_grid_summary(
+            trained_static={"anchor": [0.0, 0.1, 0.9], "train_ndcg10": 0.84},
+            run_records=synthetic_runs,
+            raw_scores_sha256=trainer_mod.EXPECTED_RAW_SCORES_SHA256,
+            qrels_train_sha256="tr_sha",
+            qrels_val_sha256="val_sha",
+        )
+        _assert_no_forbidden_keys(grid_summary)
+        self.assertFalse(grid_summary["qrels_confirmation_read"])
+        self.assertFalse(grid_summary["qrels_test_read"])
+        shared = grid_summary["tracks"]["shared_recipe"]
+        tuned = grid_summary["tracks"]["tuned"]
+        self.assertEqual(tuned["qarf_v1"]["lr"], 0.02)
+        self.assertEqual(shared["qarf_v1"]["lr"], 0.01)
+        self.assertEqual(shared["qarf_v1"]["per_seed"]["20260820"]["best_epoch"], 7)
+        self.assertEqual(shared["qpaf_v1"]["per_seed"]["20260820"]["best_epoch"], 19)
+        self.assertNotEqual(
+            shared["qarf_v1"]["per_seed"]["20260820"]["best_epoch"],
+            shared["qpaf_v1"]["per_seed"]["20260820"]["best_epoch"],
+        )
+
+        # Verify grid_summary plugs directly into multiseed_engine.lock_policy.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            grid_p = root / "training-grid-summary.json"
+            audit_p = root / "audit.json"
+            man_p = root / "manifest.json"
+            s1_p = root / "stage1.json"
+            pol_p = root / "frozen-policy.json"
+            grid_p.write_text(json.dumps(grid_summary), encoding="utf-8")
+            audit_p.write_text(json.dumps({"qrels_read": False}), encoding="utf-8")
+            man_p.write_text(
+                json.dumps(
+                    {
+                        "qrels_read": False,
+                        "subsets": {"finance_en": {"locked_query_count": 2}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            s1_p.write_text(
+                json.dumps({"qrels_read": False, "subsets": {"finance_en": {"query_count": 2}}}),
+                encoding="utf-8",
+            )
+            policy = lock_policy(grid_p, audit_p, man_p, s1_p, pol_p)
+            self.assertEqual(
+                policy["locked_tracks"]["shared_recipe"]["qarf_v1"]["per_seed"]["20260820"]["best_epoch"],
+                7,
+            )
+            self.assertEqual(
+                policy["locked_tracks"]["shared_recipe"]["qpaf_v1"]["per_seed"]["20260820"]["best_epoch"],
+                19,
+            )
+
+    def test_v2_ocr_preserves_empty_pages_for_visual_channel(self) -> None:
+        ocr_mod = _import_worker_with_stub("modal_v2_ocr", is_local=False)
+
+        blank_empty = ocr_mod.normalize_ocr_result("", timed_out=False)
+        self.assertEqual(
+            blank_empty,
+            {"text": "", "status": "NO_TEXT_DETECTED", "preserve_page": True, "error": None},
+        )
+        blank_ws = ocr_mod.normalize_ocr_result("  \n\t  ")
+        self.assertEqual(
+            blank_ws,
+            {"text": "", "status": "NO_TEXT_DETECTED", "preserve_page": True, "error": None},
+        )
+        blank_none = ocr_mod.normalize_ocr_result(None)
+        self.assertEqual(
+            blank_none,
+            {"text": "", "status": "NO_TEXT_DETECTED", "preserve_page": True, "error": None},
+        )
+
+        ok_res = ocr_mod.normalize_ocr_result("  Figure 1: Revenue Mix\n ")
+        self.assertEqual(
+            ok_res,
+            {"text": "Figure 1: Revenue Mix", "status": "OK", "preserve_page": True, "error": None},
+        )
+
+        to_res = ocr_mod.normalize_ocr_result("partial", timed_out=True, error="timeout")
+        self.assertEqual(
+            to_res,
+            {"text": "", "status": "OCR_TIMEOUT", "preserve_page": True, "error": "timeout"},
+        )
+
+        err_res = ocr_mod.normalize_ocr_result("bad", timed_out=False, error="tesseract exit 1")
+        self.assertEqual(
+            err_res,
+            {"text": "", "status": "OCR_ERROR", "preserve_page": True, "error": "tesseract exit 1"},
+        )
+
+        # Verify corpus payload assembly preserves NO_TEXT_DETECTED pages as "" while excluding excluded docs.
+        payload, overview = ocr_mod.assemble_ocr_payload(
+            slug="biomedical",
+            domain="vidore/biomedical_lectures_eng_v2",
+            revision="e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+            excluded_doc_ids=["dup_doc"],
+            page_records=[
+                {"corpus_id": "p_blank", "doc_id": "keep_doc", "result": blank_empty},
+                {"corpus_id": "p_text", "doc_id": "keep_doc", "result": ok_res},
+            ],
+            raw_page_count=3,
+            excluded_page_count=1,
+            tesseract_version="tesseract 5.3.0",
+            elapsed_seconds=1.25,
+        )
+        self.assertEqual(payload["page_ids"], ["p_blank", "p_text"])
+        self.assertEqual(payload["texts"]["p_blank"], "")
+        self.assertEqual(payload["texts"]["p_text"], "Figure 1: Revenue Mix")
+        self.assertEqual(payload["statuses"]["p_blank"], "NO_TEXT_DETECTED")
+        self.assertEqual(overview["page_count"], 2)
+        self.assertEqual(overview["preserved_pages"], 2)
+        self.assertEqual(overview["status_counts"]["NO_TEXT_DETECTED"], 1)
+        self.assertEqual(overview["status_counts"]["OK"], 1)
+        self.assertNotIn("texts", overview)
+        _assert_no_forbidden_keys(payload)
+        _assert_no_forbidden_keys(overview)
+
+    def test_trainer_rejects_test_diagnostic_and_confirmation_ids_in_qrels(self) -> None:
+        trainer_mod = _import_worker_with_stub("modal_train_eval_cpu", is_local=False)
+
+        qrels_train = {"train_q1": {"p1": 1}, "train_q2": {"p2": 1}}
+        qrels_val = {"val_q1": {"p3": 1}}
+        forbidden = trainer_mod.build_forbidden_id_set(
+            test_clean_ids=["test_clean_1"],
+            phase1_query_ids=["p1_hr_0", "p1_ind_5"],
+            confirmation_query_ids=["finance_en_q1", "biomedical_q2"],
+        )
+        trainer_mod.assert_no_test_label_leak(qrels_train, qrels_val, forbidden)
+
+        for leaked_id in ("test_clean_1", "p1_hr_0", "finance_en_q1", "biomedical_q2"):
+            with self.assertRaises(ValueError):
+                trainer_mod.assert_no_test_label_leak(
+                    {**qrels_train, leaked_id: {"p9": 1}},
+                    qrels_val,
+                    forbidden,
+                )
+            with self.assertRaises(ValueError):
+                trainer_mod.assert_no_test_label_leak(
+                    qrels_train,
+                    {**qrels_val, leaked_id: {"p9": 1}},
+                    forbidden,
+                )
+
+    def test_stage1_rejects_forbidden_query_fields_and_enforces_2p50_budget_cap(self) -> None:
+        stage1_mod = _import_worker_with_stub("modal_stage1_extract", is_local=False)
+
+        self.assertAlmostEqual(stage1_mod.HARD_CAP_USD, 2.50, places=12)
+        self.assertAlmostEqual(stage1_mod.RATE_USD_PER_S, 0.000206, places=12)
+        self.assertEqual(stage1_mod.CHANNEL_DEPTH, 200)
+
+        valid_rows = [
+            {
+                "query_id": "q2",
+                "query": "Second clean question?",
+                "language": "english",
+                "namespaced_query_id": "finance_en::q2",
+            },
+            {"query_id": "q1", "query": "First clean question?", "language": "english"},
+        ]
+        self.assertEqual(
+            stage1_mod.validate_query_rows(valid_rows),
+            [("q1", "First clean question?"), ("q2", "Second clean question?")],
+        )
+
+        for bad_row in (
+            {"query_id": "q1", "query": "Valid?", "language": "english", "gpt-4o-reasoning": "leak"},
+            {"query_id": "q1", "query": "Valid?", "language": "english", "raw_answers": ["$10"]},
+            {"query_id": "q1", "query": "Valid?", "language": "english", "answer": "$10"},
+            {"query_id": "q1", "query": "Valid?", "language": "english", "summary": "leak"},
+            {"query_id": "q1", "query": "Valid?", "language": "english", "unknown_extra": 1},
+            {"query_id": "q1", "query": "Valid?", "language": "french"},
+            {"query_id": "", "query": "Valid?", "language": "english"},
+            {"query_id": "q1", "query": "   ", "language": "english"},
+        ):
+            with self.assertRaises(ValueError):
+                stage1_mod.validate_query_rows([bad_row])
+
+        with self.assertRaises(ValueError):
+            stage1_mod.validate_query_rows(
+                [
+                    {"query_id": "dup", "query": "Q1", "language": "english"},
+                    {"query_id": "dup", "query": "Q2", "language": "english"},
+                ]
+            )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            import pyarrow as pa
+            import pyarrow.parquet as pq
+
+            tmp = Path(tmpdir)
+            # Verify _load_corpus_metadata on real V2 & V3 Parquet shards and ordered_positions/BM25Index.
+            v2_pq = tmp / "v2_corpus.parquet"
+            pq.write_table(
+                pa.table(
+                    {
+                        "corpus-id": ["p_b", "p_excl", "p_a"],
+                        "doc-id": ["doc1", "doc_dup", "doc2"],
+                        "summary": ["must_not_be_read", "dup_sum", "must_not_be_read_2"],
+                    }
+                ),
+                v2_pq,
+            )
+            v2_pids, v2_p2d, v2_md = stage1_mod._load_corpus_metadata(
+                [v2_pq], need_markdown=False, excluded_doc_ids=["doc_dup"]
+            )
+            self.assertEqual(v2_pids, ["p_a", "p_b"])
+            self.assertEqual(v2_p2d, {"p_a": "doc2", "p_b": "doc1"})
+            self.assertIsNone(v2_md)
+
+            v3_pq = tmp / "v3_corpus.parquet"
+            pq.write_table(
+                pa.table(
+                    {
+                        "corpus_id": ["p_2", "p_1"],
+                        "doc_id": ["d2", "d1"],
+                        "markdown": ["balance sheet 2024", ""],
+                    }
+                ),
+                v3_pq,
+            )
+            v3_pids, _, v3_md = stage1_mod._load_corpus_metadata(
+                [v3_pq], need_markdown=True, excluded_doc_ids=[]
+            )
+            self.assertEqual(v3_pids, ["p_1", "p_2"])
+            self.assertEqual(v3_md, ["", "balance sheet 2024"])
+            self.assertEqual(stage1_mod.ordered_positions(["p_b", "p_a"], [0.5, 0.5]), [1, 0])
+            bm25 = stage1_mod.BM25Index(["", "balance sheet 2024"])
+            bm25_scores = bm25.search("balance")
+            self.assertEqual(float(bm25_scores[0]), 0.0)
+            self.assertGreater(float(bm25_scores[1]), 0.0)
+
+            ledger_path = tmp / "budget-ledger.json"
+            s1_gpu = 2.00 / stage1_mod.RATE_USD_PER_S
+            updated = stage1_mod.check_and_record_budget(
+                ledger_path,
+                "stage1:economics",
+                s1_gpu,
+                metadata={"slug": "economics"},
+            )
+            self.assertAlmostEqual(updated["cap_usd"], 2.50, places=12)
+            self.assertAlmostEqual(updated["total_usd"], 2.00, places=12)
+            self.assertAlmostEqual(updated["remaining_usd"], 0.50, places=12)
+            _assert_no_forbidden_keys(updated)
+
+            # Dry check within cap succeeds without writing.
+            preflight_ok = stage1_mod.check_and_record_budget(
+                ledger_path,
+                "preflight:biomedical",
+                0.0,
+                estimated_next_usd=0.45,
+                dry_check_only=True,
+            )
+            self.assertTrue(preflight_ok["allowed"])
+            self.assertEqual(len(json.loads(ledger_path.read_text(encoding="utf-8"))["entries"]), 1)
+
+            # Projected overrun must raise RuntimeError and leave ledger unchanged.
+            with self.assertRaises(RuntimeError):
+                stage1_mod.check_and_record_budget(
+                    ledger_path,
+                    "preflight:finance_en",
+                    0.0,
+                    estimated_next_usd=0.51,
+                    dry_check_only=True,
+                )
+            with self.assertRaises(RuntimeError):
+                stage1_mod.check_and_record_budget(
+                    ledger_path,
+                    "stage1:finance_en",
+                    0.51 / stage1_mod.RATE_USD_PER_S,
+                )
+            self.assertAlmostEqual(
+                json.loads(ledger_path.read_text(encoding="utf-8"))["total_usd"],
+                2.00,
+                places=12,
+            )
+
+    def test_modal_workers_isolated_root_import_and_budget_guard(self) -> None:
+        import ast
+        import importlib.util
+        import shutil
+        from unittest.mock import patch
+
+        worker_names = (
+            "modal_v2_ocr",
+            "modal_stage1_extract",
+            "modal_train_eval_cpu",
+        )
+        heavy_top_level = {
+            "torch",
+            "numpy",
+            "pyarrow",
+            "pandas",
+            "PIL",
+            "requests",
+            "sentence_transformers",
+            "colpali_engine",
+            "huggingface_hub",
+            "peft",
+            "qpaf",
+            "audit_confirmation",
+            "multiseed_math",
+            "multiseed_engine",
+            "budget_guard",
+            "ablation_math",
+        }
+
+        # Verify zero heavy/repo-local top-level imports in all 3 worker files.
+        for name in worker_names:
+            src = EVIDENCE_DIR / f"{name}.py"
+            tree = ast.parse(src.read_text(encoding="utf-8"), filename=str(src))
+            for node in tree.body:
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        top_pkg = alias.name.split(".", 1)[0]
+                        self.assertNotIn(
+                            top_pkg,
+                            heavy_top_level,
+                            msg=f"{name}.py must not import {top_pkg!r} at top-level",
+                        )
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    top_pkg = node.module.split(".", 1)[0]
+                    self.assertNotIn(
+                        top_pkg,
+                        heavy_top_level,
+                        msg=f"{name}.py must not import from {top_pkg!r} at top-level",
+                    )
+
+        # Copy each worker standalone into an isolated temp dir mimicking /root/.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            isolated_dir = Path(tmpdir)
+            for name in worker_names:
+                shutil.copy2(EVIDENCE_DIR / f"{name}.py", isolated_dir / f"{name}.py")
+
+            stub = _make_modal_stub(is_local=False)
+            cleaned_path = [
+                p for p in sys.path if Path(p or ".").resolve() != EVIDENCE_DIR.resolve()
+            ]
+            for name in worker_names:
+                dst = isolated_dir / f"{name}.py"
+                spec = importlib.util.spec_from_file_location(f"_isolated_root_{name}", dst)
+                self.assertIsNotNone(spec)
+                module = importlib.util.module_from_spec(spec)
+                with (
+                    patch.dict(sys.modules, {"modal": stub}),
+                    patch.object(sys, "path", [str(isolated_dir), *cleaned_path]),
+                ):
+                    spec.loader.exec_module(module)
+                self.assertTrue(hasattr(module, "app"))
+                self.assertGreaterEqual(len(module.app.functions), 1)
+                for fn_cfg in module.app.functions.values():
+                    self.assertEqual(fn_cfg.get("timeout"), 1800)
+                    self.assertEqual(fn_cfg.get("retries"), 0)
+                    self.assertIn("/jev", fn_cfg.get("volumes", {}))
+                    if "gpu" in fn_cfg:
+                        self.assertEqual(fn_cfg.get("gpu"), "L4")
+                        self.assertEqual(fn_cfg.get("max_containers"), 4)
+
+        # Verify local entrypoints enforce budget guard, SHA-256/leak refusal, and journal writes.
+        ocr_mod = _import_worker_with_stub("modal_v2_ocr", is_local=False)
+        stage1_mod = _import_worker_with_stub("modal_stage1_extract", is_local=False)
+        trainer_mod = _import_worker_with_stub("modal_train_eval_cpu", is_local=False)
+
+        class _DummyCall:
+            def __init__(self, obj_id: str, payload: bytes):
+                self.object_id = obj_id
+                self._payload = payload
+
+            def get(self, timeout: int = 1800) -> bytes:
+                return self._payload
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            ledger_path = root / "budget-ledger.json"
+            manifest_path = root / "confirmation-queries-manifest.json"
+            audit_path = root / "confirmation-overlap-audit.json"
+
+            audit_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "qrels_read": False,
+                        "confirmation_specs": {
+                            "biomedical": {
+                                "repo_id": "vidore/biomedical_lectures_eng_v2",
+                                "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+                                "version": "v2",
+                            }
+                        },
+                        "excluded_doc_ids": {"biomedical": ["dup_doc"]},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            manifest_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "qrels_read": False,
+                        "subsets": {
+                            "biomedical": {
+                                "repo_id": "vidore/biomedical_lectures_eng_v2",
+                                "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+                                "version": "v2",
+                                "locked_query_count": 2,
+                                "locked_page_count": 4,
+                                "excluded_doc_ids": ["dup_doc"],
+                                "queries": [
+                                    {
+                                        "query_id": "bio_1",
+                                        "namespaced_query_id": "biomedical::bio_1",
+                                        "query": "What activates hexokinase?",
+                                        "language": "english",
+                                    },
+                                    {
+                                        "query_id": "bio_2",
+                                        "namespaced_query_id": "biomedical::bio_2",
+                                        "query": "Which step consumes ATP?",
+                                        "language": "english",
+                                    },
+                                ],
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            # Budget overrun in modal_stage1_extract.main raises RuntimeError before spawn.
+            stage1_summary_path = root / "stage1-biomedical.json"
+            stage1_p2d_path = root / "biomedical_p2d.json"
+            stage1_calls_path = root / "stage1.calls.json"
+            with self.assertRaises(RuntimeError):
+                stage1_mod.main(
+                    slug="biomedical",
+                    manifest_json=str(manifest_path),
+                    audit_json=str(audit_path),
+                    out_summary=str(stage1_summary_path),
+                    out_p2d=str(stage1_p2d_path),
+                    ledger=str(ledger_path),
+                    calls_log=str(stage1_calls_path),
+                    visual_shards=2,
+                    projected_usd=2.60,
+                )
+
+            # Successful Stage-1 entrypoint call with visual_shards=2 writes ledger, p2d, calls, overview.
+            def _fake_vis_spawn(slug, domain, revision, excluded_doc_ids, shard_idx, num_shards):
+                return _DummyCall(
+                    f"fc-vis-{shard_idx}",
+                    json.dumps({"shard_index": shard_idx, "gpu_seconds": 50.0 + shard_idx}).encode("utf-8"),
+                )
+
+            def _fake_s1_spawn(slug, domain, revision, version, query_rows, excluded_doc_ids, visual_shards):
+                return _DummyCall(
+                    "fc-s1",
+                    json.dumps(
+                        {
+                            "schema_version": "1.0",
+                            "qrels_read": False,
+                            "manifest": {
+                                "slug": slug,
+                                "domain": domain,
+                                "revision": revision,
+                                "version": version,
+                                "page_count": 4,
+                                "doc_count": 2,
+                                "query_count": 2,
+                                "channel_depth": 200,
+                                "visual_shards": visual_shards,
+                                "stage1_cache_path": f"/jev/qpaf-qarf-multiseed-20261209/{slug}/stage1_cache.json.gz",
+                                "stage1_sha256": "abc123",
+                                "gpu_seconds": 40.0,
+                            },
+                            "page_to_doc": {"p1": "d1", "p2": "d1", "p3": "d2", "p4": "d2"},
+                            "excluded_doc_ids": excluded_doc_ids,
+                            "gpu_seconds": 40.0,
+                        }
+                    ).encode("utf-8"),
+                )
+
+            with (
+                patch.object(stage1_mod.encode_visual_shard, "spawn", side_effect=_fake_vis_spawn, create=True),
+                patch.object(stage1_mod.extract_stage1_subset, "spawn", side_effect=_fake_s1_spawn, create=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                stage1_mod.main(
+                    slug="biomedical",
+                    manifest_json=str(manifest_path),
+                    audit_json=str(audit_path),
+                    out_summary=str(stage1_summary_path),
+                    out_p2d=str(stage1_p2d_path),
+                    ledger=str(ledger_path),
+                    calls_log=str(stage1_calls_path),
+                    visual_shards=2,
+                    projected_usd=0.45,
+                )
+
+            self.assertTrue(stage1_summary_path.is_file())
+            self.assertTrue(stage1_p2d_path.is_file())
+            self.assertTrue(stage1_calls_path.is_file())
+            s1_out = json.loads(stage1_summary_path.read_text(encoding="utf-8"))
+            _assert_no_forbidden_keys(s1_out)
+            ledger_data = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertAlmostEqual(ledger_data["total_gpu_seconds"], 141.0, places=12)
+            _assert_no_forbidden_keys(ledger_data)
+
+            # Successful OCR entrypoint call writes overview without forbidden keys.
+            ocr_out = root / "ocr-biomedical.json"
+            ocr_calls = root / "ocr.calls.json"
+            with (
+                patch.object(
+                    ocr_mod.ocr_v2_subset,
+                    "spawn",
+                    return_value=_DummyCall(
+                        "fc-ocr-1",
+                        json.dumps(
+                            {
+                                "schema_version": "1.0",
+                                "qrels_read": False,
+                                "slug": "biomedical",
+                                "domain": "vidore/biomedical_lectures_eng_v2",
+                                "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+                                "page_count": 4,
+                                "doc_count": 2,
+                                "preserved_pages": 4,
+                                "status_counts": {"OK": 3, "NO_TEXT_DETECTED": 1, "OCR_TIMEOUT": 0, "OCR_ERROR": 0},
+                                "tesseract_version": "tesseract 5.3.0",
+                                "ocr_sha256": "deadbeef",
+                                "elapsed_seconds": 3.5,
+                            }
+                        ).encode("utf-8"),
+                    ),
+                    create=True,
+                ),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                ocr_mod.main(
+                    slug="biomedical",
+                    audit_json=str(audit_path),
+                    out_summary=str(ocr_out),
+                    calls_log=str(ocr_calls),
+                )
+            self.assertTrue(ocr_out.is_file())
+            self.assertTrue(ocr_calls.is_file())
+            _assert_no_forbidden_keys(json.loads(ocr_out.read_text(encoding="utf-8")))
+
+            # Trainer entrypoint refuses wrong raw_scores SHA-256 before spawning.
+            bad_raw = root / "raw_scores.parquet"
+            bad_raw.write_bytes(b"not-valid-parquet")
+            splits_p = root / "splits_clean.json"
+            splits_p.write_text(
+                json.dumps({"splits": {"train_clean": ["tr1"], "val_clean": ["v1"], "test_clean": ["te1"]}}),
+                encoding="utf-8",
+            )
+            qtr_p = root / "qrels_train.json"
+            qtr_p.write_text('{"tr1": {"p1": 1}}', encoding="utf-8")
+            qval_p = root / "qrels_val.json"
+            qval_p.write_text('{"v1": {"p2": 1}}', encoding="utf-8")
+            vs_p = root / "vidoseek.json"
+            vs_p.write_text('{"examples": [{"uid": "tr1", "query": "Q"}]}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                trainer_mod.main(
+                    raw_scores=str(bad_raw),
+                    splits_clean=str(splits_p),
+                    qrels_train=str(qtr_p),
+                    qrels_val=str(qval_p),
+                    queries_json=str(vs_p),
+                    manifest_json=str(manifest_path),
+                    out_grid_summary=str(root / "training-grid-summary.json"),
+                    out_cache_dir=str(root / "cache"),
+                    calls_log=str(root / "train.calls.json"),
+                )
+
+            # With valid raw_scores SHA-256, main() enforces label leak check and splits bundle outputs.
+            import gzip as _gzip
+
+            tiny_raw_sha = hashlib.sha256(bad_raw.read_bytes()).hexdigest()
+            qtr_leak = root / "qrels_train_leak.json"
+            qtr_leak.write_text('{"tr1": {"p1": 1}, "bio_1": {"p2": 1}}', encoding="utf-8")
+            with (
+                patch.object(trainer_mod, "EXPECTED_RAW_SCORES_SHA256", tiny_raw_sha),
+                self.assertRaises(ValueError),
+            ):
+                trainer_mod.main(
+                    raw_scores=str(bad_raw),
+                    splits_clean=str(splits_p),
+                    qrels_train=str(qtr_leak),
+                    qrels_val=str(qval_p),
+                    queries_json=str(vs_p),
+                    manifest_json=str(manifest_path),
+                    out_grid_summary=str(root / "training-grid-summary.json"),
+                    out_cache_dir=str(root / "cache"),
+                    calls_log=str(root / "train.calls.json"),
+                )
+
+            # Full mocked bundle (via chunked Volume transfer) writes grid summary & engine-ready caches.
+            syn_runs = []
+            for gate in trainer_mod.GATE_NAMES:
+                for lr, wd in trainer_mod.TUNING_GRID:
+                    for seed in SEEDS:
+                        r = {
+                            "gate": gate,
+                            "formulation": "v1" if gate.endswith("_v1") else "sa",
+                            "granularity": "page" if gate.startswith("qpaf") else "query",
+                            "lr": lr,
+                            "weight_decay": wd,
+                            "seed": seed,
+                            "val_clean_ndcg10": 0.86 if (lr, wd) == (0.01, 0.0) else 0.85,
+                            "state_dict_sha256": f"sd_{gate}_{lr}_{wd}_{seed}",
+                        }
+                        if gate.endswith("_v1"):
+                            r["best_epoch"] = 12
+                        syn_runs.append(r)
+
+            syn_grid = trainer_mod.build_training_grid_summary(
+                trained_static={"anchor": [0.0, 0.1, 0.9], "train_ndcg10": 0.84},
+                run_records=syn_runs,
+                raw_scores_sha256=tiny_raw_sha,
+                qrels_train_sha256="tr",
+                qrels_val_sha256="val",
+            )
+            bio_scores = {
+                m: {
+                    str(s): {
+                        "bio_1": {"p1": 0.9, "p2": 0.1},
+                        "bio_2": {"p3": 0.8, "p4": 0.2},
+                    }
+                    for s in SEEDS
+                }
+                for m in MODEL_NAMES
+            }
+            vs_scores = {
+                m: {str(s): {"te1": {"doc1_page_0001": 0.9, "doc1_page_0002": 0.2}} for s in SEEDS}
+                for m in MODEL_NAMES
+            }
+            full_bundle = {
+                "schema_version": "1.0",
+                "qrels_confirmation_read": False,
+                "qrels_test_read": False,
+                "grid_summary": syn_grid,
+                "state_dicts": {"tuned": {}, "shared_recipe": {}},
+                "page_to_doc": {
+                    "vidoseek_test_clean": {"doc1_page_0001": "doc1", "doc1_page_0002": "doc1"},
+                    "phase1_vidore": {"hr": {"p_hr": "d_hr"}},
+                    "confirmation": {"biomedical": {"p1": "d1", "p2": "d1", "p3": "d2", "p4": "d2"}},
+                },
+                "predictions": {
+                    "vidoseek_test_clean": {
+                        "tuned": {"vidoseek_test_clean": vs_scores},
+                        "shared_recipe": {"vidoseek_test_clean": vs_scores},
+                    },
+                    "phase1_vidore": {
+                        "tuned": {
+                            "hr": {
+                                m: {str(s): {"hr_q1": {"p_hr": 0.8}} for s in SEEDS}
+                                for m in MODEL_NAMES
+                            }
+                        },
+                        "shared_recipe": {
+                            "hr": {
+                                m: {str(s): {"hr_q1": {"p_hr": 0.8}} for s in SEEDS}
+                                for m in MODEL_NAMES
+                            }
+                        },
+                    },
+                    "confirmation": {
+                        "tuned": {"biomedical": bio_scores},
+                        "shared_recipe": {"biomedical": bio_scores},
+                    },
+                },
+            }
+            bundle_gz_bytes = _gzip.compress(json.dumps(full_bundle).encode("utf-8"), mtime=0)
+            pointer_gz = _gzip.compress(
+                json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "bundle_on_volume": True,
+                        "volume_path": "/jev/qpaf-qarf-multiseed-20261209/train_eval_bundle.json.gz",
+                        "size_bytes": len(bundle_gz_bytes),
+                        "sha256": hashlib.sha256(bundle_gz_bytes).hexdigest(),
+                    }
+                ).encode("utf-8"),
+                mtime=0,
+            )
+
+            out_grid_p = root / "training-grid-summary.json"
+            out_cache_p = root / "cache_out"
+            train_calls_p = root / "train.calls.json"
+            with (
+                patch.object(trainer_mod, "EXPECTED_RAW_SCORES_SHA256", tiny_raw_sha),
+                patch.object(
+                    trainer_mod.train_and_score_all,
+                    "spawn",
+                    return_value=_DummyCall("fc-train-1", pointer_gz),
+                    create=True,
+                ),
+                patch.object(
+                    trainer_mod.fetch_bundle_chunk,
+                    "spawn",
+                    side_effect=lambda off, sz: _DummyCall(
+                        f"fc-chunk-{off}", bundle_gz_bytes[off : off + sz]
+                    ),
+                    create=True,
+                ),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                trainer_mod.main(
+                    raw_scores=str(bad_raw),
+                    splits_clean=str(splits_p),
+                    qrels_train=str(qtr_p),
+                    qrels_val=str(qval_p),
+                    queries_json=str(vs_p),
+                    manifest_json=str(manifest_path),
+                    out_grid_summary=str(out_grid_p),
+                    out_cache_dir=str(out_cache_p),
+                    calls_log=str(train_calls_p),
+                )
+
+            self.assertTrue(out_grid_p.is_file())
+            self.assertTrue(train_calls_p.is_file())
+            self.assertTrue((out_cache_p / "confirmation" / "predictions_raw.json").is_file())
+            self.assertTrue((out_cache_p / "confirmation" / "biomedical" / "page_to_doc.json").is_file())
+            self.assertTrue((out_cache_p / "diagnostic" / "vidoseek_test_clean_predictions.json").is_file())
+            self.assertTrue((out_cache_p / "diagnostic" / "phase1_vidore_predictions.json").is_file())
+
+            # Plug directly into multiseed_engine.lock_policy, seal_predictions, and evaluate_diagnostic!
+            s1_sum_p = root / "stage1-summary.json"
+            s1_sum_p.write_text(
+                json.dumps({"qrels_read": False, "subsets": {"biomedical": {"query_count": 2}}}),
+                encoding="utf-8",
+            )
+            pol_p = root / "frozen-policy.json"
+            lock_policy(out_grid_p, audit_path, manifest_path, s1_sum_p, pol_p)
+            seal = seal_predictions(
+                out_cache_p / "confirmation" / "predictions_raw.json",
+                pol_p,
+                manifest_path,
+                out_cache_p / "confirmation" / "predictions_sealed.json",
+                root / "confirmation.seal.json",
+            )
+            self.assertFalse(seal["qrels_read"])
+            diag = evaluate_diagnostic(
+                json.loads((out_cache_p / "diagnostic" / "vidoseek_test_clean_predictions.json").read_text(encoding="utf-8")),
+                {"vidoseek_test_clean": {"te1": {"doc1_page_0001": 1.0}}},
+                {
+                    "vidoseek_test_clean": json.loads(
+                        (out_cache_p / "diagnostic" / "vidoseek_test_clean_page_to_doc.json").read_text(encoding="utf-8")
+                    )
+                },
+                graded=False,
+                dataset_name="vidoseek_test_clean",
+                draws=50,
+            )
+            self.assertEqual(diag["total_queries"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
