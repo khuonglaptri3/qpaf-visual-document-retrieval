@@ -237,13 +237,20 @@ python -m unittest "$repoRoot/tests/test_external_test172.py" "$repoRoot/tests/t
 python "$task/evidence/verify_bundle.py" --check-hashes
 
 # 2. Tái chấm bộ chẩn đoán và mở lại tệp xác nhận niêm phong vào đường dẫn tạm mới (không ghi đè bản gốc)
-$tmp = "$repoRoot/scratch/repro-multiseed"
+$tmp = "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/repro-check"
 python "$task/evidence/multiseed_engine.py" eval-diagnostic `
   --dataset-name vidoseek_test_clean `
   --predictions "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/diagnostic/vidoseek_test_clean_predictions.json" `
-  --qrels "$dataRoot/.cache/controlled-ablation-20261209/vidoseek_run/qrels_test_clean.json" `
+  --qrels "$dataRoot/.cache/controlled-ablation-20261209/vidoseek_clean/qrels_test_clean_sealed.json" `
   --page-to-doc "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/diagnostic/vidoseek_test_clean_page_to_doc.json" `
   --no-graded --out "$tmp/diagnostic-vidoseek-clean-repro.json"
+
+python "$task/evidence/multiseed_engine.py" eval-diagnostic `
+  --dataset-name vidore_phase1_diagnostic `
+  --predictions "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/diagnostic/phase1_vidore_predictions.json" `
+  --qrels "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/diagnostic/phase1_vidore_qrels.json" `
+  --page-to-doc "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/diagnostic/phase1_vidore_page_to_doc.json" `
+  --graded --out "$tmp/diagnostic-vidore-p1-repro.json"
 
 python "$task/evidence/multiseed_engine.py" open `
   --sealed-predictions "$dataRoot/.cache/qpaf-qarf-multiseed-20261209/confirmation/predictions_sealed.json" `

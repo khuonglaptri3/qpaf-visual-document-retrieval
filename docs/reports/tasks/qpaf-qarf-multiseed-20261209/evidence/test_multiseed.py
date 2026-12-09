@@ -2649,7 +2649,7 @@ class TestVerifyBundleHelpers(unittest.TestCase):
             [],
         )
         self.assertGreaterEqual(
-            len(_find_hardcoded_user_paths("bad path C:/Users/lanph/repo and C:\\Users\\bob\\x")),
+            len(_find_hardcoded_user_paths("bad path C:/Users/alice/repo and C:\\Users\\bob\\x")),
             2,
         )
 

@@ -6,21 +6,21 @@
       "passed": true,
       "suites": {
         "baseline_external": {
-          "duration_seconds": 5.189,
+          "duration_seconds": 5.877,
           "min_expected": 12,
           "passed": true,
           "ran_tests": 12,
           "returncode": 0
         },
         "multiseed": {
-          "duration_seconds": 2.414,
+          "duration_seconds": 2.636,
           "min_expected": 18,
           "passed": true,
           "ran_tests": 20,
           "returncode": 0
         },
         "phase1_ablation": {
-          "duration_seconds": 7.191,
+          "duration_seconds": 7.661,
           "min_expected": 22,
           "passed": true,
           "ran_tests": 22,
@@ -80,6 +80,7 @@
       "diagnostics_ok": true,
       "ensemble_isolated_from_primary_ok": true,
       "k_finance_1_guard_ok": true,
+      "max_bootstrap_ci_recompute_diff": 0.0,
       "max_contrast_recompute_diff": 1.4051260155412137e-16,
       "max_ensemble_recompute_diff": 0.0,
       "max_means_recompute_diff": 2.220446049250313e-16,
@@ -138,5 +139,5 @@
   "require_local_cache_enabled": true,
   "schema_version": "1.0",
   "task_dir": "docs/reports/tasks/qpaf-qarf-multiseed-20261209",
-  "verified_utc": "2026-12-09T17:31:54+00:00"
+  "verified_utc": "2026-12-09T17:53:42+00:00"
 }

@@ -1,5 +1,5 @@
 {
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/README.md": "75303bb5f1d36575cc79faf08c3ee3ab55c027bd3e39a33bd4dd421751c003aa",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/README.md": "de645aa8ddbf24a6567b7a0a3a2583f0c37a1f2f0bc40bf86362093933a2f1b0",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/audit_confirmation.py": "04fd26d42a78d4acea84a40964a49d997eaa011e893bb5513a0ed44472998d7d",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/budget-ledger.json": "49d248007b068217086874618629be1bd9e3368d7ff8312d88c50992e8252824",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/confirmation-overlap-audit.json": "00192086a39a1272d578a717e17dcd7b8dc8e61223cc97da6fac67a0580047e0",
@@ -27,7 +27,7 @@
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/t1-red.txt": "f6e18cba5c17d52d80be9b5836d66501991843076b68a903ca068429a6855ec5",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/t3-red.txt": "fcf306e6e546c83c11ace355585798ad71960a5f76a7e8dda9144b1ac3bbf9c8",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/test-suite-green.txt": "d31a312c014fb7d1775de7792c1a6b28cd41009c841639594aa1acb7fa938da2",
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/test_multiseed.py": "efdda7aa6d62e9cc30a8c781ec0a9c9448c72559d3aac53d7f8cab79c0a90b4a",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/test_multiseed.py": "9a65c722533631c3bc1fb6fb26b2d6edd2b507b77bb8a474cd8a6d7e3970106e",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/train-eval-cpu.calls.json": "69a15ead4a820cd3d7acc0ad79c76fce814a8c4e50fe7b9e215803302fd61389",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/train-eval-cpu.log": "0dbe2b0a9b2d9a2f6e15746f523bf20f5236d5c17a60db921c9fbac808d3e8a4",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/training-grid-summary.json": "9d02b8036160d2103dc5ca413d416c711cf3a288a8e3d0a78646670afd8bcba6",
@@ -38,8 +38,8 @@
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/v2-ocr-esg.calls.json": "902bda23e4ee27c253ce1580e7e14b9d50b83baeb56f6c573be685cb320bd664",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/v2-ocr-esg.log": "dd12e55cd929476dd2d54ccbbd9d7e263029ec1b631d6fb1043950c582e33b44",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/v2-ocr-summary.json": "f89aab4ef3ec68a21c2c1e59863ec9e1a825adc4d722bcc1d706b2091ad87a28",
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verification.json": "92ef9689ee12e657ecf8dacf3c06f10d1801261b6b4b0f6c1aa8472bd380dc2c",
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verify_bundle.py": "8702b89d92ff92c84f6a31e12581dcb4658517e23fbbe3808ea3b5e1e5f3dd3b",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verification.json": "354835ad766060feaa08538c46e0d99f6f4a059fd73f30e6086a80a9d70746f3",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verify_bundle.py": "d4392f2807d53082732d33ee4e2358844a224b68ca89c9a89a0892b7f740a621",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/workflow.md": "c0a847b6589f2b3d77634a35e5fa04d1493a222fd3878d395e21955746af745c",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/superpowers/plan.md": "3fd35dab223c00ccb927b90930d4961c6be9ab5fb4cd3a77edb73c7f1485c33e",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/superpowers/spec.md": "213f6c43071f70bbf9eedfc1def316ad2d52b72e61fc0fee19c273f8eac711a8"

@@ -19,6 +19,7 @@ FLOAT_TOL = 1e-12
 TIE_TOL = 1e-12
 G3_MAGNITUDE_REF = 0.01
 
+EVIDENCE_DIR = Path(__file__).resolve().parent
 TASK_REL = "docs/reports/tasks/qpaf-qarf-multiseed-20261209"
 PHASE1_TASK_REL = "docs/reports/tasks/qpaf-controlled-ablation-20261209"
 BRANCH_BASE_REF = "2295b34"
@@ -543,8 +544,70 @@ def _select_best_grid_config_local(
     return tied[0]
 
 
+def _recompute_ndcg10_bootstrap_ci_diff(
+    per_sub: dict[str, Any],
+    nd_contrast: dict[str, Any],
+    left_m: str,
+    right_m: str,
+    subsets_order: tuple[str, ...],
+    locked_n: dict[str, int],
+    clusters_by_subset: dict[str, list[list[str]]],
+    bootstrap_fn: Any,
+) -> float:
+    """Recompute ndcg10 ci95/ci975 via stratified cluster bootstrap and return max abs diff."""
+    deltas_by_sub = {
+        s: {
+            qid: float(per_sub[s]["seed_averaged_per_query"][left_m][qid]["ndcg10"])
+            - float(per_sub[s]["seed_averaged_per_query"][right_m][qid]["ndcg10"])
+            for qid in per_sub[s]["seed_averaged_per_query"][left_m]
+        }
+        for s in subsets_order
+    }
+    boot_all = bootstrap_fn(
+        deltas_by_sub,
+        clusters_by_subset,
+        locked_n,
+        draws=10_000,
+        seed=20261209,
+    )
+    boot_v2 = bootstrap_fn(
+        {s: deltas_by_sub[s] for s in V2_SLUGS},
+        {s: clusters_by_subset[s] for s in V2_SLUGS},
+        {s: locked_n[s] for s in V2_SLUGS},
+        draws=10_000,
+        seed=20261209,
+    )
+    max_diff = 0.0
+    for scope_key, recomp_summary in (
+        ("pooled", boot_all["pooled"]),
+        ("macro_equal", boot_all["macro_equal"]),
+        ("v2_pooled", boot_v2["pooled"]),
+    ):
+        stored_summary = nd_contrast[scope_key]
+        ci_keys = (
+            ("ci95", "ci975")
+            if ("ci975" in stored_summary or scope_key in ("pooled", "v2_pooled"))
+            else ("ci95",)
+        )
+        for ci_key in ci_keys:
+            recomp_ci = recomp_summary[ci_key]
+            stored_ci = stored_summary[ci_key]
+            if len(recomp_ci) != 2 or len(stored_ci) != 2:
+                raise ValueError(f"Expected 2-bound interval for {scope_key}.{ci_key}")
+            max_diff = max(
+                max_diff,
+                abs(float(recomp_ci[0]) - float(stored_ci[0])),
+                abs(float(recomp_ci[1]) - float(stored_ci[1])),
+            )
+    return max_diff
+
+
 def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
-    """Check 4: finite check, independent weights/deltas/WTL/verdict recomputation, ensemble & diagnostics."""
+    """Check 4: finite check, independent weights/deltas/CI/WTL/verdict recomputation, ensemble & diagnostics."""
+    if str(EVIDENCE_DIR) not in sys.path:
+        sys.path.insert(0, str(EVIDENCE_DIR))
+    from multiseed_math import stratified_cluster_bootstrap
+
     nonfinite: dict[str, list[str]] = {}
     for fname in JSON_FILES_TO_CHECK_FINITE:
         data = json.loads((ev_dir / fname).read_text(encoding="utf-8"))
@@ -568,6 +631,7 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
 
     max_means_diff = 0.0
     max_contrast_diff = 0.0
+    max_bootstrap_ci_diff = 0.0
     max_ens_diff = 0.0
     wtl_exact_ok = True
     k1_guard_ok = True
@@ -577,6 +641,8 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
     cluster_counts = cr.get("cluster_counts_by_subset", {})
     clusters_ok = (
         cr.get("total_locked_queries") == 584
+        and cr.get("bootstrap_draws") == 10_000
+        and cr.get("bootstrap_seed") == 20261209
         and cluster_counts == {s: EXPECTED_CONFIRMATION_SUBSETS[s]["clusters"] for s in subsets_order}
         and cr.get("finance_en_clusters") == 1
         and cr.get("pooled_ci_conditional_on_single_finance_cluster") is True
@@ -588,6 +654,7 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
     for track in TRACK_NAMES:
         t_data = cr["tracks"][track]
         per_sub = t_data["per_subset"]
+        clusters_by_subset = {s: per_sub[s]["clusters"]["clusters"] for s in subsets_order}
 
         # 1. Verify per-subset seed averages from per-query & per-seed, then pooled/macro4/v2 means.
         for s in subsets_order:
@@ -684,6 +751,19 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
                     wtl_exact_ok = False
 
             nd = c_obj["ndcg10"]
+            max_bootstrap_ci_diff = max(
+                max_bootstrap_ci_diff,
+                _recompute_ndcg10_bootstrap_ci_diff(
+                    per_sub,
+                    nd,
+                    left_m,
+                    right_m,
+                    subsets_order,
+                    locked_n,
+                    clusters_by_subset,
+                    stratified_cluster_bootstrap,
+                ),
+            )
             seed_pooled = {
                 sd: (
                     t_data["pooled_per_seed_means"][left_m][sd]["ndcg10"]
@@ -835,6 +915,7 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
         and clusters_ok
         and max_means_diff <= FLOAT_TOL
         and max_contrast_diff <= FLOAT_TOL
+        and max_bootstrap_ci_diff <= FLOAT_TOL
         and max_ens_diff <= FLOAT_TOL
         and wtl_exact_ok
         and k1_guard_ok
@@ -849,6 +930,7 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
         "clusters_and_counts_ok": clusters_ok,
         "max_means_recompute_diff": max_means_diff,
         "max_contrast_recompute_diff": max_contrast_diff,
+        "max_bootstrap_ci_recompute_diff": max_bootstrap_ci_diff,
         "max_ensemble_recompute_diff": max_ens_diff,
         "wtl_exact_ok": wtl_exact_ok,
         "k_finance_1_guard_ok": k1_guard_ok,
