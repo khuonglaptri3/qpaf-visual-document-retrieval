@@ -2,7 +2,7 @@
 
 Phép đối chứng Giai đoạn 1 trả lời trực tiếp câu hỏi: **khi giữ nguyên ba kênh truy xuất (`BM25`, `BGE-M3`, `ColQwen2.5`), cùng tập ứng viên top-20, cùng `Qwen3-Reranker-4B`, cùng hệ số trộn $\lambda$ đã khóa và chấm 100% câu hỏi không router, việc thay gate QPAF bằng trọng số cố định (`static` `[0,0; 0,1; 0,9]`) làm thay đổi chất lượng xếp hạng bao nhiêu?** Toàn bộ giao thức, ranh giới 4 vùng nhãn và quy tắc kiểm định được khóa trước khi mở nhãn trong [đặc tả](superpowers/spec.md), [kế hoạch](superpowers/plan.md) và [cấu hình niêm phong](evidence/frozen-policy.json).
 
-**Kết luận xác nhận chính (ViDoRe V3 pooled, Bảng A trên cùng shortlist $S = C_{\text{static}}$, 965 câu tiếng Anh / 93 PDF / 36 cụm tài liệu, $\lambda = 0,8$):** thay `QPAF-SA` bằng `static` **ĐẠT tiêu chí giữ được chất lượng (non-inferiority)** trên cả hai ngưỡng tiền đăng ký: $\Delta\text{nDCG@10} = \mathbf{-0,001470}$ (CI95 cụm $\mathbf{[-0,003536,\; -0,000091]}$, cận dưới $> -0,005$) và $\Delta\text{Hit@1} = \mathbf{-0,31\text{ điểm \%}}$ (CI95 cụm $\mathbf{[-0,84,\; +0,24]\text{ điểm \%}}$, cận dưới $> -1,0\text{ điểm \%}$). Trong cùng tập top-20 đó, phần tăng áp đảo đến từ bản thân `Qwen3-Reranker-4B` (`static+Qwen4B − static` đạt **`+0,0815` nDCG@10** và **`+10,67 điểm %` Hit@1**). Ở chiều chọn shortlist (Bảng B/C), `QPAF-SA` và `QPAF-v1` cải thiện nhẹ độ phủ ứng viên top-20 (`Recall@20` tăng từ `68,11%` lên `69,37%` và `69,55%`), giúp đường ống tự nhiên đạt `+0,0042` (`QPAF-SA+Qwen4B`) và `+0,0096` (`QPAF-v1+Qwen4B`) nDCG@10 dù `Hit@1` gần như không đổi (`+0,00` đến `+0,52 điểm %`).
+**Kết luận xác nhận chính (ViDoRe V3 pooled, Bảng A trên cùng shortlist $S = C_{\text{static}}$, 965 câu tiếng Anh / 93 PDF / 36 cụm tài liệu, $\lambda = 0,8$):** thay `QPAF-SA` bằng `static` **ĐẠT tiêu chí giữ được chất lượng (non-inferiority)** trên cả hai ngưỡng tiền đăng ký: $\Delta\text{nDCG@10} = \mathbf{-0,001470}$ (CI95 cụm $\mathbf{[-0,003536,\; -0,000091]}$, cận dưới $> -0,005$) và $\Delta\text{Hit@1} = \mathbf{-0,31\text{ điểm \%}}$ (CI95 cụm $\mathbf{[-0,84,\; +0,24]\text{ điểm \%}}$, cận dưới $> -1,0\text{ điểm \%}$) — tức hiệu số nDCG@10 **khác 0 có ý nghĩa thống kê** (CI95 loại trừ `0` ở $\alpha = 0,05$, nghiêng nhẹ về `QPAF-SA+Qwen4B`) nhưng **rất nhỏ về độ lớn thực hành** (nằm hoàn toàn trên biên `-0,005` và `Hit@1` CI95 $> -1,0\text{ điểm \%}$). Trong cùng tập top-20 đó, phần tăng áp đảo đến từ bản thân `Qwen3-Reranker-4B` (`static+Qwen4B − static` đạt **`+0,0815` nDCG@10** và **`+10,67 điểm %` Hit@1**). Ở chiều chọn shortlist (Bảng B/C), `QPAF-SA` và `QPAF-v1` cải thiện nhẹ độ phủ ứng viên top-20 (`Recall@20` tăng từ `68,11%` lên `69,37%` và `69,55%`), giúp đường ống tự nhiên đạt `+0,0042` (`QPAF-SA+Qwen4B`) và `+0,0096` (`QPAF-v1+Qwen4B`) nDCG@10 dù `Hit@1` gần như không đổi (`+0,00` đến `+0,52 điểm %`); lưu ý ở Bảng C (`static+Qwen4B − QPAF-SA+Qwen4B = -0,004163`, CI95 `[-0,006899, +0,000714]`), cận dưới vượt `-0,005` riêng do độ phủ `Recall@20` cao hơn của `QPAF-SA` (`69,37%` vs `68,11%`), tách biệt rõ tác động chọn shortlist khỏi phần trộn điểm trong $S$.
 
 ---
 
@@ -18,6 +18,8 @@ Phép kiểm xác nhận duy nhất theo [Đặc tả §5.2](superpowers/spec.md
 | *Chiều đối dấu (bảo vệ F9−F7):* `(QPAF-SA+Qwen4B\|S_static) − (static+Qwen4B\|S_static)` — Hit@1 | `+0,31 điểm %` | `[-0,24 điểm %, +0,84 điểm %]` | `7 / 954 / 4` | Mô tả đối chiếu | — |
 | **Đóng góp của riêng Qwen4B trong $S_{\text{static}}$:** `(static+Qwen4B − static)` — nDCG@10 / Hit@1 | **`+0,081483`** / **`+10,67 pp`** | `[+0,064481, +0,094571]` / `[+8,73, +12,35] pp` | `473/315/177` (nDCG) | Tham chiếu quy mô | — |
 | **Kết luận chung phép kiểm xác nhận chính (`PRIMARY_CONFIRMATORY_TEST`)** | — | 965 câu, 36 cụm, $\lambda = 0,8$ | — | Cả 2 cận dưới đạt | **`PASSED`** |
+
+- **Diễn giải thống kê vs thực hành:** Trong phép kiểm xác nhận chính ($\Delta\text{nDCG@10} = -0,001470$, CI95 $[-0,003536, -0,000091]$), hiệu số **khác 0 có ý nghĩa thống kê** ở $\alpha = 0,05$ (CI95 loại trừ `0`, cho thấy lợi thế rất nhỏ nghiêng về `QPAF-SA+Qwen4B`), nhưng **nhỏ về độ lớn thực hành** (cận dưới `-0,003536` vẫn cao hơn rõ rệt so với biên giữ chất lượng tiền đăng ký `-0,005`, đồng thời `Hit@1` CI95 `[-0,84, +0,24] điểm %` $> -1,0\text{ điểm \%}$).
 
 > **Giải thích chênh lệch đếm PDF 93 vs 97:** Các tài liệu lập kế hoạch ban đầu ghi `97` (`16 + 53 + 28`) dựa theo số mục trả về của thư mục `pdfs/` trên Hugging Face. Khi kiểm tra trực tiếp toàn bộ cây tệp ở 3 revision đã pin, 4 mục không phải PDF là tệp metadata (`pdfs/metadata.csv` ở cả 3 miền và `pdfs/metadata_european-reports.json` ở `hr`), nên số PDF thực tế xuất hiện trong các shard corpus parquet là đúng **`93` (`14 hr + 52 pharmaceuticals + 27 industrial`)**, tương ứng `36` thành phần liên thông `(query_id, doc_id)`. Toàn bộ `965` câu tiếng Anh đều có tối thiểu 1 trang đúng (`0` câu zero-positive). [Số liệu ViDoRe](evidence/vidore-results.json) · [Tóm tắt Stage-1](evidence/vidore-stage1-summary.json) · [Xác minh độc lập](evidence/verification.json)
 
@@ -65,7 +67,8 @@ Mọi cấu hình đều chỉ xếp hạng đúng 20 trang nằm trong shortlis
 | **`QPAF-SA + Qwen4B`** | **`0,6123`** | **`62,59%`** | **`82,07%`** | `29,95%` | `47,17%` | `69,37%` / `92,12%` | `0,6068` / `62,18%` |
 | `QPAF-v1 + Qwen4B` | `0,6178` | `63,11%` | `82,49%` | `30,27%` | `47,21%` | `69,55%` / `92,33%` | `0,6129` / `62,77%` |
 
-- **Đối chiếu 2 chiều ở Bảng C (pooled):** `static+Qwen4B − QPAF-SA+Qwen4B` là **`-0,004163` nDCG@10** `[-0,006899, +0,000714]` và **`0,00 điểm %` Hit@1** `[-0,45, +0,66]`; theo chiều ngược `QPAF-SA+Qwen4B − static+Qwen4B` là **`+0,004163` nDCG@10** và `0,00 điểm %` Hit@1. Với `QPAF-v1+Qwen4B − static+Qwen4B`, hiệu số là **`+0,009643` nDCG@10** `[-0,000423, +0,015860]` và `+0,52 điểm %` Hit@1 `[-0,50, +1,10]`. Như đối chiếu với Bảng B cho thấy, gần như toàn bộ lợi thế `+0,0042` của `QPAF-SA` ở Bảng C xuất phát từ **tập 20 ứng viên đầu vào rộng hơn (`R@20 = 69,37%` so với `68,11%`)**, chứ không phải từ độ chính xác điểm trộn gate trong $S$.
+- **Đối chiếu 2 chiều ở Bảng C (pooled):** `static+Qwen4B − QPAF-SA+Qwen4B` là **`-0,004163` nDCG@10** `[-0,006899, +0,000714]` và **`0,00 điểm %` Hit@1** `[-0,45, +0,66]`; theo chiều ngược `QPAF-SA+Qwen4B − static+Qwen4B` là **`+0,004163` nDCG@10** và `0,00 điểm %` Hit@1. Với `QPAF-v1+Qwen4B − static+Qwen4B`, hiệu số là **`+0,009643` nDCG@10** `[-0,000423, +0,015860]` và `+0,52 điểm %` Hit@1 `[-0,50, +1,10]`.
+- **Lưu ý tách biệt Bảng A vs Bảng C (caveat đường ống toàn phần):** Trong khi **Bảng A** (trộn điểm trong cùng shortlist cố định) **đạt non-inferiority**, hiệu số đường ống toàn phần tự nhiên ở **Bảng C** `static+Qwen4B − QPAF-SA+Qwen4B` (`-0,004163`, CI95 `[-0,006899, +0,000714]`) có **cận dưới vượt quá biên `-0,005`**. Như đối chiếu với Bảng B chứng minh, phần chênh này phát sinh trực tiếp từ việc shortlist top-20 của `QPAF-SA` đạt `Recall@20` cao hơn nhẹ (**`69,37%` so với `68,11%`** của `static`), qua đó tách bạch rõ tác động của độ phủ shortlist khỏi phần trộn điểm gate bên trong shortlist.
 
 ---
 
@@ -155,11 +158,15 @@ Toàn bộ `raw_scores` top-200 của 3 kênh, điểm gate tầng 1 và điểm
 ### Lệnh tái lập và xác minh từ gốc worktree (PowerShell)
 
 ```powershell
+$repoRoot = (git rev-parse --show-toplevel).Trim()
+# Nếu chạy trong git worktree và dữ liệu ngoài git (.cache/, data/raw/) đặt tại main checkout, thay $dataRoot = "<main-checkout-root>"
+$dataRoot = $repoRoot
 $task = "docs/reports/tasks/qpaf-controlled-ablation-20261209"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 
-# 1. Xác minh toàn bộ bộ test TDD (21 + 12 = 33 tests) và kiểm chứng độc lập + SHA-256 manifest
+# 1. Xác minh toàn bộ bộ test TDD (22 + 12 = 34 tests) và kiểm chứng độc lập + SHA-256 manifest
+#    (Mặc định an toàn cho fresh clone & nhánh đã merge; thêm `--require-local-cache --check-branch-base` trên worktree gốc có cache cục bộ)
 python -m unittest "$task/evidence/test_ablation.py" -v
 python -m unittest tests/test_external_test172.py tests/test_external_upstream_export.py -v
 python "$task/evidence/verify_bundle.py" --check-hashes
@@ -167,26 +174,26 @@ python "$task/evidence/verify_bundle.py" --check-hashes
 # 2. Chạy lại tách sạch ViDoSeek, lock-policy, replay lịch sử hoặc tái chấm vào đường dẫn mới (không ghi đè bản gốc)
 $tmp = "scratch/repro-ablation"
 python "$task/evidence/split_vidoseek.py" `
-  --bundle "results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle" `
-  --vidoseek-json "C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/data/raw/vidoseek-e91a92b/vidoseek.json" `
-  --raw-scores "C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/m52-inputs/raw_scores.parquet" `
-  --ocr "C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/resolved_pages.json" `
+  --bundle "$repoRoot/results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle" `
+  --vidoseek-json "$dataRoot/data/raw/vidoseek-e91a92b/vidoseek.json" `
+  --raw-scores "$dataRoot/.cache/m52-inputs/raw_scores.parquet" `
+  --ocr "$repoRoot/results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/resolved_pages.json" `
   --out-cache "$tmp/vidoseek_clean" `
   --manifest-out "$tmp/clean-split-manifest.json"
 
 python "$task/evidence/ablation_engine.py" replay-historical `
-  --predictions "results/lab/vidoseek/heldout/test_predictions.csv.gz" `
-  --qrels "results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle/qrels_test_sealed.json" `
-  --expected-result "results/lab/vidoseek/heldout/heldout_result.json" `
+  --predictions "$repoRoot/results/lab/vidoseek/heldout/test_predictions.csv.gz" `
+  --qrels "$repoRoot/results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle/qrels_test_sealed.json" `
+  --expected-result "$repoRoot/results/lab/vidoseek/heldout/heldout_result.json" `
   --out "$tmp/historical-replay.json"
 
 # 3. Niêm phong & mở lại vào đường dẫn mới trên cache có sẵn (Modal worker yêu cầu volume jev-khuong & .venv/Scripts/modal.exe)
 python "$task/evidence/ablation_engine.py" open `
-  --predictions "C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/controlled-ablation-20261209/vidore_run/pooled/predictions.json" `
+  --predictions "$dataRoot/.cache/controlled-ablation-20261209/vidore_run/pooled/predictions.json" `
   --seal "$task/evidence/vidore-pooled-predictions.seal.json" `
   --policy "$task/evidence/frozen-policy.json" `
-  --qrels "C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/controlled-ablation-20261209/vidore_run/pooled/qrels.json" `
-  --page-to-doc "C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/controlled-ablation-20261209/vidore_run/pooled/page_to_doc.json" `
+  --qrels "$dataRoot/.cache/controlled-ablation-20261209/vidore_run/pooled/qrels.json" `
+  --page-to-doc "$dataRoot/.cache/controlled-ablation-20261209/vidore_run/pooled/page_to_doc.json" `
   --graded --out "$tmp/vidore-pooled-repro.json"
 ```
 

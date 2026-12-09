@@ -25,6 +25,7 @@ FLOAT_TOL = 1e-12
 
 TASK_REL = "docs/reports/tasks/qpaf-controlled-ablation-20261209"
 BRANCH_BASE_REF = "e0fd7d1"
+UNITTEST_OK_RE = re.compile(r"(?m)^OK(?:\s*\([^)]*\))?\s*$")
 
 EXPECTED_SEAL_SPECS = (
     (
@@ -168,7 +169,7 @@ def _assert_all_finite(obj: Any, prefix: str = "") -> list[str]:
 def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
     """Check 1: independently run ablation and baseline external unittest suites."""
     suites = (
-        ("ablation", [sys.executable, "-m", "unittest", f"{TASK_REL}/evidence/test_ablation.py", "-v"], 21),
+        ("ablation", [sys.executable, "-m", "unittest", f"{TASK_REL}/evidence/test_ablation.py", "-v"], 22),
         (
             "baseline_external",
             [
@@ -189,7 +190,11 @@ def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
         combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
         match = re.search(r"Ran\s+(\d+)\s+tests?\s+in\s+([0-9.]+)s", combined)
         ran_count = int(match.group(1)) if match else 0
-        ok_status = proc.returncode == 0 and ran_count >= min_expected and re.search(r"(?m)^OK\s*$", combined) is not None
+        ok_status = (
+            proc.returncode == 0
+            and ran_count >= min_expected
+            and UNITTEST_OK_RE.search(combined) is not None
+        )
         if not ok_status:
             all_ok = False
         results[name] = {
@@ -202,7 +207,12 @@ def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
     return {"passed": all_ok, "suites": results}
 
 
-def check_seals_and_opening(worktree_root: Path, ev_dir: Path) -> dict[str, Any]:
+def check_seals_and_opening(
+    worktree_root: Path,
+    ev_dir: Path,
+    *,
+    require_local_cache: bool = False,
+) -> dict[str, Any]:
     """Check 2: verify every seal's qrels_read=False, policy/prediction hashes, and UTC order."""
     policy_path = ev_dir / "frozen-policy.json"
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
@@ -229,6 +239,16 @@ def check_seals_and_opening(worktree_root: Path, ev_dir: Path) -> dict[str, Any]
         cache_exists = cache_path is not None and cache_path.is_file()
         cache_sha = sha256_file(cache_path) if cache_exists else None
         cache_size = cache_path.stat().st_size if cache_exists else None
+        if cache_exists:
+            cache_checked = True
+            cache_sha_matches: bool | None = cache_sha == seal.get("predictions_sha256")
+            cache_size_matches: bool | None = cache_size == seal.get("predictions_size_bytes")
+            cache_ok = bool(cache_sha_matches and cache_size_matches)
+        else:
+            cache_checked = False
+            cache_sha_matches = None
+            cache_size_matches = None
+            cache_ok = not require_local_cache
 
         ok = (
             seal.get("qrels_read") is False
@@ -237,9 +257,7 @@ def check_seals_and_opening(worktree_root: Path, ev_dir: Path) -> dict[str, Any]
             and res_obj.get("predictions_sha256") == seal.get("predictions_sha256")
             and res_obj.get("seal") == seal
             and sealed_dt < opened_dt
-            and cache_exists
-            and cache_sha == seal.get("predictions_sha256")
-            and cache_size == seal.get("predictions_size_bytes")
+            and cache_ok
         )
         if not ok:
             all_ok = False
@@ -252,8 +270,9 @@ def check_seals_and_opening(worktree_root: Path, ev_dir: Path) -> dict[str, Any]
             "opened_utc": res_obj.get("opened_utc"),
             "sealed_before_opened": sealed_dt < opened_dt,
             "cache_file_found": cache_exists,
-            "cache_sha256_matches": cache_sha == seal.get("predictions_sha256"),
-            "cache_size_matches": cache_size == seal.get("predictions_size_bytes"),
+            "cache_checked": cache_checked,
+            "cache_sha256_matches": cache_sha_matches,
+            "cache_size_matches": cache_size_matches,
             "query_count": seal.get("query_count"),
         }
 
@@ -270,6 +289,7 @@ def check_seals_and_opening(worktree_root: Path, ev_dir: Path) -> dict[str, Any]
         all_ok = False
     return {
         "passed": all_ok,
+        "require_local_cache": require_local_cache,
         "policy_sha256": policy_sha,
         "policy_qrels_test_read": policy.get("qrels_test_read"),
         "aggregate_vidore_seal_ok": agg_ok,
@@ -511,8 +531,10 @@ def check_results_and_invariants(ev_dir: Path) -> dict[str, Any]:
         and not (f_val & f_test)
         and clean_res["queries"] == 228
         and clean_res["clusters"] == 58
+        and clean_res["queries_without_positive"] == 0
         and t172_res["queries"] == 172
         and t172_res["clusters"] == 131
+        and t172_res["queries_without_positive"] == 0
     )
 
     passed = (
@@ -620,17 +642,20 @@ def _list_task_files_git(worktree_root: Path) -> set[str]:
     return paths
 
 
-def check_git_hygiene(worktree_root: Path) -> dict[str, Any]:
-    """Check 6: confirm zero forbidden OCR/parquet/sealed-qrels files in task or branch diff/status."""
+def check_git_hygiene(
+    worktree_root: Path,
+    *,
+    check_branch_base: bool = False,
+) -> dict[str, Any]:
+    """Check 6: confirm zero forbidden OCR/parquet/sealed-qrels files in task or status (and branch diff when enabled)."""
     task_files = _list_task_files_git(worktree_root)
     forbidden_in_task = sorted(p for p in task_files if _matches_forbidden(p))
 
     status_proc = _run_cmd(["git", "status", "--porcelain"], cwd=worktree_root)
-    diff_proc = _run_cmd(["git", "diff", "--name-only", f"{BRANCH_BASE_REF}..HEAD"], cwd=worktree_root)
-    if status_proc.returncode != 0 or diff_proc.returncode != 0:
+    if status_proc.returncode != 0:
         return {
             "passed": False,
-            "error": f"git status/diff failed: {status_proc.stderr} {diff_proc.stderr}",
+            "error": f"git status failed: {status_proc.stderr}",
         }
 
     status_paths: list[str] = []
@@ -643,12 +668,22 @@ def check_git_hygiene(worktree_root: Path) -> dict[str, Any]:
         if not path_part.startswith(f"{TASK_REL}/"):
             outside_task_status.append(path_part)
 
-    branch_paths = [
-        line.strip().replace("\\", "/")
-        for line in diff_proc.stdout.splitlines()
-        if line.strip()
-    ]
-    outside_task_branch = [p for p in branch_paths if not p.startswith(f"{TASK_REL}/")]
+    branch_paths: list[str] = []
+    outside_task_branch: list[str] = []
+    if check_branch_base:
+        diff_proc = _run_cmd(["git", "diff", "--name-only", f"{BRANCH_BASE_REF}..HEAD"], cwd=worktree_root)
+        if diff_proc.returncode != 0:
+            return {
+                "passed": False,
+                "error": f"git diff failed: {diff_proc.stderr}",
+            }
+        branch_paths = [
+            line.strip().replace("\\", "/")
+            for line in diff_proc.stdout.splitlines()
+            if line.strip()
+        ]
+        outside_task_branch = [p for p in branch_paths if not p.startswith(f"{TASK_REL}/")]
+
     forbidden_in_branch_or_status = sorted(
         {p for p in (*status_paths, *branch_paths) if _matches_forbidden(p)}
     )
@@ -661,6 +696,7 @@ def check_git_hygiene(worktree_root: Path) -> dict[str, Any]:
     )
     return {
         "passed": passed,
+        "check_branch_base_enabled": check_branch_base,
         "task_file_count": len(task_files),
         "forbidden_in_task": forbidden_in_task,
         "forbidden_in_branch_or_status": forbidden_in_branch_or_status,
@@ -794,6 +830,8 @@ def check_hashes_manifest(worktree_root: Path, ev_dir: Path) -> dict[str, Any]:
 def run_verification(
     *,
     check_hashes: bool = False,
+    require_local_cache: bool = False,
+    check_branch_base: bool = False,
     out_path: Path | None = None,
 ) -> tuple[dict[str, Any], int]:
     """Execute all independent verification checks and optionally write `verification.json`."""
@@ -803,11 +841,18 @@ def run_verification(
 
     checks: dict[str, Any] = {
         "1_unit_tests": check_unit_tests(worktree_root),
-        "2_seals_and_opening": check_seals_and_opening(worktree_root, ev_dir),
+        "2_seals_and_opening": check_seals_and_opening(
+            worktree_root,
+            ev_dir,
+            require_local_cache=require_local_cache,
+        ),
         "3_historical_replay": check_historical_replay(worktree_root, ev_dir),
         "4_results_and_invariants": check_results_and_invariants(ev_dir),
         "5_budget_ledger": check_budget_ledger(ev_dir),
-        "6_git_hygiene": check_git_hygiene(worktree_root),
+        "6_git_hygiene": check_git_hygiene(
+            worktree_root,
+            check_branch_base=check_branch_base,
+        ),
         "7_markdown_links": check_markdown_links(worktree_root, task_dir, ev_dir),
     }
     if check_hashes:
@@ -819,6 +864,8 @@ def run_verification(
         "verified_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "task_dir": TASK_REL,
         "check_hashes_enabled": check_hashes,
+        "require_local_cache_enabled": require_local_cache,
+        "check_branch_base_enabled": check_branch_base,
         "overall_passed": overall_passed,
         "checks": checks,
     }
@@ -840,13 +887,28 @@ def main(argv: list[str] | None = None) -> int:
         help="Verify evidence/hashes.json against all tracked task files (does not overwrite verification.json unless --out is set).",
     )
     parser.add_argument(
+        "--require-local-cache",
+        action="store_true",
+        help="Fail Check 2 if gitignored .cache/controlled-ablation-20261209 prediction files are absent on disk.",
+    )
+    parser.add_argument(
+        "--check-branch-base",
+        action="store_true",
+        help=f"Verify git diff {BRANCH_BASE_REF}..HEAD only modifies files inside {TASK_REL}/.",
+    )
+    parser.add_argument(
         "--out",
         type=Path,
         default=None,
         help="Optional explicit path to write verification JSON.",
     )
     args = parser.parse_args(argv)
-    payload, exit_code = run_verification(check_hashes=bool(args.check_hashes), out_path=args.out)
+    payload, exit_code = run_verification(
+        check_hashes=bool(args.check_hashes),
+        require_local_cache=bool(args.require_local_cache),
+        check_branch_base=bool(args.check_branch_base),
+        out_path=args.out,
+    )
     print(json.dumps({"overall_passed": payload["overall_passed"], "checks": {k: v["passed"] for k, v in payload["checks"].items()}}, indent=2, sort_keys=True))
     return exit_code
 

@@ -149,14 +149,17 @@ class TestCleanSplit(unittest.TestCase):
         self.assertEqual(sum(len(d) for d in partitioned.values()), 120)
 
     def test_clean_split_on_real_vidoseek_inputs(self) -> None:
-        raw_scores_path = _find_input_path(".cache/m52-inputs/raw_scores.parquet")
-        ocr_path = _find_input_path(
-            "results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/resolved_pages.json"
-        )
-        vidoseek_path = _find_input_path("data/raw/vidoseek-e91a92b/vidoseek.json")
-        bundle_dir = _find_input_path(
-            "results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle"
-        )
+        try:
+            raw_scores_path = _find_input_path(".cache/m52-inputs/raw_scores.parquet")
+            ocr_path = _find_input_path(
+                "results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/resolved_pages.json"
+            )
+            vidoseek_path = _find_input_path("data/raw/vidoseek-e91a92b/vidoseek.json")
+            bundle_dir = _find_input_path(
+                "results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle"
+            )
+        except FileNotFoundError as exc:
+            self.skipTest(f"Local gitignored ViDoSeek raw input missing: {exc}")
 
         self.assertEqual(
             verify_sha256(raw_scores_path, EXPECTED_RAW_SCORES_SHA256),
@@ -1839,6 +1842,24 @@ class TestWorkersAndBudget(unittest.TestCase):
             self.assertAlmostEqual(
                 ledger_final["total_usd"], 272.0 * L4_USD_PER_SECOND, places=12
             )
+
+
+class TestVerifyBundleHelpers(unittest.TestCase):
+    """Fresh-clone portability checks for verify_bundle helpers."""
+
+    def test_unittest_ok_regex_accepts_skipped_and_rejects_failed(self) -> None:
+        from verify_bundle import UNITTEST_OK_RE
+
+        self.assertIsNotNone(UNITTEST_OK_RE.search("Ran 22 tests in 1.23s\n\nOK\n"))
+        self.assertIsNotNone(
+            UNITTEST_OK_RE.search("Ran 22 tests in 1.23s\n\nOK (skipped=1)\n")
+        )
+        self.assertIsNone(
+            UNITTEST_OK_RE.search("Ran 22 tests in 1.23s\n\nFAILED (failures=1)\n")
+        )
+        self.assertIsNone(
+            UNITTEST_OK_RE.search("Ran 22 tests in 1.23s\n\nFAILED (errors=1)\n")
+        )
 
 
 if __name__ == "__main__":
