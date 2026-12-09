@@ -1,0 +1,116 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-TeZmEGrDHYXaQWiELMNW59
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209
+│   \evidence\modal_stage1_extract.py
+├── 🔨 Created function encode_visual_shard.
+└── 🔨 Created function extract_stage1_subset.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:05<00:05,  5.64s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:11<00:00,  5.77s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:11<00:00,  5.75s/it]
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:05<00:05,  5.38s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  3.78s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.02s/it]
+Visual encoded 128/1471 pages
+Visual encoded 128/1471 pages
+Visual encoded 256/1471 pages
+Visual encoded 256/1471 pages
+Visual encoded 384/1471 pages
+Visual encoded 384/1471 pages
+Visual encoded 512/1471 pages
+Visual encoded 512/1471 pages
+Visual encoded 640/1471 pages
+Visual encoded 640/1471 pages
+Visual encoded 768/1471 pages
+Visual encoded 768/1471 pages
+Visual encoded 896/1471 pages
+Visual encoded 896/1471 pages
+Visual encoded 1024/1471 pages
+Visual encoded 1024/1471 pagesVisual encoded 1152/1471 pages
+
+Visual encoded 1280/1471 pages
+Visual encoded 1152/1471 pages
+Visual encoded 1408/1471 pages
+Visual encoded 1280/1471 pages
+Visual encoded 1471/1471 pages
+Visual encoded 1408/1471 pages
+Visual encoded 1471/1471 pages
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.57s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.59s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.74s/it]
+[finance_en] Visual query scoring 0/309
+[finance_en] Visual query scoring 50/309
+[finance_en] Visual query scoring 100/309
+[finance_en] Visual query scoring 150/309
+[finance_en] Visual query scoring 200/309
+[finance_en] Visual query scoring 250/309
+[finance_en] Visual query scoring 300/309
+{
+  "estimated_cost_usd": 0.23993982724584598,
+  "excluded_doc_ids": [],
+  "manifest": {
+    "channel_depth": 200,
+    "doc_count": 6,
+    "domain": "vidore/vidore_v3_finance_en",
+    "gpu": "NVIDIA L4",
+    "gpu_seconds": 158.030701481,
+    "page_count": 2942,
+    "query_count": 309,
+    "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+    "slug": "finance_en",
+    "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/stage1_cache.json.gz",
+    "stage1_sha256": "3cec30aa92e30bca30b6dbc775ac99f5c3f135311300dfdf90b3bdfa060f3f61",
+    "timings_seconds": {
+      "dense_channel": 96.29317422599999,
+      "fetch_and_bm25": 12.727803804,
+      "stage1_union": 2.5698473420000028,
+      "visual_channel": 45.262719684000004
+    },
+    "torch": "2.7.1+cu126",
+    "version": "v3",
+    "visual_shards": 2
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 1164.756442941,
+  "visual_shards": [
+    {
+      "domain": "vidore/vidore_v3_finance_en",
+      "encoded_pages": 1471,
+      "gpu": "NVIDIA L4",
+      "gpu_seconds": 484.871139868,
+      "num_shards": 2,
+      "qrels_read": false,
+      "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+      "schema_version": "1.0",
+      "shard_index": 0,
+      "shard_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/visual-shard-00.pt",
+      "slug": "finance_en",
+      "torch": "2.7.1+cu126",
+      "total_pages": 2942
+    },
+    {
+      "domain": "vidore/vidore_v3_finance_en",
+      "encoded_pages": 1471,
+      "gpu": "NVIDIA L4",
+      "gpu_seconds": 521.854601592,
+      "num_shards": 2,
+      "qrels_read": false,
+      "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+      "schema_version": "1.0",
+      "shard_index": 1,
+      "shard_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/visual-shard-01.pt",
+      "slug": "finance_en",
+      "torch": "2.7.1+cu126",
+      "total_pages": 2942
+    }
+  ]
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-TeZmEGrDHYXaQWiELMNW59

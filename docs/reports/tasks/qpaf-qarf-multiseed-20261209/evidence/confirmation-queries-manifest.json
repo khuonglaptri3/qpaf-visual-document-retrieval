@@ -1,0 +1,3579 @@
+{
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "subsets": {
+    "biomedical": {
+      "excluded_doc_ids": [],
+      "excluded_page_ids": [],
+      "excluded_query_ids": [],
+      "locked_doc_count": 27,
+      "locked_page_count": 1016,
+      "locked_query_count": 160,
+      "queries": [
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::0",
+          "query": "What are the specific outcomes of using autologous chondrocyte implantation in canine studies?",
+          "query_id": "0"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::1",
+          "query": "How does a healthy knee joint differ from a total knee replacement prosthesis in terms of materials used?",
+          "query_id": "1"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::10",
+          "query": "What role do biomaterials play in the development of joint replacement prostheses?",
+          "query_id": "10"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::100",
+          "query": "What are the potential implications of using the Dermis Regeneration Template (DRT) in clinical settings?",
+          "query_id": "100"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::101",
+          "query": "What is the chemical composition of the Dermis Regeneration Template (DRT) as illustrated in the figures?",
+          "query_id": "101"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::102",
+          "query": "How might the pore structure of the Dermis Regeneration Template (DRT) influence its effectiveness in regeneration?",
+          "query_id": "102"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::103",
+          "query": "What are the qualitative aspects of early fetal healing compared to late fetal healing as depicted in the figures?",
+          "query_id": "103"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::104",
+          "query": "How do the effects of crosslinking collagen fibers compare to grafting GAG molecules in terms of slowing down biodegradation?",
+          "query_id": "104"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::105",
+          "query": "What role does scaffold porosity play in influencing ligand density for cell adhesion?",
+          "query_id": "105"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::106",
+          "query": "What are the potential implications of altering the tertiary and quaternary structures of collagen on its biological functions?",
+          "query_id": "106"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::107",
+          "query": "How do structural determinants influence the biological activity of scaffolds used in regenerative medicine?",
+          "query_id": "107"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::108",
+          "query": "How does the viscoelastic behavior of collagen compare to that of gelatin as illustrated in the figures?",
+          "query_id": "108"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::109",
+          "query": "What does the figure reveal about the correlation between in vivo and in vitro degradation rates of collagen-based biomaterials?",
+          "query_id": "109"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::11",
+          "query": "What are the potential impacts of mechanical loading on dental implants?",
+          "query_id": "11"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::110",
+          "query": "What insights can be drawn about the effects of scaffold pore size on tissue regeneration?",
+          "query_id": "110"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::111",
+          "query": "What are the differences in structural determinants for skin regeneration compared to nerve regeneration as shown in the table?",
+          "query_id": "111"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::112",
+          "query": "How does the synthesis of skin compare to the synthesis of peripheral nerves in terms of process and requirements?",
+          "query_id": "112"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::113",
+          "query": "What are the requirements for synthesizing an organ as outlined in the document?",
+          "query_id": "113"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::114",
+          "query": "Why is the stroma considered important in the synthesis of organs?",
+          "query_id": "114"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::115",
+          "query": "What are the fundamental principles of organ synthesis discussed in the document?",
+          "query_id": "115"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::116",
+          "query": "How do the reaction diagrams for epidermis synthesis differ from those for dermis synthesis?",
+          "query_id": "116"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::117",
+          "query": "What do the reaction diagrams indicate about the synthesis of basement membrane?",
+          "query_id": "117"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::118",
+          "query": "What insights can be drawn from the microscopic images regarding tissue synthesis?",
+          "query_id": "118"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::119",
+          "query": "What qualitative aspects of tissue engineering are highlighted in the figures?",
+          "query_id": "119"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::12",
+          "query": "What insights can be gained from figures illustrating the mechanical loading of teeth?",
+          "query_id": "12"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::120",
+          "query": "How do the pathways for in vitro and in vivo synthesis of skin tissues compare?",
+          "query_id": "120"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::121",
+          "query": "How does the structure of normal bone differ from osteoporotic, postmenopausal bone?",
+          "query_id": "121"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::122",
+          "query": "What role do osteoclasts play in bone remodeling?",
+          "query_id": "122"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::123",
+          "query": "How do the processes of bone degradation and formation contribute to bone remodeling?",
+          "query_id": "123"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::124",
+          "query": "What is the relationship between ultimate strength and apparent density of bone as shown in the graph?",
+          "query_id": "124"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::125",
+          "query": "What are the qualitative effects of regulatory molecules like IL-1 and TGF-β on bone remodeling?",
+          "query_id": "125"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::126",
+          "query": "How do the effects of IL-6 and CSF-GM on bone remodeling compare?",
+          "query_id": "126"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::127",
+          "query": "What are the main components of the cell membrane as described in the presentation?",
+          "query_id": "127"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::128",
+          "query": "How does the plane of sectioning affect the histological views of tissues?",
+          "query_id": "128"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::129",
+          "query": "In what ways do smooth and striated muscle tissues differ in appearance and function?",
+          "query_id": "129"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::13",
+          "query": "What are the specific roles of ECMs in cellular processes that cannot be derived from the document?",
+          "query_id": "13"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::130",
+          "query": "What is the thickness range of the basement membrane as shown in the diagram?",
+          "query_id": "130"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::131",
+          "query": "How might the diagram of the cell's components help in understanding cell function?",
+          "query_id": "131"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::132",
+          "query": "What insights can be gained from the diagram illustrating different sectioning planes?",
+          "query_id": "132"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::133",
+          "query": "How do the roles of biomaterials and scaffolds differ in bone tissue engineering?",
+          "query_id": "133"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::134",
+          "query": "What are the key elements of tissue engineering mentioned in the document?",
+          "query_id": "134"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::135",
+          "query": "What factors might influence the success of mandible regeneration using tissue engineering techniques?",
+          "query_id": "135"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::136",
+          "query": "How might the performance of bone graft substitute materials be evaluated in regenerative medicine?",
+          "query_id": "136"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::137",
+          "query": "What conclusions are drawn about the linearity versus cooperativity of fibroblast contraction of the matrix?",
+          "query_id": "137"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::138",
+          "query": "How do fibroblasts contribute to the contraction of a collagen-GAG matrix, and what are the underlying processes involved?",
+          "query_id": "138"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::139",
+          "query": "In what ways do the contractile forces of fibroblasts change over time when interacting with matrices of varying densities?",
+          "query_id": "139"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::14",
+          "query": "What is the primary structural feature of collagen that contributes to its helical formation?",
+          "query_id": "14"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::140",
+          "query": "What does the plot of contractile force against time reveal about fibroblast behavior?",
+          "query_id": "140"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::141",
+          "query": "What insights can be gained from the sketches of cell elongation and attachment site formation regarding fibroblast behavior?",
+          "query_id": "141"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::142",
+          "query": "How do the exponential curve fit parameters for fibroblast contraction compare across different experimental conditions?",
+          "query_id": "142"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::143",
+          "query": "What are the specific advantages of using oxinium in orthopedic applications compared to other metals?",
+          "query_id": "143"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::144",
+          "query": "What are the key factors influencing bioadhesion in biomaterials?",
+          "query_id": "144"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::145",
+          "query": "How do primary and secondary chemical bonds differ in their application to biomaterials?",
+          "query_id": "145"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::146",
+          "query": "What information can be obtained from X-ray diffraction analysis of biomaterials?",
+          "query_id": "146"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::147",
+          "query": "How do the properties of stainless steel and titanium compare when used in orthopedic implants?",
+          "query_id": "147"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::148",
+          "query": "How do the healing processes of epithelia and basement membranes compare to those of the stroma in adult organs?",
+          "query_id": "148"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::149",
+          "query": "How does the document describe the process of spontaneous regeneration in newts?",
+          "query_id": "149"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::15",
+          "query": "How do ECMs contribute to the positional homeostasis of organs within animals?",
+          "query_id": "15"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::150",
+          "query": "In what ways do the diagrams illustrate differences between reversible and irreversible injury in skin and peripheral nerves?",
+          "query_id": "150"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::151",
+          "query": "What does the diagram reveal about the structure of the tissue triad in nerves?",
+          "query_id": "151"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::152",
+          "query": "What insights can be drawn about tissue regeneration from the diagrams provided in the document?",
+          "query_id": "152"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::153",
+          "query": "How does the document use figures to explain the concept of the tissue triad?",
+          "query_id": "153"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::154",
+          "query": "How do regeneration and repair processes differ in wound healing?",
+          "query_id": "154"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::155",
+          "query": "What role do macrophages play in the formation of synovium in dead space wounds?",
+          "query_id": "155"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::156",
+          "query": "What are the potential implications of fibroblast contraction in scar formation?",
+          "query_id": "156"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::157",
+          "query": "How does the presence of myofibroblasts contribute to capsular contracture in breast implants?",
+          "query_id": "157"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::158",
+          "query": "What are the differences in oxygen tension around foreign bodies compared to normal tissue?",
+          "query_id": "158"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::159",
+          "query": "How might the expression of lubricin by synoviocytes affect joint function?",
+          "query_id": "159"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::16",
+          "query": "How do the roles of integrins in cell-matrix interactions compare to their roles in signal transmission within the cell?",
+          "query_id": "16"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::17",
+          "query": "What is the significance of the glycine 'hinge' in the primary structure of collagen?",
+          "query_id": "17"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::18",
+          "query": "How do tissue engineering and regenerative medicine differ in their approach to healing damaged tissues?",
+          "query_id": "18"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::19",
+          "query": "What role do scaffolds play in tissue engineering?",
+          "query_id": "19"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::2",
+          "query": "What is the regeneration potential of bone compared to other joint tissues?",
+          "query_id": "2"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::20",
+          "query": "In what ways do autologous and allogeneic cells differ in their application to tissue engineering?",
+          "query_id": "20"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::21",
+          "query": "What types of tissues are unable to regenerate spontaneously?",
+          "query_id": "21"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::22",
+          "query": "What are the key factors illustrated in the figures that contribute to successful tissue engineering?",
+          "query_id": "22"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::23",
+          "query": "What are some potential challenges in achieving successful tissue integration with biomaterials?",
+          "query_id": "23"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::24",
+          "query": "What factors influence the bonding of bone to implants?",
+          "query_id": "24"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::25",
+          "query": "What does a microscopic image reveal about the interaction between implants and bone tissue at a specific time point post-implantation?",
+          "query_id": "25"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::26",
+          "query": "What insights can be drawn about the long-term effects of implants on surrounding tissue from the diagrams?",
+          "query_id": "26"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::27",
+          "query": "How do the diagrams explain the process of osseointegration in dental implants?",
+          "query_id": "27"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::28",
+          "query": "What are the differences in tissue response between two types of implant materials as shown in the tables?",
+          "query_id": "28"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::29",
+          "query": "What is the role of glycosaminoglycans in maintaining cartilage stiffness?",
+          "query_id": "29"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::3",
+          "query": "What are the challenges in regenerating joint tissues due to the intraarticular joint environment?",
+          "query_id": "3"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::30",
+          "query": "What are the fundamental principles of linear elastic mechanics as they apply to tissue deformability?",
+          "query_id": "30"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::31",
+          "query": "What does the electron microscope photograph reveal about the structure of collagen fibers in the cornea?",
+          "query_id": "31"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::32",
+          "query": "In what ways might the amorphous nature of elastin fibers contribute to their mechanical properties?",
+          "query_id": "32"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::33",
+          "query": "What insights do the diagrams provide about the quaternary structure of collagen and its periodicity?",
+          "query_id": "33"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::34",
+          "query": "What is the primary function of endothelial cells in wound healing?",
+          "query_id": "34"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::35",
+          "query": "How might the diagrams illustrate the interaction between different cell types during wound healing?",
+          "query_id": "35"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::36",
+          "query": "What insights do the diagrams provide about the synthesis of new collagen in wound healing?",
+          "query_id": "36"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::37",
+          "query": "How do the roles of macrophages and endothelial cells compare in the tables related to wound healing processes?",
+          "query_id": "37"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::38",
+          "query": "How do fibroblast and prostate cancer cell migration speeds differ on collagen-GAG scaffolds?",
+          "query_id": "38"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::39",
+          "query": "What role do integrins play in the adhesion processes of cancer cells?",
+          "query_id": "39"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::4",
+          "query": "What are the current and future clinical practices for cartilage regeneration?",
+          "query_id": "4"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::40",
+          "query": "How might environmental factors influence the observable traits of an organism?",
+          "query_id": "40"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::41",
+          "query": "What are the implications of scaffold pore size on skin wound contraction and regeneration?",
+          "query_id": "41"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::42",
+          "query": "What happens to fibroblast migration speed as the average pore size of collagen-GAG scaffolds increases?",
+          "query_id": "42"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::43",
+          "query": "In what ways could scaffold properties potentially affect cancer cell proliferation and metastasis?",
+          "query_id": "43"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::44",
+          "query": "What is the primary advantage of using two-photon microscopy for quantifying ligand density?",
+          "query_id": "44"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::45",
+          "query": "How does the proposed methodology enhance the study of collagen-GAG scaffolds?",
+          "query_id": "45"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::46",
+          "query": "What are the differences in results obtained from two-photon microscopy and confocal microscopy?",
+          "query_id": "46"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::47",
+          "query": "What specific biological mechanism is highlighted in the study of collagen-GAG scaffolds?",
+          "query_id": "47"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::48",
+          "query": "How might the visualization of free and bound ligands impact future biomaterial research?",
+          "query_id": "48"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::49",
+          "query": "What qualitative insights can be drawn from the figures illustrating ligand density measurements?",
+          "query_id": "49"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::5",
+          "query": "How do the characteristics of articular cartilage compare to those of the meniscus?",
+          "query_id": "5"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::50",
+          "query": "In what ways do the ligand density values for different biomaterials compare in the tables?",
+          "query_id": "50"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::51",
+          "query": "What is the exact mathematical formula used to describe the sigma-shaped curves in ligand adsorption?",
+          "query_id": "51"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::52",
+          "query": "What role does stochastic independence play in ligand adsorption onto biomaterial surfaces?",
+          "query_id": "52"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::53",
+          "query": "How does the document describe the transition from noncooperative to cooperative cell behavior?",
+          "query_id": "53"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::54",
+          "query": "What information does the document provide about the diffusion of regulators inside and outside a control volume?",
+          "query_id": "54"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::55",
+          "query": "What insights can be drawn about the communication between cells during the critical transition to cooperative behavior?",
+          "query_id": "55"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::56",
+          "query": "What are the similarities and differences between the two special cases analyzed in the mathematical model of cell behavior transition?",
+          "query_id": "56"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::57",
+          "query": "What is the exact percentage increase in nerve regeneration success when using a specific tube material compared to another?",
+          "query_id": "57"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::58",
+          "query": "How does the structure of myelinated axons compare to the structure of the endoneurium in peripheral nerves?",
+          "query_id": "58"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::59",
+          "query": "What are the key experimental parameters for studying nerve regeneration mentioned in the document?",
+          "query_id": "59"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::6",
+          "query": "What does the graph on subchondral bone densification in sheep studies indicate?",
+          "query_id": "6"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::60",
+          "query": "How does the presence of a tube influence the process of nerve regeneration?",
+          "query_id": "60"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::61",
+          "query": "What are the differences in regenerative activity between various tube wall compositions used in nerve regeneration experiments?",
+          "query_id": "61"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::62",
+          "query": "What is the observed effect of tube wall permeability on nerve regeneration quality?",
+          "query_id": "62"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::63",
+          "query": "What insights can be drawn about the role of tube fillings in nerve regeneration from the experimental data?",
+          "query_id": "63"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::64",
+          "query": "How do the diagrams and microscopy images contribute to understanding the anatomy of peripheral nerves?",
+          "query_id": "64"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::65",
+          "query": "In terms of axon elongation, how do different tube materials compare in their effectiveness?",
+          "query_id": "65"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::66",
+          "query": "How do integrins differ in their roles in cell-matrix adhesion compared to cell-cell adhesion?",
+          "query_id": "66"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::67",
+          "query": "What is the significance of the RGD amino acid sequence in adhesion proteins?",
+          "query_id": "67"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::68",
+          "query": "How might integrins influence cellular behavior in different environments?",
+          "query_id": "68"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::69",
+          "query": "What are the key functions of integrins in cell motility and adhesion?",
+          "query_id": "69"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::7",
+          "query": "What insights can be drawn from the histological images comparing different treatment groups in cartilage regeneration studies?",
+          "query_id": "7"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::70",
+          "query": "What does the diagram reveal about the interaction between integrins and extracellular matrix components?",
+          "query_id": "70"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::71",
+          "query": "How do integrins contribute to the structural integrity of cells as shown in the figures?",
+          "query_id": "71"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::72",
+          "query": "What was the outcome of using collagen-glycosaminoglycan membranes seeded with autologous keratinocytes on porcine wounds?",
+          "query_id": "72"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::73",
+          "query": "How does the application of autologous keratinocytes contribute to the process of epithelialization and epidermal regeneration?",
+          "query_id": "73"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::74",
+          "query": "What is the minimum cell density required for keratinocytes to form a confluent epidermis on collagen-glycosaminoglycan matrices?",
+          "query_id": "74"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::75",
+          "query": "What are the specific patency rates for different types of vascular prostheses?",
+          "query_id": "75"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::76",
+          "query": "What is the primary challenge in creating successful vascular grafts for small-diameter vessels?",
+          "query_id": "76"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::77",
+          "query": "What are the potential future advancements in vascular prostheses based on current challenges?",
+          "query_id": "77"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::78",
+          "query": "How have historical perspectives influenced the development of vascular implants?",
+          "query_id": "78"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::79",
+          "query": "What is the compliance rate of a specific material used in vascular prostheses?",
+          "query_id": "79"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::8",
+          "query": "How do the cell types and vascularity of articular cartilage and ACL differ?",
+          "query_id": "8"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::80",
+          "query": "What are the implications of compliance mismatch in vascular prostheses on patient outcomes?",
+          "query_id": "80"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::81",
+          "query": "How do mechanical factors influence the success of vascular grafts?",
+          "query_id": "81"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::82",
+          "query": "What are the components required for cardiac muscle tissue engineering?",
+          "query_id": "82"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::83",
+          "query": "What are the key factors to consider when engineering cardiac muscle tissue?",
+          "query_id": "83"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::84",
+          "query": "What does the echocardiography data reveal about the effects of the PEUU cardiac patch on heart function?",
+          "query_id": "84"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::85",
+          "query": "What insights can be drawn from the echocardiography data regarding cardiac function post-treatment?",
+          "query_id": "85"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::86",
+          "query": "How does electrical stimulation contribute to the functional assembly of engineered myocardium?",
+          "query_id": "86"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::87",
+          "query": "How do bone and articular cartilage differ in their ability to regenerate spontaneously?",
+          "query_id": "87"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::88",
+          "query": "What are the specific conditions under which skin synthesis in vivo fails to occur?",
+          "query_id": "88"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::89",
+          "query": "How might growth factors influence the process of skin regeneration?",
+          "query_id": "89"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::9",
+          "query": "What are the specific challenges faced by ligament devices in orthopaedic applications?",
+          "query_id": "9"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::90",
+          "query": "What are the key steps involved in the synthesis of skin in vitro and in vivo?",
+          "query_id": "90"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::91",
+          "query": "How do the effects of growth factors compare to pharmacological agents in skin regeneration?",
+          "query_id": "91"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::92",
+          "query": "What is the significance of the dermal-epidermal junction in the context of skin synthesis?",
+          "query_id": "92"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::93",
+          "query": "In what ways might the interaction between wound contraction and skin regeneration be depicted?",
+          "query_id": "93"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::94",
+          "query": "What are the qualitative aspects of the 'Isomorphous and synchronized tissue replacement rule' in skin regeneration?",
+          "query_id": "94"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::95",
+          "query": "How do the regenerative abilities of different reactants compare in terms of their effectiveness?",
+          "query_id": "95"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::96",
+          "query": "What are the main layers of the skin and their associated structures?",
+          "query_id": "96"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::97",
+          "query": "How does the skin's ability to cool itself through sweat evaporation work?",
+          "query_id": "97"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::98",
+          "query": "What are the specific molecular pathways involved in the induced regeneration of organs in adults?",
+          "query_id": "98"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "biomedical::99",
+          "query": "What role do myofibroblasts play in wound contraction?",
+          "query_id": "99"
+        }
+      ],
+      "raw_doc_count": 27,
+      "raw_page_count": 1016,
+      "raw_query_count": 160,
+      "repo_id": "vidore/biomedical_lectures_eng_v2",
+      "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+      "text_source": "tesseract_m23",
+      "version": "v2"
+    },
+    "economics": {
+      "excluded_doc_ids": [],
+      "excluded_page_ids": [],
+      "excluded_query_ids": [],
+      "locked_doc_count": 5,
+      "locked_page_count": 452,
+      "locked_query_count": 58,
+      "queries": [
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::0",
+          "query": "How do the fiscal challenges in small states compare to those in larger economies?",
+          "query_id": "0"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::1",
+          "query": "What are the key risks identified in the global economic outlook?",
+          "query_id": "1"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::10",
+          "query": "How do public services contribute to a conducive business environment?",
+          "query_id": "10"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::11",
+          "query": "Can the sovereign-bank nexus fully explain the financial instability in debt-distressed countries?",
+          "query_id": "11"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::12",
+          "query": "What are the recent developments in the economic situation of East Asia and the Pacific?",
+          "query_id": "12"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::14",
+          "query": "What are the similarities and differences in the economic outlooks for Latin America and the Caribbean versus Sub-Saharan Africa?",
+          "query_id": "14"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::15",
+          "query": "What role does digital adoption play in enhancing business efficiency?",
+          "query_id": "15"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::17",
+          "query": "How does the economic outlook for Europe and Central Asia compare to that of the Middle East and North Africa?",
+          "query_id": "17"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::18",
+          "query": "What are the main factors driving the increase in debt servicing costs for LMICs?",
+          "query_id": "18"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::2",
+          "query": "How might climate change impact the banking sector in emerging markets?",
+          "query_id": "2"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::20",
+          "query": "What are the potential risks associated with the sovereign-bank nexus?",
+          "query_id": "20"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::22",
+          "query": "What are the key components of a strong regulatory framework?",
+          "query_id": "22"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::23",
+          "query": "What are the challenges in managing climate-related financial risks in EMDEs?",
+          "query_id": "23"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::24",
+          "query": "What is the role of public investment in economic growth?",
+          "query_id": "24"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::25",
+          "query": "What are the recent trends in commodity markets for energy and agriculture?",
+          "query_id": "25"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::26",
+          "query": "How does the economic situation in the Middle East and North Africa affect global oil prices?",
+          "query_id": "26"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::28",
+          "query": "What are the implications of a stronger US dollar on LMICs' debt?",
+          "query_id": "28"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::29",
+          "query": "What are the key risks to global economic growth identified in the report?",
+          "query_id": "29"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::3",
+          "query": "What are the macroeconomic impacts of public investment according to the report?",
+          "query_id": "3"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::30",
+          "query": "Is it true that private creditors play a larger role in LMICs' external debt composition?",
+          "query_id": "30"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::31",
+          "query": "What are the main challenges in achieving debt transparency for LMICs?",
+          "query_id": "31"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::32",
+          "query": "How does the economic outlook for Sub-Saharan Africa compare to that of East Asia and the Pacific?",
+          "query_id": "32"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::33",
+          "query": "What are the policy recommendations for managing climate-related financial risks in EMDEs?",
+          "query_id": "33"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::34",
+          "query": "How do geopolitical risks influence the economic outlook for Europe and Central Asia?",
+          "query_id": "34"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::35",
+          "query": "What are the differences in public services between high-income and low-income economies?",
+          "query_id": "35"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::36",
+          "query": "What are the main factors contributing to the climate financing gap in EMDEs?",
+          "query_id": "36"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::37",
+          "query": "How do macroeconomic models compare to other approaches in forecasting commodity prices?",
+          "query_id": "37"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::38",
+          "query": "What are the recent developments in the economic situation of Latin America and the Caribbean?",
+          "query_id": "38"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::39",
+          "query": "How does the regulatory framework in the Middle East and North Africa compare to that in Europe and Central Asia?",
+          "query_id": "39"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::4",
+          "query": "How does the sovereign-bank nexus differ between debt-distressed countries and more stable economies?",
+          "query_id": "4"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::41",
+          "query": "How do the economic outlooks for East Asia and the Pacific differ from those for Sub-Saharan Africa?",
+          "query_id": "41"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::42",
+          "query": "What are the challenges in implementing strong regulatory frameworks in low-income economies?",
+          "query_id": "42"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::43",
+          "query": "What are the main drivers of inflation in the global economic outlook?",
+          "query_id": "43"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::44",
+          "query": "How does the business climate in Latin America compare to that in the Middle East?",
+          "query_id": "44"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::45",
+          "query": "What are the implications of a weakening global growth on LMICs' debt?",
+          "query_id": "45"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::46",
+          "query": "What are the differences in fiscal positions between small states and larger economies?",
+          "query_id": "46"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::47",
+          "query": "What are the key components of operational efficiency in the business climate?",
+          "query_id": "47"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::48",
+          "query": "What are the challenges in achieving environmental sustainability in business practices?",
+          "query_id": "48"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::49",
+          "query": "What are the recent trends in commodity markets for precious metals and fertilizers?",
+          "query_id": "49"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::5",
+          "query": "What are the differences in financial sector resilience between lower-income and higher-income EMDEs?",
+          "query_id": "5"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::50",
+          "query": "Is it true that geopolitical risks have a significant impact on LMICs' economic outlook?",
+          "query_id": "50"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::51",
+          "query": "What are the main challenges in managing external debt for LMICs?",
+          "query_id": "51"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::52",
+          "query": "How do the economic outlooks for Europe and Central Asia differ from those for the Middle East and North Africa?",
+          "query_id": "52"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::53",
+          "query": "What are the key findings regarding the impact of gender on business climate?",
+          "query_id": "53"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::54",
+          "query": "What are the main factors influencing commodity price forecasts?",
+          "query_id": "54"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::55",
+          "query": "How does the business climate in Sub-Saharan Africa compare to that in Latin America?",
+          "query_id": "55"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::56",
+          "query": "What are the implications of persistent global inflation on LMICs' economic outlook?",
+          "query_id": "56"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::57",
+          "query": "What are the differences in fiscal challenges between small states and larger economies?",
+          "query_id": "57"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::58",
+          "query": "What are the key components of public services in the business climate?",
+          "query_id": "58"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::59",
+          "query": "What are the challenges in achieving digital adoption in business practices?",
+          "query_id": "59"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::6",
+          "query": "What are the common fiscal challenges faced by small states?",
+          "query_id": "6"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::60",
+          "query": "What are the recent trends in commodity markets for aluminum, copper, and crude oil?",
+          "query_id": "60"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::61",
+          "query": "How does the economic situation in East Asia and the Pacific affect global trade?",
+          "query_id": "61"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::62",
+          "query": "Is it true that a stronger US dollar has a significant impact on LMICs' debt servicing costs?",
+          "query_id": "62"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::63",
+          "query": "What are the differences in economic resilience between high-income and low-income economies?",
+          "query_id": "63"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::7",
+          "query": "What is the significance of the climate financing gap in EMDEs?",
+          "query_id": "7"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::8",
+          "query": "Is it true that global GDP growth has a subdued impact on commodity prices?",
+          "query_id": "8"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "economics::9",
+          "query": "What are the policy recommendations for improving resilience in small states?",
+          "query_id": "9"
+        }
+      ],
+      "raw_doc_count": 5,
+      "raw_page_count": 452,
+      "raw_query_count": 58,
+      "repo_id": "vidore/economics_reports_eng_v2",
+      "revision": "d4fba7cf3d620c42810d961435afcfaaa0678e8d",
+      "text_source": "tesseract_m23",
+      "version": "v2"
+    },
+    "esg": {
+      "excluded_doc_ids": [],
+      "excluded_page_ids": [],
+      "excluded_query_ids": [],
+      "locked_doc_count": 30,
+      "locked_page_count": 1538,
+      "locked_query_count": 57,
+      "queries": [
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::100",
+          "query": "How does Campbell's tomato supply compare to potato supply in terms of ethical responsibility?",
+          "query_id": "100"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::101",
+          "query": "What are the main sustainability issues identified by the materiality assessment process at Dunkin' Brands?",
+          "query_id": "101"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::102",
+          "query": "What are the main elements of responsible sourcing mentioned in the Red Robin report?",
+          "query_id": "102"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::103",
+          "query": "How does the use of energy and water compare in Red Robin's sustainability initiatives?",
+          "query_id": "103"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::104",
+          "query": "What are the main corporate governance policies implemented by Marley Spoon in 2023?",
+          "query_id": "104"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::105",
+          "query": "How do Marley Spoon's carbon emissions in 2023 compare to those of the previous year according to the graphs?",
+          "query_id": "105"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::106",
+          "query": "How does Marley Spoon's governance structure compare to risk management mechanisms according to the tables?",
+          "query_id": "106"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::107",
+          "query": "What are the main challenges identified by the City Pub Group in the implementation of its ESG strategy in 2022?",
+          "query_id": "107"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::108",
+          "query": "What are Sweetgreen's commitments to its employees mentioned in the report?",
+          "query_id": "108"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::109",
+          "query": "How do Chick-fil-A's initiatives to support individuals differ from those to support communities?",
+          "query_id": "109"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::110",
+          "query": "What are the fundamental values of Chick-fil-A mentioned in the report?",
+          "query_id": "110"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::111",
+          "query": "How do the data on caring for people compare to the data on caring for our planet in the figures of the report?",
+          "query_id": "111"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::112",
+          "query": "What is the total amount of cash donations made by Panda Cares in 2023?",
+          "query_id": "112"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::113",
+          "query": "How many meals were distributed by Panda Cares in 2023?",
+          "query_id": "113"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::57",
+          "query": "What are the RBI brands mentioned in the report?",
+          "query_id": "57"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::58",
+          "query": "What is the exact percentage of packaging waste reduction achieved by McDonald's in 2023?",
+          "query_id": "58"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::59",
+          "query": "What are McDonald's food safety practices described in the report?",
+          "query_id": "59"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::60",
+          "query": "What types of community events does Loungers organize to strengthen the sense of belonging in its local communities?",
+          "query_id": "60"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::61",
+          "query": "How do the sustainable food choices offered by Loungers compare to the company's waste reduction efforts?",
+          "query_id": "61"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::62",
+          "query": "What are the differences between Loungers' sustainability objectives for its customers and those for its suppliers?",
+          "query_id": "62"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::63",
+          "query": "How do Texas Roadhouse's diversity, equity, and inclusion initiatives compare to their talent development programs?",
+          "query_id": "63"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::64",
+          "query": "What practices does Texas Roadhouse use to ensure animal welfare?",
+          "query_id": "64"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::65",
+          "query": "How do Texas Roadhouse's efforts to reduce waste compare to their initiatives to preserve natural resources?",
+          "query_id": "65"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::66",
+          "query": "What sustainable packaging materials does Wendy's use to reduce its environmental footprint?",
+          "query_id": "66"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::67",
+          "query": "How many meals did Papa Johns distribute to people in need in 2023?",
+          "query_id": "67"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::68",
+          "query": "How does Papa John's support for over 300 organizations compare to its investment in diverse suppliers and small businesses?",
+          "query_id": "68"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::69",
+          "query": "What are the main healthcare programs offered by The Cheesecake Factory to its employees?",
+          "query_id": "69"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::70",
+          "query": "How do greenhouse gas emissions compare to energy consumption in The Cheesecake Factory's environmental efforts?",
+          "query_id": "70"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::71",
+          "query": "What are Boston Pizza's initiatives to promote inclusion within the company?",
+          "query_id": "71"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::72",
+          "query": "What are Young's & Co's Brewery short-term sustainability goals?",
+          "query_id": "72"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::73",
+          "query": "What is the responsible investment methodology adopted by FrenchFood Capital?",
+          "query_id": "73"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::74",
+          "query": "What is the exact percentage reduction of HelloFresh's carbon footprint in 2023?",
+          "query_id": "74"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::75",
+          "query": "What are HelloFresh's sustainability ambitions?",
+          "query_id": "75"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::76",
+          "query": "How do the data on food waste reduction compare to the data on reducing carbon footprint in the charts?",
+          "query_id": "76"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::77",
+          "query": "What is the exact percentage of carbon emission reduction by Starbucks in 2023 compared to 2022?",
+          "query_id": "77"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::78",
+          "query": "What are Starbucks' main future goals in terms of environmental engagement?",
+          "query_id": "78"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::79",
+          "query": "What sustainability initiatives has Cracker Barrel implemented to improve the supply chain?",
+          "query_id": "79"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::80",
+          "query": "What is the exact percentage reduction of waste achieved by Panera Bread in 2021?",
+          "query_id": "80"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::81",
+          "query": "How does Panera Bread's sustainable development strategy compare to its diversity and inclusion initiatives?",
+          "query_id": "81"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::82",
+          "query": "What are the climate goals of Panera Bread mentioned in the report?",
+          "query_id": "82"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::83",
+          "query": "How do Collins Foods' sustainability ambitions for 2030 compare to their achievements in 2024?",
+          "query_id": "83"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::84",
+          "query": "What is Collins Foods' approach to sustainability described in the report?",
+          "query_id": "84"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::85",
+          "query": "How do the operations and governance of Collins Foods compare in terms of sustainability in the figures of the report?",
+          "query_id": "85"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::86",
+          "query": "What are the meat and dairy standards put in place by Chipotle?",
+          "query_id": "86"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::87",
+          "query": "What is the exact percentage of carbon emission reduction of SSP Group in 2023 compared to 2022?",
+          "query_id": "87"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::88",
+          "query": "What are the strategies implemented by SSP Group to achieve its sustainable development goals?",
+          "query_id": "88"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::89",
+          "query": "How do the graphics illustrate SSP Group's progress in sustainability compared to the challenges faced?",
+          "query_id": "89"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::90",
+          "query": "What are the main commitments of MTY in terms of governance and social responsibility mentioned in the letter from Patricia Brière?",
+          "query_id": "90"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::91",
+          "query": "What is the exact date on which Inspire Brands was founded?",
+          "query_id": "91"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::92",
+          "query": "What are Shake Shack's commitments to food safety?",
+          "query_id": "92"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::93",
+          "query": "How does Jack in the Box's commitment to the environment compare to its support for employees and the community?",
+          "query_id": "93"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::94",
+          "query": "How does the management of energy and water compare to the management of food waste and packaging at Jack in the Box?",
+          "query_id": "94"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::95",
+          "query": "What are Domino's main sustainability goals for 2023?",
+          "query_id": "95"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::96",
+          "query": "How do Domino's greenhouse gas emissions in 2023 compare to those of the previous year according to the figures in the report?",
+          "query_id": "96"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::97",
+          "query": "What is the exact percentage of greenhouse gas emission reduction achieved by Campbell's in 2023?",
+          "query_id": "97"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::98",
+          "query": "What are the main pillars of Campbell's ESG framework?",
+          "query_id": "98"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "esg::99",
+          "query": "How does Campbell's water management compare to its waste management?",
+          "query_id": "99"
+        }
+      ],
+      "raw_doc_count": 30,
+      "raw_page_count": 1538,
+      "raw_query_count": 57,
+      "repo_id": "vidore/esg_reports_eng_v2",
+      "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+      "text_source": "tesseract_m23",
+      "version": "v2"
+    },
+    "finance_en": {
+      "excluded_doc_ids": [],
+      "excluded_page_ids": [],
+      "excluded_query_ids": [],
+      "locked_doc_count": 6,
+      "locked_page_count": 2942,
+      "locked_query_count": 309,
+      "queries": [
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::0",
+          "query": "Did JPMorganChase execute more than half of its planned $30 billion stock repurchase program by year-end?",
+          "query_id": "0"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1",
+          "query": "How do the dividend mechanisms and voting rights of Bank of America's Series B and Citigroup's Series O Preferred Stock differ?",
+          "query_id": "1"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::10",
+          "query": "What is the relationship between Morgan Stanley's revenue growth and its expense efficiency ratio in 2024?",
+          "query_id": "10"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::100",
+          "query": "Morgan Stanley total Average Management VaR in 2024.",
+          "query_id": "100"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::101",
+          "query": "What is the percentage increase in net loan charge-offs for Wells Fargo from 2023 to 2024?",
+          "query_id": "101"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::102",
+          "query": "What amount of liabilities faced potential jurisdictional uncertainties in Citigroup’s securities financing transactions?",
+          "query_id": "102"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::103",
+          "query": "Does Bank of America Corporation sponsor its Corporation Equity (the \"Stock\" plan)?",
+          "query_id": "103"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::104",
+          "query": "By how much were Citigroup's Other Real Estate Owner assets deducted from 2020 to 2024?",
+          "query_id": "104"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::105",
+          "query": "Provide the included factors that impact the amount and timing of Wells Fargo's share repurchases.",
+          "query_id": "105"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::106",
+          "query": "What percentage of Bank of America's total global property square footage is in the U.S. as of December 31, 2024?",
+          "query_id": "106"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::107",
+          "query": "What were Citigroup's transformation costs in 2024?",
+          "query_id": "107"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::108",
+          "query": "How are dividend payments on Trust XIII HITS dependent on Series F Preferred Stock, and what happens to HITS if Series F does not declare dividends?",
+          "query_id": "108"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::109",
+          "query": "Enumerate the segments into which JPMorgan Chase's sales and trading revenue is segmented.",
+          "query_id": "109"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::11",
+          "query": "How did the total impact of valuation adjustments for credit risk and own credit risk affect the derivatives portfolio of Bank of America in 2024?",
+          "query_id": "11"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::110",
+          "query": "Was Goldman Sachs affected by guidance from NYDFS regarding climate-related financial risk in 2023?",
+          "query_id": "110"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::111",
+          "query": "List all the subsidiaries registered in the Bahamas as per Exhibit 21.01 Citigroup’s 2024 subsidiary list.",
+          "query_id": "111"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::112",
+          "query": "Compare the number of subsidiaries registered in Mexico and Delaware as per Exhibit 21.01 Citigroup’s 2024 subsidiary list.",
+          "query_id": "112"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::113",
+          "query": "Has Bank of America in 2024 determined that the primary sources of liquidity risk are the deposit and repo markets?",
+          "query_id": "113"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::114",
+          "query": "Retrieve the value of Citigroup’s Level 3 assets and liabilities at year-end 2024.",
+          "query_id": "114"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::115",
+          "query": "What types of exposure are included in Citigroup’s funded VIE commitments?",
+          "query_id": "115"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::116",
+          "query": "Compute the summation of the net income and share repurchase program of Citigroup in 2024.",
+          "query_id": "116"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::117",
+          "query": "What was the percentage growth of Citigroup's Markets segment year-over-year (YoY)?",
+          "query_id": "117"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::118",
+          "query": "Compare the structure and maturity of consumer loans and commercial loans in Bank of America’s 2024 portfolio.",
+          "query_id": "118"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::119",
+          "query": "Did Citigroup’s collateral for securities financing exceed $320 billion?",
+          "query_id": "119"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::12",
+          "query": "Summarize how macroeconomic volatility impacts the financial health of Bank of America, Citigroup, and Goldman Sachs.",
+          "query_id": "12"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::120",
+          "query": "Identify the minimum pre-tax impact that triggers PSU metric adjustments at Morgan Stanley.",
+          "query_id": "120"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::121",
+          "query": "Compare the transformation risks and compliance risks identified by Citigroup in 2024.",
+          "query_id": "121"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::122",
+          "query": "How much did the amount of JP Morgan Chase's total asset management fee increase from 2023 to 2024?",
+          "query_id": "122"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::123",
+          "query": "Calculate the percentage of Bank of America’s loan portfolio that is made up of commercial loans.",
+          "query_id": "123"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::124",
+          "query": "What amount has Citigroup spent in charges to wind down Russian operations since 2022?",
+          "query_id": "124"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::125",
+          "query": "Conditions for Issuance of depositary shares representing Preferred stock.",
+          "query_id": "125"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::126",
+          "query": "What is the formula for Net Interest Yield as per the Key Metrics for Bank of America?",
+          "query_id": "126"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::127",
+          "query": "What was Bank of America's net income in 2024?",
+          "query_id": "127"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::128",
+          "query": "By which year is Bank of America’s G-SIB surcharge expected to reach 3.5%, as per its 2024 10-K filing?",
+          "query_id": "128"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::129",
+          "query": "What type of inputs are used for Level 3 valuations in Wells Fargo & Company?",
+          "query_id": "129"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::13",
+          "query": "How many quarterly blackout periods are there for executives, directors, and notified employees at Wells Fargo?",
+          "query_id": "13"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::130",
+          "query": "List the actions taken by the Preferred Stock Committee of Citigroup Inc. on November 5, 2015.",
+          "query_id": "130"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::131",
+          "query": "Compare the workforces of Bank of America Corporation and Citigroup as reported in their 2024 combined 10-K filings.",
+          "query_id": "131"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::132",
+          "query": "Are third-party vendor pricing used for valuations of Level 3 assets or liabilities at Wells Fargo?",
+          "query_id": "132"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::133",
+          "query": "Did 67% of Goldman Sachs' credit card borrowers have FICO scores equal to or above 660 in 2024?",
+          "query_id": "133"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::134",
+          "query": "How is the term “Appropriate Federal Banking Agency” defined with respect to the Series R Preferred Stock?",
+          "query_id": "134"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::135",
+          "query": "What is the fixed dividend rate for the Series KK in Bank of America’s 2024 10-K filing?",
+          "query_id": "135"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::136",
+          "query": "How did Bank of America benefit from its digital adoption and infrastructure modernization in 2024?",
+          "query_id": "136"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::137",
+          "query": "Did Bank of America report a net income of more than $25 billion in 2024?",
+          "query_id": "137"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::138",
+          "query": "Describe the voting rights in Citigroup's Series P preferred stock.",
+          "query_id": "138"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::139",
+          "query": "How much did Bank of America lose on loans as a result of improved macroeconomic conditions?",
+          "query_id": "139"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::14",
+          "query": "Summarize the main business segments of Goldman Sachs as reported in their 2024 Form 10-K",
+          "query_id": "14"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::140",
+          "query": "How does a downgrade of Bank of America Corporation’s senior debt rating affect its trading relationships with derivative counterparties?",
+          "query_id": "140"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::141",
+          "query": "Explain what constitutes a “Business Day” in the context of Series R Preferred Stock as defined in this document.",
+          "query_id": "141"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::142",
+          "query": "What percentage of Morgan Stanley’s total 2024 net revenues came from Institutional Securities?",
+          "query_id": "142"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::143",
+          "query": "What was the amount of share repurchases in JPMorgan Chase in 2024?",
+          "query_id": "143"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::144",
+          "query": "What would happen if BofA Finance fails to pay the required amount on demand?",
+          "query_id": "144"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::145",
+          "query": "State the areas where Bank of America applies impairment testing.",
+          "query_id": "145"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::146",
+          "query": "What does Wells Fargo’s country exposure data reveal in developed markets?",
+          "query_id": "146"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::147",
+          "query": "Describe how Citigroup’s CET1 and leverage ratios exceeded regulatory minimums in 2024.",
+          "query_id": "147"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::148",
+          "query": "Can Goldman Sachs or an affiliate purchase a Limited Partner's interest after their death?",
+          "query_id": "148"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::149",
+          "query": "What types of gains and losses are included in JPMorgan Chase's Sales and Trading Revenue?",
+          "query_id": "149"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::15",
+          "query": "What are the key factors affecting Citigroup's net interest income in 2024?",
+          "query_id": "15"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::150",
+          "query": "What requires the disclosure of a loss contingency in ASC 450?",
+          "query_id": "150"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::151",
+          "query": "How does the SPOE strategy under the U.S. Bankruptcy Code differ from the FDIC’s authority under the orderly liquidation process?",
+          "query_id": "151"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::152",
+          "query": "Compare the composition of Citigroup’s credit risk exposure across U.S. government agencies, foreign governments, and municipal entities in 2024.",
+          "query_id": "152"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::153",
+          "query": "How many square feet does Bank of America own or lease in the U.S. as of December 31, 2024?",
+          "query_id": "153"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::154",
+          "query": "Describe the notice periods required for redemption across different series of depositary shares.",
+          "query_id": "154"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::155",
+          "query": "What is the requirement of Morgan Stanley to confirm that no cancellation event has occurred?",
+          "query_id": "155"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::156",
+          "query": "Compare Citigroup's risk-weighted assets using the standardized approach and the advanced approaches for the year 2024.",
+          "query_id": "156"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::157",
+          "query": "Define what is required for unrestricted capital provisions.",
+          "query_id": "157"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::158",
+          "query": "How does Bank of America manage climate risk as outlined in its 2024 10-K?",
+          "query_id": "158"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::159",
+          "query": "Mention the quarterly distribution date stated for the first quarter of Trust XIV HITS in the 2024 annual 10-K reports.",
+          "query_id": "159"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::16",
+          "query": "How do Bank of America and Citigroup manage their credit risk differently?",
+          "query_id": "16"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::160",
+          "query": "Model validation frequency at Goldman Sachs",
+          "query_id": "160"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::161",
+          "query": "How much was the amount of JPMorgan Chase's total investment banking fees increase between 2023 and 2024?",
+          "query_id": "161"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::162",
+          "query": "What percentage of Goldman Sachs’ total loan fair value did its credit card loans represent in 2024?",
+          "query_id": "162"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::163",
+          "query": "Did Citigroup leverage revenue growth and cost management to fund a $20 billion share repurchase program in 2024?",
+          "query_id": "163"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::164",
+          "query": "What is the percentage of Citigroup's 2024 total exposure that is concentrated in the top 25 countries?",
+          "query_id": "164"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::165",
+          "query": "Dividend rate for Morgan Stanley Series N Preferred Stock",
+          "query_id": "165"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::166",
+          "query": "How do the rights of Trust XIII HITS holders differ from those of the holder of Trust XIII Common Securities in appointing or removing trustees in Bank of America?",
+          "query_id": "166"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::167",
+          "query": "How much are the remaining charges that Citigroup has for the Russian wind-down?",
+          "query_id": "167"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::168",
+          "query": "What was Citigroup’s Supplementary Leverage Ratio (SLR) in 2024?",
+          "query_id": "168"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::169",
+          "query": "How does Bank of America’s 2024 net income relate to its ongoing regulatory and cybersecurity priorities?",
+          "query_id": "169"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::17",
+          "query": "Bank of America Series 5 Preferred Stock redemption value per share",
+          "query_id": "17"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::170",
+          "query": "Which independent public accounting firm provided consent for the consolidated financial statements of Citigroup Inc. on February 21, 2025?",
+          "query_id": "170"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::171",
+          "query": "Do co-branding and private label partnerships contribute less than 5% of Citi’s 2024 revenues?",
+          "query_id": "171"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::172",
+          "query": "Compare Scope of SPOE vs recovery plan.",
+          "query_id": "172"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::173",
+          "query": "Did Citigroup’s RWA under the standardized approach decline in 2024?",
+          "query_id": "173"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::174",
+          "query": "Morgan Stanley savings deposit average rate 2023 vs 2024.",
+          "query_id": "174"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::175",
+          "query": "What is the jurisdiction name for Citibank Europe plc as per Exhibit 21.01 Citigroup’s 2024 subsidiary list?",
+          "query_id": "175"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1752",
+          "query": "What factors drove the increase in deposits and short-term borrowings, and how are these linked to the firm's financing activities?",
+          "query_id": "1752"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1753",
+          "query": "How did higher compensation costs and provisions for credit losses affect Morgan Stanley's revenue growth in different business segments and regions in 2024?",
+          "query_id": "1753"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1754",
+          "query": "Explain the regulatory SLR requirements for the Corporation and its subsidiaries and the consequences of not meeting them.",
+          "query_id": "1754"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1755",
+          "query": "Explain how the firm's Fair Value aligns with the accounting guidance regarding contractual sale restrictions on equity securities, and describe the role of the VCG in the process.",
+          "query_id": "1755"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1756",
+          "query": "What is the NYSE ticker symbol for APEX depositary shares, and what is the stated liquidation amount under the Trust Indenture Act provisions for those securities?",
+          "query_id": "1756"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1757",
+          "query": "Explain the three categories defining \"Connected Persons\" under JPMorgan's insider trading policy, and analyze two specific actions the Firm may take regarding withholding taxes on an award.",
+          "query_id": "1757"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1758",
+          "query": "Explain the roles of an Executive Officer and, if an Executive Officer repays money to the Firm, describe the rule for duplicate repayments.",
+          "query_id": "1758"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1759",
+          "query": "What is the Tier 1 capital ratio under the Advanced approach for December 31, 2024, and which U.S. regulatory bodies oversee the Firm's broker-dealer subsidiaries?",
+          "query_id": "1759"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::176",
+          "query": "What is the difference between full and partial redemption of Series Q Preferred Stock?",
+          "query_id": "176"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1760",
+          "query": "What was the 2022 and 2023 total value of commercial loans modified as TDRs, and the total 90+ days past due for consumer loans at December 31, 2024?",
+          "query_id": "1760"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1761",
+          "query": "Explain how Bank of America uses stress testing, capital planning, and contingency planning to ensure financial stability.",
+          "query_id": "1761"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1762",
+          "query": "What are the consumer loan totals for 4Q23 and 4Q24, and what was the FICO score distribution percentage ≥ 740 for Retail Services at December 31, 2024?",
+          "query_id": "1762"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1763",
+          "query": "What are JPMorgan Chase's three lines of defense, and how do they connect with the roles of senior management-level committees?",
+          "query_id": "1763"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1764",
+          "query": "Explain how window periods and pre-clearance requirements regulate transactions in Morgan Stanley securities for different categories of persons.",
+          "query_id": "1764"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1765",
+          "query": "How do Foreign Currency translation, AFS debt securities, and hedge accounting programs each affect Citigroup's AOCI?",
+          "query_id": "1765"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1766",
+          "query": "List the three components of regulatory capital under Basel III, and determine the role of each component.",
+          "query_id": "1766"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1767",
+          "query": "Explain how JPMorgan integrates climate and operational risk governance into loan loss provisions and capital adequacy assessments.",
+          "query_id": "1767"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::1768",
+          "query": "Identify who is prohibited from trading in firm securities, and explain the conditions under which window list personnel may trade in such securities.",
+          "query_id": "1768"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::177",
+          "query": "What are the specific conditions under which voting rights activate for Series KK and Series LL?",
+          "query_id": "177"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::178",
+          "query": "What is the total sum of the percentages of the asset management fees and transactional revenues in Morgan Stanley 2024?",
+          "query_id": "178"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::179",
+          "query": "What are all the parties that the Trading and MNPI Standard for Citi securities does not require approval from?",
+          "query_id": "179"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::18",
+          "query": "Compare the performance of Bank of America's Consumer Banking and Global Wealth & Investment Management segments in 2024, focusing on net income and client inflows.",
+          "query_id": "18"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::180",
+          "query": "What is the TLAC amount and average LCR percentage of Bank of America in 2024?",
+          "query_id": "180"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::181",
+          "query": "What were Morgan Stanley's total deposit amounts and the value of uninsured deposits in 2024?",
+          "query_id": "181"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::182",
+          "query": "List the three measures used to assess Citigroup's bank capital in 2024.",
+          "query_id": "182"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::183",
+          "query": "Did Citigroup’s Services segment report more than $800 billion in deposits?",
+          "query_id": "183"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::184",
+          "query": "Who guarantees the note payments of Goldman Sachs' callable notes?",
+          "query_id": "184"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::185",
+          "query": "In 2024, is the CET1 ratio of Goldman Sachs lower than that of JPMorgan Chase?",
+          "query_id": "185"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::186",
+          "query": "Does the Trading and MNPI Standard for Citi securities require approval by the Board of Directors of Citigroup Inc. or Citibank N.A.?",
+          "query_id": "186"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::187",
+          "query": "Describe how the distribution of assets among security holders is given priority during Trust XIV's liquidation procedure in the Bank of America Corporation.",
+          "query_id": "187"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::188",
+          "query": "Goldman Sachs, EX-32.1, certification, act.",
+          "query_id": "188"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::189",
+          "query": "Which policy of Citigroup Inc. details the mapping of risk categories to governance committee hierarchies?",
+          "query_id": "189"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::19",
+          "query": "What was the net income reported by Bank of America in its Consumer Banking segment for 2024?",
+          "query_id": "19"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::190",
+          "query": "Describe the reason behind the avoidance of trading while possessing MNPI.",
+          "query_id": "190"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::191",
+          "query": "2024 Bank of America preferred stock series L fixed rate",
+          "query_id": "191"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::192",
+          "query": "What are the three noninterest income that made the total revenue stable at $101.9 billion for Bank of America in 2024?",
+          "query_id": "192"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::193",
+          "query": "What is the central focus of the Corporate Audit Committee, and what role does the Financial Contingency and Recovery Plan in this process at Bank of America?",
+          "query_id": "193"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::194",
+          "query": "What was Morgan Stanley's Investment Management's total revenue in 2024?",
+          "query_id": "194"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::195",
+          "query": "List down the U.S. states highlighted by Bank of America in 2024 for delinquency concentration of credit cards.",
+          "query_id": "195"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::196",
+          "query": "What was the total amount of GSBE's CET1 capital in 2024?",
+          "query_id": "196"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::197",
+          "query": "What strategies are used in Goldman Sachs’ price verification process?",
+          "query_id": "197"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::198",
+          "query": "Did Bank of America report a $4.2B rise in net charge-offs in 2024?",
+          "query_id": "198"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::199",
+          "query": "What trading restrictions are enforced for directors, executives, and designated employees during blackout periods?",
+          "query_id": "199"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::2",
+          "query": "How does Citigroup manage its interest rate and foreign exchange risks in its banking book and what are the potential impacts on its financial metrics?",
+          "query_id": "2"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::20",
+          "query": "Bank of America pension plan asset allocation 2024",
+          "query_id": "20"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::200",
+          "query": "What are the differences in voting rights between board directors and newly appointed directors on the Series C preferred stock?",
+          "query_id": "200"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::201",
+          "query": "What events can trigger automatic acceleration of payment obligations on ICONs?",
+          "query_id": "201"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::202",
+          "query": "State the threshold for forced conversion in Bank of America's Series L.",
+          "query_id": "202"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::203",
+          "query": "What is Bank of America’s Liquidity Coverage Ratio (LCR)?",
+          "query_id": "203"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::204",
+          "query": "Does Bank of America operate in all 50 U.S. states and the District of Columbia as of December 31, 2024?",
+          "query_id": "204"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::205",
+          "query": "Identify the regulatory sections that restrict transactions between U.S. Bank Subsidiaries and affiliates.",
+          "query_id": "205"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::206",
+          "query": "What types of assets were acquired in loan satisfactions by JPMorgan Chase in 2024?",
+          "query_id": "206"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::207",
+          "query": "Does FICC intermediation include municipal securities?",
+          "query_id": "207"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::208",
+          "query": "Does notice of issuance or any subsequent revisions of the Trading and MNPI Standard for Citi securities require reporting to the board at Citi Management's request?",
+          "query_id": "208"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::209",
+          "query": "How did the consolidated VIE differ from the non-consolidated VIE?",
+          "query_id": "209"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::21",
+          "query": "citigroup performance trends and market underperformance",
+          "query_id": "21"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::210",
+          "query": "What are the categories of unfunded credit commitments for Wells Fargo & Company in 2024 and 2025, as listed in Table 5.4?",
+          "query_id": "210"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::211",
+          "query": "Did Bank of America’s efficiency ratio improve in 2024?",
+          "query_id": "211"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::212",
+          "query": "What was the decrease in Bank of America’s Accumulated Other Comprehensive Income (OCI) losses from 2022 to 2024?",
+          "query_id": "212"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::213",
+          "query": "Does the Citigroup Series AA offer 8.125% for a specified non-cumulative dividend structure?",
+          "query_id": "213"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::214",
+          "query": "In what ways does the financial responsibility of a company differ from that of depositary shareholders?",
+          "query_id": "214"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::215",
+          "query": "Identify and extract the number of Citigroup employees in Ukraine.",
+          "query_id": "215"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::216",
+          "query": "List Bank of America's 2024 consumer key portfolios.",
+          "query_id": "216"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::217",
+          "query": "What is the amount of non-recourse liabilities highlighted in Citigroup’s VIE disclosures?",
+          "query_id": "217"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::218",
+          "query": "What fractional voting rights are assigned to different types of Bank of America depositary shares?",
+          "query_id": "218"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::219",
+          "query": "Is Malaysia the jurisdiction name for Citibank Berhad as per Exhibit 21.01 Citigroup’s 2024 subsidiary list?",
+          "query_id": "219"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::22",
+          "query": "Bank of America preferred stock series ss vs tt redemption terms and dividend rates",
+          "query_id": "22"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::220",
+          "query": "Did JPMorgan merge commercial and investment banking under a unified structure?",
+          "query_id": "220"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::221",
+          "query": "How does the payment process for Trust XIII HITS differ between DTC and non-DTC holders in Bank of America's 2024 10-K filing?",
+          "query_id": "221"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::222",
+          "query": "How much tax credit benefit did Goldman Sachs report in 2024 from amortized tax credit investments?",
+          "query_id": "222"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::223",
+          "query": "Did the Morgan Stanley average amount of deposits decrease from 2023 to 2024?",
+          "query_id": "223"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::224",
+          "query": "How does Wells Fargo’s country exposure data reveal concentration risks in developed markets and geographic diversification?",
+          "query_id": "224"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::225",
+          "query": "List all the firm indemnities and guarantees service providers at Goldman Sachs Group Inc. in 2024.",
+          "query_id": "225"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::226",
+          "query": "State the frequency at which JPMorgan Chase & Co. obtains refreshed FICO score information.",
+          "query_id": "226"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::227",
+          "query": "What percent loss of firmwide total capital defines a reportable operational risk event?",
+          "query_id": "227"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::228",
+          "query": "Was the collateral posted for JPMorgan Chase's derivative payables higher in 2024 than in 2023?",
+          "query_id": "228"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::229",
+          "query": "State the percentage of Bank of America’s efficiency ratio for the year 2024.",
+          "query_id": "229"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::23",
+          "query": "What impact do prolonged high interest rates and inverted yield curves have on Bank of America's and Goldman Sachs's margins?",
+          "query_id": "23"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::230",
+          "query": "How does Morgan Stanley’s net interest in 2024 compare with the net interest in 2023?",
+          "query_id": "230"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::231",
+          "query": "Provide Goldman Sachs' total government obligations in amortized costs as of December 2024.",
+          "query_id": "231"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::232",
+          "query": "Summarize Citigroup’s treatment and management of deferred tax assets in 2024.",
+          "query_id": "232"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::233",
+          "query": "How does Wells Fargo manage interest rate risk, and how do interest rate changes affect net interest income in 2024?",
+          "query_id": "233"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::234",
+          "query": "Could downward shocks, such as 200-bps cut, reduce Citigroup's NII by more than $3 billion?",
+          "query_id": "234"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::235",
+          "query": "Use of fair value hierarchy for retained securitization residuals.",
+          "query_id": "235"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::236",
+          "query": "How has Citigroup’s divestiture strategy impacted its Russia-related exposure, and what are the implications if Citibank AO is deconsolidated?",
+          "query_id": "236"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::237",
+          "query": "Is benchmarking to market transactions part of Wells Fargo & Company's Level 3 monitoring procedures?",
+          "query_id": "237"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::238",
+          "query": "What process is conducted to compare modeled values to actual realized results for Level 3 assets in Wells Fargo?",
+          "query_id": "238"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::239",
+          "query": "Is the Liquidity Risk function part of the first line of defense at Goldman Sachs?",
+          "query_id": "239"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::24",
+          "query": "What was the total net income of Bank of America in 2024?",
+          "query_id": "24"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::240",
+          "query": "How do default triggers for acceleration differ between payment deferral breaches and bankruptcy/insolvency events?",
+          "query_id": "240"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::241",
+          "query": "What is the difference between Citigroup’s retained earnings and treasury stock costs in 2024?",
+          "query_id": "241"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::242",
+          "query": "State the amount of Citigroup's share repurchase program highlighted in the 2024 combined 10-K filing.",
+          "query_id": "242"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::243",
+          "query": "Does the Restricted Stock Award Agreement prohibit the resale of Bank of America's Common stock?",
+          "query_id": "243"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::244",
+          "query": "State the CET1 capital ratio reported by JPMorgan Chase in 2024.",
+          "query_id": "244"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::245",
+          "query": "How much is the amount of Morgan Stanley's credit loss deducted from 2023 to 2024?",
+          "query_id": "245"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::246",
+          "query": "2024 Morgan Stanley's Return on Tangible Common Equity (ROTCE).",
+          "query_id": "246"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::247",
+          "query": "State the redemption amount per share for Citigroup's Series D Preferred Stock.",
+          "query_id": "247"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::248",
+          "query": "Did Goldman Sachs mobilize 19,000 employees for community projects in 2024?",
+          "query_id": "248"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::249",
+          "query": "Which business units are responsible for the risk management of borrowings at fair value?",
+          "query_id": "249"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::25",
+          "query": "Explain how geopolitical instability can impact Bank of America's financial performance and what measures the bank might take to mitigate these effects.",
+          "query_id": "25"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::250",
+          "query": "What was the CET1 ratio reported by Goldman Sachs in 2024?",
+          "query_id": "250"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::251",
+          "query": "Citigroup Preferred Stock Series O stated value per share.",
+          "query_id": "251"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::252",
+          "query": "What is the approximate value of incremental tax rate for calculating taxable-equivalent?",
+          "query_id": "252"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::253",
+          "query": "What factors are margin levels based on in JPMorgan Chase's securities financing agreements?",
+          "query_id": "253"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::254",
+          "query": "Did digital adoption increase for Bank of America in 2024?",
+          "query_id": "254"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::255",
+          "query": "List the jurisdictions in which MS&Co. and MSSB are registered.",
+          "query_id": "255"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::256",
+          "query": "Which risk projected financial conditions and resilience from negative opinions held by stakeholders?",
+          "query_id": "256"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::257",
+          "query": "On what date did Wells Fargo announce its common stock repurchase program in December 2024?",
+          "query_id": "257"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::258",
+          "query": "What was the total noninterest income reported by Bank of America in 2024, and which segment contributed the most to this figure?",
+          "query_id": "258"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::259",
+          "query": "Analyze the difference between the roles of the fund's investment manager and independent auditors in terms of its annual financial statements.",
+          "query_id": "259"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::26",
+          "query": "What were the total nonperforming balances and credit card charge-offs for Bank of America in 2024?",
+          "query_id": "26"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::260",
+          "query": "How do federal and state laws affect Wells Fargo's ability to receive dividends from its subsidiaries?",
+          "query_id": "260"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::261",
+          "query": "Mention the two stress models for liquidity framework employed by Goldman Sachs.",
+          "query_id": "261"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::262",
+          "query": "Who acts as transfer agent and registrar, and paying agent for the Series Y depositary shares as per the 2024 annual 10-K reports?",
+          "query_id": "262"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::263",
+          "query": "Are Morgan Stanley’s PSUs tied to ROTCE and TSR metrics?",
+          "query_id": "263"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::264",
+          "query": "How did reputation risk and strategic risk differ for Citi?",
+          "query_id": "264"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::265",
+          "query": "Can the depositary for depositary shares be removed without appointing a successor?",
+          "query_id": "265"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::266",
+          "query": "What was Citigroup's allocation to real assets under U.S. pension assets at December 31, 2024?",
+          "query_id": "266"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::267",
+          "query": "How many floors are leased by Bank of America at One Bryant Park as of December 31, 2024?",
+          "query_id": "267"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::268",
+          "query": "What will be the basis of the dividend period calculation on the Series CC Preferred Stock?",
+          "query_id": "268"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::269",
+          "query": "Did JPMorgan Chase's total sales and trading revenue exceed $18 billion in 2024?",
+          "query_id": "269"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::27",
+          "query": "How did changes in commercial loans and consumer loans contribute to the overall decrease in Wells Fargo's total loans from 2023 to 2024?",
+          "query_id": "27"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::270",
+          "query": "Bank of America 2024 Trust XIV HITS redemption prior-notice range.",
+          "query_id": "270"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::271",
+          "query": "Has Goldman Sachs maintained operational carbon neutrality since 2015?",
+          "query_id": "271"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::272",
+          "query": "What is the percentage of GSBE's Leverage ratio in 2024?",
+          "query_id": "272"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::273",
+          "query": "Identify who leads Operational Risk and Compliance at JPMorgan Chase & Co. as per its 2024 Form 10-K.",
+          "query_id": "273"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::274",
+          "query": "Explain the potential effects of privacy laws and data breach regulations on Wells Fargo's business.",
+          "query_id": "274"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::275",
+          "query": "State the market capitalization of JPMorgan Chase in 2024.",
+          "query_id": "275"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::276",
+          "query": "Does Bank of America maintain a global liquidity sources buffer of $953B in 2024 as a part of its liquidity management strategy?",
+          "query_id": "276"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::277",
+          "query": "What was the net income reported by Bank of America's Global Wealth & Investment Management (GWIM)?",
+          "query_id": "277"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::278",
+          "query": "Compare operational risk management and cybersecurity risk management regarding defense system and incident response.",
+          "query_id": "278"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::279",
+          "query": "Trust XIII Event of Default Conditions in Bank of America",
+          "query_id": "279"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::28",
+          "query": "How does Bank of America's risk management approach differ between credit risk and market risks in 2024?",
+          "query_id": "28"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::280",
+          "query": "Did Bank of America report material changes to internal controls or legal issues in 2024?",
+          "query_id": "280"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::281",
+          "query": "How does Bank of America focus on its human capital in 2024?",
+          "query_id": "281"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::282",
+          "query": "Does Goldman Sachs allow callable note redemption starting in May 2022?",
+          "query_id": "282"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::283",
+          "query": "Did Bank of America cite AI-driven fraud and climate disruptions as operational risks in 2024?",
+          "query_id": "283"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::284",
+          "query": "How could the adoption of generative AI and control gaps from modernization projects contribute to operational vulnerabilities at Citi?",
+          "query_id": "284"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::285",
+          "query": "Describe the changes in all of Citigroup's Preferred stocks, series O.",
+          "query_id": "285"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::286",
+          "query": "What was the increase in the aggregate fair value of JPMorgan Chase's net derivative payables from 2023 to 2024?",
+          "query_id": "286"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::287",
+          "query": "State Bank of America’s TLAC and Liquidity strategy.",
+          "query_id": "287"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::288",
+          "query": "What is the meaning of the voting preferred stock?",
+          "query_id": "288"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::289",
+          "query": "Citi cybersecurity governance structure.",
+          "query_id": "289"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::29",
+          "query": "What are the potential consequences of inflation and interest rate volatility on Bank of America's credit risk?",
+          "query_id": "29"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::290",
+          "query": "Investment banking fees of JPMorgan Chase in 2023 and 2022.",
+          "query_id": "290"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::291",
+          "query": "What are considered part of the first line of defense and are subject to the oversight and challenge of independent risk management at Citi?",
+          "query_id": "291"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::3",
+          "query": "citigroup 2024 performance comparison banking wealth",
+          "query_id": "3"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::30",
+          "query": "How do Citi and Morgan Stanley differ in their approaches to managing regulatory compliance and capital structure?",
+          "query_id": "30"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::31",
+          "query": "percentage increase in Morgan Stanley revenue from 2023 to 2024",
+          "query_id": "31"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::32",
+          "query": "What were the key factors driving the robust growth in Morgan Stanley's Wealth Management segment?",
+          "query_id": "32"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::33",
+          "query": "Compare the risk management strategies of Bank of America and Citigroup.",
+          "query_id": "33"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::34",
+          "query": "Does Bank of America's 2024 10-K filing indicate that Trust XIV HITS have a fixed maturity date?",
+          "query_id": "34"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::35",
+          "query": "Bank of America nonperforming loans 2024",
+          "query_id": "35"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::36",
+          "query": "What steps are being taken by Bank of America and Citigroup to mitigate the risks posed by rising interest rates and geopolitical instability?",
+          "query_id": "36"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::37",
+          "query": "Is the majority of Citigroup's Allowance for Credit Losses allocated to consumer loans as of 2024?",
+          "query_id": "37"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::38",
+          "query": "Identify the total charge-off amount reported by Goldman Sachs in 2024 and specify which loan category contributed most to these losses",
+          "query_id": "38"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::39",
+          "query": "Determine the notional value of interest rate contracts within JPMorgan Chase's derivatives portfolio as reported in 2024 risk disclosures. Answer: $29.7 trillion, representing the dominant segment of their $47.7 trillion total derivatives notional exposure.",
+          "query_id": "39"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::4",
+          "query": "Compare the valuation techniques used for mortgage servicing rights and derivatives at Bank of America.",
+          "query_id": "4"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::40",
+          "query": "performance trends analysis citigroup stock return s&p 500 financials sector 2019-2024",
+          "query_id": "40"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::41",
+          "query": "Wealth Management revenue 2024 Morgan Stanley",
+          "query_id": "41"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::42",
+          "query": "JPMorgan Chase supplementary leverage ratio 2024",
+          "query_id": "42"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::43",
+          "query": "How much would a 5% USD appreciation reduce Citigroup's tangible common equity according to their risk assessment?",
+          "query_id": "43"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::44",
+          "query": "Extract the total value of Citigroup's share repurchase program disclosed in its strategic financial restructuring table.",
+          "query_id": "44"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::45",
+          "query": "Citigroup Services and Markets net income 2023",
+          "query_id": "45"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::46",
+          "query": "Is the CET1 ratio for Citigroup explicitly stated in the document as being above 12% for 2024?",
+          "query_id": "46"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::47",
+          "query": "What term describes the hypothetical investment value metric used in Morgan Stanley's executive compensation framework to track performance-linked payouts?",
+          "query_id": "47"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::48",
+          "query": "Identify the total net income reported by Bank of America for the fiscal year 2024 as presented in its financial performance visualization.",
+          "query_id": "48"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::49",
+          "query": "What total amount did Goldman Sachs report as its wholesale loan credit loss allowance in 2024?",
+          "query_id": "49"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::5",
+          "query": "What are the specific types of Level 3 derivatives reported by Goldman Sachs in 2024?",
+          "query_id": "5"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::50",
+          "query": "What is the maximum combined percentage reduction of Performance Share Units if both JPMorgan's CET1 capital ratio falls below the threshold and the CEO exercises discretion due to unmet financial thresholds in the same performance period?",
+          "query_id": "50"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::51",
+          "query": "What are all the specific third-party risk mitigation strategies explicitly outlined in Morgan Stanley's 2024 governance report besides their centralized oversight structure?",
+          "query_id": "51"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::52",
+          "query": "bank of america's 2024 common equity tier 1 capital ratio under advanced approach",
+          "query_id": "52"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::53",
+          "query": "Citigroup share repurchases 2024",
+          "query_id": "53"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::54",
+          "query": "Is the net income of Bank of America in 2024 primarily driven by its Consumer Banking, Global Markets, and Global Banking segments?",
+          "query_id": "54"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::55",
+          "query": "Which specific energy sector index is directly referenced in the design of JPMorgan Chase's senior unsecured debt instruments?",
+          "query_id": "55"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::56",
+          "query": "Analyze the financial performance of Citigroup and Goldman Sachs in 2024 by calculating which institution had a higher revenue growth percentage, considering Citigroup's 3% revenue growth and Goldman Sachs' 16% year-over-year increase in net revenues.",
+          "query_id": "56"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::57",
+          "query": "Citigroup vs Bank of America net income 2024",
+          "query_id": "57"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::58",
+          "query": "Morgan Stanley 2024 net income amount",
+          "query_id": "58"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::59",
+          "query": "Is JPMorgan Chase's 2024 CET1 ratio higher than Bank of America's stress capital buffer percentage?",
+          "query_id": "59"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::6",
+          "query": "Bank of America's legal risks and their impact on financial reserves",
+          "query_id": "6"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::60",
+          "query": "Extract the firm's Common Equity Tier 1 (CET1) capital ratio as part of its strategic priorities under Basel III requirements.",
+          "query_id": "60"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::61",
+          "query": "Citigroup mortgage portfolio growth 2024 percentage",
+          "query_id": "61"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::62",
+          "query": "Compare the return on equity (ROE) performance of Goldman Sachs' Global Banking & Markets segment with its Asset & Wealth Management segment in 2024, explaining the factors contributing to their differences.",
+          "query_id": "62"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::63",
+          "query": "How might a visual comparison of credit loss allowance trends between the two banks illustrate differences in their approaches to credit risk provisioning?",
+          "query_id": "63"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::64",
+          "query": "Which bank reported a credit card charge-off ratio exceeding 3.5% in 2024?",
+          "query_id": "64"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::65",
+          "query": "What was the average daily Value at Risk (VaR) for Goldman Sachs during 2024?",
+          "query_id": "65"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::66",
+          "query": "What is the total residential mortgage exposure held by Bank of America in unconsolidated VIEs as disclosed in their financial reports?",
+          "query_id": "66"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::67",
+          "query": "Extract the Common Equity Tier 1 capital ratio reported by JPMorgan Chase.",
+          "query_id": "67"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::68",
+          "query": "Explain how the reorganization of JPMorgan's business segments in 2024 aligns with its strategic goals for operational efficiency and capital management.",
+          "query_id": "68"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::69",
+          "query": "What was Citigroup's net interest margin in 2024?",
+          "query_id": "69"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::7",
+          "query": "impact of commercial real estate on Bank of America's Global Banking segment",
+          "query_id": "7"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::70",
+          "query": "Explain how the structure of Morgan Stanley's Performance Stock Unit framework aligns executive compensation with long-term financial objectives and risk mitigation strategies as presented in the report.",
+          "query_id": "70"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::71",
+          "query": "List the events that trigger a default under the BofA Finance Indenture and the corresponding cure periods for each event",
+          "query_id": "71"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::72",
+          "query": "Explain how the transition from LIBOR to SOFR affected the dividend rate calculations for Bank of America's floating-rate preferred stock series after mid-2023",
+          "query_id": "72"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::73",
+          "query": "What factors contributed to the increase in Citigroup's valuation allowances for deferred tax assets in 2024?",
+          "query_id": "73"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::74",
+          "query": "What was the percentage increase in Morgan Stanley's net income from 2023 to 2024 based on the reported financial results?",
+          "query_id": "74"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::75",
+          "query": "Does the EU's Corporate Sustainability Reporting Directive require Goldman Sachs to disclose climate risk management information?",
+          "query_id": "75"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::76",
+          "query": "What are the interest rate changes over time for the Step Up Callable Notes issued by BofA Finance LLC that mature in 2031?",
+          "query_id": "76"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::77",
+          "query": "Did Bank of America Corporation report a net income of $27.1 billion in 2024?",
+          "query_id": "77"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::78",
+          "query": "Compare the financial exposure from lease obligations and long-term debt for Bank of America as of the end of 2024, including key components such as maturities, interest rates, and future payment obligations.",
+          "query_id": "78"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::79",
+          "query": "What are the dividend payment dates for the preferred stock series issued by Bank of America that has a variable interest rate tied to SOFR and a $100,000 liquidation preference?",
+          "query_id": "79"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::8",
+          "query": "What are the key risk management challenges faced by Bank of America in 2024 according to its 10-K filing?",
+          "query_id": "8"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::80",
+          "query": "Did Citibank's Supplementary Leverage Ratio increase from 2023 to 2024?",
+          "query_id": "80"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::81",
+          "query": "JPMorgan Chase CIB vs CCB segment performance 2024 revenue and structure changes",
+          "query_id": "81"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::82",
+          "query": "JPMorgan Chase non-GAAP financial metrics overhead ratio improvement 2024",
+          "query_id": "82"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::83",
+          "query": "Compare the changes in risk-weighted assets under the Standardized Approach versus the Advanced Approaches for Citigroup in 2024, including the primary drivers behind the differences in each methodology.",
+          "query_id": "83"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::84",
+          "query": "How did revenue growth in Citigroup's Services and Markets segments compare to Goldman Sachs' Asset & Wealth Management performance in terms of drivers and net income contribution?",
+          "query_id": "84"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::85",
+          "query": "Compare the risk exposure and management strategies for commercial real estate office loans versus consumer loans at Bank of America in 2024, focusing on credit quality trends and mitigation actions taken",
+          "query_id": "85"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::86",
+          "query": "How did the performance of Citigroup's Markets segment compare to its Banking segment in terms of revenue growth and key contributing factors in 2024?",
+          "query_id": "86"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::87",
+          "query": "How do the vesting conditions for Performance Share Units differ between employees who leave to take a government office and those who qualify for full career eligibility at JPMorgan Chase?",
+          "query_id": "87"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::88",
+          "query": "Calculate the difference in net income growth between Citigroup and Bank of America in 2024 based on their reported year-over-year changes",
+          "query_id": "88"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::89",
+          "query": "Bank of America vs Citigroup credit loss provisions and litigation liabilities 2024",
+          "query_id": "89"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::9",
+          "query": "Bank of America preferred stock MM dividend rate",
+          "query_id": "9"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::90",
+          "query": "compare dividend rates and payment dates for Bank of America preferred stock series GG and HH",
+          "query_id": "90"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::91",
+          "query": "governance policies Bank of America executive compensation",
+          "query_id": "91"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::92",
+          "query": "impact of sanctions on Citigroup Russia investment",
+          "query_id": "92"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::93",
+          "query": "What was the percentage decrease in Wells Fargo's total average loans in 2024 compared to the previous year?",
+          "query_id": "93"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::94",
+          "query": "What are all the details that you must provide upon request of a letter agreement in agreeing to the award in the Bank of America Corporation Equity Plan Restricted Stock Award Agreement?",
+          "query_id": "94"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::95",
+          "query": "2023 vs. 2024 Bank of America’s non-cash net transfers LHFS.",
+          "query_id": "95"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::96",
+          "query": "Does Morgan Stanley restrict common stock dividends if preferred stock dividends are unpaid?",
+          "query_id": "96"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::97",
+          "query": "What is the fixed annual dividend rate for Citigroup's Series P preferred stock?",
+          "query_id": "97"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::98",
+          "query": "What is the comparison between Bank of America’s Hispanic and Asian employees in percentage?",
+          "query_id": "98"
+        },
+        {
+          "language": "english",
+          "namespaced_query_id": "finance_en::99",
+          "query": "What is the total value of Citigroup’s deferred tax assets (DTAs) at the end of 2024?",
+          "query_id": "99"
+        }
+      ],
+      "raw_doc_count": 6,
+      "raw_page_count": 2942,
+      "raw_query_count": 309,
+      "repo_id": "vidore/vidore_v3_finance_en",
+      "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+      "text_source": "markdown",
+      "version": "v3"
+    }
+  },
+  "total_locked_queries": 584
+}

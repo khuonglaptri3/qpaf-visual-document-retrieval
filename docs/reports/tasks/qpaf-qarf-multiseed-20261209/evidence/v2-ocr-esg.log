@@ -1,0 +1,43 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-7oRSIfYR2lkJWWa9vqvzqP
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209
+│   \evidence\modal_v2_ocr.py
+└── 🔨 Created function ocr_v2_subset.
+[esg] OCR 200/1538 pages (1154.2s)
+[esg] OCR 400/1538 pages (1220.8s)
+[esg] OCR 600/1538 pages (1283.5s)
+[esg] OCR 800/1538 pages (1344.3s)
+[esg] OCR 1000/1538 pages (1411.4s)
+[esg] OCR 1200/1538 pages (1465.5s)
+[esg] OCR 1400/1538 pages (1534.3s)
+[esg] OCR 1538/1538 pages (1589.3s)
+{
+  "doc_count": 30,
+  "domain": "vidore/esg_reports_eng_v2",
+  "elapsed_seconds": 1589.2631843299998,
+  "excluded_doc_ids": [],
+  "excluded_page_count": 0,
+  "ocr_sha256": "bee1ff971519f7636ac2f923de602411dd79c7858ded28cdcff19310567916b1",
+  "ocr_texts_path": "/jev/qpaf-qarf-multiseed-20261209/esg/ocr_texts.json.gz",
+  "page_count": 1538,
+  "preserved_pages": 1538,
+  "qrels_read": false,
+  "raw_page_count": 1538,
+  "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+  "schema_version": "1.0",
+  "slug": "esg",
+  "status_counts": {
+    "NO_TEXT_DETECTED": 38,
+    "OCR_ERROR": 0,
+    "OCR_TIMEOUT": 2,
+    "OK": 1498
+  },
+  "tesseract_version": "tesseract 5.3.0",
+  "texts_sha256": "7b315f4f70a019842207a1458250b32ed13156ad5c39b5e4943530502ad46e4c"
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-7oRSIfYR2lkJWWa9vqvzqP

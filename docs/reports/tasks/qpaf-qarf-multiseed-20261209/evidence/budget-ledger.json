@@ -1,0 +1,70 @@
+{
+  "cap_usd": 2.5,
+  "entries": [
+    {
+      "cost_usd": 0.025891089949196,
+      "gpu_seconds": 125.684902666,
+      "metadata": {
+        "app_id": "ap-5Ilz68syKbDaOhnuikOLRy",
+        "domain": "vidore/economics_reports_eng_v2",
+        "revision": "d4fba7cf3d620c42810d961435afcfaaa0678e8d",
+        "slug": "economics",
+        "version": "v2",
+        "visual_shards": 1
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T15:18:43+00:00",
+      "step_id": "stage1:economics"
+    },
+    {
+      "cost_usd": 0.057820242809422,
+      "gpu_seconds": 280.680790337,
+      "metadata": {
+        "app_id": "ap-HTuatzbxfn0QZCwB0gWBW5",
+        "domain": "vidore/biomedical_lectures_eng_v2",
+        "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+        "slug": "biomedical",
+        "version": "v2",
+        "visual_shards": 1
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T15:24:23+00:00",
+      "step_id": "stage1:biomedical"
+    },
+    {
+      "cost_usd": 0.23993982724584598,
+      "gpu_seconds": 1164.756442941,
+      "metadata": {
+        "app_id": "ap-TeZmEGrDHYXaQWiELMNW59",
+        "domain": "vidore/vidore_v3_finance_en",
+        "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+        "slug": "finance_en",
+        "version": "v3",
+        "visual_shards": 2
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T15:37:31+00:00",
+      "step_id": "stage1:finance_en"
+    },
+    {
+      "cost_usd": 0.138406865082422,
+      "gpu_seconds": 671.877985837,
+      "metadata": {
+        "app_id": "ap-uDhqjaN5IdNzp532io6k9t",
+        "domain": "vidore/esg_reports_eng_v2",
+        "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+        "slug": "esg",
+        "version": "v2",
+        "visual_shards": 1
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T15:50:18+00:00",
+      "step_id": "stage1:esg"
+    }
+  ],
+  "rate_usd_per_s": 0.000206,
+  "remaining_usd": 2.037941974913114,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 2243.000121781,
+  "total_usd": 0.462058025086886
+}

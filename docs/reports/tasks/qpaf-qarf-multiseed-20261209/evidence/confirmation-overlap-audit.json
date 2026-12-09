@@ -1,0 +1,150 @@
+{
+  "audit_scope": {
+    "live_cs": {
+      "available": true,
+      "doc_ids_checked": 2,
+      "image_sha256_checked": false,
+      "image_sha256_count": 0,
+      "queries_checked": 215,
+      "source": "vidore/vidore_v3_computer_science@d5cc75883d92e294f0c0fc2662551c9708a06ebc (documents_metadata + queries)"
+    },
+    "phase1_vidore": {
+      "available": true,
+      "doc_ids_checked": 93,
+      "image_sha256_checked": false,
+      "image_sha256_count": 0,
+      "queries_checked": 965,
+      "source": [
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidore_run\\hr\\page_to_doc.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidore_run\\hr\\queries.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidore_run\\pharmaceuticals\\page_to_doc.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidore_run\\pharmaceuticals\\queries.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidore_run\\industrial\\page_to_doc.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidore_run\\industrial\\queries.json"
+      ]
+    },
+    "vidoseek": {
+      "available": true,
+      "doc_ids_checked": 292,
+      "image_sha256_checked": true,
+      "image_sha256_count": 5380,
+      "queries_checked": 1142,
+      "source": [
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\data\\raw\\vidoseek-e91a92b\\vidoseek.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.worktrees\\qpaf-qarf-multiseed-20261209\\docs\\reports\\tasks\\qpaf-controlled-ablation-20261209\\evidence\\vidoseek-clean-split-manifest.json",
+        "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\results\\m2.6\\RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01\\output\\page_hashes.csv"
+      ]
+    },
+    "vimdoc": {
+      "available": false,
+      "doc_ids_checked": 0,
+      "image_sha256_checked": false,
+      "image_sha256_count": 0,
+      "queries_checked": 0,
+      "source": "evidence/revisions/a005-s1-001/ (no doc_id manifest committed)"
+    }
+  },
+  "confirmation_specs": {
+    "biomedical": {
+      "repo_id": "vidore/biomedical_lectures_eng_v2",
+      "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+      "text_source": "tesseract_m23",
+      "version": "v2"
+    },
+    "economics": {
+      "repo_id": "vidore/economics_reports_eng_v2",
+      "revision": "d4fba7cf3d620c42810d961435afcfaaa0678e8d",
+      "text_source": "tesseract_m23",
+      "version": "v2"
+    },
+    "esg": {
+      "repo_id": "vidore/esg_reports_eng_v2",
+      "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+      "text_source": "tesseract_m23",
+      "version": "v2"
+    },
+    "finance_en": {
+      "repo_id": "vidore/vidore_v3_finance_en",
+      "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+      "text_source": "markdown",
+      "version": "v3"
+    }
+  },
+  "excluded_doc_ids": {
+    "biomedical": [],
+    "economics": [],
+    "esg": [],
+    "finance_en": []
+  },
+  "excluded_page_ids": {
+    "biomedical": [],
+    "economics": [],
+    "esg": [],
+    "finance_en": []
+  },
+  "excluded_query_ids": {
+    "biomedical": [],
+    "economics": [],
+    "esg": [],
+    "finance_en": []
+  },
+  "jaccard_threshold": 0.85,
+  "min_jaccard_tokens": 4,
+  "pairwise_confirmation_collisions": [],
+  "prior_collisions": [],
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "summary_counts": {
+    "pairwise_collision_count": 0,
+    "per_subset": {
+      "biomedical": {
+        "excluded_doc_count": 0,
+        "excluded_page_count": 0,
+        "excluded_query_count": 0,
+        "locked_doc_count": 27,
+        "locked_page_count": 1016,
+        "locked_query_count": 160,
+        "raw_doc_count": 27,
+        "raw_page_count": 1016,
+        "raw_query_count": 160
+      },
+      "economics": {
+        "excluded_doc_count": 0,
+        "excluded_page_count": 0,
+        "excluded_query_count": 0,
+        "locked_doc_count": 5,
+        "locked_page_count": 452,
+        "locked_query_count": 58,
+        "raw_doc_count": 5,
+        "raw_page_count": 452,
+        "raw_query_count": 58
+      },
+      "esg": {
+        "excluded_doc_count": 0,
+        "excluded_page_count": 0,
+        "excluded_query_count": 0,
+        "locked_doc_count": 30,
+        "locked_page_count": 1538,
+        "locked_query_count": 57,
+        "raw_doc_count": 30,
+        "raw_page_count": 1538,
+        "raw_query_count": 57
+      },
+      "finance_en": {
+        "excluded_doc_count": 0,
+        "excluded_page_count": 0,
+        "excluded_query_count": 0,
+        "locked_doc_count": 6,
+        "locked_page_count": 2942,
+        "locked_query_count": 309,
+        "raw_doc_count": 6,
+        "raw_page_count": 2942,
+        "raw_query_count": 309
+      }
+    },
+    "prior_collision_count": 0,
+    "total_excluded_docs": 0,
+    "total_excluded_pages": 0,
+    "total_excluded_queries": 0
+  }
+}

@@ -1,0 +1,62 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-uDhqjaN5IdNzp532io6k9t
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209
+│   \evidence\modal_stage1_extract.py
+├── 🔨 Created function encode_visual_shard.
+└── 🔨 Created function extract_stage1_subset.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.30s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.26s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.42s/it]
+Visual encoded 128/1538 pages
+Visual encoded 256/1538 pages
+Visual encoded 384/1538 pages
+Visual encoded 512/1538 pages
+Visual encoded 640/1538 pages
+Visual encoded 768/1538 pages
+Visual encoded 896/1538 pages
+Visual encoded 1024/1538 pages
+Visual encoded 1152/1538 pages
+Visual encoded 1280/1538 pages
+Visual encoded 1408/1538 pages
+Visual encoded 1536/1538 pages
+Visual encoded 1538/1538 pages
+[esg] Visual query scoring 0/57
+[esg] Visual query scoring 50/57
+{
+  "estimated_cost_usd": 0.138406865082422,
+  "excluded_doc_ids": [],
+  "manifest": {
+    "channel_depth": 200,
+    "doc_count": 30,
+    "domain": "vidore/esg_reports_eng_v2",
+    "gpu": "NVIDIA L4",
+    "gpu_seconds": 671.877985837,
+    "page_count": 1538,
+    "query_count": 57,
+    "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+    "slug": "esg",
+    "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/esg/stage1_cache.json.gz",
+    "stage1_sha256": "d964d4ab0b03ac3d32283e3a244487f2e0c798e9a932a5ea46575441b680f0f8",
+    "timings_seconds": {
+      "dense_channel": 26.28496907799999,
+      "fetch_and_bm25": 166.287974716,
+      "stage1_union": 0.20055656500005625,
+      "visual_channel": 478.136633424
+    },
+    "torch": "2.7.1+cu126",
+    "version": "v2",
+    "visual_shards": 1
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 671.877985837,
+  "visual_shards": []
+}
+Stopping app - local entrypoint completed.
+Runner terminated.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-uDhqjaN5IdNzp532io6k9t

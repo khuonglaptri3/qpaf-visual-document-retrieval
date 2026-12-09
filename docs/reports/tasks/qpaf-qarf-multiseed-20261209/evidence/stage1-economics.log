@@ -1,0 +1,66 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-5Ilz68syKbDaOhnuikOLRy
+Building image im-slkpCWDQsT1m8RPOCuz32M
+
+=> Step 0: FROM base
+
+=> Step 1: ENV OMP_NUM_THREADS=1
+
+=> Step 2: ENV OPENBLAS_NUM_THREADS=1
+Saving image...
+Image saved, took 2.86s
+
+Built image im-slkpCWDQsT1m8RPOCuz32M in 3.64s
+
+
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209
+│   \evidence\modal_stage1_extract.py
+├── 🔨 Created function encode_visual_shard.
+└── 🔨 Created function extract_stage1_subset.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:08<00:08,  8.75s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:10<00:00,  4.91s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:10<00:00,  5.49s/it]
+Visual encoded 128/452 pages
+Visual encoded 256/452 pages
+Visual encoded 384/452 pages
+Visual encoded 452/452 pages
+[economics] Visual query scoring 0/58
+[economics] Visual query scoring 50/58
+{
+  "estimated_cost_usd": 0.025891089949196,
+  "excluded_doc_ids": [],
+  "manifest": {
+    "channel_depth": 200,
+    "doc_count": 5,
+    "domain": "vidore/economics_reports_eng_v2",
+    "gpu": "NVIDIA L4",
+    "gpu_seconds": 125.684902666,
+    "page_count": 452,
+    "query_count": 58,
+    "revision": "d4fba7cf3d620c42810d961435afcfaaa0678e8d",
+    "slug": "economics",
+    "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/economics/stage1_cache.json.gz",
+    "stage1_sha256": "a9261bd625a8d117cd7775713f4e29957fd6e361ca6d654711508e9abf9a36b3",
+    "timings_seconds": {
+      "dense_channel": 12.495130391999998,
+      "fetch_and_bm25": 1.782841457,
+      "stage1_union": 0.037749783999998954,
+      "visual_channel": 110.696591395
+    },
+    "torch": "2.7.1+cu126",
+    "version": "v2",
+    "visual_shards": 1
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 125.684902666,
+  "visual_shards": []
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-5Ilz68syKbDaOhnuikOLRy

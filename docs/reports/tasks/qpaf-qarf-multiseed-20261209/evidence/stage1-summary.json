@@ -1,0 +1,207 @@
+{
+  "created_utc": "2026-12-09T15:51:16+00:00",
+  "hard_cap_usd": 2.5,
+  "qrels_read": false,
+  "qwen_enabled": false,
+  "rate_usd_per_s": 0.000206,
+  "router_enabled": false,
+  "schema_version": "1.0",
+  "subsets": {
+    "biomedical": {
+      "app_id": "ap-HTuatzbxfn0QZCwB0gWBW5",
+      "doc_count": 27,
+      "estimated_cost_usd": 0.057820242809422,
+      "excluded_doc_ids": [],
+      "function_call_ids": [
+        "fc-01M9DP6AAR8RZ4893GNJ397K3A"
+      ],
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 27,
+        "domain": "vidore/biomedical_lectures_eng_v2",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 280.680790337,
+        "page_count": 1016,
+        "query_count": 160,
+        "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+        "slug": "biomedical",
+        "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/biomedical/stage1_cache.json.gz",
+        "stage1_sha256": "274833cf820c28432b7a8c44eb679eb8797b4589dda180e1cddb3b90409d02d9",
+        "timings_seconds": {
+          "dense_channel": 14.275296830999999,
+          "fetch_and_bm25": 19.521370185,
+          "stage1_union": 0.38632568499997433,
+          "visual_channel": 245.58791881200003
+        },
+        "torch": "2.7.1+cu126",
+        "version": "v2",
+        "visual_shards": 1
+      },
+      "page_count": 1016,
+      "qrels_read": false,
+      "query_count": 160,
+      "schema_version": "1.0",
+      "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/biomedical/stage1_cache.json.gz",
+      "stage1_sha256": "274833cf820c28432b7a8c44eb679eb8797b4589dda180e1cddb3b90409d02d9",
+      "total_gpu_seconds": 280.680790337,
+      "visual_shards": []
+    },
+    "economics": {
+      "app_id": "ap-5Ilz68syKbDaOhnuikOLRy",
+      "doc_count": 5,
+      "estimated_cost_usd": 0.025891089949196,
+      "excluded_doc_ids": [],
+      "function_call_ids": [
+        "fc-01M9DP0Y3TDXM1SRJJNN9F4R44"
+      ],
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 5,
+        "domain": "vidore/economics_reports_eng_v2",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 125.684902666,
+        "page_count": 452,
+        "query_count": 58,
+        "revision": "d4fba7cf3d620c42810d961435afcfaaa0678e8d",
+        "slug": "economics",
+        "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/economics/stage1_cache.json.gz",
+        "stage1_sha256": "a9261bd625a8d117cd7775713f4e29957fd6e361ca6d654711508e9abf9a36b3",
+        "timings_seconds": {
+          "dense_channel": 12.495130391999998,
+          "fetch_and_bm25": 1.782841457,
+          "stage1_union": 0.037749783999998954,
+          "visual_channel": 110.696591395
+        },
+        "torch": "2.7.1+cu126",
+        "version": "v2",
+        "visual_shards": 1
+      },
+      "page_count": 452,
+      "qrels_read": false,
+      "query_count": 58,
+      "schema_version": "1.0",
+      "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/economics/stage1_cache.json.gz",
+      "stage1_sha256": "a9261bd625a8d117cd7775713f4e29957fd6e361ca6d654711508e9abf9a36b3",
+      "total_gpu_seconds": 125.684902666,
+      "visual_shards": []
+    },
+    "esg": {
+      "app_id": "ap-uDhqjaN5IdNzp532io6k9t",
+      "doc_count": 30,
+      "estimated_cost_usd": 0.138406865082422,
+      "excluded_doc_ids": [],
+      "function_call_ids": [
+        "fc-01M9DQ916QAPESXQF9D78GBC6Z"
+      ],
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 30,
+        "domain": "vidore/esg_reports_eng_v2",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 671.877985837,
+        "page_count": 1538,
+        "query_count": 57,
+        "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+        "slug": "esg",
+        "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/esg/stage1_cache.json.gz",
+        "stage1_sha256": "d964d4ab0b03ac3d32283e3a244487f2e0c798e9a932a5ea46575441b680f0f8",
+        "timings_seconds": {
+          "dense_channel": 26.28496907799999,
+          "fetch_and_bm25": 166.287974716,
+          "stage1_union": 0.20055656500005625,
+          "visual_channel": 478.136633424
+        },
+        "torch": "2.7.1+cu126",
+        "version": "v2",
+        "visual_shards": 1
+      },
+      "page_count": 1538,
+      "qrels_read": false,
+      "query_count": 57,
+      "schema_version": "1.0",
+      "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/esg/stage1_cache.json.gz",
+      "stage1_sha256": "d964d4ab0b03ac3d32283e3a244487f2e0c798e9a932a5ea46575441b680f0f8",
+      "total_gpu_seconds": 671.877985837,
+      "visual_shards": []
+    },
+    "finance_en": {
+      "app_id": "ap-TeZmEGrDHYXaQWiELMNW59",
+      "doc_count": 6,
+      "estimated_cost_usd": 0.23993982724584598,
+      "excluded_doc_ids": [],
+      "function_call_ids": [
+        "fc-01M9DPHENQS9C3JKF34AC0FF1A",
+        "fc-01M9DPHF7ATJCHBWHXSCZACMW7",
+        "fc-01M9DQ1YW9328ZAH6Z0VB91PSE"
+      ],
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 6,
+        "domain": "vidore/vidore_v3_finance_en",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 158.030701481,
+        "page_count": 2942,
+        "query_count": 309,
+        "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+        "slug": "finance_en",
+        "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/stage1_cache.json.gz",
+        "stage1_sha256": "3cec30aa92e30bca30b6dbc775ac99f5c3f135311300dfdf90b3bdfa060f3f61",
+        "timings_seconds": {
+          "dense_channel": 96.29317422599999,
+          "fetch_and_bm25": 12.727803804,
+          "stage1_union": 2.5698473420000028,
+          "visual_channel": 45.262719684000004
+        },
+        "torch": "2.7.1+cu126",
+        "version": "v3",
+        "visual_shards": 2
+      },
+      "page_count": 2942,
+      "qrels_read": false,
+      "query_count": 309,
+      "schema_version": "1.0",
+      "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/stage1_cache.json.gz",
+      "stage1_sha256": "3cec30aa92e30bca30b6dbc775ac99f5c3f135311300dfdf90b3bdfa060f3f61",
+      "total_gpu_seconds": 1164.756442941,
+      "visual_shards": [
+        {
+          "domain": "vidore/vidore_v3_finance_en",
+          "encoded_pages": 1471,
+          "gpu": "NVIDIA L4",
+          "gpu_seconds": 484.871139868,
+          "num_shards": 2,
+          "qrels_read": false,
+          "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+          "schema_version": "1.0",
+          "shard_index": 0,
+          "shard_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/visual-shard-00.pt",
+          "slug": "finance_en",
+          "torch": "2.7.1+cu126",
+          "total_pages": 2942
+        },
+        {
+          "domain": "vidore/vidore_v3_finance_en",
+          "encoded_pages": 1471,
+          "gpu": "NVIDIA L4",
+          "gpu_seconds": 521.854601592,
+          "num_shards": 2,
+          "qrels_read": false,
+          "revision": "7f432c176d82e27546501ad8064a713ac3071809",
+          "schema_version": "1.0",
+          "shard_index": 1,
+          "shard_path": "/jev/qpaf-qarf-multiseed-20261209/finance_en/visual-shard-01.pt",
+          "slug": "finance_en",
+          "torch": "2.7.1+cu126",
+          "total_pages": 2942
+        }
+      ]
+    }
+  },
+  "totals": {
+    "docs": 68,
+    "estimated_cost_usd": 0.462058025086886,
+    "gpu_seconds": 2243.000121781,
+    "pages": 5948,
+    "queries": 584
+  }
+}

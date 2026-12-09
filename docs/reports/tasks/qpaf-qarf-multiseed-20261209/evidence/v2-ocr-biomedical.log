@@ -1,0 +1,41 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-cCwy9Rsb8yy28S7FWCW12i
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209
+│   \evidence\modal_v2_ocr.py
+└── 🔨 Created function ocr_v2_subset.
+[biomedical] OCR 200/1016 pages (91.9s)
+[biomedical] OCR 400/1016 pages (106.5s)
+[biomedical] OCR 600/1016 pages (120.9s)
+[biomedical] OCR 800/1016 pages (134.4s)
+[biomedical] OCR 1000/1016 pages (149.1s)
+[biomedical] OCR 1016/1016 pages (150.7s)
+{
+  "doc_count": 27,
+  "domain": "vidore/biomedical_lectures_eng_v2",
+  "elapsed_seconds": 150.67925989900002,
+  "excluded_doc_ids": [],
+  "excluded_page_count": 0,
+  "ocr_sha256": "76abad973817ef44fc3bd50ec5867282ed3ed0c460d5c069ba4fd5d51d52410d",
+  "ocr_texts_path": "/jev/qpaf-qarf-multiseed-20261209/biomedical/ocr_texts.json.gz",
+  "page_count": 1016,
+  "preserved_pages": 1016,
+  "qrels_read": false,
+  "raw_page_count": 1016,
+  "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+  "schema_version": "1.0",
+  "slug": "biomedical",
+  "status_counts": {
+    "NO_TEXT_DETECTED": 19,
+    "OCR_ERROR": 0,
+    "OCR_TIMEOUT": 0,
+    "OK": 997
+  },
+  "tesseract_version": "tesseract 5.3.0",
+  "texts_sha256": "629d6d78c635adbdd38753fc383a9295809933eb3df851e61b09dedf4c794ff7"
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-cCwy9Rsb8yy28S7FWCW12i

@@ -1,0 +1,58 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-HTuatzbxfn0QZCwB0gWBW5
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209
+│   \evidence\modal_stage1_extract.py
+├── 🔨 Created function encode_visual_shard.
+└── 🔨 Created function extract_stage1_subset.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.43s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.41s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.56s/it]
+Visual encoded 128/1016 pages
+Visual encoded 256/1016 pages
+Visual encoded 384/1016 pages
+Visual encoded 512/1016 pages
+Visual encoded 640/1016 pages
+Visual encoded 768/1016 pages
+Visual encoded 896/1016 pages
+Visual encoded 1016/1016 pages
+[biomedical] Visual query scoring 0/160
+[biomedical] Visual query scoring 50/160
+[biomedical] Visual query scoring 100/160
+[biomedical] Visual query scoring 150/160
+{
+  "estimated_cost_usd": 0.057820242809422,
+  "excluded_doc_ids": [],
+  "manifest": {
+    "channel_depth": 200,
+    "doc_count": 27,
+    "domain": "vidore/biomedical_lectures_eng_v2",
+    "gpu": "NVIDIA L4",
+    "gpu_seconds": 280.680790337,
+    "page_count": 1016,
+    "query_count": 160,
+    "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+    "slug": "biomedical",
+    "stage1_cache_path": "/jev/qpaf-qarf-multiseed-20261209/biomedical/stage1_cache.json.gz",
+    "stage1_sha256": "274833cf820c28432b7a8c44eb679eb8797b4589dda180e1cddb3b90409d02d9",
+    "timings_seconds": {
+      "dense_channel": 14.275296830999999,
+      "fetch_and_bm25": 19.521370185,
+      "stage1_union": 0.38632568499997433,
+      "visual_channel": 245.58791881200003
+    },
+    "torch": "2.7.1+cu126",
+    "version": "v2",
+    "visual_shards": 1
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 280.680790337,
+  "visual_shards": []
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-HTuatzbxfn0QZCwB0gWBW5

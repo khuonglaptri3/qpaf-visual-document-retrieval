@@ -1,0 +1,115 @@
+{
+  "created_utc": "2026-12-09T15:26:19+00:00",
+  "estimated_cost_usd": 0.0,
+  "gpu_seconds": 0.0,
+  "ocr_policy": {
+    "language": "eng",
+    "oem": 3,
+    "omp_thread_limit": 1,
+    "preprocessing": "none",
+    "psm": 3,
+    "timeout_seconds": 15
+  },
+  "preserve_all_visual_pages": true,
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "subsets": {
+    "biomedical": {
+      "app_id": "ap-cCwy9Rsb8yy28S7FWCW12i",
+      "doc_count": 27,
+      "domain": "vidore/biomedical_lectures_eng_v2",
+      "elapsed_seconds": 150.67925989900002,
+      "excluded_doc_ids": [],
+      "excluded_page_count": 0,
+      "function_call_id": "fc-01M9DMW6SE4P9B8DTF2ETYYT22",
+      "ocr_sha256": "76abad973817ef44fc3bd50ec5867282ed3ed0c460d5c069ba4fd5d51d52410d",
+      "ocr_texts_path": "/jev/qpaf-qarf-multiseed-20261209/biomedical/ocr_texts.json.gz",
+      "page_count": 1016,
+      "preserve_all_visual_pages": true,
+      "preserved_pages": 1016,
+      "qrels_read": false,
+      "raw_page_count": 1016,
+      "revision": "e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa",
+      "schema_version": "1.0",
+      "slug": "biomedical",
+      "status_counts": {
+        "NO_TEXT_DETECTED": 19,
+        "OCR_ERROR": 0,
+        "OCR_TIMEOUT": 0,
+        "OK": 997
+      },
+      "tesseract_version": "tesseract 5.3.0",
+      "texts_sha256": "629d6d78c635adbdd38753fc383a9295809933eb3df851e61b09dedf4c794ff7"
+    },
+    "economics": {
+      "app_id": "ap-VEvTse5mfivgO26Fe1kXCc",
+      "doc_count": 5,
+      "domain": "vidore/economics_reports_eng_v2",
+      "elapsed_seconds": 129.492325735,
+      "excluded_doc_ids": [],
+      "excluded_page_count": 0,
+      "function_call_id": "fc-01M9DMQ7KPF8XBKH5DJQKVJBD2",
+      "ocr_sha256": "169844505a840de59634e1ee692e11fe5152710e71525f47ade4fa2a703bc1fe",
+      "ocr_texts_path": "/jev/qpaf-qarf-multiseed-20261209/economics/ocr_texts.json.gz",
+      "page_count": 452,
+      "preserve_all_visual_pages": true,
+      "preserved_pages": 452,
+      "qrels_read": false,
+      "raw_page_count": 452,
+      "revision": "d4fba7cf3d620c42810d961435afcfaaa0678e8d",
+      "schema_version": "1.0",
+      "slug": "economics",
+      "status_counts": {
+        "NO_TEXT_DETECTED": 32,
+        "OCR_ERROR": 0,
+        "OCR_TIMEOUT": 0,
+        "OK": 420
+      },
+      "tesseract_version": "tesseract 5.3.0",
+      "texts_sha256": "7b1c5f533826e9486527d4fb6ccb2ecd3e768bebc5ed3dfc596e6f2a44139897"
+    },
+    "esg": {
+      "app_id": "ap-7oRSIfYR2lkJWWa9vqvzqP",
+      "doc_count": 30,
+      "domain": "vidore/esg_reports_eng_v2",
+      "elapsed_seconds": 1589.2631843299998,
+      "excluded_doc_ids": [],
+      "excluded_page_count": 0,
+      "function_call_id": "fc-01M9DN1P1V6N8G8M7Y7380RDVC",
+      "ocr_sha256": "bee1ff971519f7636ac2f923de602411dd79c7858ded28cdcff19310567916b1",
+      "ocr_texts_path": "/jev/qpaf-qarf-multiseed-20261209/esg/ocr_texts.json.gz",
+      "page_count": 1538,
+      "preserve_all_visual_pages": true,
+      "preserved_pages": 1538,
+      "qrels_read": false,
+      "raw_page_count": 1538,
+      "revision": "9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb",
+      "schema_version": "1.0",
+      "slug": "esg",
+      "status_counts": {
+        "NO_TEXT_DETECTED": 38,
+        "OCR_ERROR": 0,
+        "OCR_TIMEOUT": 2,
+        "OK": 1498
+      },
+      "tesseract_version": "tesseract 5.3.0",
+      "texts_sha256": "7b315f4f70a019842207a1458250b32ed13156ad5c39b5e4943530502ad46e4c"
+    }
+  },
+  "totals": {
+    "docs": 62,
+    "elapsed_seconds": 1869.4347699639998,
+    "estimated_cost_usd": 0.0,
+    "excluded_pages": 0,
+    "gpu_seconds": 0.0,
+    "pages": 3006,
+    "preserved_pages": 3006,
+    "raw_pages": 3006,
+    "status_counts": {
+      "NO_TEXT_DETECTED": 89,
+      "OCR_ERROR": 0,
+      "OCR_TIMEOUT": 2,
+      "OK": 2915
+    }
+  }
+}
