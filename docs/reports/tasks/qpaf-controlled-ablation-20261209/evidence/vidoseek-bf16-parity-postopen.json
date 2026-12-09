@@ -1,0 +1,30 @@
+{
+  "by_lambda": {
+    "0.8": {
+      "full172_abs_delta_ndcg10": 0.0,
+      "full172_abs_delta_recall1": 0.0,
+      "nonzero_query_deltas": [],
+      "subset20_abs_delta_ndcg10": 0.0,
+      "subset20_abs_delta_recall1": 0.0,
+      "subset20_ec12_ndcg10": 0.8761859507142915,
+      "subset20_ec12_recall1": 0.75,
+      "subset20_fresh_ndcg10": 0.8761859507142915,
+      "subset20_fresh_recall1": 0.75
+    },
+    "0.9": {
+      "full172_abs_delta_ndcg10": 0.0,
+      "full172_abs_delta_recall1": 0.0,
+      "nonzero_query_deltas": [],
+      "subset20_abs_delta_ndcg10": 0.0,
+      "subset20_abs_delta_recall1": 0.0,
+      "subset20_ec12_ndcg10": 0.8511859507142916,
+      "subset20_ec12_recall1": 0.7,
+      "subset20_fresh_ndcg10": 0.8511859507142916,
+      "subset20_fresh_recall1": 0.7
+    }
+  },
+  "parity_file_untouched": "vidoseek-bf16-parity.json",
+  "parity_queries": 20,
+  "schema_version": "1.0",
+  "total_test172_queries": 172
+}

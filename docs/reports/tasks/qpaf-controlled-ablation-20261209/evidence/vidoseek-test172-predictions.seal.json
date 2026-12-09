@@ -1,0 +1,12 @@
+{
+  "dataset": "vidoseek-test172",
+  "policy_file": "frozen-policy.json",
+  "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+  "predictions_file": "vidoseek-test172-predictions.json",
+  "predictions_sha256": "9f8ba22a38e7f8c8246b7002482bbf7d29c7596c36859507fce5ad858729750f",
+  "predictions_size_bytes": 8388563,
+  "qrels_read": false,
+  "query_count": 172,
+  "schema_version": "1.0",
+  "sealed_utc": "2026-12-09T08:58:44+00:00"
+}
