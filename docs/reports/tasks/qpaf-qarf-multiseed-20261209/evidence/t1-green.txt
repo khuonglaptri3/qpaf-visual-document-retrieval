@@ -1,0 +1,11 @@
+test_allow_list_strips_forbidden_v2_and_v3_columns (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestAuditConfirmation.test_allow_list_strips_forbidden_v2_and_v3_columns) ... ok
+test_hf_url_guard_rejects_qrels_and_docs_paths (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestAuditConfirmation.test_hf_url_guard_rejects_qrels_and_docs_paths) ... ok
+test_load_prior_references_offline_and_rejects_forbidden_audit_inputs (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestAuditConfirmation.test_load_prior_references_offline_and_rejects_forbidden_audit_inputs) ... ok
+test_namespaced_keys_prevent_cross_subset_id_collisions (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestAuditConfirmation.test_namespaced_keys_prevent_cross_subset_id_collisions) ... ok
+test_overlap_between_two_confirmation_subsets_excludes_from_both (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestAuditConfirmation.test_overlap_between_two_confirmation_subsets_excludes_from_both) ... ok
+test_overlap_vs_prior_excludes_from_confirmation_only (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestAuditConfirmation.test_overlap_vs_prior_excludes_from_confirmation_only) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.157s
+
+OK

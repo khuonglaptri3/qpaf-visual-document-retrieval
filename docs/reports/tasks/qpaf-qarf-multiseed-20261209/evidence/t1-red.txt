@@ -1,0 +1,20 @@
+test_multiseed (unittest.loader._FailedTest.test_multiseed) ... ERROR
+
+======================================================================
+ERROR: test_multiseed (unittest.loader._FailedTest.test_multiseed)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_multiseed
+Traceback (most recent call last):
+  File "C:\ProgramData\anaconda3\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-qarf-multiseed-20261209\docs\reports\tasks\qpaf-qarf-multiseed-20261209\evidence\test_multiseed.py", line 15, in <module>
+    from audit_confirmation import (  # noqa: E402
+    ...<12 lines>...
+    )
+ModuleNotFoundError: No module named 'audit_confirmation'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
