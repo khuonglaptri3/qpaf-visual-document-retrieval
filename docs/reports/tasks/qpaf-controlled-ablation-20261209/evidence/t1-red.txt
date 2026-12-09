@@ -1,0 +1,20 @@
+test_ablation (unittest.loader._FailedTest.test_ablation) ... ERROR
+
+======================================================================
+ERROR: test_ablation (unittest.loader._FailedTest.test_ablation)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ablation
+Traceback (most recent call last):
+  File "C:\ProgramData\anaconda3\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablation-20261209\evidence\test_ablation.py", line 16, in <module>
+    from split_vidoseek import (  # noqa: E402
+    ...<5 lines>...
+    )
+ModuleNotFoundError: No module named 'split_vidoseek'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

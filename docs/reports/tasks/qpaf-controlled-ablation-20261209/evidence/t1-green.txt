@@ -1,0 +1,8 @@
+test_clean_split_has_zero_doc_and_family_overlap (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestCleanSplit.test_clean_split_has_zero_doc_and_family_overlap) ... ok
+test_clean_split_on_real_vidoseek_inputs (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestCleanSplit.test_clean_split_on_real_vidoseek_inputs) ... ok
+test_verify_sha256_rejects_wrong_file (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestCleanSplit.test_verify_sha256_rejects_wrong_file) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.219s
+
+OK
