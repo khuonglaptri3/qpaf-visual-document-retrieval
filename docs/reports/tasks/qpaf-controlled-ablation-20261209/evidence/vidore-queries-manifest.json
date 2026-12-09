@@ -1,0 +1,108 @@
+{
+  "created_utc": "2026-12-09T09:10:31+00:00",
+  "domains": {
+    "hr": {
+      "domain": "vidore/vidore_v3_hr",
+      "english_query_count": 318,
+      "language_counts": {
+        "english": 318,
+        "french": 318,
+        "german": 318,
+        "italian": 318,
+        "portuguese": 318,
+        "spanish": 318
+      },
+      "parquet_columns": [
+        "query_id",
+        "query",
+        "language",
+        "query_types",
+        "query_format",
+        "content_type",
+        "raw_answers",
+        "query_generator",
+        "query_generation_pipeline",
+        "source_type",
+        "query_type_for_generation",
+        "answer"
+      ],
+      "parquet_sha256": "bbf0bfa70498e036e93b4b4567e37ce23ad3a658f2b7dd3567bbd70285c03606",
+      "qrels_read": false,
+      "queries_json_sha256": "8a7a212ea4a2f61146015a9109943dfa019a9099354f9f4e86a97c670be0be01",
+      "revision": "0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3",
+      "source_url": "https://huggingface.co/datasets/vidore/vidore_v3_hr/resolve/0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3/queries/test-00000-of-00001.parquet",
+      "total_queries_all_languages": 1908,
+      "unique_english_query_ids": 318
+    },
+    "industrial": {
+      "domain": "vidore/vidore_v3_industrial",
+      "english_query_count": 283,
+      "language_counts": {
+        "english": 283,
+        "french": 283,
+        "german": 283,
+        "italian": 283,
+        "portuguese": 283,
+        "spanish": 283
+      },
+      "parquet_columns": [
+        "query_id",
+        "query",
+        "language",
+        "query_types",
+        "query_format",
+        "content_type",
+        "raw_answers",
+        "query_generator",
+        "query_generation_pipeline",
+        "source_type",
+        "query_type_for_generation",
+        "answer"
+      ],
+      "parquet_sha256": "145df0eef4d41bbd80cb9678c63dd2c771094342b01220a814a565e17cfe8f27",
+      "qrels_read": false,
+      "queries_json_sha256": "e19316a5973f3daac38399b9daa8693dee29dd457f081c07eae314a56c4bef56",
+      "revision": "e26c864724f5dd71a3d7d739272d95637764cee9",
+      "source_url": "https://huggingface.co/datasets/vidore/vidore_v3_industrial/resolve/e26c864724f5dd71a3d7d739272d95637764cee9/queries/test-00000-of-00001.parquet",
+      "total_queries_all_languages": 1698,
+      "unique_english_query_ids": 283
+    },
+    "pharmaceuticals": {
+      "domain": "vidore/vidore_v3_pharmaceuticals",
+      "english_query_count": 364,
+      "language_counts": {
+        "english": 364,
+        "french": 364,
+        "german": 364,
+        "italian": 364,
+        "portuguese": 364,
+        "spanish": 364
+      },
+      "parquet_columns": [
+        "query_id",
+        "query",
+        "language",
+        "query_types",
+        "query_format",
+        "content_type",
+        "raw_answers",
+        "query_generator",
+        "query_generation_pipeline",
+        "source_type",
+        "query_type_for_generation",
+        "answer"
+      ],
+      "parquet_sha256": "6088a4d297ccddb980bb8af1aaeef51e4d8243959add4cbdaa8a65c2ef42f6a0",
+      "qrels_read": false,
+      "queries_json_sha256": "2d9838d38d57ef9913b514187f34a93320102d1eef65a17ba026ae05761aee26",
+      "revision": "3abd4aa8a9445fb5538a78a19ba50bd57bd22b5c",
+      "source_url": "https://huggingface.co/datasets/vidore/vidore_v3_pharmaceuticals/resolve/3abd4aa8a9445fb5538a78a19ba50bd57bd22b5c/queries/test-00000-of-00001.parquet",
+      "total_queries_all_languages": 2184,
+      "unique_english_query_ids": 364
+    }
+  },
+  "language_filter": "english",
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_english_queries": 965
+}

@@ -1,0 +1,72 @@
+{
+  "policy_file": "frozen-policy.json",
+  "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+  "pooled_stats": {
+    "docs": 93,
+    "pages": 8667,
+    "queries": 965,
+    "union_pairs": 27018
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "sealed_utc": "2026-12-09T10:14:34+00:00",
+  "seals": {
+    "hr": {
+      "dataset": "vidore/vidore_v3_hr",
+      "policy_file": "frozen-policy.json",
+      "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+      "predictions_file": "predictions.json",
+      "predictions_sha256": "8b373b1fb36008102e6b108c94d6b49c45b754bd3866bf46c12495d2cac33236",
+      "predictions_size_bytes": 3231898,
+      "qrels_read": false,
+      "query_count": 318,
+      "schema_version": "1.0",
+      "sealed_utc": "2026-12-09T10:14:02+00:00"
+    },
+    "industrial": {
+      "dataset": "vidore/vidore_v3_industrial",
+      "policy_file": "frozen-policy.json",
+      "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+      "predictions_file": "predictions.json",
+      "predictions_sha256": "02c1abd72d913ed7bedb011e35bc0debb89cfbcc82a461b9c2d5180afe12d76d",
+      "predictions_size_bytes": 2959198,
+      "qrels_read": false,
+      "query_count": 283,
+      "schema_version": "1.0",
+      "sealed_utc": "2026-12-09T10:14:14+00:00"
+    },
+    "pharmaceuticals": {
+      "dataset": "vidore/vidore_v3_pharmaceuticals",
+      "policy_file": "frozen-policy.json",
+      "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+      "predictions_file": "predictions.json",
+      "predictions_sha256": "fe965701364fdcfd249dd5c835710d79e00d2f8d0c6f4db0c07188916fce5e78",
+      "predictions_size_bytes": 3823852,
+      "qrels_read": false,
+      "query_count": 364,
+      "schema_version": "1.0",
+      "sealed_utc": "2026-12-09T10:14:09+00:00"
+    },
+    "pooled": {
+      "dataset": "vidore_v3_pooled",
+      "policy_file": "frozen-policy.json",
+      "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+      "predictions_file": "predictions.json",
+      "predictions_sha256": "73cbf602d161b31a75d611c634660a96cd9420780a820b3ab891d03eea1de6fb",
+      "predictions_size_bytes": 16209779,
+      "qrels_read": false,
+      "query_count": 965,
+      "schema_version": "1.0",
+      "sealed_utc": "2026-12-09T10:14:34+00:00"
+    }
+  },
+  "shared_lambda": 0.8,
+  "stage1_totals": {
+    "docs": 93,
+    "estimated_cost_usd": 0.6414724542283899,
+    "gpu_seconds": 3113.9439525649996,
+    "pages": 8667,
+    "queries": 965,
+    "union_pairs": 27018
+  }
+}

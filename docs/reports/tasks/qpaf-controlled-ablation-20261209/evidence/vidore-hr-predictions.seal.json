@@ -1,0 +1,12 @@
+{
+  "dataset": "vidore/vidore_v3_hr",
+  "policy_file": "frozen-policy.json",
+  "policy_sha256": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+  "predictions_file": "predictions.json",
+  "predictions_sha256": "8b373b1fb36008102e6b108c94d6b49c45b754bd3866bf46c12495d2cac33236",
+  "predictions_size_bytes": 3231898,
+  "qrels_read": false,
+  "query_count": 318,
+  "schema_version": "1.0",
+  "sealed_utc": "2026-12-09T10:14:02+00:00"
+}

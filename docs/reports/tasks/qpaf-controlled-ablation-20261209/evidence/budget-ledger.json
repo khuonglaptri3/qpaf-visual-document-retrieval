@@ -14,11 +14,101 @@
       "rate_usd_per_s": 0.000206,
       "recorded_utc": "2026-12-09T08:52:40+00:00",
       "step_id": "qwen-score:vidoseek-union"
+    },
+    {
+      "cost_usd": 0.084830895513342,
+      "gpu_seconds": 411.800463657,
+      "metadata": {
+        "app_id": "ap-WZAWRkPrECRvUd7sRHRYBz",
+        "domain": "vidore/vidore_v3_hr",
+        "page_count": 1110,
+        "query_count": 318,
+        "revision": "0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3",
+        "union_pair_count": 8659,
+        "visual_shards": 1
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T09:18:47+00:00",
+      "step_id": "vidore-stage1:vidore_v3_hr"
+    },
+    {
+      "cost_usd": 0.35593613996872403,
+      "gpu_seconds": 1727.845339654,
+      "metadata": {
+        "app_id": "ap-hOVBENPDAx4PWrLbLabyJ4",
+        "estimated_cost_usd": 0.35593613996872403,
+        "num_shards": 4,
+        "pair_count": 8659,
+        "run_tag": "vidore_v3_hr"
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T09:27:21+00:00",
+      "step_id": "qwen-score:vidore_v3_hr"
+    },
+    {
+      "cost_usd": 0.14359765482312198,
+      "gpu_seconds": 697.075994287,
+      "metadata": {
+        "app_id": "ap-sBsEs4d3aGmRJzXfyuGmoA",
+        "domain": "vidore/vidore_v3_pharmaceuticals",
+        "page_count": 2313,
+        "query_count": 364,
+        "revision": "3abd4aa8a9445fb5538a78a19ba50bd57bd22b5c",
+        "union_pair_count": 10128,
+        "visual_shards": 1
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T09:40:13+00:00",
+      "step_id": "vidore-stage1:vidore_v3_pharmaceuticals"
+    },
+    {
+      "cost_usd": 0.18487353291214997,
+      "gpu_seconds": 897.4443345249999,
+      "metadata": {
+        "app_id": "ap-G2Tcnm7jru9BQAlAR06sVp",
+        "estimated_cost_usd": 0.18487353291214997,
+        "num_shards": 4,
+        "pair_count": 10128,
+        "run_tag": "vidore_v3_pharmaceuticals"
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T09:45:02+00:00",
+      "step_id": "qwen-score:vidore_v3_pharmaceuticals"
+    },
+    {
+      "cost_usd": 0.41304390389192597,
+      "gpu_seconds": 2005.067494621,
+      "metadata": {
+        "app_id": "ap-E2FEvdOVg7gcBlUv9OQwGU",
+        "domain": "vidore/vidore_v3_industrial",
+        "page_count": 5244,
+        "query_count": 283,
+        "revision": "e26c864724f5dd71a3d7d739272d95637764cee9",
+        "union_pair_count": 8231,
+        "visual_shards": 2
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T10:05:55+00:00",
+      "step_id": "vidore-stage1:vidore_v3_industrial"
+    },
+    {
+      "cost_usd": 0.29045324003398604,
+      "gpu_seconds": 1409.9671846310002,
+      "metadata": {
+        "app_id": "ap-6ZzSUqunQys5ZJ7ABXIy3i",
+        "estimated_cost_usd": 0.29045324003398604,
+        "num_shards": 4,
+        "pair_count": 8231,
+        "run_tag": "vidore_v3_industrial"
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T10:13:03+00:00",
+      "step_id": "qwen-score:vidore_v3_industrial"
     }
   ],
   "rate_usd_per_s": 0.000206,
-  "remaining_usd": 4.788263894274862,
+  "remaining_usd": 3.3155285271316117,
   "schema_version": "1.0",
-  "total_gpu_seconds": 1027.845173423,
-  "total_usd": 0.21173610572513799
+  "total_gpu_seconds": 8177.045984798001,
+  "total_usd": 1.684471472868388
 }

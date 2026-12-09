@@ -1,0 +1,81 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-sBsEs4d3aGmRJzXfyuGmoA
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\modal_vidore_stage1.py
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\ablation_math.py
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\src\qpaf
+├── 🔨 Created function encode_visual_shard.
+└── 🔨 Created function run_domain_stage1.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.57s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.52s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.68s/it]
+Visual encoded 128/2313 pages
+Visual encoded 256/2313 pages
+Visual encoded 384/2313 pages
+Visual encoded 512/2313 pages
+Visual encoded 640/2313 pages
+Visual encoded 768/2313 pages
+Visual encoded 896/2313 pages
+Visual encoded 1024/2313 pages
+Visual encoded 1152/2313 pages
+Visual encoded 1280/2313 pages
+Visual encoded 1408/2313 pages
+Visual encoded 1536/2313 pages
+Visual encoded 1664/2313 pages
+Visual encoded 1792/2313 pages
+Visual encoded 1920/2313 pages
+Visual encoded 2048/2313 pages
+Visual encoded 2176/2313 pages
+Visual encoded 2304/2313 pages
+Visual encoded 2313/2313 pages
+Visual query scoring 0/364
+Visual query scoring 50/364
+Visual query scoring 100/364
+Visual query scoring 150/364
+Visual query scoring 200/364
+Visual query scoring 250/364
+Visual query scoring 300/364
+Visual query scoring 350/364
+{
+  "estimated_cost_usd": 0.14359765482312198,
+  "manifest": {
+    "channel_depth": 200,
+    "doc_count": 52,
+    "domain": "vidore/vidore_v3_pharmaceuticals",
+    "domain_slug": "vidore_v3_pharmaceuticals",
+    "gpu": "NVIDIA L4",
+    "gpu_seconds": 697.075994287,
+    "page_count": 2313,
+    "query_count": 364,
+    "revision": "3abd4aa8a9445fb5538a78a19ba50bd57bd22b5c",
+    "stage1_cache_path": "/jev/controlled-ablation-20261209/vidore_v3_pharmaceuticals/stage1_cache.json.gz",
+    "timings_seconds": {
+      "dense_channel": 37.940376232,
+      "fetch_and_bm25": 9.097687292,
+      "stage1_gates": 3.9418489550000686,
+      "visual_channel": 644.9607307160001
+    },
+    "top_k": 20,
+    "torch": "2.7.1+cu126",
+    "union_pair_count": 10128,
+    "union_pairs_path": "/jev/controlled-ablation-20261209/vidore_v3_pharmaceuticals/union_pairs.json.gz",
+    "visual_shards": 1
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 697.075994287,
+  "visual_shards": []
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-sBsEs4d3aGmRJzXfyuGmoA

@@ -1,0 +1,129 @@
+{
+  "created_utc": "2026-12-09T10:13:54+00:00",
+  "domains": {
+    "hr": {
+      "estimated_cost_usd": 0.084830895513342,
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 14,
+        "domain": "vidore/vidore_v3_hr",
+        "domain_slug": "vidore_v3_hr",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 411.800463657,
+        "page_count": 1110,
+        "query_count": 318,
+        "revision": "0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3",
+        "stage1_cache_path": "/jev/controlled-ablation-20261209/vidore_v3_hr/stage1_cache.json.gz",
+        "timings_seconds": {
+          "dense_channel": 42.595893462999996,
+          "fetch_and_bm25": 5.617777413000001,
+          "stage1_gates": 2.0143339819999824,
+          "visual_channel": 360.48082144
+        },
+        "top_k": 20,
+        "torch": "2.7.1+cu126",
+        "union_pair_count": 8659,
+        "union_pairs_path": "/jev/controlled-ablation-20261209/vidore_v3_hr/union_pairs.json.gz",
+        "visual_shards": 1
+      },
+      "qrels_read": false,
+      "total_gpu_seconds": 411.800463657,
+      "visual_shards": []
+    },
+    "industrial": {
+      "estimated_cost_usd": 0.41304390389192597,
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 27,
+        "domain": "vidore/vidore_v3_industrial",
+        "domain_slug": "vidore_v3_industrial",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 228.503879178,
+        "page_count": 5244,
+        "query_count": 283,
+        "revision": "e26c864724f5dd71a3d7d739272d95637764cee9",
+        "stage1_cache_path": "/jev/controlled-ablation-20261209/vidore_v3_industrial/stage1_cache.json.gz",
+        "timings_seconds": {
+          "dense_channel": 97.44939106,
+          "fetch_and_bm25": 82.431825097,
+          "stage1_gates": 5.874604541999986,
+          "visual_channel": 41.687563460999996
+        },
+        "top_k": 20,
+        "torch": "2.7.1+cu126",
+        "union_pair_count": 8231,
+        "union_pairs_path": "/jev/controlled-ablation-20261209/vidore_v3_industrial/union_pairs.json.gz",
+        "visual_shards": 2
+      },
+      "qrels_read": false,
+      "total_gpu_seconds": 2005.067494621,
+      "visual_shards": [
+        {
+          "domain": "vidore/vidore_v3_industrial",
+          "encoded_pages": 2622,
+          "gpu": "NVIDIA L4",
+          "gpu_seconds": 843.8975722949999,
+          "num_shards": 2,
+          "revision": "e26c864724f5dd71a3d7d739272d95637764cee9",
+          "schema_version": "1.0",
+          "shard_index": 0,
+          "shard_path": "/jev/controlled-ablation-20261209/vidore_v3_industrial/visual-shard-00.pt",
+          "torch": "2.7.1+cu126",
+          "total_pages": 5244
+        },
+        {
+          "domain": "vidore/vidore_v3_industrial",
+          "encoded_pages": 2622,
+          "gpu": "NVIDIA L4",
+          "gpu_seconds": 932.666043148,
+          "num_shards": 2,
+          "revision": "e26c864724f5dd71a3d7d739272d95637764cee9",
+          "schema_version": "1.0",
+          "shard_index": 1,
+          "shard_path": "/jev/controlled-ablation-20261209/vidore_v3_industrial/visual-shard-01.pt",
+          "torch": "2.7.1+cu126",
+          "total_pages": 5244
+        }
+      ]
+    },
+    "pharmaceuticals": {
+      "estimated_cost_usd": 0.14359765482312198,
+      "manifest": {
+        "channel_depth": 200,
+        "doc_count": 52,
+        "domain": "vidore/vidore_v3_pharmaceuticals",
+        "domain_slug": "vidore_v3_pharmaceuticals",
+        "gpu": "NVIDIA L4",
+        "gpu_seconds": 697.075994287,
+        "page_count": 2313,
+        "query_count": 364,
+        "revision": "3abd4aa8a9445fb5538a78a19ba50bd57bd22b5c",
+        "stage1_cache_path": "/jev/controlled-ablation-20261209/vidore_v3_pharmaceuticals/stage1_cache.json.gz",
+        "timings_seconds": {
+          "dense_channel": 37.940376232,
+          "fetch_and_bm25": 9.097687292,
+          "stage1_gates": 3.9418489550000686,
+          "visual_channel": 644.9607307160001
+        },
+        "top_k": 20,
+        "torch": "2.7.1+cu126",
+        "union_pair_count": 10128,
+        "union_pairs_path": "/jev/controlled-ablation-20261209/vidore_v3_pharmaceuticals/union_pairs.json.gz",
+        "visual_shards": 1
+      },
+      "qrels_read": false,
+      "total_gpu_seconds": 697.075994287,
+      "visual_shards": []
+    }
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "totals": {
+    "docs": 93,
+    "estimated_cost_usd": 0.6414724542283899,
+    "gpu_seconds": 3113.9439525649996,
+    "pages": 8667,
+    "queries": 965,
+    "union_pairs": 27018
+  }
+}

@@ -1,0 +1,124 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-G2Tcnm7jru9BQAlAR06sVp
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\modal_qwen_score.py
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\ablation_math.py
+└── 🔨 Created function score_qwen_shard.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.54s/it]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.54s/it]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.89s/it]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.84s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.50s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.51s/it]
+Shard 0: scoring 0/2532 pairs
+You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.61s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.60s/it]
+Shard 1: scoring 0/2532 pairs
+You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.76s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.78s/it]
+Shard 2: scoring 0/2532 pairs
+You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.91s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.90s/it]
+Shard 3: scoring 0/2532 pairs
+You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+Shard 0: scoring 128/2532 pairs
+Shard 1: scoring 128/2532 pairs
+Shard 2: scoring 128/2532 pairs
+Shard 3: scoring 128/2532 pairs
+Shard 0: scoring 256/2532 pairs
+Shard 1: scoring 256/2532 pairs
+Shard 2: scoring 256/2532 pairs
+Shard 3: scoring 256/2532 pairs
+Shard 0: scoring 384/2532 pairs
+Shard 1: scoring 384/2532 pairs
+Shard 2: scoring 384/2532 pairs
+Shard 3: scoring 384/2532 pairs
+Shard 0: scoring 512/2532 pairs
+Shard 1: scoring 512/2532 pairs
+Shard 2: scoring 512/2532 pairs
+Shard 3: scoring 512/2532 pairs
+Shard 0: scoring 640/2532 pairs
+Shard 1: scoring 640/2532 pairs
+Shard 2: scoring 640/2532 pairs
+Shard 3: scoring 640/2532 pairs
+Shard 0: scoring 768/2532 pairs
+Shard 1: scoring 768/2532 pairs
+Shard 2: scoring 768/2532 pairs
+Shard 3: scoring 768/2532 pairs
+Shard 0: scoring 896/2532 pairs
+Shard 1: scoring 896/2532 pairs
+Shard 2: scoring 896/2532 pairs
+Shard 3: scoring 896/2532 pairs
+Shard 0: scoring 1024/2532 pairs
+Shard 1: scoring 1024/2532 pairs
+Shard 2: scoring 1024/2532 pairs
+Shard 3: scoring 1024/2532 pairs
+Shard 0: scoring 1152/2532 pairs
+Shard 1: scoring 1152/2532 pairs
+Shard 2: scoring 1152/2532 pairs
+Shard 3: scoring 1152/2532 pairs
+Shard 0: scoring 1280/2532 pairs
+Shard 1: scoring 1280/2532 pairs
+Shard 2: scoring 1280/2532 pairs
+Shard 3: scoring 1280/2532 pairs
+Shard 1: scoring 1408/2532 pairs
+Shard 0: scoring 1408/2532 pairs
+Shard 2: scoring 1408/2532 pairs
+Shard 3: scoring 1408/2532 pairs
+Shard 0: scoring 1536/2532 pairs
+Shard 1: scoring 1536/2532 pairs
+Shard 2: scoring 1536/2532 pairs
+Shard 3: scoring 1536/2532 pairs
+Shard 0: scoring 1664/2532 pairs
+Shard 1: scoring 1664/2532 pairs
+Shard 2: scoring 1664/2532 pairs
+Shard 3: scoring 1664/2532 pairs
+Shard 1: scoring 1792/2532 pairs
+Shard 0: scoring 1792/2532 pairs
+Shard 2: scoring 1792/2532 pairs
+Shard 3: scoring 1792/2532 pairs
+Shard 1: scoring 1920/2532 pairs
+Shard 0: scoring 1920/2532 pairs
+Shard 2: scoring 1920/2532 pairs
+Shard 3: scoring 1920/2532 pairs
+Shard 0: scoring 2048/2532 pairs
+Shard 1: scoring 2048/2532 pairs
+Shard 2: scoring 2048/2532 pairs
+Shard 3: scoring 2048/2532 pairs
+Shard 0: scoring 2176/2532 pairs
+Shard 1: scoring 2176/2532 pairs
+Shard 2: scoring 2176/2532 pairs
+Shard 3: scoring 2176/2532 pairs
+Shard 0: scoring 2304/2532 pairs
+Shard 1: scoring 2304/2532 pairs
+Shard 2: scoring 2304/2532 pairs
+Shard 3: scoring 2304/2532 pairs
+Shard 0: scoring 2432/2532 pairs
+Shard 1: scoring 2432/2532 pairs
+Shard 2: scoring 2432/2532 pairs
+Shard 3: scoring 2432/2532 pairs
+{
+  "estimated_cost_usd": 0.18487353291214997,
+  "gpu_seconds": 897.4443345249999,
+  "pairs": 10128,
+  "run_tag": "vidore_v3_pharmaceuticals",
+  "shards": 4,
+  "status": "ok"
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-G2Tcnm7jru9BQAlAR06sVp

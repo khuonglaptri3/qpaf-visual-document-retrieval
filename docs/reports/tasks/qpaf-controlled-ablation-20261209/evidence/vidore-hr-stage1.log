@@ -1,0 +1,70 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-WZAWRkPrECRvUd7sRHRYBz
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\modal_vidore_stage1.py
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\ablation_math.py
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\src\qpaf
+├── 🔨 Created function encode_visual_shard.
+└── 🔨 Created function run_domain_stage1.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.79s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:09<00:00,  4.59s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:09<00:00,  4.62s/it]
+Visual encoded 128/1110 pages
+Visual encoded 256/1110 pages
+Visual encoded 384/1110 pages
+Visual encoded 512/1110 pages
+Visual encoded 640/1110 pages
+Visual encoded 768/1110 pages
+Visual encoded 896/1110 pages
+Visual encoded 1024/1110 pages
+Visual encoded 1110/1110 pages
+Visual query scoring 0/318
+Visual query scoring 50/318
+Visual query scoring 100/318
+Visual query scoring 150/318
+Visual query scoring 200/318
+Visual query scoring 250/318
+Visual query scoring 300/318
+{
+  "estimated_cost_usd": 0.084830895513342,
+  "manifest": {
+    "channel_depth": 200,
+    "doc_count": 14,
+    "domain": "vidore/vidore_v3_hr",
+    "domain_slug": "vidore_v3_hr",
+    "gpu": "NVIDIA L4",
+    "gpu_seconds": 411.800463657,
+    "page_count": 1110,
+    "query_count": 318,
+    "revision": "0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3",
+    "stage1_cache_path": "/jev/controlled-ablation-20261209/vidore_v3_hr/stage1_cache.json.gz",
+    "timings_seconds": {
+      "dense_channel": 42.595893462999996,
+      "fetch_and_bm25": 5.617777413000001,
+      "stage1_gates": 2.0143339819999824,
+      "visual_channel": 360.48082144
+    },
+    "top_k": 20,
+    "torch": "2.7.1+cu126",
+    "union_pair_count": 8659,
+    "union_pairs_path": "/jev/controlled-ablation-20261209/vidore_v3_hr/union_pairs.json.gz",
+    "visual_shards": 1
+  },
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 411.800463657,
+  "visual_shards": []
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-WZAWRkPrECRvUd7sRHRYBz

@@ -1,0 +1,3 @@
+{"step": "encode_visual_shard", "domain": "vidore/vidore_v3_industrial", "shard_index": 0, "num_shards": 2, "app_id": "ap-E2FEvdOVg7gcBlUv9OQwGU", "function_call_id": "fc-01M9D33KKBJMYDXJYMYSCYVJJS"}
+{"step": "encode_visual_shard", "domain": "vidore/vidore_v3_industrial", "shard_index": 1, "num_shards": 2, "app_id": "ap-E2FEvdOVg7gcBlUv9OQwGU", "function_call_id": "fc-01M9D33M4FFTRKDE9VWHCT8CND"}
+{"step": "run_domain_stage1", "domain": "vidore/vidore_v3_industrial", "visual_shards": 2, "app_id": "ap-E2FEvdOVg7gcBlUv9OQwGU", "function_call_id": "fc-01M9D40HXV9DW8MQ3976R15CX9"}
