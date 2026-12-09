@@ -57,10 +57,16 @@ Mọi cấu hình, checkpoint, siêu tham số và hệ số trộn được kh�
 | Visual | `vidore/colqwen2.5-v0.2` @ `dcbe8d9cede518bce830488364ba0e40c873645b` trên `vidore/colqwen2.5-base` @ `92908120384b7a2110c5beda3ab29cbdb2c08e49` | bf16, `max_pixels=200704`, `min_pixels=3136`, `query_prefix="Query: "`, thumbnail `(1024, 1024)` |
 | Reranker | `Qwen/Qwen3-Reranker-4B` @ `22e683669bc0f0bd69640a1354a6d0aebcfeede5` | bf16, `max_length=1024`, prompt chuẩn F9, điểm gốc `logit("yes") - logit("no")` |
 
-### 3.2. Tập ứng viên, chuẩn hóa và top-K
+### 3.2. Nguồn khôi phục dữ liệu M2.8, tập ứng viên, chuẩn hóa và top-K
 
-- **ViDoSeek:** giữ nguyên pool ứng viên của M2.8 (`raw_scores.parquet`, 3 kênh).
-- **ViDoRe V3:** lấy top-200 từ mỗi kênh (`BM25`, `BGE-M3`, `ColQwen2.5`), hợp ứng viên không trùng lặp, sắp thứ tự cố định theo UTF-8 `corpus_id`.
+- **Khôi phục và xác minh đầu vào M2.8/M2.6 (bắt buộc kiểm SHA-256 trước khi train/eval):**
+  - File `raw_scores.parquet` của `RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01` không được commit trong thư mục `results/m2.8/.../bundle/` của worktree (còn file `data/raw_scores.parquet` có SHA-256 `106085da…` thuộc bản khác, tuyệt đối không dùng).
+  - Bản chính xác đã kiểm chứng tồn tại cục bộ tại `C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/m52-inputs/raw_scores.parquet` (9.423.854 byte, SHA-256 `56d0c82efda9264c117611ddd7135fe2384b68a3ec60fbdfd80fb964c386622b`, khớp tuyệt đối `handover.json:19`), với bản sao dự phòng trên Modal Volume `qpaf-m28-score-cache`.
+  - File OCR `resolved_pages.json` của M2.6 tồn tại cục bộ tại `C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/resolved_pages.json` (33.277.733 byte, SHA-256 `d3a6b633b70fcd0e63a0bf94122e876ed5e7677e000d7320f71243e3a0a3eb8c`).
+  - Mọi script đọc hai file này qua tham số đường dẫn tường minh (hoặc copy vào cache ngoài git của run) và bắt buộc fail ngay nếu SHA-256 lệch 1 byte.
+- **Tập ứng viên:**
+  - *ViDoSeek:* giữ nguyên pool ứng viên của M2.8 `EXPANSION-001` (`raw_scores.parquet`, 551.764 dòng, 3 kênh).
+  - *ViDoRe V3:* lấy top-200 từ mỗi kênh (`BM25`, `BGE-M3`, `ColQwen2.5`), hợp ứng viên không trùng lặp, sắp thứ tự cố định theo UTF-8 `corpus_id`.
 - **Chuẩn hóa tầng 1:** min-max theo từng câu và từng kênh về `[0, 1]` (cột hằng số ánh xạ về `0,0`), trùng khớp `src/qpaf/m12/features.py` và `src/qpaf/lab/rerank.py`.
 - **Shortlist:** `top_k = 20`, phá hòa tất định theo thứ tự tăng dần chuỗi UTF-8 của `page_id` (`corpus_id`).
 
@@ -81,45 +87,74 @@ Mọi cấu hình, checkpoint, siêu tham số và hệ số trộn được kh�
 
 ## 4. Ma trận đối chứng 4 cấu hình, đổi nguồn shortlist và cache (Mục 2)
 
-### 4.1. Hợp shortlist và công thức trộn đồng nhất
+### 4.1. Hợp shortlist và hai công thức xếp hạng tách biệt (trong $S$ vs toàn pool F9)
 
 Với mỗi câu $q$, gọi $C_{\text{static}}(q)$, $C_{\text{QPAF-SA}}(q)$, $C_{\text{QPAF-v1}}(q)$ là ba tập top-20 trang. Chỉ chấm Qwen3-Reranker-4B một lần duy nhất cho mọi cặp trong hợp khử trùng lặp:
 $$U(q) = C_{\text{static}}(q) \cup C_{\text{QPAF-SA}}(q) \cup C_{\text{QPAF-v1}}(q)$$
-Với tập shortlist $S(q)$ cỡ 20, điểm tầng 1 $s_{\text{base}}(q, \cdot)$ và điểm Qwen gốc $r(q, \cdot)$, điểm trộn cuối dùng nguyên công thức F9 (`src/qpaf/lab/rerank.py`):
-$$\text{score}(q, p \mid S, s_{\text{base}}, \lambda) = \begin{cases} 2 + (1-\lambda)\,\text{minmax}_{S}(s_{\text{base}}(q, p)) + \lambda\,\text{minmax}_{S}(r(q, p)) & p \in S(q) \\ s_{\text{base}}(q, p) & p \notin S(q) \end{cases}$$
+
+Tách rõ hai công thức xếp hạng để tránh hiện tượng phép cộng `+2` kéo trang ngoài top-20 của một gate lên trên khi dùng shortlist do gate khác chọn:
+
+1. **Công thức giới hạn trong cùng shortlist $S(q)$ (dùng cho Bảng A và Bảng B):** mọi hàng chỉ xếp hạng đúng 20 trang $p \in S(q)$ (các trang ngoài $S(q)$ không nằm trong danh sách trả về):
+   $$\text{score}_{\text{in-}S}(q, p \mid S, s_{\text{base}}, \lambda) = (1-\lambda)\,\text{minmax}_{S}(s_{\text{base}}(q, p)) + \lambda\,\text{minmax}_{S}(r(q, p)), \quad p \in S(q)$$
+   Khi $\lambda = 0$ (các hàng không Qwen trên $S$), công thức giữ nguyên tuyệt đối thứ tự tầng 1 **bên trong $S(q)$**. Khi $\lambda = 1$ (thuần Qwen trên $S$), mọi nhánh cho cùng thứ tự theo $r(q, p)$ bên trong $S(q)$.
+2. **Công thức toàn pool chuẩn F9 (dùng cho Bảng C và replay lịch sử TEST-172, khớp `src/qpaf/lab/rerank.py`):** mỗi gate $m$ dùng shortlist của chính nó $C_m(q)$:
+   $$\text{score}_{\text{full}}(q, p \mid C_m, s_m, \lambda) = \begin{cases} 2 + (1-\lambda)\,\text{minmax}_{C_m}(s_m(q, p)) + \lambda\,\text{minmax}_{C_m}(r(q, p)) & p \in C_m(q) \\ s_m(q, p) & p \notin C_m(q) \end{cases}$$
+   Với shortlist của chính gate $m$, $\lambda = 0$ giữ nguyên tuyệt đối thứ tự toàn pool của tầng 1.
 
 ### 4.2. Ba bảng báo cáo bắt buộc trên từng bộ dữ liệu
 
 Mọi bảng đều chấm Qwen4B cho **100% câu hỏi** ở các nhánh có Qwen:
 
-1. **Bảng A — Bốn cấu hình trên cùng một top-20 (cô lập tác động trộn điểm của gate):**
-   - Cố định $S = C_{\text{static}}$ và lặp lại với cố định $S = C_{\text{QPAF-SA}}$:
-     - `static`, `QPAF-SA` (kèm `QPAF-v1`)
-     - `static + Qwen4B`, `QPAF-SA + Qwen4B` (kèm `QPAF-v1 + Qwen4B`), dùng chung $\lambda$ đã khóa.
-   - **So sánh chính Bảng A:** `(QPAF-SA + Qwen4B) − (static + Qwen4B)` trên cùng $S$ và cùng $\lambda$.
+1. **Bảng A — Bốn cấu hình giới hạn trong đúng cùng shortlist $S$ (cô lập tác động trộn điểm của gate):**
+   - Dùng công thức $\text{score}_{\text{in-}S}$ trên **đúng 20 trang của $S$** cho cả các hàng không Qwen ($\lambda = 0$) lẫn các hàng có Qwen ($\lambda$ khóa):
+     - `static|S`, `QPAF-SA|S` (kèm `QPAF-v1|S`) — không Qwen ($\lambda = 0$), xếp hạng trong $S$.
+     - `static+Qwen4B|S`, `QPAF-SA+Qwen4B|S` (kèm `QPAF-v1+Qwen4B|S`) — dùng cùng $\lambda$ đã khóa, xếp hạng trong $S$.
+   - Báo cáo hai bản: chính với **$S = C_{\text{static}}$** và độ nhạy với **$S = C_{\text{QPAF-SA}}$**.
 2. **Bảng B — Đổi riêng nguồn shortlist (cô lập chất lượng chọn top-20):**
    - So sánh $C_{\text{static}}$, $C_{\text{QPAF-SA}}$ và $C_{\text{QPAF-v1}}$ theo:
      - Tỷ lệ câu có trang đúng trong top-20 (`Recall@20` và `Hit@20`), số trang đúng trung bình trong top-20, độ chồng lấn giữa hai shortlist (`Jaccard`, số trang khác nhau trung bình / 20).
-     - Chất lượng sau rerank khi giữ **cố định bộ chấm cuối**: (i) **thuần Qwen4B ($\lambda = 1,0$)**; và (ii) **prior `static` cố định + Qwen4B ($\lambda$ khóa)**.
-3. **Bảng C — Toàn pipeline tự nhiên (mỗi gate dùng shortlist top-20 của chính nó + cùng $\lambda$ khóa):**
-   - `static(own) + Qwen4B`, `QPAF-SA(own) + Qwen4B`, `QPAF-v1(own) + Qwen4B`.
-   - **So sánh chính toàn pipeline:** `QPAF-SA(own) + Qwen4B − static(own) + Qwen4B` (và nhánh phụ `QPAF-v1(own) + Qwen4B − static(own) + Qwen4B`).
-   - Riêng trên **TEST-172**, bổ sung hàng tái lập lịch sử F7 ($\lambda=0,8$) và F9 ($\lambda=0,9$) đối khớp từng chữ số với `heldout_result.json`.
+     - Chất lượng sau rerank bên trong $S$ ($\text{score}_{\text{in-}S}$) khi giữ **cố định bộ chấm cuối**: (i) **thuần Qwen4B ($\lambda = 1,0$)**; và (ii) **prior `static` cố định + Qwen4B ($\lambda$ khóa)**.
+3. **Bảng C — Toàn pipeline tự nhiên (mỗi gate dùng shortlist top-20 của chính nó, công thức toàn pool F9 + cùng $\lambda$ khóa):**
+   - `static` (toàn pool), `QPAF-SA` (toàn pool), `QPAF-v1` (toàn pool), `static(own) + Qwen4B`, `QPAF-SA(own) + Qwen4B`, `QPAF-v1(own) + Qwen4B`.
+   - Riêng trên **TEST-172**, bổ sung hàng tái lập lịch sử F7 ($\lambda=0,8$) và F9 ($\lambda=0,9$) từ file dự đoán đã lưu `test_predictions.csv.gz` (tiêu chí khớp số học `<= 1e-12` với `heldout_result.json`), đồng thời báo riêng lượt tái tính từ điểm Qwen4B gốc (`ec12` + bổ sung L4 bf16) với bảng đối chiếu độ lệch bf16.
 
-### 4.3. Chiến lược tận dụng và lưu cache Qwen4B gốc
+### 4.3. Chiến lược tận dụng cache và hai tiêu chí tái lập tách biệt
 
 - **Khóa cache chuẩn hóa:** `(model_id, revision, prompt_sha256, max_length, query_sha256, page_id, ocr_sha256)`.
-- **Tái sử dụng trên ViDoSeek:** nạp trước 3.440 điểm Qwen4B gốc tại `C:/Users/lanph/.codex/worktrees/ec12/Artificial_Intelligent_Project/docs/reports/tasks/jev-khuong-full-evaluation-20261122/evidence/vidoseek-raw-scores/qwen-4b.json` sau khi đối chiếu `pairs_sha256` và `ocr_sha256`. Chỉ gửi lên Modal L4 các cặp trong $U(q)$ còn thiếu (của `TEST-172`, `val_clean`, `test_clean`), đồng thời chấm kiểm chứng 20 cặp trùng với cache cũ để ghi nhận sai số bf16 (`max_abs_diff`, `spearman_r`).
+- **Tái sử dụng trên ViDoSeek:** nạp trước 3.440 điểm Qwen4B gốc tại `C:/Users/lanph/.codex/worktrees/ec12/Artificial_Intelligent_Project/docs/reports/tasks/jev-khuong-full-evaluation-20261122/evidence/vidoseek-raw-scores/qwen-4b.json` sau khi đối chiếu `pairs_sha256` và `ocr_sha256`. Chỉ gửi lên Modal L4 các cặp trong $U(q)$ còn thiếu (của `TEST-172`, `val_clean`, `test_clean`).
+- **Tách biệt hai tiêu chí tái lập:**
+  1. *Replay tất định từ dự đoán/điểm đã lưu* (tính lại TEST-172 F7/F9 từ `test_predictions.csv.gz` và tính lại ViDoRe CS từ `live-predictions.json`): yêu cầu khớp số học **`<= 1e-12`**.
+  2. *Điểm Qwen3-Reranker-4B chấm mới ở bf16 so với cache `ec12` lịch sử:* chấm kiểm chứng 20 cặp trùng trên Modal L4 và báo cáo riêng độ lệch điểm (`max_abs_diff`, `mean_abs_diff`, `spearman_r`, kỳ vọng `spearman_r >= 0,999`, `max_abs_diff <= 0,15` logit) cùng độ lệch chỉ số/thứ hạng (`|ΔnDCG@10|`, `|ΔRecall@1|`, số câu đổi hạng top-1/top-3), không áp tiêu chí `<= 1e-12` cho phép chạy bf16 mới trên GPU.
 - **Lưu bền cho Mục 3 & Mục 4:** toàn bộ `raw_scores` 3 kênh (top-200) và bảng điểm Qwen4B gốc của ViDoSeek cùng 3 miền ViDoRe V3 được lưu lâu dài tại Modal Volume `jev-khuong` dưới `/jev/controlled-ablation-20261209/` và lưu bản sao điểm (không chứa văn bản OCR gốc trong git) trong cache cục bộ để Mục 3 & Mục 4 tái sử dụng với chi phí GPU bằng 0.
 
 ---
 
-## 5. Chỉ số đánh giá, bất định và tiêu chí kết luận (Mục 1.3)
+## 5. Chỉ số đánh giá, phép so sánh chính duy nhất và tiêu chí kết luận (Mục 1.3)
+
+### 5.1. Chỉ số và bootstrap theo cụm tài liệu
 
 - **Chỉ số chính:** **nDCG@10** (nhãn nhị phân 0/1 trên ViDoSeek; gain tuyến tính 1/2 với ideal DCG tính từ toàn bộ qrels dương của câu trên ViDoRe V3, khớp `qpaf-live-external-benchmark-20261209/evidence/benchmark.py`).
-- **Chỉ số phụ:** **Recall@1, Recall@3, Recall@20** trên mọi tập; bổ sung **Hit@1, Hit@3, Hit@20** (có ít nhất một trang đúng) cho ViDoRe V3 vì nhiều câu có nhiều trang bằng chứng.
-- **Khoảng tin cậy ghép cặp:** bootstrap 10.000 lần (seed `20261209`) **lấy mẫu lại theo cụm tài liệu (`doc_id`)** — nếu một câu ViDoRe V3 có qrels dương trải trên nhiều `doc_id`, gom thành phần liên thông `(query_id, doc_id)` làm đơn vị cụm và ghi rõ số cụm thực tế. Với 3 miền ViDoRe V3, báo cáo đầy đủ: từng miền riêng, gộp pooled (965 câu, lấy mẫu lại trên toàn bộ cụm tài liệu của cả 3 miền) và trung bình macro theo 3 miền.
-- **Dung sai kết luận chốt trước (dùng để diễn giải giữ chất lượng khi bỏ QPAF):** ngưỡng bảo toàn thực dụng là chênh lệch `static + Qwen4B − QPAF-SA + Qwen4B` không giảm quá **$-0,005$ nDCG@10** và không giảm quá **$-1,0$ điểm phần trăm Top-1** (Recall@1 trên ViDoSeek, Hit@1 & Recall@1 trên ViDoRe V3). Mọi tuyên bố đều phải nêu rõ cả ước lượng điểm lẫn CI95 theo cụm tài liệu; không kết luận "tương đương" chỉ vì CI chứa 0 nếu cận dưới vượt quá dung sai.
+- **Chỉ số phụ:** **Recall@1, Recall@3, Recall@20** trên mọi tập; bổ sung **Hit@1, Hit@3, Hit@20** (tỷ lệ câu có ít nhất một trang đúng trong top-k) cho ViDoRe V3.
+- **Khoảng tin cậy ghép cặp:** bootstrap 10.000 lần (seed `20261209`) **lấy mẫu lại theo cụm tài liệu (`doc_id`)** — nếu một câu ViDoRe V3 có qrels dương trải trên nhiều `doc_id`, gom thành phần liên thông `(query_id, doc_id)` làm đơn vị cụm và ghi rõ số cụm thực tế.
+
+### 5.2. Phép so sánh xác nhận chính duy nhất (Primary Confirmatory Comparison)
+
+Để tránh đa kiểm định khi ra kết luận, chốt trước **đúng một phép so sánh chính** cho kết luận *"giữ nguyên Qwen4B, bỏ QPAF thay bằng trọng số cố định có giữ được chất lượng hay không"*:
+
+- **Phạm vi và cấu hình:** **Bảng A với $S = C_{\text{static}}$** (cả hai nhánh xếp hạng trên đúng cùng 20 trang top-20 của `static`, dùng cùng $\lambda_{\text{transfer}} = 0,8$), trên **ViDoRe V3 pooled** (965 câu tiếng Anh gộp 3 miền chưa chạm, bootstrap 10.000 lần theo cụm tài liệu trên toàn bộ 97 PDF / thành phần liên thông).
+- **Chiều hiệu số:**
+  $$\Delta = (\text{static} + \text{Qwen4B} \mid S_{\text{static}}) - (\text{QPAF-SA} + \text{Qwen4B} \mid S_{\text{static}})$$
+  *(Báo đồng thời chiều đối dấu $\text{QPAF-SA} + \text{Qwen4B} - \text{static} + \text{Qwen4B}$ trong bảng mô tả để tiện đối chiếu mốc F9 − F7, nhưng quy tắc quyết định dùng đúng chiều $\Delta$ trên.)*
+- **Tiêu chí kết luận giữ được chất lượng (non-inferiority):** chỉ kết luận bỏ QPAF vẫn giữ chất lượng nếu **cả hai cận dưới CI95** đồng thời thỏa:
+  1. $\text{CI95}_{\text{lower}}(\Delta\text{nDCG@10}) > -0,005$ *(chỉ số chính)*, **và**
+  2. $\text{CI95}_{\text{lower}}(\Delta\text{Hit@1}) > -1,0\text{ điểm phần trăm}$ *(chỉ số top-1 chính trên ViDoRe V3 — chọn `Hit@1` thay vì `Recall@1` làm điều kiện top-1 trên ViDoRe vì khớp giao thức ViDoRe ngày 09/12 và giữ thang 0–100% không bị nén theo $1/m$ khi câu có $m > 1$ trang đúng, nên chặt hơn về biên độ 1 điểm %; `Recall@1` vẫn báo song song như chỉ số mô tả phụ)*.
+- **Phân loại các phép so còn lại (bổ trợ / chẩn đoán, không thay thế phép so chính):**
+  - Bảng A với $S = C_{\text{QPAF-SA}}$ trên ViDoRe V3 pooled (kiểm độ nhạy theo nguồn shortlist).
+  - Bảng B (đổi riêng shortlist) và Bảng C (toàn pipeline tự nhiên, mỗi gate dùng shortlist riêng) trên ViDoRe V3 pooled.
+  - Phân rã từng miền (`pharmaceuticals`, `industrial`, `hr`) và trung bình macro theo 3 miền.
+  - Nhánh phụ `QPAF-v1`.
+  - Tập trong miền ViDoSeek `test_clean` (top-1 dùng `Recall@1`, trùng `Hit@1` vì mỗi câu có 1 trang đúng) và chẩn đoán hậu nghiệm `TEST-172`.
+- Nếu cận dưới CI95 cắt dưới dung sai (kể cả khi CI chứa 0), **không kết luận tương đương** mà báo cáo rõ kết quả là chưa đủ bằng chứng giữ chất lượng hoặc QPAF có lợi thế trong phạm vi đo.
 
 ---
 
@@ -136,21 +171,25 @@ Mọi bảng đều chấm Qwen4B cho **100% câu hỏi** ở các nhánh có Qw
 | `ablation_engine.py` | Python cục bộ (thuần NumPy/Pandas/PyArrow) | Khóa $\lambda$ trên dev (`lock-policy`), hợp cache + dựng ma trận Bảng A/B/C và niêm phong SHA-256 (`seal`), mở `qrels` đúng một lần (`open`, create-once) tính mọi chỉ số + bootstrap cụm tài liệu |
 | `test_ablation.py` | `python -m unittest` cục bộ | Bộ test TDD đầy đủ chạy đỏ → xanh trước khi gọi bất kỳ job GPU nào |
 
-### 6.2. Kỷ luật nhãn, vận hành Modal và ngân sách
+### 6.2. Ranh giới nhãn theo từng vùng tin cậy, vận hành Modal và ngân sách
 
-- **Không rò rỉ nhãn:** Không worker Modal nào từng nhận hoặc tải `qrels`. Bước `seal` ghi toàn bộ dự đoán của Bảng A/B/C cùng `prediction-seal.json` (SHA-256) trước khi bước `open` đọc `qrels` đúng một lần (từ chối ghi đè file kết quả đã tồn tại).
+- **Ranh giới nhãn tường minh (4 vùng tách biệt, không mâu thuẫn):**
+  1. *Bộ chia split cục bộ (`split_vidoseek.py`):* được phép đọc nguồn lịch sử M2.8 (`qrels_development.json` và `qrels_test_sealed.json`) **chỉ để tách** thành ba file độc lập `qrels_train_clean.json`, `qrels_val_clean.json` và `qrels_test_clean_sealed.json` kèm SHA-256; không tính bất kỳ chỉ số xếp hạng nào.
+  2. *Worker huấn luyện có giám sát trên Modal CPU (`modal_train_gates.py`):* chỉ được phép nhận **duy nhất `qrels_train_clean.json` và `qrels_val_clean.json`** (để train `QPAF-SA`, train `QPAF-v1` và chọn epoch trên `val_clean`) cùng `qrels_development.json` của M2.8 (để tái tạo/kiểm khớp F9 trên 970 câu dev). **Tuyệt đối không** truyền `qrels_test_clean_sealed.json`, `qrels_test_sealed.json` hay bất kỳ `qrels` nào của 3 miền ViDoRe V3 vào worker này.
+  3. *Các worker suy luận GPU (`modal_vidore_stage1.py`, `modal_qwen_score.py`):* hoàn toàn **không nhãn** (không nhận và không tải bất kỳ file `qrels` nào — kể cả train/val/test).
+  4. *Bước niêm phong và mở nhãn cục bộ (`ablation_engine.py seal` → `open`):* `seal` ghi toàn bộ dự đoán của Bảng A/B/C cùng `prediction-seal.json` (SHA-256) hoàn toàn không đọc nhãn test; sau đó `open` mới là bước duy nhất được đọc `qrels_test_clean_sealed.json` hoặc tải `qrels` của 3 miền ViDoRe V3 đúng một lần (create-once, từ chối ghi đè nếu file kết quả đã tồn tại).
 - **Vận hành Modal an toàn:** luôn đặt `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8`; mọi hàm Modal trả `bytes` JSON (không trả tensor/`TorchVersion`); lưu kết quả từng shard trực tiếp lên Volume trước khi trả client; dùng `if modal.is_local():` khi định nghĩa image.
 - **Trần ngân sách cứng:** **$5,00 USD** cho toàn Giai đoạn 1 (ước tính thực tế ~$1,5–$2,2 USD trên L4 ở đơn giá $0,000206/GPU-giây). Cập nhật `evidence/budget-ledger.json` sau từng job GPU và dừng ngay nếu tổng chi phí thực tế hoặc ước tính bước kế tiếp vượt $5,00 USD.
 - **Nhịp kiểm soát hai bước:** hoàn tất toàn bộ ViDoSeek (`TEST-172` + `test_clean`, gồm `seal`, `open` và kiểm khớp lịch sử F7/F9) trước khi khởi chạy 3 miền ViDoRe V3.
 
 ### 6.3. Kế hoạch kiểm thử TDD bắt buộc (trước GPU)
 
-1. Bất biến split sạch ViDoSeek: 0 trùng `doc_id`, 0 trùng họ `uid`, tổng đúng 1.142 câu, phân tầng hợp lệ.
+1. Bất biến split sạch ViDoSeek: 0 trùng `doc_id`, 0 trùng họ `uid`, tổng đúng 1.142 câu, phân tầng hợp lệ, tách đúng 3 file qrels độc lập không giao nhau; từ chối nếu SHA-256 của `raw_scores.parquet` khác `56d0c82e…`.
 2. Cache & union dedup: tái dùng đúng cặp khớp hash, phát hiện đúng cặp thiếu, phá hòa top-20 theo UTF-8, báo lỗi nếu điểm non-finite hoặc thiếu cặp.
-3. Công thức trộn F9: $\lambda=0$ giữ nguyên thứ tự tầng 1; $\lambda=1$ xếp top-20 hoàn toàn theo Qwen4B và luôn giữ top-20 phía trên phần còn lại; cột hằng số không gây `NaN`.
-4. Tách biệt ma trận Bảng A/B/C: fixture tổng hợp kiểm chứng đổi shortlist chỉ đổi tập ứng viên, đổi base chỉ đổi prior trộn điểm.
-5. Bộ chấm & bootstrap cụm: tái tính khớp `<= 1e-12` toàn bộ 5 hàng `heldout_result.json` (ViDoSeek TEST-172) và bộ chấm graded nDCG/Hit của `live-results.json` (ViDoRe V3); kiểm chứng bootstrap lấy mẫu lại theo cụm `doc_id` (không phải theo từng câu).
-6. Kiểm chứng niêm phong (từ chối khi file dự đoán hoặc policy bị sửa 1 byte) và kiểm thử import worker dưới đường dẫn mô phỏng `/root/modal_worker.py`.
+3. Hai công thức xếp hạng: (a) với $\text{score}_{\text{in-}S}$ (Bảng A/B), $\lambda=0$ giữ nguyên tuyệt đối thứ tự tầng 1 **bên trong $S$** (không kéo trang ngoài $S$ vào) và $\lambda=1$ xếp hoàn toàn theo Qwen4B bên trong $S$; (b) với $\text{score}_{\text{full}}$ (Bảng C), khi $S = C_m$ của chính gate $m$, $\lambda=0$ giữ nguyên thứ tự toàn pool và top-20 luôn nằm trên phần còn lại; cột hằng số không gây `NaN`.
+4. Tách biệt ma trận Bảng A/B/C: fixture tổng hợp kiểm chứng đổi shortlist chỉ đổi tập ứng viên trong $S$, đổi base chỉ đổi prior trộn điểm trong $S$.
+5. Bộ chấm & bootstrap cụm: (a) replay từ dự đoán đã lưu tái tính khớp `<= 1e-12` toàn bộ 5 hàng `heldout_result.json` (ViDoSeek TEST-172) và bộ chấm graded nDCG/Hit của `live-results.json` (ViDoRe V3); (b) kiểm chứng hàm kiểm tra độ lệch bf16 riêng cho Qwen chấm mới; (c) kiểm chứng bootstrap lấy mẫu lại theo cụm `doc_id` / thành phần liên thông (không phải theo từng câu) và kiểm chứng quy tắc non-inferiority hai điều kiện (`CI95_lower > -0,005` nDCG@10 và `> -1,0` pp Hit@1).
+6. Kiểm chứng niêm phong (từ chối khi file dự đoán hoặc policy bị sửa 1 byte, từ chối ghi đè file kết quả đã mở) và kiểm thử import worker dưới đường dẫn mô phỏng `/root/modal_worker.py`.
 
 ---
 
