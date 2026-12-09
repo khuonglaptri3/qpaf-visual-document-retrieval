@@ -1,5 +1,5 @@
 {
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/README.md": "1d8e9ce5c9ccea36f3743b24a9facde2a29e7a5c0652025ac8eadbfab9fea4bd",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/README.md": "75303bb5f1d36575cc79faf08c3ee3ab55c027bd3e39a33bd4dd421751c003aa",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/audit_confirmation.py": "04fd26d42a78d4acea84a40964a49d997eaa011e893bb5513a0ed44472998d7d",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/budget-ledger.json": "49d248007b068217086874618629be1bd9e3368d7ff8312d88c50992e8252824",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/confirmation-overlap-audit.json": "00192086a39a1272d578a717e17dcd7b8dc8e61223cc97da6fac67a0580047e0",
@@ -38,8 +38,8 @@
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/v2-ocr-esg.calls.json": "902bda23e4ee27c253ce1580e7e14b9d50b83baeb56f6c573be685cb320bd664",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/v2-ocr-esg.log": "dd12e55cd929476dd2d54ccbbd9d7e263029ec1b631d6fb1043950c582e33b44",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/v2-ocr-summary.json": "f89aab4ef3ec68a21c2c1e59863ec9e1a825adc4d722bcc1d706b2091ad87a28",
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verification.json": "73587cbfcc744f851e4ee42b06601f115c4a3dfacbceced59d51b53111a9ede9",
-  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verify_bundle.py": "c3c47d1c08e671cec24900f83e61d0fe223e07a886ba24d170df8054aed4c4eb",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verification.json": "92ef9689ee12e657ecf8dacf3c06f10d1801261b6b4b0f6c1aa8472bd380dc2c",
+  "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/verify_bundle.py": "8702b89d92ff92c84f6a31e12581dcb4658517e23fbbe3808ea3b5e1e5f3dd3b",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/workflow.md": "c0a847b6589f2b3d77634a35e5fa04d1493a222fd3878d395e21955746af745c",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/superpowers/plan.md": "3fd35dab223c00ccb927b90930d4961c6be9ab5fb4cd3a77edb73c7f1485c33e",
   "docs/reports/tasks/qpaf-qarf-multiseed-20261209/superpowers/spec.md": "213f6c43071f70bbf9eedfc1def316ad2d52b72e61fc0fee19c273f8eac711a8"

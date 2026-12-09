@@ -243,7 +243,7 @@ def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
     for name, cmd, min_expected in suites:
         proc = _run_cmd(cmd, cwd=worktree_root)
         combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-        match = re.search(r"Ran\s+(\d+)\s+tests?\s+in\s+([0-9.]+)s", combined)
+        match = re.search(r"(?m)^Ran\s+(\d+)\s+tests?\s+in\s+([0-9.]+)s", combined)
         ran_count = int(match.group(1)) if match else 0
         ok_status = (
             proc.returncode == 0
@@ -597,6 +597,12 @@ def check_results_and_verdict_recomputation(ev_dir: Path) -> dict[str, Any]:
                 clusters_ok = False
             for m in MODEL_NAMES:
                 for metric in METRIC_NAMES:
+                    for sd in SEEDS:
+                        from_sd_pq = sum(
+                            sub["per_seed_per_query"][m][sd][q][metric] for q in qids
+                        ) / len(qids)
+                        stored_sd = sub["per_seed_means"][m][sd][metric]
+                        max_means_diff = max(max_means_diff, abs(from_sd_pq - stored_sd))
                     from_pq = sum(sub["seed_averaged_per_query"][m][q][metric] for q in qids) / len(qids)
                     from_3s = sum(sub["per_seed_means"][m][sd][metric] for sd in SEEDS) / 3.0
                     stored = sub["seed_averaged_means"][m][metric]
