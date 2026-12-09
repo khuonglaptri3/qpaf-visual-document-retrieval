@@ -1,0 +1,56 @@
+{
+  "clean": {
+    "anchor": [
+      0.0,
+      0.1,
+      0.9
+    ],
+    "qpaf_v1_best": {
+      "epoch": 19,
+      "metric": "ndcg_at_10",
+      "value": 0.860271493233363
+    },
+    "qrels_train_sha256": "4327d7a5c96ab2652c781613019eb5e0e43a3252ba18abdf1bc95e1d3cf268d2",
+    "qrels_val_sha256": "08a4703da4ae8e50ad52c760d817815223d7416bd957768a4b66f625b020a55d",
+    "state_dicts_sha256": {
+      "qpaf_sa": "dbff9da5357fab02cc2815baf5af3d56c5f59a3973a586ea367d2d1da369c8f6",
+      "qpaf_v1": "fd044e793609cb1dd9460ffea2ec33263a1d6a1ddfc05fb70a6d62f8c3f3325b"
+    },
+    "test_queries": 228,
+    "train_queries": 743,
+    "val_queries": 171
+  },
+  "m53_ckpt_sha256": "6a379d5eea7f2efe4be5fe0d93a64360a674c29ca5b1c53f1590c692cc760a66",
+  "parity": {
+    "m53_selected_epoch": 9,
+    "m53_val_ndcg10": 0.8662524993366255,
+    "m53_val_ndcg10_abs_diff": 4.440892098500626e-16,
+    "test172": {
+      "checked_rows": 83119,
+      "qpaf_sa_max_abs_diff": 1.1657341758564144e-15,
+      "static_max_abs_diff": 0.0,
+      "tolerance": 1e-07
+    },
+    "transfer_anchor_exact": true
+  },
+  "qrels_test_read": false,
+  "raw_scores_sha256": "56d0c82efda9264c117611ddd7135fe2384b68a3ec60fbdfd80fb964c386622b",
+  "schema_version": "1.0",
+  "seed": 20260820,
+  "torch": "2.7.1+cu126",
+  "transfer": {
+    "anchor": [
+      0.0,
+      0.1,
+      0.9
+    ],
+    "dev_queries": 970,
+    "m53_selected_epoch": 9,
+    "state_dicts_sha256": {
+      "qpaf_sa": "c1feae111304564b9adf87dd27a64d0d637c9a653956b2c66a22679f83a78d64",
+      "qpaf_v1": "31b44138a19512b1e4d43023c3d9aa6b5bafa556de001961be628deac3c8149c"
+    },
+    "test_queries": 172,
+    "val_queries": 171
+  }
+}

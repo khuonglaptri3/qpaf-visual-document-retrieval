@@ -1,0 +1,24 @@
+{
+  "cap_usd": 5.0,
+  "entries": [
+    {
+      "cost_usd": 0.21173610572513799,
+      "gpu_seconds": 1027.845173423,
+      "metadata": {
+        "app_id": "ap-GybtoaZYRViZzL1ogPa1jP",
+        "estimated_cost_usd": 0.21173610572513799,
+        "num_shards": 4,
+        "pair_count": 11700,
+        "run_tag": "vidoseek-union"
+      },
+      "rate_usd_per_s": 0.000206,
+      "recorded_utc": "2026-12-09T08:52:40+00:00",
+      "step_id": "qwen-score:vidoseek-union"
+    }
+  ],
+  "rate_usd_per_s": 0.000206,
+  "remaining_usd": 4.788263894274862,
+  "schema_version": "1.0",
+  "total_gpu_seconds": 1027.845173423,
+  "total_usd": 0.21173610572513799
+}

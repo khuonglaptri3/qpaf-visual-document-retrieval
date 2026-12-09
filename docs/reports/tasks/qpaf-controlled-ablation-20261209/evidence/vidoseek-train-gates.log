@@ -1,0 +1,76 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-6MZwGqAWQk0LmmQLwXAv9m
+✓ Created objects.
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\docs\reports\tasks\qpaf-controlled-ablatio
+│   n-20261209\evidence\modal_train_gates.py
+├── 🔨 Created mount 
+│   C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\q
+│   paf-controlled-ablation-20261209\src\qpaf
+└── 🔨 Created function train_and_score_gates.
+  baseline qarf seed 20260820 epoch 10: loss 1.12932
+  baseline qarf seed 20260820 epoch 20: loss 1.13481
+  baseline qarf seed 20260820 epoch 30: loss 1.13518
+  baseline qarf seed 20260820 epoch 40: loss 1.12732
+  baseline qpaf seed 20260820 epoch 10: loss 1.14430
+  baseline qpaf seed 20260820 epoch 20: loss 1.14846
+  baseline qpaf seed 20260820 epoch 30: loss 1.14856
+  baseline qpaf seed 20260820 epoch 40: loss 1.14303
+QPAF epoch 1: train_loss=0.42926456707209387 validation_ndcg_at_10=0.838266 *
+QPAF epoch 2: train_loss=0.4090277241856124 validation_ndcg_at_10=0.850349 *
+QPAF epoch 3: train_loss=0.40121446093118485 validation_ndcg_at_10=0.852780 *
+QPAF epoch 4: train_loss=0.3975153748395395 validation_ndcg_at_10=0.853140 *
+QPAF epoch 5: train_loss=0.39531322235900845 validation_ndcg_at_10=0.853725 *
+QPAF epoch 6: train_loss=0.3943846360341238 validation_ndcg_at_10=0.854953 *
+QPAF epoch 7: train_loss=0.39257172922254574 validation_ndcg_at_10=0.854953
+QPAF epoch 8: train_loss=0.39116971898547565 validation_ndcg_at_10=0.855023 *
+QPAF epoch 9: train_loss=0.3902718177766266 validation_ndcg_at_10=0.854956
+QPAF epoch 10: train_loss=0.3897314553210158 validation_ndcg_at_10=0.855674 *
+QPAF epoch 11: train_loss=0.38949473985793187 validation_ndcg_at_10=0.855495
+QPAF epoch 12: train_loss=0.3889499353499218 validation_ndcg_at_10=0.855674
+QPAF epoch 13: train_loss=0.3885959800432459 validation_ndcg_at_10=0.856440 *
+QPAF epoch 14: train_loss=0.3885182994863426 validation_ndcg_at_10=0.857206 *
+QPAF epoch 15: train_loss=0.3879254568414037 validation_ndcg_at_10=0.857462 *
+QPAF epoch 16: train_loss=0.3876286741967825 validation_ndcg_at_10=0.857944 *
+QPAF epoch 17: train_loss=0.38738316398719724 validation_ndcg_at_10=0.857688
+QPAF epoch 18: train_loss=0.3879063719932664 validation_ndcg_at_10=0.859635 *
+QPAF epoch 19: train_loss=0.38716907396707595 validation_ndcg_at_10=0.860271 *
+QPAF epoch 20: train_loss=0.3869452619482173 validation_ndcg_at_10=0.858613
+  baseline qarf seed 20260820 epoch 10: loss 1.01710
+  baseline qarf seed 20260820 epoch 20: loss 1.01039
+  baseline qarf seed 20260820 epoch 30: loss 1.00839
+  baseline qarf seed 20260820 epoch 40: loss 1.00544
+  baseline qpaf seed 20260820 epoch 10: loss 1.02391
+  baseline qpaf seed 20260820 epoch 20: loss 1.01550
+  baseline qpaf seed 20260820 epoch 30: loss 1.01080
+  baseline qpaf seed 20260820 epoch 40: loss 1.00728
+{
+  "status": "ok",
+  "out": "C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.cache\\controlled-ablation-20261209\\vidoseek_run\\vidoseek_gates.json",
+  "clean_anchor": [
+    0.0,
+    0.1,
+    0.9
+  ],
+  "transfer_anchor": [
+    0.0,
+    0.1,
+    0.9
+  ],
+  "parity": {
+    "m53_selected_epoch": 9,
+    "m53_val_ndcg10": 0.8662524993366255,
+    "m53_val_ndcg10_abs_diff": 4.440892098500626e-16,
+    "test172": {
+      "checked_rows": 83119,
+      "qpaf_sa_max_abs_diff": 1.1657341758564144e-15,
+      "static_max_abs_diff": 0.0,
+      "tolerance": 1e-07
+    },
+    "transfer_anchor_exact": true
+  }
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-6MZwGqAWQk0LmmQLwXAv9m
