@@ -2610,5 +2610,152 @@ class TestModalWorkersAndGrid(unittest.TestCase):
             self.assertEqual(diag["total_queries"], 1)
 
 
+class TestVerifyBundleHelpers(unittest.TestCase):
+    """Task 7: Fresh-clone portability, hygiene scanners, and seal/hash checks for verify_bundle."""
+
+    def test_unittest_ok_regex_accepts_skipped_and_rejects_failed(self) -> None:
+        from verify_bundle import UNITTEST_OK_RE
+
+        self.assertIsNotNone(UNITTEST_OK_RE.search("Ran 20 tests in 1.23s\n\nOK\n"))
+        self.assertIsNotNone(
+            UNITTEST_OK_RE.search("Ran 20 tests in 1.23s\n\nOK (skipped=1)\n")
+        )
+        self.assertIsNone(
+            UNITTEST_OK_RE.search("Ran 20 tests in 1.23s\n\nFAILED (failures=1)\n")
+        )
+        self.assertIsNone(
+            UNITTEST_OK_RE.search("Ran 20 tests in 1.23s\n\nFAILED (errors=1)\n")
+        )
+
+    def test_forbidden_fields_finite_and_hardcoded_user_path_scanners(self) -> None:
+        from verify_bundle import (
+            _assert_all_finite,
+            _find_forbidden_keys,
+            _find_hardcoded_user_paths,
+        )
+
+        self.assertEqual(_find_forbidden_keys({"a": [{"b": 1}]}), [])
+        hits = _find_forbidden_keys(
+            {"nested": [{"gpt-4o-reasoning": "leak"}, {"bounding_boxes": []}]}
+        )
+        self.assertEqual(len(hits), 2)
+
+        self.assertEqual(_assert_all_finite({"ok": [1.0, -2.5]}), [])
+        self.assertEqual(len(_assert_all_finite({"bad": float("nan")})), 1)
+        self.assertEqual(len(_assert_all_finite({"bad": float("inf")})), 1)
+
+        self.assertEqual(
+            _find_hardcoded_user_paths('$repoRoot = (git rev-parse --show-toplevel).Trim()\n$dataRoot = $repoRoot\n'),
+            [],
+        )
+        self.assertGreaterEqual(
+            len(_find_hardcoded_user_paths("bad path C:/Users/lanph/repo and C:\\Users\\bob\\x")),
+            2,
+        )
+
+    def test_resolve_verification_out_path_and_cache_portability(self) -> None:
+        from unittest.mock import patch
+        from verify_bundle import check_seals_and_opening, resolve_verification_out_path
+
+        ev_dir = Path("/tmp/fake_ev")
+        self.assertEqual(
+            resolve_verification_out_path(ev_dir, check_hashes=False, out_path=None),
+            ev_dir / "verification.json",
+        )
+        self.assertIsNone(
+            resolve_verification_out_path(ev_dir, check_hashes=True, out_path=None)
+        )
+        custom_out = Path("/tmp/custom.json")
+        self.assertEqual(
+            resolve_verification_out_path(ev_dir, check_hashes=True, out_path=custom_out),
+            custom_out,
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            wk = tmp / "repo"
+            ev = wk / "ev"
+            ev.mkdir(parents=True)
+
+            audit_p = ev / "confirmation-overlap-audit.json"
+            man_p = ev / "confirmation-queries-manifest.json"
+            s1_p = ev / "stage1-summary.json"
+            tg_p = ev / "training-grid-summary.json"
+            for p, payload in (
+                (audit_p, {"qrels_read": False}),
+                (man_p, {"qrels_read": False}),
+                (s1_p, {"qrels_read": False}),
+                (tg_p, {"qrels_confirmation_read": False, "qrels_test_read": False}),
+            ):
+                p.write_text(json.dumps(payload), encoding="utf-8")
+
+            policy_p = ev / "frozen-policy.json"
+            policy_p.write_text(
+                json.dumps(
+                    {
+                        "qrels_confirmation_read": False,
+                        "qrels_test_read": False,
+                        "inputs_sha256": {
+                            "audit": hashlib.sha256(audit_p.read_bytes()).hexdigest(),
+                            "manifest": hashlib.sha256(man_p.read_bytes()).hexdigest(),
+                            "stage1_summary": hashlib.sha256(s1_p.read_bytes()).hexdigest(),
+                            "training_summary": hashlib.sha256(tg_p.read_bytes()).hexdigest(),
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            policy_sha = hashlib.sha256(policy_p.read_bytes()).hexdigest()
+            manifest_sha = hashlib.sha256(man_p.read_bytes()).hexdigest()
+
+            pred_bytes = b'{"tracks": {}}\n'
+            pred_sha = hashlib.sha256(pred_bytes).hexdigest()
+            seal = {
+                "qrels_read": False,
+                "policy_sha256": policy_sha,
+                "manifest_sha256": manifest_sha,
+                "predictions_sha256": pred_sha,
+                "predictions_size_bytes": len(pred_bytes),
+                "sealed_utc": "2026-12-09T16:46:19.734422+00:00",
+                "total_locked_queries": 584,
+            }
+            (ev / "confirmation-predictions.seal.json").write_text(
+                json.dumps(seal), encoding="utf-8"
+            )
+            (ev / "confirmation-results.json").write_text(
+                json.dumps(
+                    {
+                        "policy_sha256": policy_sha,
+                        "predictions_sha256": pred_sha,
+                        "qrels_sha256": "a" * 64,
+                        "seal": seal,
+                        "sealed_utc": seal["sealed_utc"],
+                        "opened_utc": "2026-12-09T16:47:57.178625+00:00",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            # Without local cache: passes when require_local_cache=False, fails when True.
+            with patch("verify_bundle.find_ancestor_path", return_value=None):
+                res_no_cache = check_seals_and_opening(wk, ev, require_local_cache=False)
+                self.assertTrue(res_no_cache["passed"])
+                res_req_cache = check_seals_and_opening(wk, ev, require_local_cache=True)
+                self.assertFalse(res_req_cache["passed"])
+
+            # With tampered local cache: fails even when require_local_cache=False.
+            bad_cache = tmp / "predictions_sealed.json"
+            bad_cache.write_bytes(b"tampered!")
+            with patch("verify_bundle.find_ancestor_path", return_value=bad_cache):
+                res_tampered = check_seals_and_opening(wk, ev, require_local_cache=False)
+                self.assertFalse(res_tampered["passed"])
+
+            # With valid local cache: passes under require_local_cache=True.
+            bad_cache.write_bytes(pred_bytes)
+            with patch("verify_bundle.find_ancestor_path", return_value=bad_cache):
+                res_ok = check_seals_and_opening(wk, ev, require_local_cache=True)
+                self.assertTrue(res_ok["passed"])
+
+
 if __name__ == "__main__":
     unittest.main()

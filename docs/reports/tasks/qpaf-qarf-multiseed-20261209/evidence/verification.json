@@ -1,0 +1,142 @@
+{
+  "check_branch_base_enabled": true,
+  "check_hashes_enabled": false,
+  "checks": {
+    "1_unit_tests": {
+      "passed": true,
+      "suites": {
+        "baseline_external": {
+          "duration_seconds": 5.933,
+          "min_expected": 12,
+          "passed": true,
+          "ran_tests": 12,
+          "returncode": 0
+        },
+        "multiseed": {
+          "duration_seconds": 2.629,
+          "min_expected": 18,
+          "passed": true,
+          "ran_tests": 20,
+          "returncode": 0
+        },
+        "phase1_ablation": {
+          "duration_seconds": 8.078,
+          "min_expected": 22,
+          "passed": true,
+          "ran_tests": 22,
+          "returncode": 0
+        }
+      }
+    },
+    "2_seals_and_opening": {
+      "cache_checked": true,
+      "cache_file_found": true,
+      "cache_sha256_matches": true,
+      "cache_size_matches": true,
+      "invariants": {
+        "local_cache_ok": true,
+        "policy_inputs_sha256_matches": true,
+        "policy_qrels_confirmation_read_false": true,
+        "policy_qrels_test_read_false": true,
+        "qrels_sha256_valid_hex64": true,
+        "results_policy_sha256_matches": true,
+        "results_predictions_sha256_matches": true,
+        "results_seal_exact_match": true,
+        "results_sealed_utc_matches": true,
+        "seal_manifest_sha256_matches": true,
+        "seal_policy_sha256_matches": true,
+        "seal_qrels_read_false": true,
+        "sealed_before_opened": true,
+        "training_grid_qrels_confirmation_read_false": true,
+        "training_grid_qrels_test_read_false": true
+      },
+      "manifest_sha256": "d4eeff73c5670829850a3f40eae9656cee25769c28345af3192d6d9c71398d18",
+      "opened_utc": "2026-12-09T16:47:57.178625+00:00",
+      "passed": true,
+      "policy_sha256": "54f99d203b76c6b2aa6931c05281fa2268d69991ae0dce1a595936bab5879cb6",
+      "predictions_sha256": "58c1338b07baeb2d32070e81d3665aeca7966626c46c15d87217de1df679fdba",
+      "qrels_sha256": "d5f969e29e2000223a25bc41e43adc5d41f777e714a71119c93a4632f4688bb3",
+      "require_local_cache": true,
+      "sealed_utc": "2026-12-09T16:46:19.734422+00:00"
+    },
+    "3_audit_and_schema_hygiene": {
+      "audit_scope_and_zero_collisions_ok": true,
+      "forbidden_field_hits": {},
+      "label_free_flags_ok": true,
+      "manifest_allow_list_schema_ok": true,
+      "passed": true,
+      "pinned_revs_and_counts_ok": true,
+      "raw_qrels_key_hits": {},
+      "unique_namespaced_query_count": 584
+    },
+    "4_results_and_verdict_recomputation": {
+      "clusters_and_counts_ok": true,
+      "confirmed_verdict_summary": {
+        "axis1": "Hai nhánh Tuned và Shared-recipe đồng thuận: NEITHER.",
+        "axis2": "Hai nhánh Tuned và Shared-recipe đồng thuận: DEPLOYABLE_STAGE1_OPEN.",
+        "bonferroni_shared_recipe": "NEITHER",
+        "bonferroni_tuned": "NEITHER"
+      },
+      "diagnostics_ok": true,
+      "ensemble_isolated_from_primary_ok": true,
+      "k_finance_1_guard_ok": true,
+      "max_contrast_recompute_diff": 1.4051260155412137e-16,
+      "max_ensemble_recompute_diff": 0.0,
+      "max_means_recompute_diff": 2.220446049250313e-16,
+      "nonfinite_values": {},
+      "passed": true,
+      "training_grid_and_tiebreak_ok": true,
+      "verdict_recomputation_ok": true,
+      "wtl_exact_ok": true
+    },
+    "5_budget_ledger": {
+      "cap_usd": 2.5,
+      "entry_count": 4,
+      "max_recompute_diff": 0.0,
+      "passed": true,
+      "recomputed_gpu_seconds": 2243.000121781,
+      "recomputed_total_usd": 0.462058025086886,
+      "remaining_usd": 2.037941974913114,
+      "stage1_summary_matches_ledger": true,
+      "v2_ocr_zero_gpu": true,
+      "within_cap": true
+    },
+    "6_git_hygiene": {
+      "check_branch_base_enabled": true,
+      "forbidden_in_branch_or_status": [],
+      "forbidden_in_task": [],
+      "outside_task_branch_changes": [],
+      "outside_task_working_tree": [],
+      "passed": true,
+      "phase1_or_src_touched": [],
+      "task_file_count": 45
+    },
+    "7_markdown_links": {
+      "files": {
+        "README.md": {
+          "broken_relative_links": [],
+          "hardcoded_user_path_leaks": [],
+          "modal_app_links_checked": 8,
+          "passed": true,
+          "relative_links_checked": 57,
+          "unknown_modal_app_links": []
+        },
+        "workflow.md": {
+          "broken_relative_links": [],
+          "hardcoded_user_path_leaks": [],
+          "modal_app_links_checked": 8,
+          "passed": true,
+          "relative_links_checked": 56,
+          "unknown_modal_app_links": []
+        }
+      },
+      "known_modal_app_count": 8,
+      "passed": true
+    }
+  },
+  "overall_passed": true,
+  "require_local_cache_enabled": true,
+  "schema_version": "1.0",
+  "task_dir": "docs/reports/tasks/qpaf-qarf-multiseed-20261209",
+  "verified_utc": "2026-12-09T17:11:39+00:00"
+}
