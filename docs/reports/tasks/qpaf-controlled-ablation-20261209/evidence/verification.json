@@ -5,14 +5,14 @@
       "passed": true,
       "suites": {
         "ablation": {
-          "duration_seconds": 10.011,
+          "duration_seconds": 14.387,
           "min_expected": 21,
           "passed": true,
           "ran_tests": 21,
           "returncode": 0
         },
         "baseline_external": {
-          "duration_seconds": 5.951,
+          "duration_seconds": 8.459,
           "min_expected": 12,
           "passed": true,
           "ran_tests": 12,
@@ -204,5 +204,5 @@
   "overall_passed": true,
   "schema_version": "1.0",
   "task_dir": "docs/reports/tasks/qpaf-controlled-ablation-20261209",
-  "verified_utc": "2026-12-09T10:42:00+00:00"
+  "verified_utc": "2026-12-09T10:55:09+00:00"
 }

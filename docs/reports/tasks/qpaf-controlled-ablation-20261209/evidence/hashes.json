@@ -1,5 +1,5 @@
 {
-  "docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md": "6571ee009bcb8d32e55d4e093633a9ddb29e9fda745918be28089b8e4d6cb1dd",
+  "docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md": "842f5b9724350d41e7aa8daa646b588d10360e34fc23f387b78c5f9ee3bffdc7",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/ablation_engine.py": "6b2efd8b9dc4af987db7c33e7f40158aaa2412e24aa3583c376347e4d66d17c6",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/ablation_math.py": "2caad1120394664b95ead4408139317d769ef21a28a9b9e3acd15ab3a4f9b238",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/budget-ledger.json": "815633bb727d24602280fc9b393a56186d91bd9cc59a2a0e62b5e14c06703cc5",
@@ -14,7 +14,7 @@
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/t4-red.txt": "8dfd27cfcb85862383fab92cf11c671377036a7cb000e084d4b52aad00de89fd",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/test-suite-green.txt": "501994d50ed9042a9de88a07b752f6b3e01c0afab0f04039711bda2d5612cd97",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/test_ablation.py": "f6687ae4ba6f15490d4a7fa6ab25e6fd91400efc87953af58a29a6775d0316c5",
-  "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/verification.json": "89e50cdc1b8e1e2ec0050e3b80850f3fa5b96e5060ec20233480816274f932f3",
+  "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/verification.json": "139bce94f8a55b371a9359247fb0c4e7a9f61694fbe7cd3bf66f5bb1b744db85",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/verify_bundle.py": "550d1eb8828b3da51045609250fa27b03bfe8e027f8b2a61a68c93618754afef",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/vidore-hr-predictions.seal.json": "53c7e80fb5bbc9f34865038bc09daab425714934eac6e9c2668e5b78a289f7ec",
   "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/vidore-hr-qwen.calls.json": "9b92f2157d4f8b78b9304674fafcab83730c1f8429c404070721be72b5f55fd9",

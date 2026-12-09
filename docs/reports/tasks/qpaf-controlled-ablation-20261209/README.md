@@ -39,7 +39,7 @@ Mọi cấu hình đều chỉ xếp hạng đúng 20 trang nằm trong shortlis
 | $S = C_{\text{static}}$ (chính) | `QPAF-v1+Qwen4B\|S` | `0,6094` | `62,80%` | `82,18%` | `29,82%` | `46,67%` | `0,6036` | `62,43%` |
 | $S = C_{\text{QPAF-SA}}$ (độ nhạy) | `static+Qwen4B\|S` | `0,6124` | `62,80%` | `81,97%` | `30,06%` | `46,78%` | `0,6069` | `62,39%` |
 | $S = C_{\text{QPAF-SA}}$ (độ nhạy) | `QPAF-SA+Qwen4B\|S` | `0,6123` | `62,59%` | `82,07%` | `29,95%` | `47,17%` | `0,6068` | `62,18%` |
-| $S = C_{\text{QPAF-SA}}$ (độ nhạy) | `QPAF-v1+Qwen4B\|S` | `0,6131` | `63,11%` | `81,87%` | `30,05%` | `47,06%` | `0,6077` | `62,77%` |
+| $S = C_{\text{QPAF-SA}}$ (độ nhạy) | `QPAF-v1+Qwen4B\|S` | `0,6131` | `63,11%` | `81,87%` | `30,05%` | `47,06%` | `0,6078` | `62,74%` |
 
 - Trên bản độ nhạy $S = C_{\text{QPAF-SA}}$ (pooled), `static+Qwen4B − QPAF-SA+Qwen4B` thậm chí hơi dương (`+0,000099` nDCG@10 `[-0,001530, +0,002122]`; `+0,21 điểm %` Hit@1 `[-0,53, +1,05]`), xác nhận việc dùng trọng số prior `static` khi trộn với điểm Qwen4B không làm mất chất lượng bên trong tập 20 trang.
 - So với nhánh phụ `QPAF-v1` (pooled $S_{\text{static}}$): `static+Qwen4B − QPAF-v1+Qwen4B = -0,001254` nDCG@10 `[-0,004346, +0,002082]` và `-0,21 điểm %` Hit@1 `[-0,83, +0,76]`.
