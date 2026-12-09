@@ -62,14 +62,20 @@ Hai bộ dữ liệu đã mở nhãn ở Giai đoạn 1 được dùng **chỉ �
      - Corpus truyền vào worker: chỉ giữ `{corpus_id, image, doc_id, markdown}` (V3) hoặc `{corpus-id, image, doc-id}` (V2).
      - `qrels` của cả 4 tập: **tuyệt đối không đọc trước bước `open` sau niêm phong**. Khi `open` đọc đúng một lần, chỉ trích xuất đúng bộ ba `{query_id, corpus_id, score}` (loại hoàn toàn `is-answerable`, `answer` ở V2 và `content_type`, `bounding_boxes` ở V3).
 
-### 2.5. Rà trùng trước Stage-1 và quy tắc xử lý `qrels` trỏ tới trang đã loại
+### 2.5. Rà trùng trước Stage-1, phạm vi đối chiếu và quy tắc loại trùng / xử lý `qrels`
 
-Trước khi chạy bất kỳ job OCR/Stage-1 nào, script tiền kiểm không nhãn `audit_confirmation.py` quét toàn bộ 4 tập xác nhận đối chiếu với (a) `ViDoSeek` (290 PDF / 1.142 câu), (b) Phase-1 `ViDoRe V3` (`hr`, `pharmaceuticals`, `industrial`: 93 PDF / 965 câu), (c) Live `ViDoRe V3 computer_science` (2 sách / 215 câu), (d) danh sách `doc_id` đã commit của `ViMDoc` nếu có sẵn trong repo, và (e) đối chiếu chéo giữa 4 tập xác nhận với nhau:
+Trước khi chạy bất kỳ job OCR/Stage-1 nào, script tiền kiểm không nhãn `audit_confirmation.py` đọc **đúng các cột thuộc danh sách allow-list không nhãn** của 4 tập xác nhận (`queries`: `{query_id/query-id, query, language}`; `corpus`: `{corpus_id/corpus-id, doc_id/doc-id, image}` — **tuyệt đối không đọc `qrels`, `gpt-4o-reasoning`, `raw_answers`, `answer`, `summary`**) và đối chiếu theo phạm vi tường minh sau:
 
-1. **Tiêu chí phát hiện trùng (100% không nhãn):**
-   - *Trùng tài liệu / trang:* trùng `doc_id` chuẩn hóa, trùng tên tệp/thân PDF chuẩn hóa, hoặc trùng SHA-256 byte ảnh trang giữa các tập xác nhận (hoặc với các tập V3 đã dùng khi kiểm metadata).
-   - *Trùng họ câu hỏi:* trùng chính xác chuỗi câu hỏi chuẩn hóa (`re.sub(r"\W+", " ", q.lower()).strip()`) hoặc trùng token Jaccard `>= 0,85` (cho câu có `>= 4` token).
-2. **Khóa danh sách trước Stage-1:** Ghi toàn bộ kết quả kiểm tra vào `evidence/confirmation-overlap-audit.json` và khóa vĩnh viễn danh sách câu hợp lệ (`evidence/confirmation-queries-manifest.json`, quy mô cố định $N_d$ cho từng tập) cùng danh sách tài liệu bị loại (`excluded_doc_ids`) trước khi chạy Stage-1.
+1. **Nguồn dữ liệu cũ và phạm vi từng lớp kiểm tra (ghi đầy đủ vào `evidence/confirmation-overlap-audit.json`):**
+   - *So khớp giữa 4 tập xác nhận với nhau (`finance_en`, `biomedical`, `esg`, `economics`):* kiểm đầy đủ cả 3 lớp: (i) `doc_id` / tên tệp / thân PDF chuẩn hóa; (ii) **SHA-256 byte ảnh trang gốc** (`image.bytes`, tính trực tiếp qua cột `image` thuộc allow-list của 4 corpus); (iii) câu hỏi chuẩn hóa (`re.sub(r"\W+", " ", q.lower()).strip()`) và token Jaccard `>= 0,85` (câu `>= 4` token).
+   - *Đối chiếu với `ViDoSeek` (290 PDF / 1.142 câu):* kiểm `doc_id` và toàn bộ 1.142 câu từ `data/raw/vidoseek-e91a92b/vidoseek.json` + `vidoseek-clean-split-manifest.json`; đối chiếu `image_sha256` với manifest ảnh có sẵn `results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/page_hashes.csv` (5.385 trang; ghi rõ đây là so khớp byte ảnh trực tiếp còn khác biệt định dạng render giữa PDFium 300 DPI và HF PNG được kiểm phủ bởi lớp `doc_id`/tên tệp).
+   - *Đối chiếu với Phase-1 `ViDoRe V3` (`hr`, `pharmaceuticals`, `industrial`: 93 PDF / 965 câu EN):* kiểm `doc_id` và 965 câu từ cache Giai đoạn 1 cục bộ (`.cache/controlled-ablation-20261209/vidore_run/<slug>/page_to_doc.json` và `dataset_pack.json`, kèm `vidore-stage1-summary.json`); ghi rõ `image_sha256_checked: false` nếu chưa có manifest hash ảnh V3 Giai đoạn 1 cục bộ (hoặc `true` nếu bổ sung manifest hash ảnh V3).
+   - *Đối chiếu với Live `ViDoRe V3 computer_science` (2 sách / 215 câu EN):* kiểm `doc_id` và 215 câu EN từ HF `vidore/vidore_v3_computer_science` (pin revision `d5cc75883d92e294f0c0fc2662551c9708a06ebc`, chỉ đọc `documents_metadata` + `queries` allow-list) hoặc tệp cục bộ `external-queries.json` nếu có; ghi rõ phạm vi đã kiểm trong `audit_scope`.
+   - *Đối chiếu với `ViMDoc` (nếu có manifest `doc_id` cục bộ trong repo):* kiểm `doc_id` và ghi rõ trạng thái `available: true/false` trong `audit_scope`.
+2. **Quy tắc loại trùng tất định trước khi khóa manifest (khi phát hiện va chạm):**
+   - *Va chạm giữa 1 tập xác nhận và bất kỳ tập đã dùng trước đó:* **loại tài liệu/trang (hoặc câu hỏi) đó khỏi tập xác nhận** (không bao giờ sửa tập lịch sử).
+   - *Va chạm giữa 2 tập xác nhận với nhau (ví dụ `finance_en` và `economics` cùng chứa 1 báo cáo, hoặc 2 tập V2 trùng ảnh trang/câu hỏi):* **loại tài liệu/trang (hoặc câu hỏi) đó khỏi CẢ HAI tập xác nhận** để bảo toàn tuyệt đối ranh giới độc lập giữa V3 và V2 cũng như giữa các tập con V2 (không phải chọn giữ bản nào một cách tùy ý và không tạo liên thông cụm xuyên tập).
+   - Ghi toàn bộ kết quả phát hiện, `audit_scope` thực tế, danh sách `excluded_doc_ids` và danh sách `excluded_query_ids` vào `evidence/confirmation-overlap-audit.json`, sau đó khóa vĩnh viễn danh sách câu hợp lệ (`evidence/confirmation-queries-manifest.json`, quy mô cố định $N_d$ cho từng tập) **trước khi chạy Stage-1**.
 3. **Quy tắc xử lý `qrels` trỏ tới trang đã loại vì trùng (khóa trước để không đổi mẫu hoặc âm thầm thu nhỏ mẫu số sau mở nhãn):**
    - **Không bao giờ tự động xóa câu hỏi khỏi mẫu số $N_d$ đã niêm phong và không bao giờ cắt trang dương đã bị loại khỏi `IDCG` của câu hỏi đó.**
    - Cụ thể tại bước `open`:
@@ -149,30 +155,38 @@ Do `Finance EN` có khoảng `309` câu trên chỉ `6` PDF (có thể chiếm h
    - **`Equal-weight 4-subset Macro` (kiểm độ nhạy bắt buộc):** tính trung bình đều 4 tập trên đúng cùng `10.000` lượt bootstrap phân tầng:
      $$\hat{\mu}_{\text{macro4}}^{(b)} = \frac{1}{4} \sum_{d=1}^{4} \hat{\mu}_d^{(b)}$$
    - **Tách riêng V3 vs V2 và từng tập con:** báo cáo đầy đủ **(a) `Confirmation Pooled`**, **(b) `Equal-weight 4-subset Macro`**, **(c) `V3-only` (`finance_en`)**, **(d) `V2-pooled` (3 tập V2 EN, trọng số khóa theo $N_d$ của V2)**, và **(e) từng tập con riêng lẻ** (mỗi tập kèm $N_d$, số PDF thực tế, số cụm $K_d$, nguồn OCR/markdown).
+3. **Quy tắc bảo vệ khi `Finance EN` suy biến còn đúng 1 cụm liên thông ($K_{\text{finance\_en}} = 1$):**
+   - Nếu các câu hỏi đa tài liệu nối cả 6 PDF của `Finance EN` thành đúng **1 thành phần liên thông duy nhất ($K_{\text{finance\_en}} = 1$)**, mọi lượt bootstrap phân tầng đều lấy lại đúng cùng 1 cụm đó nên `Finance EN` có thể chiếm hơn nửa trọng số `Confirmation Pooled` nhưng **đóng góp bằng `0` vào phương sai bootstrap** (`finance_en_variance_contribution = 0,0`).
+   - Khi $K_{\text{finance\_en}} = 1$:
+     - Vẫn giữ `Confirmation Pooled` làm bảng báo cáo chính, nhưng **bắt buộc ghi rõ CI95 pooled có điều kiện trên cụm `Finance EN` duy nhất đã quan sát** (`pooled_ci_conditional_on_single_finance_cluster: true`).
+     - Để **kết luận một lợi thế lặp lại qua tài liệu mới** (trạng thái `PASS` ở bất kỳ phép so nào trong §5.3), **yêu cầu đồng thời `V2-pooled` (3 tập ViDoRe V2 tiếng Anh độc lập, dự kiến nhiều cụm tài liệu trên 62 tài liệu) cũng đạt đúng tiêu chí `PASS` đã khóa** (`CI95_lower > 0` và `3/3` seed `> 0` trên `V2-pooled`). Nếu `Confirmation Pooled` chỉ đạt khi có điều kiện trên cụm `Finance EN` đơn lẻ còn `V2-pooled` không đạt, gắn nhãn trạng thái `CONDITIONAL_ON_SINGLE_FINANCE_CLUSTER` và **không** kết luận lợi thế lặp lại qua tài liệu mới.
 
 ### 5.3. Quy tắc kết luận khóa trước khi các phép so cho kết quả khác nhau
 
-Hai phép so khóa trước trên mỗi công thức là **`QPAF − QARF`** và **`QPAF − static`**. Tất cả điều kiện quyết định dưới đây áp dụng trên **`Confirmation Pooled` `nDCG@10` trung bình 3 seed**:
+Hai phép so khóa trước trên mỗi công thức là **`QPAF − QARF`** và **`QPAF − static`**. Tất cả điều kiện quyết định dưới đây áp dụng trên **`Confirmation Pooled` `nDCG@10` trung bình 3 seed** (kèm điều kiện đồng thời trên `V2-pooled` nếu $K_{\text{finance\_en}} = 1$ như khóa ở §5.2.3):
 
 1. **Tiêu chí đạt (`PASS`) cho từng phép so riêng lẻ:**
-   $$\text{PASS}(\Delta) \iff \Bigl(\text{CI95}_{\text{lower}}(\bar{\Delta}) > 0\Bigr) \;\land\; \Bigl(\forall s \in \{20260820, 20260821, 20260822\},\; \overline{\Delta_s} > 0\Bigr)$$
-   Mốc độ lớn **`+0,01` nDCG@10** của G3 (`m5.9`) được báo song song cho mọi phép so `QPAF − QARF` như **tham chiếu độ lớn hiệu ứng** (`meets_g3_0p01_ref`), không thay thế điều kiện thống kê `PASS`.
+   $$\text{PASS}_{\text{base}}(\Delta) \iff \Bigl(\text{CI95}_{\text{lower}}(\bar{\Delta}) > 0\Bigr) \;\land\; \Bigl(\forall s \in \{20260820, 20260821, 20260822\},\; \overline{\Delta_s} > 0\Bigr)$$
+   - Khi $K_{\text{finance\_en}} > 1$: $\text{PASS}(\Delta) \equiv \text{PASS}_{\text{base}}(\Delta_{\text{pooled}})$.
+   - Khi $K_{\text{finance\_en}} = 1$: $\text{PASS}(\Delta) \equiv \text{PASS}_{\text{base}}(\Delta_{\text{pooled}}) \land \text{PASS}_{\text{base}}(\Delta_{\text{V2-pooled}})$ (nếu chỉ $\text{PASS}_{\text{base}}(\Delta_{\text{pooled}})$ đạt mà $\text{PASS}_{\text{base}}(\Delta_{\text{V2-pooled}})$ không đạt, ghi nhận riêng `CONDITIONAL_ON_SINGLE_FINANCE_CLUSTER`, không tính là `PASS` lặp lại qua tài liệu mới).
+   - Mốc độ lớn **`+0,01` nDCG@10** của G3 (`m5.9`) được báo song song cho mọi phép so `QPAF − QARF` như **tham chiếu độ lớn hiệu ứng** (`meets_g3_0p01_ref`), không thay thế điều kiện thống kê `PASS`.
 2. **Khóa công thức chính cho tuyên bố thực dụng (`QPAF − static`):**
    - Để tránh lạm phát đa kiểm định khi phát biểu *"thắng `trained static` ở ít nhất một công thức"*, khóa trước **`QPAF-SA − static`** là **phép so xác nhận chính duy nhất cho giá trị thực dụng** (vì `SA` là công thức gắn trực tiếp với hệ thống F9).
-   - `QPAF-v1 − static` được báo là **phép so mô tả phụ**; nếu cần kiểm định đồng thời cả hai công thức (`v1` và `SA`) trước `static`, áp dụng hiệu chỉnh bội Bonferroni (`CI97,5%`, $\alpha/2 = 0,025$, tức `CI97.5_lower > 0` và `3/3` seed `> 0`) và ghi nhận rõ đó là nhánh kiểm bội phụ.
+   - `QPAF-v1 − static` được báo là **phép so mô tả phụ**; nếu cần kiểm định đồng thời cả hai công thức (`v1` và `SA`) trước `static`, áp dụng hiệu chỉnh bội Bonferroni (`CI97,5%`, $\alpha/2 = 0,025$, tức `CI97.5_lower > 0` và `3/3` seed `> 0`, kèm kiểm `V2-pooled` khi $K_{\text{finance\_en}} = 1$) và ghi nhận rõ đó là nhánh kiểm bội phụ.
 3. **Phân loại kết luận theo Trục 1 — Cấp điều kiện (`QPAF − QARF`, đánh giá riêng trên cả `Tuned` và `Shared-recipe`):**
    - **`BOTH_V1_AND_SA`:** cả `QPAF-v1 − QARF-v1` và `QPAF-SA − QARF-SA` đều `PASS` → xác lập bằng chứng lợi ích điều kiện theo trang lặp lại qua cả hai công thức.
-   - **`V1_ONLY`:** chỉ `QPAF-v1 − QARF-v1` `PASS`, còn `QPAF-SA − QARF-SA` không đạt → **giới hạn kết luận lợi thế QPAF trước QARF ở công thức `v1` không anchor**.
-   - **`SA_ONLY`:** chỉ `QPAF-SA − QARF-SA` `PASS`, còn `QPAF-v1 − QARF-v1` không đạt → **giới hạn kết luận lợi thế QPAF trước QARF ở công thức `SA` score-aligned có static anchor** (không lặp lại dưới công thức `v1`).
-   - **`NEITHER`:** cả `v1` lẫn `SA` đều không đạt → chưa có bằng chứng xác nhận lợi thế tổng quát của điều kiện theo trang trên tập xác nhận tiếng Anh mới.
+   - **`V1_ONLY`:** `QPAF-v1 − QARF-v1` đạt tiêu chí xác nhận, `QPAF-SA − QARF-SA` chưa xác nhận → **giới hạn kết luận lợi thế QPAF trước QARF ở công thức `v1`** (không khẳng định hai công thức khác nhau có ý nghĩa thống kê nếu chưa có CI trực tiếp cho chênh lệch giữa hai hiệu ứng).
+   - **`SA_ONLY`:** `QPAF-SA − QARF-SA` đạt tiêu chí xác nhận, `QPAF-v1 − QARF-v1` chưa xác nhận → **giới hạn kết luận lợi thế QPAF trước QARF ở công thức `SA`** (không khẳng định hai công thức khác nhau có ý nghĩa thống kê nếu chưa có CI trực tiếp cho chênh lệch giữa hai hiệu ứng).
+   - **`NEITHER`:** cả `v1` lẫn `SA` đều chưa đạt tiêu chí xác nhận → chưa xác lập lợi thế tổng quát của điều kiện theo trang trên tập xác nhận tiếng Anh mới.
 4. **Phân loại kết luận theo Trục 2 — Giá trị thực dụng (`QPAF-SA − static` chính):**
-   - **`DEPLOYABLE_SA_CONFIRMED`:** `QPAF-SA − static` `PASS` → xác lập giá trị thực dụng của `QPAF-SA` trước `trained static` trên `Confirmation Pooled` (kiểm tra đối chiếu thêm hướng và CI trên `Equal-weight 4-subset Macro` và trên riêng `V2-pooled` / `V3-only` để không bị che khuất bởi riêng `Finance EN`).
-   - **`DEPLOYABLE_OPEN`:** `QPAF-SA − static` không đạt → ngay cả khi Trục 1 đạt `BOTH_V1_AND_SA` (hoặc `V1_ONLY`/`SA_ONLY`), **giá trị triển khai của gate so với `trained static` vẫn bỏ ngỏ** và phải phát biểu tường minh điều này.
-5. **Hòa giải khi nhánh `Tuned` và nhánh `Shared-recipe` lệch kết quả (báo tách riêng cho Trục 1 và Trục 2):**
-   - **`CONCORDANT`:** hai nhánh cho cùng lớp kết luận trên trục đang xét → kết luận trực tiếp theo lớp chung đó.
-   - **`TUNED_ONLY` (`Tuned` đạt, `Shared-recipe` không đạt trên trục/công thức đang xét):** kết luận rõ ràng là **lợi thế phụ thuộc tinh chỉnh** — QPAF chỉ vượt QARF (hoặc `QPAF-SA` chỉ vượt `static`) sau khi tinh chỉnh trên lưới 6 cấu hình, còn dưới recipe gốc chung `(lr=0,01; wd=0,0)` lợi thế chưa được thiết lập.
-   - **`SHARED_ONLY` (`Shared-recipe` đạt, `Tuned` không đạt trên trục/công thức đang xét):** kết luận rõ ràng là lợi thế quan sát ở recipe gốc chung **biến mất hoặc mất ý nghĩa thống kê khi QARF được tinh chỉnh công bằng** với cùng ngân sách 6 cấu hình.
-   - **`SPLIT_FORMULATION` (trên Trục 1, ví dụ `Tuned` là `SA_ONLY` còn `Shared-recipe` là `V1_ONLY`):** báo đầy đủ cả hai lớp, không gom thành kết luận chung vượt công thức, và giới hạn phát biểu tổng quát vào phần giao của hai nhánh.
+   - **`DEPLOYABLE_SA_STAGE1_CONFIRMED`:** `QPAF-SA − static` `PASS` → chốt chính xác là **lợi thế `nDCG@10` ở tầng 1 khi tắt Qwen** của `QPAF-SA` trước `trained static` trên tập xác nhận (đối chiếu thêm hướng và CI trên `Equal-weight 4-subset Macro`, `V2-pooled` và `V3-only`; không suy rộng thành lợi thế toàn đường ống có Qwen vốn đã đo ở Giai đoạn 1).
+   - **`DEPLOYABLE_STAGE1_OPEN`:** `QPAF-SA − static` chưa đạt → ngay cả khi Trục 1 đạt `BOTH_V1_AND_SA` (hoặc `V1_ONLY`/`SA_ONLY`), **lợi thế tầng 1 khi tắt Qwen so với `trained static` vẫn bỏ ngỏ** và phải phát biểu tường minh điều này.
+5. **Cách diễn giải khóa trước khi nhánh `Tuned` và nhánh `Shared-recipe` lệch kết quả (báo tách riêng cho Trục 1 và Trục 2):**
+   - Nguyên tắc thống kê bắt buộc: việc một nhánh đạt `PASS` và nhánh kia không đạt **chưa chứng minh** lợi thế phụ thuộc tinh chỉnh, biến mất khi tinh chỉnh, hay khác nhau có ý nghĩa giữa hai nhánh (muốn phát biểu chênh lệch giữa hai hiệu ứng phải có CI trực tiếp cho $\Delta_{\text{Tuned}} - \Delta_{\text{Shared}}$). Do đó chỉ sử dụng đúng diễn giải chuẩn sau:
+   - **`CONCORDANT`:** hai nhánh cho cùng lớp kết luận trên trục đang xét → phát biểu trực tiếp theo lớp chung đó.
+   - **`PASS_IN_TUNED_UNCONFIRMED_IN_SHARED`:** ghi đúng **"đạt tiêu chí xác nhận ở nhánh `Tuned`, chưa xác nhận ở nhánh `Shared-recipe`"**.
+   - **`PASS_IN_SHARED_UNCONFIRMED_IN_TUNED`:** ghi đúng **"đạt tiêu chí xác nhận ở nhánh `Shared-recipe`, chưa xác nhận ở nhánh `Tuned`"**.
+   - **`SPLIT_FORMULATION` (trên Trục 1, ví dụ `Tuned` là `SA_ONLY` còn `Shared-recipe` là `V1_ONLY`):** báo đầy đủ trạng thái đạt/chưa xác nhận của từng công thức trong từng nhánh, không khẳng định sự khác biệt giữa các công thức hay giữa hai nhánh, và giới hạn phát biểu chung vào phần giao đã được xác nhận ở cả hai nhánh.
 
 ---
 
@@ -193,7 +207,7 @@ Hai phép so khóa trước trên mỗi công thức là **`QPAF − QARF`** và
 ### 6.2. Ranh giới 5 vùng tin cậy và trần ngân sách
 
 - **5 vùng nhãn nghiêm ngặt:**
-  1. `audit_confirmation.py`: chỉ đọc `queries` (allow-list) và metadata `corpus`; tuyệt đối không tải `qrels`.
+  1. `audit_confirmation.py`: chỉ đọc các cột thuộc allow-list không nhãn của 4 tập xác nhận (`queries`: `{query_id/query-id, query, language}`; `corpus`: `{corpus_id/corpus-id, doc_id/doc-id, image}` để băm SHA-256 byte ảnh nội bộ và đối chiếu với manifest hash ảnh cũ `page_hashes.csv` cùng metadata `doc_id`/câu hỏi cũ như §2.5); tuyệt đối không tải `qrels`, `gpt-4o-reasoning`, `raw_answers`, `answer`, `summary`.
   2. `modal_v2_ocr.py`: chỉ đọc ảnh trang corpus; không nhãn.
   3. `modal_stage1_extract.py`: chỉ đọc corpus (`image`, `doc_id`, `markdown`/OCR) và danh sách câu đã lọc allow-list; tuyệt đối không nhận `qrels`, `gpt-4o-reasoning`, `raw_answers`, `answer`, `summary`.
   4. `modal_train_eval_cpu.py`: chỉ nhận `qrels_train_clean.json` và `qrels_val_clean.json` (từ chối ngay bằng `assert_no_test_label_leak` nếu phát hiện bất kỳ ID nào thuộc `test_clean`, tập chẩn đoán ViDoRe hoặc tập xác nhận); chỉ chấm dự đoán không nhãn trên các tập chẩn đoán/xác nhận.
@@ -208,7 +222,7 @@ Hai phép so khóa trước trên mỗi công thức là **`QPAF − QARF`** và
 3. **Tính toán qua 3 seed & tách Ensemble:** kiểm chứng $\bar{\Delta}(q) = \frac{1}{3}\sum_s \Delta_s(q)$, W/T/L tính trên $\bar{\Delta}(q)$ (không dùng thứ hạng ensemble) và kiểm chứng bằng fixture tổng hợp trường hợp metric-averaged khác score-averaged ensemble để chắc chắn hai bảng luôn tách biệt.
 4. **Bootstrap cụm phân tầng & Macro-4:** kiểm chứng lấy mẫu cụm độc lập trong từng tập bảo toàn chính xác trọng số $w_d = N_d / \sum N_j$ ở `Confirmation Pooled` và trung bình đều $\frac{1}{4}$ ở `Macro-4`, đếm đúng số cụm liên thông $K_d$.
 5. **Lưới 6 cấu hình × 3 seed & phá hòa + kiểm tra rò rỉ nhãn:** kiểm chứng quy tắc phá hòa ưu tiên `(0,01; 0,0)` → `lr` nhỏ hơn → `wd` nhỏ hơn; kiểm chứng nhánh `Shared-recipe v1` ghi nhận riêng `best_epoch` của `QARF-v1` và `QPAF-v1`; kiểm chứng `assert_no_test_label_leak` chặn mọi ID ngoài `train_clean`/`val_clean`.
-6. **Ma trận kết luận đầy đủ (User Point #4):** kiểm chứng toàn bộ tổ hợp `BOTH_V1_AND_SA`, `V1_ONLY`, `SA_ONLY`, `NEITHER` × `DEPLOYABLE_SA_CONFIRMED` / `DEPLOYABLE_OPEN` × `CONCORDANT` / `TUNED_ONLY` / `SHARED_ONLY` / `SPLIT_FORMULATION`, cộng kiểm chứng Bonferroni `97,5%` CI phụ và mốc độ lớn `+0,01` G3.
+6. **Ma trận kết luận đầy đủ và quy tắc $K_{\text{finance\_en}} = 1$ (§5.2–5.3):** kiểm chứng toàn bộ tổ hợp `BOTH_V1_AND_SA`, `V1_ONLY`, `SA_ONLY`, `NEITHER` × `DEPLOYABLE_SA_STAGE1_CONFIRMED` / `DEPLOYABLE_STAGE1_OPEN` × `CONCORDANT` / `PASS_IN_TUNED_UNCONFIRMED_IN_SHARED` / `PASS_IN_SHARED_UNCONFIRMED_IN_TUNED` / `SPLIT_FORMULATION`, trường hợp $K_{\text{finance\_en}} = 1$ (bắt buộc `V2-pooled` cùng đạt hoặc hạ xuống `CONDITIONAL_ON_SINGLE_FINANCE_CLUSTER`), cộng kiểm chứng Bonferroni `97,5%` CI phụ và mốc độ lớn `+0,01` G3.
 7. **Niêm phong, ngân sách `$2,50` và import worker `/root/`:** kiểm chứng từ chối sửa 1 byte dự đoán/policy, từ chối ghi đè file kết quả đã mở, chặn vượt trần `$2,50`, và kiểm chứng import cô lập cho cả 3 worker Modal (`modal_v2_ocr.py`, `modal_stage1_extract.py`, `modal_train_eval_cpu.py`).
 
 ---
