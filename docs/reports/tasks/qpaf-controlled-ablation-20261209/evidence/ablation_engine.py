@@ -1134,11 +1134,36 @@ def _resolve_qwen_for_shortlists(
     raise ValueError(f"Unsupported Qwen scores payload in {qwen_path}")
 
 
-def _load_ocr_texts(ocr_path: Path) -> dict[str, str]:
-    """Load `{page_id: text}` from M2.6 `resolved_pages.json` after verifying SHA-256."""
-    verify_sha256(ocr_path, EXPECTED_OCR_SHA256)
-    records = json.loads(ocr_path.read_text(encoding="utf-8"))
-    return {str(row["page_id"]): str(row["text"]) for row in records}
+def _load_ocr_texts(
+    ocr_path: Path, expected_sha256: str | None = None
+) -> dict[str, str]:
+    """Load `{page_id: text}` from M2.6 list JSON or `{page_id: text}` dict JSON."""
+    if expected_sha256 is not None:
+        if not expected_sha256.strip():
+            raise ValueError("expected_sha256 must be non-empty when provided")
+        verify_sha256(ocr_path, expected_sha256)
+    payload = json.loads(Path(ocr_path).read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+    if isinstance(payload, dict):
+        for pid, text in payload.items():
+            if not isinstance(pid, str) or not pid.strip() or not isinstance(text, str):
+                raise ValueError(f"Invalid OCR dict entry for page_id={pid!r}")
+            out[pid] = text
+        return out
+    if isinstance(payload, list):
+        for row in payload:
+            if not isinstance(row, dict) or "page_id" not in row or "text" not in row:
+                raise ValueError(
+                    "Invalid OCR list entry: expected mapping with 'page_id' and 'text'"
+                )
+            pid, text = row["page_id"], row["text"]
+            if not isinstance(pid, str) or not pid.strip() or not isinstance(text, str):
+                raise ValueError(f"Invalid OCR list entry for page_id={pid!r}")
+            if pid in out:
+                raise ValueError(f"Duplicate page_id {pid!r} in OCR list")
+            out[pid] = text
+        return out
+    raise ValueError(f"Unsupported OCR JSON schema in {ocr_path}: expected dict or list")
 
 
 def _cli_replay_historical(args: argparse.Namespace) -> int:
@@ -1221,8 +1246,12 @@ def _cli_lock_policy(args: argparse.Namespace) -> int:
             }
         )
     ]
+    if args.expected_ocr_sha256 is not None and args.ocr is None:
+        raise ValueError("--expected-ocr-sha256 requires --ocr")
     queries = json.loads(args.queries.read_text(encoding="utf-8")) if args.queries else None
-    ocr = _load_ocr_texts(args.ocr) if args.ocr else None
+    ocr = (
+        _load_ocr_texts(args.ocr, args.expected_ocr_sha256) if args.ocr else None
+    )
     qwen_map = _resolve_qwen_for_shortlists(
         args.qwen_cache, union_val_pairs, queries, ocr, DEFAULT_CACHE_META
     )
@@ -1374,7 +1403,16 @@ def _collect_union_pairs_from_gates(
 def _cli_build_pairs(args: argparse.Namespace) -> int:
     gates_data = json.loads(args.gates_json.read_text(encoding="utf-8"))
     queries_all = json.loads(args.queries.read_text(encoding="utf-8"))
-    ocr_all = _load_ocr_texts(args.ocr)
+    expected_ocr_sha = args.expected_ocr_sha256
+    if args.ec12_scores is not None:
+        if expected_ocr_sha is not None and expected_ocr_sha.strip().lower() != EXPECTED_OCR_SHA256:
+            raise ValueError(
+                f"--expected-ocr-sha256 {expected_ocr_sha} conflicts with required M2.6 "
+                f"OCR SHA-256 {EXPECTED_OCR_SHA256} for --ec12-scores"
+            )
+        expected_ocr_sha = EXPECTED_OCR_SHA256
+    ocr_all = _load_ocr_texts(args.ocr, expected_ocr_sha)
+    actual_ocr_sha = compute_sha256(args.ocr)
 
     cache_map: dict[str, float] = {}
     ec12_cache: dict[str, float] = {}
@@ -1459,7 +1497,7 @@ def _cli_build_pairs(args: argparse.Namespace) -> int:
         "cache_misses": len(missing_pairs),
         "parity_pair_count": len(parity_pairs),
         "out_pairs_sha256": compute_sha256(args.out_pairs),
-        "ocr_sha256": EXPECTED_OCR_SHA256,
+        "ocr_sha256": actual_ocr_sha,
     }
     _write_json_overwrite(args.out_manifest, manifest, sort_keys=True)
     print(json.dumps(manifest, indent=2, sort_keys=True))
@@ -1503,8 +1541,12 @@ def _cli_seal(args: argparse.Namespace) -> int:
         for pid in union_shortlists(shortlists_q):
             union_pairs.append((qid, pid))
 
+    if args.expected_ocr_sha256 is not None and args.ocr is None:
+        raise ValueError("--expected-ocr-sha256 requires --ocr")
     queries = json.loads(args.queries.read_text(encoding="utf-8")) if args.queries else None
-    ocr = _load_ocr_texts(args.ocr) if args.ocr else None
+    ocr = (
+        _load_ocr_texts(args.ocr, args.expected_ocr_sha256) if args.ocr else None
+    )
     qwen_scores = _resolve_qwen_for_shortlists(
         args.qwen_scores, union_pairs, queries, ocr, policy.get("cache_meta", DEFAULT_CACHE_META)
     )
@@ -1569,6 +1611,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_lock.add_argument("--f9-dev", type=Path, required=True)
     p_lock.add_argument("--queries", type=Path)
     p_lock.add_argument("--ocr", type=Path)
+    p_lock.add_argument("--expected-ocr-sha256", type=str)
     p_lock.add_argument("--out", type=Path, required=True)
     p_lock.set_defaults(handler=_cli_lock_policy)
 
@@ -1576,6 +1619,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_pairs.add_argument("--gates-json", type=Path, required=True)
     p_pairs.add_argument("--queries", type=Path, required=True)
     p_pairs.add_argument("--ocr", type=Path, required=True)
+    p_pairs.add_argument("--expected-ocr-sha256", type=str)
     p_pairs.add_argument("--ec12-scores", type=Path)
     p_pairs.add_argument("--test-predictions-gz", type=Path)
     p_pairs.add_argument("--test-ids", type=Path)
@@ -1598,6 +1642,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_seal.add_argument("--extra-lambdas", type=float, nargs="*")
     p_seal.add_argument("--queries", type=Path)
     p_seal.add_argument("--ocr", type=Path)
+    p_seal.add_argument("--expected-ocr-sha256", type=str)
     p_seal.add_argument("--out-pred", type=Path, required=True)
     p_seal.add_argument("--out-seal", type=Path, required=True)
     p_seal.set_defaults(handler=_cli_seal)

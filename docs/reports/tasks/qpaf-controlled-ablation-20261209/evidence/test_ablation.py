@@ -1132,6 +1132,221 @@ class TestAblationEngine(unittest.TestCase):
                 )
                 self.assertGreaterEqual(manifest["cache_hits"], 1)
 
+    def test_cli_build_pairs_and_seal_support_dict_ocr_and_optional_sha(self) -> None:
+        import contextlib
+        import io
+        from ablation_engine import main as engine_main
+
+        dataset_pack, gate_scores, qwen_scores, qrels, page_to_doc = (
+            self._build_synthetic_ablation_fixture()
+        )
+        queries = {qid: f"Question for {qid}" for qid in dataset_pack["query_ids"]}
+        pages = dataset_pack["page_ids_by_query"]["q1"]
+        dict_ocr = {pid: f"ViDoRe V3 page text for {pid}" for pid in pages}
+
+        full_cache = {
+            cache_pair_key(
+                DEFAULT_CACHE_META["model"],
+                DEFAULT_CACHE_META["revision"],
+                DEFAULT_CACHE_META["prompt_sha256"],
+                DEFAULT_CACHE_META["max_length"],
+                queries[qid],
+                pid,
+                dict_ocr[pid],
+            ): score
+            for (qid, pid), score in qwen_scores.items()
+        }
+        # Leave out q1/p00 from partial_cache so build-pairs sees both cache hits and misses.
+        partial_cache = dict(full_cache)
+        dropped_key = cache_pair_key(
+            DEFAULT_CACHE_META["model"],
+            DEFAULT_CACHE_META["revision"],
+            DEFAULT_CACHE_META["prompt_sha256"],
+            DEFAULT_CACHE_META["max_length"],
+            queries["q1"],
+            "p00",
+            dict_ocr["p00"],
+        )
+        partial_cache.pop(dropped_key)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            ocr_path = root / "vidore_ocr.json"
+            ocr_bytes = (json.dumps(dict_ocr, sort_keys=True) + "\n").encode("utf-8")
+            ocr_path.write_bytes(ocr_bytes)
+            actual_ocr_sha = hashlib.sha256(ocr_bytes).hexdigest()
+
+            queries_path = root / "queries.json"
+            queries_path.write_text(json.dumps(queries), encoding="utf-8")
+            pack_path = root / "pack.json"
+            pack_path.write_text(json.dumps(dataset_pack), encoding="utf-8")
+            gates_path = root / "gates.json"
+            gates_path.write_text(json.dumps(gate_scores), encoding="utf-8")
+            wrapped_gates_path = root / "wrapped_gates.json"
+            wrapped_gates_path.write_text(
+                json.dumps({"transfer": {"page_scores": gate_scores}}), encoding="utf-8"
+            )
+            partial_cache_path = root / "partial_cache.json"
+            partial_cache_path.write_text(json.dumps(partial_cache), encoding="utf-8")
+            full_cache_path = root / "full_cache.json"
+            full_cache_path.write_text(json.dumps(full_cache), encoding="utf-8")
+            policy_path = root / "policy.json"
+            policy_path.write_text('{"lambda_transfer": 0.8}\n', encoding="utf-8")
+
+            # 1. build-pairs works on {page_id: text} OCR without --ec12-scores and records actual ocr_sha256.
+            out_pairs = root / "missing_pairs.json"
+            out_manifest = root / "manifest.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = engine_main(
+                    [
+                        "build-pairs",
+                        "--gates-json",
+                        str(wrapped_gates_path),
+                        "--queries",
+                        str(queries_path),
+                        "--ocr",
+                        str(ocr_path),
+                        "--existing-cache",
+                        str(partial_cache_path),
+                        "--out-pairs",
+                        str(out_pairs),
+                        "--out-manifest",
+                        str(out_manifest),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            manifest = json.loads(out_manifest.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["ocr_sha256"], actual_ocr_sha)
+            self.assertEqual(manifest["cache_misses"], 1)
+            self.assertEqual(manifest["cache_hits"], manifest["union_pair_count"] - 1)
+            self.assertEqual(json.loads(out_pairs.read_text(encoding="utf-8"))["pairs"], [["q1", "p00"]])
+
+            # 2. --expected-ocr-sha256 accepts matching SHA and rejects mismatched SHA on build-pairs & seal.
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_ok = engine_main(
+                    [
+                        "build-pairs",
+                        "--gates-json",
+                        str(wrapped_gates_path),
+                        "--queries",
+                        str(queries_path),
+                        "--ocr",
+                        str(ocr_path),
+                        "--expected-ocr-sha256",
+                        actual_ocr_sha,
+                        "--existing-cache",
+                        str(partial_cache_path),
+                        "--out-pairs",
+                        str(out_pairs),
+                        "--out-manifest",
+                        str(out_manifest),
+                    ]
+                )
+            self.assertEqual(rc_ok, 0)
+
+            with self.assertRaises(ValueError):
+                engine_main(
+                    [
+                        "build-pairs",
+                        "--gates-json",
+                        str(wrapped_gates_path),
+                        "--queries",
+                        str(queries_path),
+                        "--ocr",
+                        str(ocr_path),
+                        "--expected-ocr-sha256",
+                        "0" * 64,
+                        "--out-pairs",
+                        str(out_pairs),
+                        "--out-manifest",
+                        str(out_manifest),
+                    ]
+                )
+
+            pred_path = root / "pred.json"
+            seal_path = root / "pred.seal.json"
+            with self.assertRaises(ValueError):
+                engine_main(
+                    [
+                        "seal",
+                        "--dataset-pack",
+                        str(pack_path),
+                        "--gate-scores",
+                        str(gates_path),
+                        "--qwen-scores",
+                        str(full_cache_path),
+                        "--policy",
+                        str(policy_path),
+                        "--queries",
+                        str(queries_path),
+                        "--ocr",
+                        str(ocr_path),
+                        "--expected-ocr-sha256",
+                        "0" * 64,
+                        "--out-pred",
+                        str(pred_path),
+                        "--out-seal",
+                        str(seal_path),
+                    ]
+                )
+
+            # 3. seal succeeds with custom {page_id: text} OCR + cache-key Qwen JSON (and optional matching SHA).
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_seal = engine_main(
+                    [
+                        "seal",
+                        "--dataset-pack",
+                        str(pack_path),
+                        "--gate-scores",
+                        str(gates_path),
+                        "--qwen-scores",
+                        str(full_cache_path),
+                        "--policy",
+                        str(policy_path),
+                        "--queries",
+                        str(queries_path),
+                        "--ocr",
+                        str(ocr_path),
+                        "--out-pred",
+                        str(pred_path),
+                        "--out-seal",
+                        str(seal_path),
+                    ]
+                )
+            self.assertEqual(rc_seal, 0)
+            self.assertTrue(pred_path.exists())
+            self.assertTrue(seal_path.exists())
+
+            # 4. open scores the sealed predictions cleanly.
+            qrels_path = root / "qrels.json"
+            p2d_path = root / "page_to_doc.json"
+            res_path = root / "result.json"
+            qrels_path.write_text(json.dumps(qrels), encoding="utf-8")
+            p2d_path.write_text(json.dumps(page_to_doc), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_open = engine_main(
+                    [
+                        "open",
+                        "--predictions",
+                        str(pred_path),
+                        "--seal",
+                        str(seal_path),
+                        "--policy",
+                        str(policy_path),
+                        "--qrels",
+                        str(qrels_path),
+                        "--page-to-doc",
+                        str(p2d_path),
+                        "--graded",
+                        "--draws",
+                        "200",
+                        "--out",
+                        str(res_path),
+                    ]
+                )
+            self.assertEqual(rc_open, 0)
+            self.assertEqual(json.loads(res_path.read_text(encoding="utf-8"))["queries"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()
