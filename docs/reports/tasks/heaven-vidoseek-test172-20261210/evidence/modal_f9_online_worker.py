@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import gc
 import hashlib
@@ -102,6 +103,10 @@ def _build_f9_image() -> modal.Image:
                 "OPENBLAS_NUM_THREADS": "1",
                 "TOKENIZERS_PARALLELISM": "false",
                 "HF_HUB_DISABLE_TELEMETRY": "1",
+                "HF_HOME": JEV_HF_HOME,
+                "HF_HUB_CACHE": JEV_HF_HUB,
+                "HF_HUB_OFFLINE": "1",
+                "TRANSFORMERS_OFFLINE": "1",
             }
         )
         .add_local_dir(
@@ -273,6 +278,10 @@ def _load_models_and_gate(
     sa_state_dict: dict[str, Any],
 ) -> dict[str, Any]:
     """Load BGE-M3, ColQwen2.5, Qwen3-Reranker-4B, and LabGate cleanly offline on CUDA."""
+    # Enforce HF offline environment variables BEFORE importing any HuggingFace libraries,
+    # because huggingface_hub.constants.HF_HUB_OFFLINE binds at import time.
+    _enforce_hf_offline_env()
+
     import numpy as np
     import torch
     from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
@@ -286,7 +295,6 @@ def _load_models_and_gate(
     if precision_mode not in PRECISION_MODES:
         raise ValueError(f"Unsupported precision_mode {precision_mode!r}")
 
-    _enforce_hf_offline_env()
     if precision_mode == "colqwen_bf16_bge_fp32":
         col_dtype, bge_dtype = torch.bfloat16, torch.float32
     else:
@@ -647,7 +655,9 @@ def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
     if _sha256_file(Path(M28_RAW_SCORES_PARQUET)) != hc.FROZEN_INPUT_SHA256["raw_scores.parquet"]:
         raise RuntimeError("raw_scores.parquet SHA-256 mismatch on /m28")
 
+    t_cpu0 = time.perf_counter()
     cpu_data = _load_m26_and_m28_cpu_artifacts(expected_page_ids)
+    cpu_load_seconds = time.perf_counter() - t_cpu0
     pid_to_idx = cpu_data["page_id_to_idx"]
     pilot_qids = [q["query_id"] for q in pilot_queries]
 
@@ -680,7 +690,7 @@ def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
             precision_mode=precision_mode, static_anchor=static_anchor, sa_state_dict=sa_state
         )
         torch.cuda.synchronize()
-        load_seconds = time.perf_counter() - t_load0
+        load_seconds = cpu_load_seconds + (time.perf_counter() - t_load0)
 
         # Warmup 2 pilot queries (excluded from timing).
         for w_q in pilot_queries[:2]:
@@ -930,7 +940,9 @@ def run_f9_static_online_c2_remote(payload: dict[str, Any]) -> dict[str, Any]:
     static_lam = float(payload["static_lambda"])
 
     t_off0 = time.perf_counter()
+    t_cpu0 = time.perf_counter()
     cpu_data = _load_m26_and_m28_cpu_artifacts(expected_page_ids)
+    cpu_load_seconds = time.perf_counter() - t_cpu0
     vis_dtype = torch.bfloat16 if precision_mode == "colqwen_bf16_bge_fp32" else torch.float32
     dense_gpu, visual_gpu, valid_tokens = _mount_cuda_indices(cpu_data, visual_dtype=vis_dtype)
     models = _load_models_and_gate(
@@ -1050,9 +1062,11 @@ def _run_guarded_modal_call(
     container_wall_s: float | None = None
     reconciled = False
     try:
-        with modal.enable_output():
-            with app.run():
-                result = remote_fn.remote(payload)
+        already_running = getattr(app, "_running_app", None) is not None
+        output_ctx = nullcontext() if already_running else modal.enable_output()
+        app_ctx = nullcontext() if already_running else app.run()
+        with output_ctx, app_ctx:
+            result = remote_fn.with_options(timeout=timeout_s).remote(payload)
         local_wall_s = time.perf_counter() - local_started
         container_wall_s = float(result.get("container_wall_seconds", local_wall_s))
         try:

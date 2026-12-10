@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import contextlib
 import csv
 import gzip
 import hashlib
@@ -1703,9 +1704,18 @@ HEAVY_ML_MODULES: frozenset[str] = frozenset(
 
 
 def _make_modal_stub(*, is_local: bool = False) -> types.ModuleType:
-    """Build a minimal `modal` module stub matching Modal 1.5.5 decorator & Volume APIs."""
+    """Build a minimal `modal` module stub matching Modal 1.5.5 decorator, run, and Volume APIs."""
     stub = types.ModuleType("modal")
     stub.is_local = lambda: is_local
+    stub.enable_output_calls = 0
+    stub.image_envs: list[dict[str, str]] = []
+
+    @contextlib.contextmanager
+    def _enable_output():
+        stub.enable_output_calls += 1
+        yield
+
+    stub.enable_output = _enable_output
 
     class _StubImage:
         @classmethod
@@ -1725,6 +1735,7 @@ def _make_modal_stub(*, is_local: bool = False) -> types.ModuleType:
             return self
 
         def env(self, mapping: dict[str, str]) -> "_StubImage":
+            stub.image_envs.append(dict(mapping))
             return self
 
         def add_local_dir(
@@ -1754,18 +1765,52 @@ def _make_modal_stub(*, is_local: bool = False) -> types.ModuleType:
             clone.create_if_missing = self.create_if_missing
             return clone
 
+    class _StubFn:
+        def __init__(self, fn: Any, app_obj: "_StubApp", kwargs: dict[str, Any]):
+            self._fn = fn
+            self._app = app_obj
+            self.kwargs = dict(kwargs)
+            self.__name__ = fn.__name__
+
+        def __call__(self, *args: Any, **kwargs: Any) -> Any:
+            return self._fn(*args, **kwargs)
+
+        def with_options(self, **opts: Any) -> "_StubFn":
+            return _StubFn(self._fn, self._app, {**self.kwargs, **opts})
+
+        def remote(self, *args: Any, **kwargs: Any) -> Any:
+            if self._app._running_app is None:
+                raise RuntimeError("_StubApp is not running when remote() was called")
+            self._app.remote_calls.append((self.__name__, dict(self.kwargs), args, kwargs))
+            return self._app.remote_handler(self.__name__, self.kwargs, *args, **kwargs)
+
     class _StubApp:
         def __init__(self, name: str):
             self.name = name
             self.app_id = f"ap-stub-{name}"
             self.functions: dict[str, dict[str, Any]] = {}
+            self._running_app: Any = None
+            self.run_calls: int = 0
+            self.remote_calls: list[tuple[str, dict[str, Any], tuple[Any, ...], dict[str, Any]]] = []
+            self.remote_handler = lambda fn_name, opts, *args, **kwargs: {"container_wall_seconds": 1.5}
 
         def function(self, **kwargs: Any):
             def _decorator(fn):
                 self.functions[fn.__name__] = kwargs
-                return fn
+                return _StubFn(fn, self, kwargs)
 
             return _decorator
+
+        @contextlib.contextmanager
+        def run(self):
+            if self._running_app is not None:
+                raise RuntimeError("App is already running and can't be started again.")
+            self.run_calls += 1
+            self._running_app = object()
+            try:
+                yield self
+            finally:
+                self._running_app = None
 
         def local_entrypoint(self):
             def _decorator(fn):
@@ -2068,6 +2113,254 @@ class TestModalWorkers(unittest.TestCase):
 
         f9_mod = _import_worker_with_stub("modal_f9_online_worker.py", is_local=False)
         self.assertEqual(f9_mod.PROMPT_SHA256, hc.QWEN_PROMPT_SHA256)
+
+    def test_guarded_modal_call_respects_running_app_and_forwards_timeout_and_reconciles(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=True)
+        fw = _import_worker_with_stub("modal_f9_online_worker.py", is_local=True)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            ledger_path = tmp_dir / "budget-ledger.json"
+
+            # 1. Direct Python invocation (app._running_app is None): enters app.run() & forwards timeout_s.
+            hw.app.remote_calls.clear()
+            hw.app.run_calls = 0
+            hw.app._running_app = None
+            hw.app.remote_handler = lambda name, opts, payload: {"container_wall_seconds": 12.5}
+            res1 = hw._run_guarded_modal_call(
+                ledger_path=ledger_path,
+                job_id="job-standalone",
+                phase="pilot",
+                timeout_s=1777,
+                notes="standalone",
+                remote_fn=hw.pilot_heaven_remote,
+                payload={"x": 1},
+            )
+            self.assertEqual(res1["container_wall_seconds"], 12.5)
+            self.assertEqual(hw.app.run_calls, 1)
+            self.assertEqual(len(hw.app.remote_calls), 1)
+            _, opts1, _, _ = hw.app.remote_calls[0]
+            self.assertEqual(opts1["timeout"], 1777)
+            self.assertEqual(opts1["gpu"], "L4")
+            self.assertEqual(opts1["retries"], 0)
+
+            # 2. Already running inside `modal run` (app._running_app active): MUST NOT call app.run().
+            hw.app.remote_calls.clear()
+            hw.app.run_calls = 0
+            hw.app._running_app = object()
+            try:
+                res2 = hw._run_guarded_modal_call(
+                    ledger_path=ledger_path,
+                    job_id="job-inside-modal-run",
+                    phase="B3",
+                    timeout_s=2345,
+                    notes="nested under modal run",
+                    remote_fn=hw.index_b3_dse_merge_remote,
+                    payload={"x": 2},
+                )
+                self.assertEqual(res2["container_wall_seconds"], 12.5)
+                self.assertEqual(hw.app.run_calls, 0)
+                _, opts2, _, _ = hw.app.remote_calls[0]
+                self.assertEqual(opts2["timeout"], 2345)
+            finally:
+                hw.app._running_app = None
+
+            # 3. Exception during active `modal run` reconciles timeout_or_cancelled with full reserved timeout.
+            fw.app.remote_calls.clear()
+            fw.app.run_calls = 0
+            fw.app._running_app = object()
+
+            def _boom(name, opts, payload):
+                raise ValueError("boom_inside_container")
+
+            fw.app.remote_handler = _boom
+            try:
+                with self.assertRaisesRegex(ValueError, "boom_inside_container"):
+                    fw._run_guarded_modal_call(
+                        ledger_path=ledger_path,
+                        job_id="job-f9-fail",
+                        phase="pilot",
+                        timeout_s=900,
+                        notes="fail test",
+                        remote_fn=fw.pilot_f9_online_remote,
+                        payload={"x": 3},
+                    )
+                self.assertEqual(fw.app.run_calls, 0)
+                _, opts3, _, _ = fw.app.remote_calls[0]
+                self.assertEqual(opts3["timeout"], 900)
+            finally:
+                fw.app._running_app = None
+
+            summary = hc.load_or_init_ledger(ledger_path)
+            by_id = {e["job_id"]: e for e in summary["entries"]}
+            self.assertEqual(by_id["job-standalone"]["status"], "completed")
+            self.assertEqual(by_id["job-inside-modal-run"]["status"], "completed")
+            self.assertEqual(by_id["job-f9-fail"]["status"], "timeout_or_cancelled")
+            self.assertAlmostEqual(
+                by_id["job-f9-fail"]["billed_gpu_seconds"],
+                900.0 + hc.OVERHEAD_BUFFER_SECONDS,
+                places=6,
+            )
+
+            # 4. End-to-end `run_heaven_mode` forwards exact `timeout_s` to merge jobs (no silent clamps).
+            cache_dir = tmp_dir / "cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cohort_obj = {
+                "queries": {"q0": "hello"},
+                "pages": [{"page_id": f"doc0_page_{i:04d}", "document_id": "doc0", "page_number": i} for i in range(1, 6)],
+            }
+            cohort_bytes = json.dumps(cohort_obj).encode("utf-8")
+            (cache_dir / "cohort.json").write_bytes(cohort_bytes)
+            (cache_dir / "heaven-queries.json").write_text(
+                json.dumps([{"id": "q0", "query": "hello", "doc_ids": []}]), encoding="utf-8"
+            )
+            policy_path = tmp_dir / "policy.json"
+            policy_path.write_text(
+                json.dumps({"qrels_read": False, "pilot": {"documents": {"document_ids": ["doc0"]}, "queries": []}}),
+                encoding="utf-8",
+            )
+            hw.app.remote_calls.clear()
+            hw.app._running_app = object()
+            hw.app.remote_handler = lambda name, opts, payload: {"container_wall_seconds": 3.0}
+            try:
+                with mock.patch.dict(hw.hc.FROZEN_INPUT_SHA256, {"cohort.json": hashlib.sha256(cohort_bytes).hexdigest()}):
+                    hw.run_heaven_mode(
+                        mode="index-b3",
+                        policy_path=policy_path,
+                        ledger_path=ledger_path,
+                        cache_dir=cache_dir,
+                        out_path=tmp_dir / "b3.json",
+                        num_shards=2,
+                        timeout_s=2400,
+                    )
+            finally:
+                hw.app._running_app = None
+            merge_calls = [c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"]
+            self.assertEqual(len(merge_calls), 1)
+            self.assertEqual(merge_calls[0][1]["timeout"], 2400)
+
+    def test_hf_offline_before_import_and_assemble_cls0_branch_classification(self) -> None:
+        # 1. Both image builders bake offline HF env vars into `.env(...)`.
+        heaven_stub = _make_modal_stub(is_local=True)
+        with mock.patch.dict(sys.modules, {"modal": heaven_stub}):
+            spec_h = importlib.util.spec_from_file_location("_test_hw_env", EVIDENCE_DIR / "modal_heaven_worker.py")
+            hw = importlib.util.module_from_spec(spec_h)
+            spec_h.loader.exec_module(hw)
+        self.assertTrue(
+            any(
+                env.get("HF_HUB_OFFLINE") == "1" and env.get("TRANSFORMERS_OFFLINE") == "1"
+                for env in heaven_stub.image_envs
+            )
+        )
+
+        f9_stub = _make_modal_stub(is_local=True)
+        with mock.patch.dict(sys.modules, {"modal": f9_stub}):
+            spec_f = importlib.util.spec_from_file_location("_test_fw_env", EVIDENCE_DIR / "modal_f9_online_worker.py")
+            fw = importlib.util.module_from_spec(spec_f)
+            spec_f.loader.exec_module(fw)
+        self.assertTrue(
+            any(
+                env.get("HF_HUB_OFFLINE") == "1" and env.get("TRANSFORMERS_OFFLINE") == "1"
+                for env in f9_stub.image_envs
+            )
+        )
+
+        # 2. Parent HEAVEN worker hydrates strictly via child subprocess without importing huggingface_hub in parent.
+        with tempfile.TemporaryDirectory() as tmp:
+            hub_dir = Path(tmp) / "hub"
+            mnt_link = Path(tmp) / "mnt_cache"
+            pinned = {r: hc.PINNED_HF_REVISIONS[r] for r in hw.HEAVEN_HF_REPOS}
+
+            def _fake_subproc(cmd, env=None, check=False):
+                self.assertEqual(env.get("HF_HUB_OFFLINE"), "0")
+                self.assertEqual(env.get("TRANSFORMERS_OFFLINE"), "0")
+                for repo, rev in pinned.items():
+                    rdir = hub_dir / f"models--{repo.replace('/', '--')}"
+                    (rdir / "refs").mkdir(parents=True, exist_ok=True)
+                    (rdir / "refs" / "main").write_text(f"{rev}\n", encoding="utf-8")
+                    sdir = rdir / "snapshots" / rev
+                    sdir.mkdir(parents=True, exist_ok=True)
+                    (sdir / "config.json").write_text("{}", encoding="utf-8")
+                return subprocess.CompletedProcess(cmd, 0)
+
+            old_hf_mod = sys.modules.pop("huggingface_hub", None)
+            try:
+                with (
+                    mock.patch.object(hw, "JEV_HF_HOME", str(Path(tmp))),
+                    mock.patch.object(hw, "JEV_HF_HUB", str(hub_dir)),
+                    mock.patch.object(hw, "_ensure_transformers_cache_symlink", lambda: mnt_link.mkdir(exist_ok=True)),
+                    mock.patch.object(hw.subprocess, "run", side_effect=_fake_subproc),
+                    mock.patch.dict(os.environ, {"HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0"}, clear=False),
+                ):
+                    verified = hw._hydrate_and_pin_hf_repos(hydrate=True)
+                    self.assertTrue(verified["verified"])
+                    self.assertNotIn("huggingface_hub", sys.modules)
+                    self.assertEqual(os.environ.get("HF_HUB_OFFLINE"), "1")
+                    self.assertEqual(os.environ.get("TRANSFORMERS_OFFLINE"), "1")
+            finally:
+                if old_hf_mod is not None:
+                    sys.modules["huggingface_hub"] = old_hf_mod
+
+        # 3. F9 `_load_models_and_gate` calls `_enforce_hf_offline_env()` BEFORE any HF library import.
+        fw_tree = ast.parse((EVIDENCE_DIR / "modal_f9_online_worker.py").read_text(encoding="utf-8"))
+        load_fn = next(
+            node for node in ast.walk(fw_tree) if isinstance(node, ast.FunctionDef) and node.name == "_load_models_and_gate"
+        )
+        enforce_line = min(
+            node.lineno
+            for node in ast.walk(load_fn)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "_enforce_hf_offline_env"
+        )
+        first_hf_import_line = min(
+            node.lineno
+            for node in ast.walk(load_fn)
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.module is not None
+                and node.module.split(".")[0]
+                in {"colpali_engine", "huggingface_hub", "peft", "sentence_transformers", "transformers"}
+            )
+            or (
+                isinstance(node, ast.Import)
+                and any(
+                    a.name.split(".")[0]
+                    in {"colpali_engine", "huggingface_hub", "peft", "sentence_transformers", "transformers"}
+                    for a in node.names
+                )
+            )
+        )
+        self.assertLess(enforce_line, first_hf_import_line)
+
+        # 4. Assemble branch classifier counts cls == 0 ('title' in Assemble.CLASS_NAMES), NOT cls == 10.
+        docs = {
+            "doc_cls0": ["doc_cls0_1.png", "doc_cls0_2.png", "doc_cls0_3.png", "doc_cls0_4.png", "doc_cls0_5.png"],
+            "doc_cls10": ["doc_cls10_1.png", "doc_cls10_2.png", "doc_cls10_3.png", "doc_cls10_4.png", "doc_cls10_5.png"],
+        }
+        layout = {
+            "doc_cls0_1": {"bbox": [{"cls": 0}, {"cls": 0}, {"cls": 0}, {"cls": 0}]},
+            "doc_cls0_2": {"bbox": []},
+            "doc_cls0_3": {"bbox": []},
+            "doc_cls0_4": {"bbox": []},
+            "doc_cls0_5": {"bbox": []},
+            "doc_cls10_1": {"bbox": [{"cls": 10}, {"cls": 10}, {"cls": 10}, {"cls": 10}]},
+            "doc_cls10_2": {"bbox": []},
+            "doc_cls10_3": {"bbox": []},
+            "doc_cls10_4": {"bbox": []},
+            "doc_cls10_5": {"bbox": []},
+        }
+        branches = hw.classify_assemble_document_branches(docs, layout)
+        self.assertEqual(branches["case2_single_vspage"], 1)
+        self.assertEqual(branches["case1_grid_concat"], 1)
+
+        # 5. Verify `pilot_f9_online_remote` captures CPU load time before `_load_m26_and_m28_cpu_artifacts`.
+        fw_src = (EVIDENCE_DIR / "modal_f9_online_worker.py").read_text(encoding="utf-8")
+        self.assertIn("cpu_load_seconds + (time.perf_counter() - t_load0)", fw_src)
+        self.assertLess(
+            fw_src.index("t_cpu0 = time.perf_counter()"),
+            fw_src.index("cpu_data = _load_m26_and_m28_cpu_artifacts"),
+        )
 
 
 if __name__ == "__main__":

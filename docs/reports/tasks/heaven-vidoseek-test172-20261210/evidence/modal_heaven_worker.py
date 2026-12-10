@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import gc
 import hashlib
@@ -263,6 +263,11 @@ def _build_heaven_image() -> modal.Image:
                 "OPENBLAS_NUM_THREADS": "1",
                 "TOKENIZERS_PARALLELISM": "false",
                 "HF_HUB_DISABLE_TELEMETRY": "1",
+                "HF_HOME": JEV_HF_HOME,
+                "HF_HUB_CACHE": JEV_HF_HUB,
+                "TRANSFORMERS_CACHE": "/mnt/transformers-cache",
+                "HF_HUB_OFFLINE": "1",
+                "TRANSFORMERS_OFFLINE": "1",
             }
         )
         .add_local_file(str(_HERE / "heaven_common.py"), remote_path="/root/heaven_common.py")
@@ -333,32 +338,68 @@ def _ensure_transformers_cache_symlink() -> None:
 
 
 def _hydrate_and_pin_hf_repos(*, hydrate: bool) -> dict[str, Any]:
-    """Ensure all 5 HEAVEN/visual repos are hydrated at pinned 40-char SHAs, then lock offline."""
+    """Hydrate 5 HEAVEN/visual repos in an isolated child process, then lock parent process offline."""
     _ensure_transformers_cache_symlink()
     pinned = {repo: hc.PINNED_HF_REVISIONS[repo] for repo in HEAVEN_HF_REPOS}
     hub_dir = Path(JEV_HF_HUB)
 
     if hydrate:
-        _configure_hf_env(offline=False)
-        from huggingface_hub import snapshot_download
-
-        for repo_id, rev in pinned.items():
-            snap_path = Path(
-                snapshot_download(
-                    repo_id=repo_id,
-                    revision=rev,
-                    cache_dir=JEV_HF_HUB,
-                    local_files_only=False,
-                )
-            )
-            refs_main = hub_dir / f"models--{repo_id.replace('/', '--')}" / "refs" / "main"
-            refs_main.parent.mkdir(parents=True, exist_ok=True)
-            _atomic_write_text(refs_main, f"{rev}\n")
-            if not snap_path.is_dir():
-                raise RuntimeError(f"Snapshot missing after hydration for {repo_id}: {snap_path}")
+        # Lock parent env offline BEFORE any child/ML imports; download strictly in child subprocess
+        # because huggingface_hub binds HF_HUB_OFFLINE as an import-time constant.
+        child_env = os.environ.copy()
+        child_env["HF_HOME"] = JEV_HF_HOME
+        child_env["HF_HUB_CACHE"] = JEV_HF_HUB
+        child_env["TRANSFORMERS_CACHE"] = "/mnt/transformers-cache"
+        child_env["HF_HUB_OFFLINE"] = "0"
+        child_env["TRANSFORMERS_OFFLINE"] = "0"
+        child_env["HF_HUB_DISABLE_TELEMETRY"] = "1"
+        child_script = (
+            "import json, os, sys, uuid\n"
+            "from pathlib import Path\n"
+            "from huggingface_hub import snapshot_download\n"
+            "hub_dir = Path(sys.argv[1])\n"
+            "pinned = json.loads(sys.argv[2])\n"
+            "for repo_id, rev in pinned.items():\n"
+            "    snap = Path(snapshot_download(repo_id=repo_id, revision=rev, cache_dir=str(hub_dir), local_files_only=False))\n"
+            "    if not snap.is_dir():\n"
+            "        raise RuntimeError(f'Snapshot missing for {repo_id}: {snap}')\n"
+            "    refs_main = hub_dir / f\"models--{repo_id.replace('/', '--')}\" / 'refs' / 'main'\n"
+            "    refs_main.parent.mkdir(parents=True, exist_ok=True)\n"
+            "    tmp = refs_main.with_name(f'{refs_main.name}.{uuid.uuid4().hex}.tmp')\n"
+            "    tmp.write_text(f'{rev}\\n', encoding='utf-8')\n"
+            "    os.replace(tmp, refs_main)\n"
+        )
+        subprocess.run(
+            [sys.executable, "-c", child_script, str(hub_dir), json.dumps(pinned)],
+            env=child_env,
+            check=True,
+        )
 
     _configure_hf_env(offline=True)
     return verify_hf_refs_main_pinned(hub_dir, pinned)
+
+
+def classify_assemble_document_branches(
+    doc_pages_map: dict[str, Sequence[str]],
+    layout_data: dict[str, dict[str, Any]],
+) -> dict[str, int]:
+    """Count Assemble branch routes using Assemble's actual target class `cls == 0` (`'title'`)."""
+    assemble_branches: dict[str, int] = {
+        "case1_naive_concat": 0,
+        "case1_grid_concat": 0,
+        "case2_single_vspage": 0,
+        "case3_chunked_vspage": 0,
+    }
+    for pfiles in doc_pages_map.values():
+        title_cnt = sum(
+            1
+            for pf in pfiles
+            for box in layout_data[hc._heaven_clean_name(pf)].get("bbox", [])
+            if int(box["cls"]) == 0
+        )
+        branch = hc.classify_assemble_branch(title_cnt, len(pfiles))
+        assemble_branches[branch] = assemble_branches.get(branch, 0) + 1
+    return assemble_branches
 
 
 @contextmanager
@@ -936,24 +977,10 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     chunk_post = assembler.postprocess(reduction_factor=15)
     assemble_elapsed = max(time.perf_counter() - t0, 1e-6)
 
-    assemble_branches: dict[str, int] = {
-        "case1_naive_concat": 0,
-        "case1_grid_concat": 0,
-        "case2_single_vspage": 0,
-        "case3_chunked_vspage": 0,
-    }
-    doc_pages_map = assembler.document_dict
-    for doc_id, pfiles in doc_pages_map.items():
-        title_cnt = sum(
-            1
-            for pf in pfiles
-            for box in layout_data[vs_utils_mod.clean_name(pf)].get("bbox", [])
-            if int(box["cls"]) == 10
-        )
-        branch = hc.classify_assemble_branch(title_cnt, len(pfiles))
-        assemble_branches[branch] = assemble_branches.get(branch, 0) + 1
+    assemble_branches = classify_assemble_document_branches(assembler.document_dict, layout_data)
 
     # Explicit 2-page <4-title fixture exercising Assemble -> concat_pages -> shimmed naive_concat.
+    # Assemble.CLASS_NAMES maps class 0 -> 'title' and sets target_classes = [0].
     fixture_name = "ViDoSeekNaiveFixture"
     fixture_ds = runtime_ds.parent / fixture_name
     shutil.rmtree(fixture_ds, ignore_errors=True)
@@ -963,8 +990,8 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     for idx_f, dst_f in enumerate(fixture_pages):
         shutil.copy2(runtime_ds / "pages" / pilot_files[idx_f], fixture_ds / "pages" / dst_f)
     fixture_layout = {
-        "fixture_doc_1": {"orig_shape": [100, 100], "bbox": [{"cls": 10, "conf": 0.9, "xyxyn": [0.1, 0.1, 0.9, 0.2]}]},
-        "fixture_doc_2": {"orig_shape": [100, 100], "bbox": [{"cls": 10, "conf": 0.9, "xyxyn": [0.1, 0.1, 0.9, 0.2]}]},
+        "fixture_doc_1": {"orig_shape": [100, 100], "bbox": [{"cls": 0, "conf": 0.9, "xyxyn": [0.1, 0.1, 0.9, 0.2]}]},
+        "fixture_doc_2": {"orig_shape": [100, 100], "bbox": [{"cls": 0, "conf": 0.9, "xyxyn": [0.1, 0.1, 0.9, 0.2]}]},
     }
     _atomic_write_text(fixture_ds / "layout.json", json.dumps(fixture_layout))
     inv_before = int(tracker["invocations"])
@@ -1110,6 +1137,8 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     online_latencies = [float(r["latency_ms"]) for r in online_res["results"]]
     online_mean_ms = sum(online_latencies) / len(online_latencies)
     n_vs = int(vs_emb.shape[0])
+    # C1a executes unmodified `run_external_vidoseek.py heaven` + task-local sidecar capture sequentially.
+    batch_c1a_seconds_est = float(2.0 * probe_elapsed + float(online_res["load_seconds"]))
     pilot_metrics = {
         "dla_pages_per_s": float(n_p / dla_elapsed),
         "assemble_pages_per_s": float(n_p / assemble_elapsed),
@@ -1117,7 +1146,7 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "vspage_chunk_ratio": float(n_vs / n_p),
         "dse_pages_per_s": float(n_p / dse_elapsed),
         "colqwen_pages_per_s": float(n_p / colqwen_elapsed),
-        "batch_c1a_seconds_est": float(probe_elapsed + 5.0),
+        "batch_c1a_seconds_est": batch_c1a_seconds_est,
         "heaven_online_ms_per_query": float(online_mean_ms),
         "index_overhead_seconds": float(max(prep_overhead_s, 120.0)),
         "online_load_seconds": float(online_res["load_seconds"]),
@@ -1165,7 +1194,7 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
             "peak_vram_gb": float(probe_peak_vram_gb),
             "elapsed_seconds": float(probe_elapsed),
             "pages_per_s": float(n_full_p / probe_elapsed),
-            "batch_c1a_seconds_est": float(probe_elapsed + 5.0),
+            "batch_c1a_seconds_est": batch_c1a_seconds_est,
         },
         "throughput": pilot_metrics,
         "pilot_metrics": pilot_metrics,
@@ -1271,8 +1300,8 @@ def index_b2_assemble_vspage_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _configure_hf_env(offline=True)
+    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _ensure_transformers_cache_symlink()
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
@@ -1347,8 +1376,8 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _configure_hf_env(offline=True)
+    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _ensure_transformers_cache_symlink()
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
@@ -1435,8 +1464,8 @@ def index_b3_dse_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _configure_hf_env(offline=True)
+    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _ensure_transformers_cache_symlink()
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
@@ -1521,8 +1550,8 @@ def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _configure_hf_env(offline=True)
+    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _ensure_transformers_cache_symlink()
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
@@ -1614,8 +1643,8 @@ def index_b4_colqwen_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _configure_hf_env(offline=True)
+    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _ensure_transformers_cache_symlink()
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
@@ -1745,8 +1774,8 @@ def run_heaven_batch_c1a_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     rev = _verify_repo_clean()
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _configure_hf_env(offline=True)
+    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
     _ensure_transformers_cache_symlink()
 
     cohort_bytes = str(payload["cohort_json_text"]).encode("utf-8")
@@ -1859,6 +1888,7 @@ def run_heaven_online_c1b_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     rev = _verify_repo_clean()
+    _configure_hf_env(offline=True)
     verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
@@ -1960,9 +1990,11 @@ def _run_guarded_modal_call(
     container_wall_s: float | None = None
     reconciled = False
     try:
-        with modal.enable_output():
-            with app.run():
-                result = remote_fn.remote(payload)
+        already_running = getattr(app, "_running_app", None) is not None
+        output_ctx = nullcontext() if already_running else modal.enable_output()
+        app_ctx = nullcontext() if already_running else app.run()
+        with output_ctx, app_ctx:
+            result = remote_fn.with_options(timeout=timeout_s).remote(payload)
         local_wall_s = time.perf_counter() - local_started
         container_wall_s = float(result.get("container_wall_seconds", local_wall_s))
         try:
@@ -2085,7 +2117,7 @@ def run_heaven_mode(
             ledger_path=ledger_path,
             job_id=f"b3-dse-merge-{run_suffix}",
             phase="B3",
-            timeout_s=min(timeout_s, 1200),
+            timeout_s=timeout_s,
             notes="DSE merge + query_embeddings_dse",
             remote_fn=index_b3_dse_merge_remote,
             payload={"pages": pages, "num_shards": num_shards},
@@ -2112,7 +2144,7 @@ def run_heaven_mode(
             ledger_path=ledger_path,
             job_id=f"b4-colqwen-merge-{run_suffix}",
             phase="B4",
-            timeout_s=min(timeout_s, 1800),
+            timeout_s=timeout_s,
             notes="ColQwen2.5 merge + query_embeddings + QueryPreprocessor",
             remote_fn=index_b4_colqwen_merge_remote,
             payload={"pages": pages, "num_shards": num_shards},

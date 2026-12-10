@@ -12,12 +12,14 @@ test_score_all_refuses_uncommitted_seal_or_tampered_sidecar_before_opening_qrels
 test_seal_all_sets_timing_null_on_replays_and_consistent_usd_per_1000_on_live (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenEval.test_seal_all_sets_timing_null_on_replays_and_consistent_usd_per_1000_on_live) ... ok
 test_supplementary_coverage_computes_recall20_and_m28_pool_recall_from_sidecars (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenEval.test_supplementary_coverage_computes_recall20_and_m28_pool_recall_from_sidecars) ... ok
 test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl) ... ok
+test_guarded_modal_call_respects_running_app_and_forwards_timeout_and_reconciles (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_guarded_modal_call_respects_running_app_and_forwards_timeout_and_reconciles) ... ok
+test_hf_offline_before_import_and_assemble_cls0_branch_classification (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_hf_offline_before_import_and_assemble_cls0_branch_classification) ... ok
 test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel) ... ok
 test_plan_sharded_ranges_covers_5385_contiguously_without_gaps (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_plan_sharded_ranges_covers_5385_contiguously_without_gaps) ... ok
 test_verify_hf_refs_main_pinned_rejects_mismatched_sha (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_verify_hf_refs_main_pinned_rejects_mismatched_sha) ... ok
 test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 20.606s
+Ran 20 tests in 11.913s
 
 OK
