@@ -366,7 +366,7 @@ def _hydrate_and_pin_hf_repos(*, hydrate: bool) -> dict[str, Any]:
             "    refs_main = hub_dir / f\"models--{repo_id.replace('/', '--')}\" / 'refs' / 'main'\n"
             "    refs_main.parent.mkdir(parents=True, exist_ok=True)\n"
             "    tmp = refs_main.with_name(f'{refs_main.name}.{uuid.uuid4().hex}.tmp')\n"
-            "    tmp.write_text(f'{rev}\\n', encoding='utf-8')\n"
+            "    tmp.write_bytes(rev.encode('utf-8'))\n"
             "    os.replace(tmp, refs_main)\n"
         )
         subprocess.run(

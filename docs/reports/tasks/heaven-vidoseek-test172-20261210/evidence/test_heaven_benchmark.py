@@ -2414,6 +2414,92 @@ class TestModalWorkers(unittest.TestCase):
                 self.assertEqual(wrapped_app.run_calls, 0)
                 self.assertEqual(fn.opts["timeout"], 600)
 
+    def test_hydrate_and_pin_hf_repos_writes_exact_refs_main_without_newline(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        pinned = {r: hc.PINNED_HF_REVISIONS[r] for r in hw.HEAVEN_HF_REPOS}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            hub_dir = tmp_dir / "hub"
+            mnt_link = tmp_dir / "mnt_cache"
+            fake_pkg = tmp_dir / "fake_site" / "huggingface_hub"
+            fake_pkg.mkdir(parents=True, exist_ok=True)
+            (fake_pkg / "__init__.py").write_text(
+                (
+                    "from pathlib import Path\n"
+                    "def snapshot_download(repo_id, revision, cache_dir, local_files_only=False):\n"
+                    "    rdir = Path(cache_dir) / f\"models--{repo_id.replace('/', '--')}\"\n"
+                    "    (rdir / 'refs').mkdir(parents=True, exist_ok=True)\n"
+                    "    (rdir / 'refs' / 'main').write_text(revision + '\\n', encoding='utf-8')\n"
+                    "    sdir = rdir / 'snapshots' / revision\n"
+                    "    sdir.mkdir(parents=True, exist_ok=True)\n"
+                    "    (sdir / 'config.json').write_text('{}', encoding='utf-8')\n"
+                    "    (sdir / 'doclayout_yolo_docstructbench_imgsz1024.pt').write_bytes(b'pt')\n"
+                    "    return str(sdir)\n"
+                ),
+                encoding="utf-8",
+            )
+
+            orig_run = subprocess.run
+
+            def _run_with_fake_hf(cmd, env=None, check=False, **kwargs):
+                child_env = dict(env or os.environ)
+                prev_py = child_env.get("PYTHONPATH", "")
+                child_env["PYTHONPATH"] = (
+                    f"{fake_pkg.parent}{os.pathsep}{prev_py}" if prev_py else str(fake_pkg.parent)
+                )
+                return orig_run(cmd, env=child_env, check=check, **kwargs)
+
+            with (
+                mock.patch.object(hw, "JEV_HF_HOME", str(tmp_dir)),
+                mock.patch.object(hw, "JEV_HF_HUB", str(hub_dir)),
+                mock.patch.object(hw, "_ensure_transformers_cache_symlink", lambda: mnt_link.mkdir(exist_ok=True)),
+                mock.patch.object(hw.subprocess, "run", side_effect=_run_with_fake_hf),
+                mock.patch.dict(os.environ, {"HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0"}, clear=False),
+            ):
+                verified = hw._hydrate_and_pin_hf_repos(hydrate=True)
+
+            self.assertTrue(verified["verified"])
+            for repo, rev in pinned.items():
+                ref_bytes = (hub_dir / f"models--{repo.replace('/', '--')}" / "refs" / "main").read_bytes()
+                self.assertEqual(
+                    ref_bytes,
+                    rev.encode("utf-8"),
+                    msg=f"{repo} refs/main must not contain trailing newline (huggingface_hub does not strip refs)",
+                )
+
+            venv_python = REPO_ROOT / ".venv" / "Scripts" / "python.exe"
+            if not venv_python.is_file():
+                venv_python = REPO_ROOT.parent.parent / ".venv" / "Scripts" / "python.exe"
+            if venv_python.is_file():
+                dl_env = os.environ.copy()
+                dl_env["HF_HOME"] = str(tmp_dir)
+                dl_env["HF_HUB_CACHE"] = str(hub_dir)
+                dl_env["HF_HUB_OFFLINE"] = "1"
+                dl_env["HF_HUB_DISABLE_TELEMETRY"] = "1"
+                dl_proc = orig_run(
+                    [
+                        str(venv_python),
+                        "-c",
+                        (
+                            "from huggingface_hub import hf_hub_download; "
+                            f"p = hf_hub_download(repo_id='juliozhao/DocLayout-YOLO-DocStructBench', "
+                            f"filename='doclayout_yolo_docstructbench_imgsz1024.pt', "
+                            f"cache_dir={str(hub_dir)!r}, local_files_only=True); "
+                            "print(p)"
+                        ),
+                    ],
+                    env=dl_env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    dl_proc.returncode,
+                    0,
+                    msg=f"Offline hf_hub_download failed:\n{dl_proc.stdout}\n{dl_proc.stderr}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
