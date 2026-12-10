@@ -8,6 +8,7 @@ import csv
 import gzip
 import hashlib
 import importlib.util
+import io
 import json
 import math
 import os
@@ -2994,6 +2995,135 @@ class TestModalWorkers(unittest.TestCase):
                 and n.func.id == "restore_colqwen25_query_prefix"
             ]
             self.assertTrue(calls, f"{fn_name} missing restore_colqwen25_query_prefix() call")
+
+    def test_prefer_mmap_torch_load_sets_mmap_true_on_paths_and_wraps_all_dse_loads(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        self.assertTrue(
+            hasattr(hw, "_prefer_mmap_torch_load"),
+            "modal_heaven_worker.py must define _prefer_mmap_torch_load",
+        )
+
+        load_calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+        def _fake_torch_load(*args: Any, **kwargs: Any) -> str:
+            load_calls.append((args, dict(kwargs)))
+            return "loaded"
+
+        fake_torch = types.ModuleType("torch")
+        fake_torch.load = _fake_torch_load
+
+        with mock.patch.dict(sys.modules, {"torch": fake_torch}):
+            with hw._prefer_mmap_torch_load():
+                self.assertIsNot(fake_torch.load, _fake_torch_load)
+                fake_torch.load("model.bin", map_location="meta", weights_only=True)
+                fake_torch.load(Path("model.bin"), map_location="meta", mmap=None)
+                fake_torch.load("model.bin", mmap=False)
+                fake_torch.load(f=Path("kw_model.bin"), mmap=False)
+
+                buf_default = io.BytesIO(b"payload")
+                fake_torch.load(buf_default, map_location="cpu")
+
+                buf_false = io.BytesIO(b"payload")
+                fake_torch.load(buf_false, map_location="cpu", mmap=False)
+
+            self.assertIs(fake_torch.load, _fake_torch_load)
+
+            with self.assertRaisesRegex(RuntimeError, "boom"):
+                with hw._prefer_mmap_torch_load():
+                    raise RuntimeError("boom")
+            self.assertIs(fake_torch.load, _fake_torch_load)
+
+        self.assertEqual(len(load_calls), 6)
+        self.assertIs(load_calls[0][1].get("mmap"), True)
+        self.assertIs(load_calls[1][1].get("mmap"), True)
+        self.assertIs(load_calls[2][1].get("mmap"), True)
+        self.assertIs(load_calls[3][1].get("mmap"), True)
+        self.assertNotIn("mmap", load_calls[4][1])
+        self.assertIs(load_calls[5][1].get("mmap"), False)
+
+        # Verify every DSEEncoder(...) and create_encoder("dse") call in modal_heaven_worker.py
+        # is enclosed by `with _prefer_mmap_torch_load():`.
+        hw_path = EVIDENCE_DIR / "modal_heaven_worker.py"
+        hw_tree = ast.parse(hw_path.read_text(encoding="utf-8"), filename=str(hw_path))
+        wrapped_fns: set[str] = set()
+        unwrapped_sites: list[tuple[str, int, str]] = []
+
+        def _is_prefer_mmap_ctx(expr: ast.AST) -> bool:
+            return (
+                isinstance(expr, ast.Call)
+                and isinstance(expr.func, ast.Name)
+                and expr.func.id == "_prefer_mmap_torch_load"
+            )
+
+        def _call_name(call_node: ast.Call) -> str | None:
+            if isinstance(call_node.func, ast.Name):
+                return call_node.func.id
+            if isinstance(call_node.func, ast.Attribute):
+                return call_node.func.attr
+            return None
+
+        def _is_dse_load_call(call_node: ast.Call) -> str | None:
+            name = _call_name(call_node)
+            if name == "DSEEncoder":
+                return "DSEEncoder"
+            if name == "create_encoder":
+                args_vals = [
+                    a.value
+                    for a in call_node.args
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str)
+                ] + [
+                    kw.value.value
+                    for kw in call_node.keywords
+                    if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str)
+                ]
+                if "dse" in args_vals:
+                    return 'create_encoder("dse")'
+            return None
+
+        def _visit(node: ast.AST, fn_name: str, in_prefer_mmap: bool) -> None:
+            if isinstance(node, ast.With):
+                next_flag = in_prefer_mmap or any(
+                    _is_prefer_mmap_ctx(item.context_expr) for item in node.items
+                )
+                for item in node.items:
+                    _visit(item.context_expr, fn_name, in_prefer_mmap)
+                    if item.optional_vars is not None:
+                        _visit(item.optional_vars, fn_name, in_prefer_mmap)
+                for stmt in node.body:
+                    _visit(stmt, fn_name, next_flag)
+                return
+            if isinstance(node, ast.Call):
+                dse_kind = _is_dse_load_call(node)
+                if dse_kind is not None:
+                    if in_prefer_mmap:
+                        wrapped_fns.add(fn_name)
+                    else:
+                        unwrapped_sites.append((fn_name, node.lineno, dse_kind))
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    _visit(child, child.name, False)
+                else:
+                    _visit(child, fn_name, in_prefer_mmap)
+
+        for top_node in hw_tree.body:
+            if isinstance(top_node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                _visit(top_node, top_node.name, False)
+
+        self.assertEqual(
+            unwrapped_sites,
+            [],
+            f"Found DSE loads not wrapped in _prefer_mmap_torch_load(): {unwrapped_sites}",
+        )
+        self.assertEqual(
+            wrapped_fns,
+            {
+                "_run_heaven_online_eval",
+                "pilot_heaven_remote",
+                "index_b2_assemble_vspage_remote",
+                "index_b3_dse_shard_remote",
+                "index_b3_dse_merge_remote",
+            },
+        )
 
 
 if __name__ == "__main__":

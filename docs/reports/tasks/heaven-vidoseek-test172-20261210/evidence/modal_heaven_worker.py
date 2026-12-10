@@ -427,6 +427,28 @@ def _allow_legacy_torch_load() -> Iterator[None]:
         torch.load = orig_load
 
 
+@contextmanager
+def _prefer_mmap_torch_load() -> Iterator[None]:
+    """Temporarily set `mmap=True` on `torch.load` path calls during DSE model loading."""
+    import torch
+
+    orig_load = torch.load
+
+    def _patched_load(*args: Any, **kwargs: Any) -> Any:
+        target = args[0] if args else kwargs.get("f")
+        if isinstance(target, (str, os.PathLike)) and (
+            kwargs.get("mmap") is None or kwargs.get("mmap") is False
+        ):
+            kwargs["mmap"] = True
+        return orig_load(*args, **kwargs)
+
+    torch.load = _patched_load
+    try:
+        yield
+    finally:
+        torch.load = orig_load
+
+
 def _import_heaven_modules(subdir: str, module_names: Sequence[str]) -> tuple[Any, ...]:
     """Import upstream HEAVEN modules from `/opt/HEAVEN/<subdir>` cleanly without `utils` collisions."""
     target_dir = f"/opt/HEAVEN/{subdir}"
@@ -818,7 +840,8 @@ def _run_heaven_online_eval(
     prep_mod, ret_utils_mod = _import_heaven_modules("retrieval/heaven", ("preprocess", "utils"))
     _ = ret_utils_mod
 
-    dse_enc = dse_mod.DSEEncoder(device="0")
+    with _prefer_mmap_torch_load():
+        dse_enc = dse_mod.DSEEncoder(device="0")
     col_enc = col_mod.ColQwen25Encoder(device="0")
     restore_colqwen25_query_prefix(col_enc)
     preprocessor = prep_mod.QueryPreprocessor(model="colqwen25")
@@ -1181,7 +1204,8 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
 
     # Step 3: DSE encoding (vs-page, pages, queries) on GPU.
     (dse_mod, col_mod) = _import_heaven_modules("indexing/encode", ("dse_encoder", "colqwen25_encoder"))
-    dse_enc = dse_mod.DSEEncoder(device="0")
+    with _prefer_mmap_torch_load():
+        dse_enc = dse_mod.DSEEncoder(device="0")
     t0 = time.perf_counter()
     vs_emb = dse_enc.process_vs_page(encoder_type="dse", dataset=DEFAULT_DATASET_DIR)
     torch.cuda.synchronize()
@@ -1674,7 +1698,8 @@ def index_b2_assemble_vspage_remote(payload: dict[str, Any]) -> dict[str, Any]:
         )
 
     (dse_mod,) = _import_heaven_modules("indexing/encode", ("dse_encoder",))
-    dse_enc = dse_mod.DSEEncoder(device="0")
+    with _prefer_mmap_torch_load():
+        dse_enc = dse_mod.DSEEncoder(device="0")
     t0 = time.perf_counter()
     vs_emb = dse_enc.process_vs_page(encoder_type="dse", dataset=DEFAULT_DATASET_DIR)
     torch.cuda.synchronize()
@@ -1744,7 +1769,8 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     shard_files = _verify_benchmark_page_files(runtime_ds, stop - start)
 
     (dse_mod,) = _import_heaven_modules("indexing/encode", ("dse_encoder",))
-    dse_enc = dse_mod.DSEEncoder(device="0")
+    with _prefer_mmap_torch_load():
+        dse_enc = dse_mod.DSEEncoder(device="0")
     embs: list[torch.Tensor] = []
     t0 = time.perf_counter()
     for fname in shard_files:
@@ -1849,7 +1875,8 @@ def index_b3_dse_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError(f"Invalid merged DSE embeddings shape={list(full_emb.shape)}")
 
     (dse_mod,) = _import_heaven_modules("indexing/encode", ("dse_encoder",))
-    dse_enc = dse_mod.DSEEncoder(device="0")
+    with _prefer_mmap_torch_load():
+        dse_enc = dse_mod.DSEEncoder(device="0")
     mapping_dict = dse_enc.create_mapping(files)
     mapping_json = json.dumps(mapping_dict)
     _atomic_write_text(ds_durable / "embeddings_mapping.json", mapping_json)
