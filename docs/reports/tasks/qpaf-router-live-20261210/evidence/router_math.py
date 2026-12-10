@@ -1292,6 +1292,69 @@ def stratified_cluster_bootstrap(
     }
 
 
+def paired_router_vs_random_bootstrap(
+    chosen_by_domain: dict[str, dict[str, float]],
+    before_by_domain: dict[str, dict[str, float]],
+    after_by_domain: dict[str, dict[str, float]],
+    quotas_by_domain: dict[str, int],
+    clusters_by_domain: dict[str, list[list[str]]],
+    *,
+    draws: int = DEFAULT_BOOTSTRAP_DRAWS,
+    seed: int = DEFAULT_BOOTSTRAP_SEED,
+) -> dict[str, Any]:
+    """Run stratified cluster bootstrap of paired query-level `chosen_q - E[random_q]`."""
+    keys = set(chosen_by_domain.keys())
+    if (
+        not keys
+        or keys != set(before_by_domain.keys())
+        or keys != set(after_by_domain.keys())
+        or keys != set(quotas_by_domain.keys())
+        or keys != set(clusters_by_domain.keys())
+    ):
+        raise ValueError(
+            "chosen_by_domain, before_by_domain, after_by_domain, quotas_by_domain, "
+            "and clusters_by_domain must share non-empty domain keys"
+        )
+
+    paired_diff_by_domain: dict[str, dict[str, float]] = {}
+    for dom in _ordered_domains(list(keys)):
+        c_map = chosen_by_domain[dom]
+        b_map = before_by_domain[dom]
+        a_map = after_by_domain[dom]
+        q_keys = set(c_map.keys())
+        if not q_keys or q_keys != set(b_map.keys()) or q_keys != set(a_map.keys()):
+            raise ValueError(
+                f"Domain {dom!r} must have matching non-empty query keys across chosen, before, and after"
+            )
+        n_d = len(q_keys)
+        b_d = _validate_non_bool_int(quotas_by_domain[dom], f"quotas_by_domain[{dom}]", minimum=0)
+        if b_d > n_d:
+            raise ValueError(f"Quota {b_d} exceeds query count {n_d} in domain {dom!r}")
+        p_d = float(b_d / n_d)
+
+        diff_dom: dict[str, float] = {}
+        for qid in sorted(q_keys, key=lambda q: q.encode("utf-8")):
+            c_q = _validate_finite_real(c_map[qid], f"chosen[{dom!r}][{qid!r}]")
+            b_q = _validate_finite_real(b_map[qid], f"before[{dom!r}][{qid!r}]")
+            a_q = _validate_finite_real(a_map[qid], f"after[{dom!r}][{qid!r}]")
+            if b_d == 0:
+                rand_q = b_q
+            elif b_d == n_d:
+                rand_q = a_q
+            else:
+                # Equal to (1 - p_d) * b_q + p_d * a_q while exact when b_q == a_q in IEEE-754.
+                rand_q = b_q + p_d * (a_q - b_q)
+            diff_dom[qid] = float(c_q - rand_q)
+        paired_diff_by_domain[dom] = diff_dom
+
+    return stratified_cluster_bootstrap(
+        paired_diff_by_domain,
+        clusters_by_domain,
+        draws=draws,
+        seed=seed,
+    )
+
+
 def _extract_ci_bounds(summary: dict[str, Any], label: str) -> tuple[float, float, float]:
     """Validate and extract `(mean, ci95_low, ci95_high)` from a bootstrap summary dict."""
     if not isinstance(summary, dict) or "mean" not in summary or "ci95" not in summary:

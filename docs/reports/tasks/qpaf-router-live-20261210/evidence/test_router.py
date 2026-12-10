@@ -50,6 +50,8 @@ from router_math import (  # noqa: E402
     evaluate_router_verdicts,
     exact_random_expectation,
     fit_lodo_ridge_utility_diagnostic,
+    ordered_positions,
+    paired_router_vs_random_bootstrap,
     score_full_pool,
     select_tau_25pct,
     select_tau_tol,
@@ -59,6 +61,7 @@ from router_math import (  # noqa: E402
     verify_williams_balance,
 )
 from router_engine import (  # noqa: E402
+    _evaluate_offline_split,
     open_live_results,
     parse_qrels_allow_list,
     seal_live_predictions,
@@ -1020,13 +1023,17 @@ def _make_synthetic_live_fixture(
             rerank_st = dict(zip(s1_ids_st, qwen_logits_st))
             full_st = score_full_pool(s1_ids_st, arr_st, rerank_st, lam=0.8, k=20)
             ranked_st_0 = top_k_pages(s1_ids_st, arr_st, k=20)
-            ranked_st_100 = top_k_pages(s1_ids_st, full_st, k=20)
+            order_st_100 = ordered_positions(s1_ids_st, full_st)[:20]
+            ranked_st_100 = [s1_ids_st[int(i)] for i in order_st_100]
+            final_scores_st_100 = [float(full_st[int(i)]) for i in order_st_100]
 
             arr_sa = np.asarray(s1_scores_sa, dtype=np.float64)
             rerank_sa = dict(zip(s1_ids_sa, qwen_logits_sa))
             full_sa = score_full_pool(s1_ids_sa, arr_sa, rerank_sa, lam=0.8, k=20)
             ranked_sa_0 = top_k_pages(s1_ids_sa, arr_sa, k=20)
-            ranked_sa_100 = top_k_pages(s1_ids_sa, full_sa, k=20)
+            order_sa_100 = ordered_positions(s1_ids_sa, full_sa)[:20]
+            ranked_sa_100 = [s1_ids_sa[int(i)] for i in order_sa_100]
+            final_scores_sa_100 = [float(full_sa[int(i)]) for i in order_sa_100]
 
             arm_order = schedule[q_idx]
             pos_map = {arm: idx for idx, arm in enumerate(arm_order)}
@@ -1042,6 +1049,7 @@ def _make_synthetic_live_fixture(
                 s1_ids: list[str] | None = None,
                 s1_scores: list[float] | None = None,
                 qw_logits: list[float] | None = None,
+                final_scores: list[float] | None = None,
             ) -> dict[str, Any]:
                 entry: dict[str, Any] = {
                     "ranked_top20": list(ranked_val),
@@ -1055,6 +1063,8 @@ def _make_synthetic_live_fixture(
                     entry["stage1_top20_ids"] = list(s1_ids)
                     entry["stage1_top20_scores"] = [float(x) for x in s1_scores]
                     entry["qwen_top20_logits"] = [float(x) for x in qw_logits]
+                if final_scores is not None:
+                    entry["final_top20_scores"] = [float(x) for x in final_scores]
                 return entry
 
             r_st_25 = gap_st < tau_25_static
@@ -1122,6 +1132,7 @@ def _make_synthetic_live_fixture(
                     s1_ids=s1_ids_st,
                     s1_scores=s1_scores_st,
                     qw_logits=qwen_logits_st,
+                    final_scores=final_scores_st_100,
                 ),
                 "qpaf_sa_100": _arm_entry(
                     "qpaf_sa_100",
@@ -1132,6 +1143,7 @@ def _make_synthetic_live_fixture(
                     s1_ids=s1_ids_sa,
                     s1_scores=s1_scores_sa,
                     qw_logits=qwen_logits_sa,
+                    final_scores=final_scores_sa_100,
                 ),
             }
             query_records.append(
@@ -1378,6 +1390,75 @@ class TestRouterMathAndEngine(unittest.TestCase):
         self.assertIn("per_domain", lodo)
         self.assertGreater(lodo["pooled_oof"]["ridge_aurc_vs_random"], lodo["pooled_oof"]["margin_aurc_vs_random"])
 
+        # Zero baseline-variance leakage check: when before_q == after_q across heterogeneous queries
+        # and clusters (0.0 vs 1.0), paired query-level `margin_q - E[rand_q]` yields CI95 == [0.0, 0.0]!
+        het_clusters = {
+            "d1": [["q0", "q1"], ["q2", "q3"], ["q4", "q5"], ["q6", "q7"]],
+            "d2": [["r0", "r1"], ["r2", "r3"], ["r4", "r5"]],
+        }
+        het_before = {
+            "d1": {"q0": 0.0, "q1": 0.0, "q2": 1.0, "q3": 1.0, "q4": 0.0, "q5": 1.0, "q6": 1.0, "q7": 0.0},
+            "d2": {"r0": 1.0, "r1": 1.0, "r2": 0.0, "r3": 0.0, "r4": 0.25, "r5": 0.75},
+        }
+        paired_zero = paired_router_vs_random_bootstrap(
+            het_before,
+            het_before,
+            het_before,
+            {"d1": 3, "d2": 2},
+            het_clusters,
+            draws=1000,
+            seed=20261209,
+        )
+        self.assertEqual(paired_zero["pooled"]["mean"], 0.0)
+        self.assertEqual(paired_zero["pooled"]["ci95"], [0.0, 0.0])
+        self.assertEqual(paired_zero["macro2"]["ci95"], [0.0, 0.0])
+        for dom_key in ("d1", "d2"):
+            self.assertEqual(paired_zero["per_domain"][dom_key]["ci95"], [0.0, 0.0])
+
+        # Same invariant end-to-end inside `_evaluate_offline_split`'s `budget_grid_vs_random`!
+        het_domain_payloads: dict[str, dict[str, Any]] = {}
+        for dom_key, n_dom in (("d1", 8), ("d2", 6)):
+            qids_d = [f"{dom_key}_q{i}" for i in range(n_dom)]
+            p2d_d: dict[str, str] = {}
+            qrels_d: dict[str, dict[str, float]] = {}
+            gate_d: dict[str, dict[str, float]] = {}
+            qw_d: dict[tuple[str, str], float] = {}
+            for i, qid in enumerate(qids_d):
+                doc_id = f"{dom_key}_doc_{i // 2}"
+                pids_q = [f"{qid}_p{j}" for j in range(20)]
+                for pid in pids_q:
+                    p2d_d[pid] = doc_id
+                # Half queries have hit@1 / nDCG=1.0, half have negative at rank0 and positive at rank19.
+                is_easy = (i % 4) < 2
+                qrels_d[qid] = {pids_q[0 if is_easy else 19]: 1.0}
+                gap_q = 0.05 * (i + 1) + (0.01 if dom_key == "d2" else 0.0)
+                base_scores = [0.95, 0.95 - gap_q] + [0.80 - 0.03 * j for j in range(18)]
+                gate_d[qid] = dict(zip(pids_q, base_scores))
+                for j, pid in enumerate(pids_q):
+                    qw_d[(qid, pid)] = 5.0 - 0.5 * j  # strictly rank-preserving -> before_q == after_q!
+            het_domain_payloads[dom_key] = {
+                "qids": qids_d,
+                "gate_scores": {"static": gate_d},
+                "qwen_scores": qw_d,
+                "qrels": qrels_d,
+                "page_to_doc": p2d_d,
+            }
+        het_eval = _evaluate_offline_split(
+            split_name="het_zero_effect",
+            domain_payloads=het_domain_payloads,
+            lam=0.8,
+            top_k=20,
+            graded=True,
+            mc_draws=200,
+            draws=400,
+            seed=20261209,
+            arms=("static",),
+        )
+        for grid_pt in het_eval["arms"]["static"]["budget_grid_vs_random"]:
+            for m_key in ("ndcg10", "hit1"):
+                self.assertEqual(grid_pt[m_key]["diff_margin_minus_random"], 0.0)
+                self.assertEqual(grid_pt[m_key]["diff_ci95"], [0.0, 0.0])
+
     def test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order(self) -> None:
         schedule = build_williams_8x8_schedule(19, arms=ARMS, seed=20261210)
         self.assertEqual(len(schedule), 19)
@@ -1408,6 +1489,14 @@ class TestRouterMathAndEngine(unittest.TestCase):
             fx_exact = _make_synthetic_live_fixture(
                 tmp / "exact", physics_q_count=100, energy_q_count=100, drift_boundary_query=False
             )
+            self.assertIn(
+                "final_top20_scores",
+                fx_exact["payloads_by_domain"]["physics"]["queries"][0]["arms"]["static_100"],
+            )
+            self.assertIn(
+                "final_top20_scores",
+                fx_exact["payloads_by_domain"]["physics"]["queries"][0]["arms"]["qpaf_sa_100"],
+            )
             rep_exact = verify_pre_seal_live_vs_replay(fx_exact["payloads_by_domain"], fx_exact["policy"])
             self.assertLessEqual(rep_exact["same_logit_recompute_max_diff"], 1e-12)
             self.assertFalse(rep_exact["systematic_abort"])
@@ -1436,6 +1525,31 @@ class TestRouterMathAndEngine(unittest.TestCase):
             r0[0], r0[1] = r0[1], r0[0]
             with self.assertRaises(ValueError):
                 verify_pre_seal_live_vs_replay(bad_check_a, fx_exact["policy"])
+
+            # Check A hard abort: perturb final_top20_scores by +1e-9 without altering ranked_top20 order.
+            bad_score_diff = json.loads(json.dumps(fx_exact["payloads_by_domain"]))
+            bad_score_diff["physics"]["queries"][0]["arms"]["static_100"]["final_top20_scores"][0] += 1e-9
+            with self.assertRaisesRegex(ValueError, "Check A score recomputation diff"):
+                verify_pre_seal_live_vs_replay(bad_score_diff, fx_exact["policy"])
+
+            # Strict bool validation on `routed`: int `1` must raise ValueError rather than coercing via bool(1).
+            bad_bool_live = json.loads(json.dumps(fx_exact["payloads_by_domain"]))
+            bad_bool_live["physics"]["queries"][0]["arms"]["static_router_tol"]["routed"] = 1
+            with self.assertRaisesRegex(ValueError, "must be a bool"):
+                verify_pre_seal_live_vs_replay(bad_bool_live, fx_exact["policy"])
+
+            bad_bool_path = tmp / "bad_bool_physics.json"
+            bad_bool_path.write_bytes(json.dumps(bad_bool_live["physics"], sort_keys=True).encode("utf-8"))
+            with self.assertRaisesRegex(ValueError, "must be a bool"):
+                seal_live_predictions(
+                    policy_path=fx_exact["policy_path"],
+                    manifest_path=fx_exact["manifest_path"],
+                    out_seal_path=tmp / "bad_bool.seal.json",
+                    predictions_by_domain={
+                        "physics": bad_bool_path,
+                        "energy": fx_exact["pred_paths"]["energy"],
+                    },
+                )
 
             # Check B hard abort: gap bug (> 1e-3).
             bad_gap = json.loads(json.dumps(fx_exact["payloads_by_domain"]))
@@ -1855,6 +1969,26 @@ class TestRouterMathAndEngine(unittest.TestCase):
             stored_mb = loaded["replay_matched_budget"]["tau_tol"]["contrast_qpaf_sa_minus_static"]["ndcg10"]
             self.assertAlmostEqual(mb_boot_n["pooled"]["ci95"][0], stored_mb["pooled"]["ci95"][0], places=12)
             self.assertAlmostEqual(mb_boot_n["pooled"]["ci95"][1], stored_mb["pooled"]["ci95"][1], places=12)
+
+            # Also verify paired `contrast_vs_random` CI95 recomputes solely from bootstrap_inputs <= 1e-12.
+            mb_quotas = bi["per_query_replay"]["matched_budget"]["tau_tol"]["quotas_by_domain"]
+            recomp_vs_rand = paired_router_vs_random_bootstrap(
+                {d: {q: float(mb_tol[d]["qpaf_sa"][q]["ndcg10"]) for q in mb_tol[d]["qpaf_sa"]} for d in ("physics", "energy")},
+                {d: {q: float(pq_live[d]["qpaf_sa_0"][q]["ndcg10"]) for q in mb_tol[d]["qpaf_sa"]} for d in ("physics", "energy")},
+                {d: {q: float(pq_live[d]["qpaf_sa_100"][q]["ndcg10"]) for q in mb_tol[d]["qpaf_sa"]} for d in ("physics", "energy")},
+                mb_quotas,
+                clusters,
+                draws=10_000,
+                seed=20261209,
+            )
+            stored_vs_rand = loaded["replay_matched_budget"]["tau_tol"]["contrast_vs_random"]["qpaf_sa"]["ndcg10"]
+            self.assertAlmostEqual(recomp_vs_rand["pooled"]["mean"], stored_vs_rand["pooled"]["mean"], places=12)
+            self.assertAlmostEqual(recomp_vs_rand["pooled"]["ci95"][0], stored_vs_rand["pooled"]["ci95"][0], places=12)
+            self.assertAlmostEqual(recomp_vs_rand["pooled"]["ci95"][1], stored_vs_rand["pooled"]["ci95"][1], places=12)
+            for edge_pct in ("0pct", "100pct"):
+                edge_rand = loaded["replay_budget_grid"][edge_pct]["contrast_vs_random"]["qpaf_sa"]["ndcg10"]
+                self.assertEqual(edge_rand["pooled"]["mean"], 0.0)
+                self.assertEqual(edge_rand["pooled"]["ci95"], [0.0, 0.0])
 
 
 if __name__ == "__main__":

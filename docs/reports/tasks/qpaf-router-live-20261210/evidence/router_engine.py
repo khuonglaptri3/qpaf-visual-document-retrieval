@@ -45,6 +45,7 @@ from router_math import (
     fit_lodo_ridge_utility_diagnostic,
     minmax,
     ordered_positions,
+    paired_router_vs_random_bootstrap,
     score_full_pool,
     score_labgate_numpy,
     score_query_ranking,
@@ -78,6 +79,13 @@ def _compute_sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _validate_bool(value: Any, name: str) -> bool:
+    """Validate that `value` is a strict Python bool (not int/str/None)."""
+    if not isinstance(value, bool):
+        raise ValueError(f"{name} must be a bool, got {value!r}")
+    return value
 
 
 def _assert_no_forbidden_keys(obj: Any, *, reject_qrels_key: bool = False) -> None:
@@ -438,25 +446,23 @@ def _evaluate_offline_split(
             mc_h = stratified_random_curve_by_domain(
                 hit1_b_dom, hit1_a_dom, quotas_d, draws=mc_draws, seed=seed
             )
-            diff_n_vals = {
-                dom: {
-                    qid: margin_ndcg_pq[dom][qid] - mc_n["per_domain"][dom]["exact_expectation"]
-                    for qid in qids_by_domain[dom]
-                }
-                for dom in domains
-            }
-            diff_h_vals = {
-                dom: {
-                    qid: margin_hit1_pq[dom][qid] - mc_h["per_domain"][dom]["exact_expectation"]
-                    for qid in qids_by_domain[dom]
-                }
-                for dom in domains
-            }
-            boot_diff_n = stratified_cluster_bootstrap(
-                diff_n_vals, clusters_by_domain, draws=draws, seed=seed
+            boot_diff_n = paired_router_vs_random_bootstrap(
+                margin_ndcg_pq,
+                ndcg_b_pq_dom,
+                ndcg_a_pq_dom,
+                quotas_d,
+                clusters_by_domain,
+                draws=draws,
+                seed=seed,
             )
-            boot_diff_h = stratified_cluster_bootstrap(
-                diff_h_vals, clusters_by_domain, draws=draws, seed=seed
+            boot_diff_h = paired_router_vs_random_bootstrap(
+                margin_hit1_pq,
+                hit1_b_pq_dom,
+                hit1_a_pq_dom,
+                quotas_d,
+                clusters_by_domain,
+                draws=draws,
+                seed=seed,
             )
             margin_n_mean = float(np.mean([all_ndcg_a[i] if i in chosen_idx else all_ndcg_b[i] for i in range(n_total)]))
             margin_h_mean = float(np.mean([all_hit1_a[i] if i in chosen_idx else all_hit1_b[i] for i in range(n_total)]))
@@ -1027,8 +1033,8 @@ def verify_pre_seal_live_vs_replay(
                         recomp_vals = np.asarray(
                             [recomp_scores[int(i)] for i in recomp_order], dtype=np.float64
                         )
-                        if stored.shape != recomp_vals.shape:
-                            raise ValueError(f"Check A score shape mismatch in {slug}/{qid}/{arm100}")
+                        if stored.shape != recomp_vals.shape or not np.isfinite(stored).all():
+                            raise ValueError(f"Check A score shape/finiteness mismatch in {slug}/{qid}/{arm100}")
                         diff = float(np.max(np.abs(stored - recomp_vals)))
                         same_logit_max_diff = max(same_logit_max_diff, diff)
                         if diff > TIE_TOL:
@@ -1061,8 +1067,8 @@ def verify_pre_seal_live_vs_replay(
                 gap_100 = _validate_finite_real(rec_100["gap"], f"{slug}/{qid}/{arm100}.gap")
                 gap_live = _validate_finite_real(rec_live["gap"], f"{slug}/{qid}/{arm_router}.gap")
 
-                routed_live = bool(rec_live["routed"])
-                if routed_live != bool(gap_live < tau):
+                routed_live = _validate_bool(rec_live.get("routed"), f"{slug}/{qid}/{arm_router}.routed")
+                if routed_live != (gap_live < tau):
                     raise ValueError(
                         f"Internal routing inconsistency in {slug}/{qid}/{arm_router}: "
                         f"routed={routed_live}, gap={gap_live}, tau={tau}"
@@ -1164,7 +1170,10 @@ def _validate_live_domain_payload(
         if set(qrec.get("arms", {}).keys()) != expected_arms:
             raise ValueError(f"Missing live arms at {slug}/{qrec['query_id']}")
         for arm in ARMS:
-            _validate_finite_real(qrec["arms"][arm]["latency_ms"], f"{slug}/{qrec['query_id']}/{arm}.latency_ms")
+            arm_rec = qrec["arms"][arm]
+            _validate_bool(arm_rec.get("routed"), f"{slug}/{qrec['query_id']}/{arm}.routed")
+            _validate_finite_real(arm_rec["gap"], f"{slug}/{qrec['query_id']}/{arm}.gap")
+            _validate_finite_real(arm_rec["latency_ms"], f"{slug}/{qrec['query_id']}/{arm}.latency_ms")
 
 
 def seal_live_predictions(
@@ -1666,10 +1675,12 @@ def _evaluate_replay_at_quotas(
             deltas, clusters_by_domain, draws=draws, seed=seed
         )
 
-    # Stratified random baseline using exact same per-domain quotas B_d.
+    # Stratified random baseline + paired query-level `margin_q - E[random_q]` cluster CIs.
     random_by_fam_metric: dict[str, dict[str, Any]] = {}
+    contrast_vs_random: dict[str, dict[str, Any]] = {}
     for fam in LIVE_FAMILIES:
         random_by_fam_metric[fam] = {}
+        contrast_vs_random[fam] = {}
         for metric in ("ndcg10", "hit1"):
             b_dom = {
                 dom: np.asarray([replay_metrics_0[dom][fam][q][metric] for q in qids_by_domain[dom]], dtype=np.float64)
@@ -1682,6 +1693,27 @@ def _evaluate_replay_at_quotas(
             random_by_fam_metric[fam][metric] = stratified_random_curve_by_domain(
                 b_dom, a_dom, quotas_by_domain, draws=mc_draws, seed=seed
             )
+            chosen_dom = {
+                dom: {q: replay_pq_out[dom][fam][q][metric] for q in qids_by_domain[dom]}
+                for dom in domains
+            }
+            before_dom = {
+                dom: {q: float(replay_metrics_0[dom][fam][q][metric]) for q in qids_by_domain[dom]}
+                for dom in domains
+            }
+            after_dom = {
+                dom: {q: float(replay_metrics_100[dom][fam][q][metric]) for q in qids_by_domain[dom]}
+                for dom in domains
+            }
+            contrast_vs_random[fam][metric] = paired_router_vs_random_bootstrap(
+                chosen_dom,
+                before_dom,
+                after_dom,
+                quotas_by_domain,
+                clusters_by_domain,
+                draws=draws,
+                seed=seed,
+            )
 
     summary_record = {
         "live_latency_ms": None,
@@ -1691,6 +1723,7 @@ def _evaluate_replay_at_quotas(
         "pooled": pooled_out,
         "macro2": macro_out,
         "contrast_qpaf_sa_minus_static": contrast_out,
+        "contrast_vs_random": contrast_vs_random,
         "random_baseline": {
             "quotas_by_domain": {dom: int(quotas_by_domain[dom]) for dom in domains},
             "by_family": random_by_fam_metric,
@@ -1889,6 +1922,7 @@ def open_live_results(
             q_qrels = qrels_sub.get(qid, {})
             for arm in ARMS:
                 arm_rec = qrec["arms"][arm]
+                routed_flag = _validate_bool(arm_rec.get("routed"), f"{slug}/{qid}/{arm}.routed")
                 scores = score_query_ranking(arm_rec["ranked_top20"], q_qrels, graded=True)
                 per_query_live[slug][arm][qid] = {
                     "ndcg10": float(scores["ndcg10"]),
@@ -1896,7 +1930,7 @@ def open_live_results(
                     "hit3": float(scores["hit3"]),
                     "recall1": float(scores["recall1"]),
                     "recall20": float(scores["recall20"]),
-                    "routed": 1.0 if bool(arm_rec["routed"]) else 0.0,
+                    "routed": 1.0 if routed_flag else 0.0,
                     "ms": float(arm_rec["latency_ms"]),
                 }
             for fam, arm0, arm100 in (
@@ -2240,6 +2274,7 @@ def _cli_analyze_offline(args: argparse.Namespace) -> int:
             },
             indent=2,
             sort_keys=True,
+            allow_nan=False,
         )
     )
     return 0
@@ -2264,6 +2299,7 @@ def _cli_lock_policy(args: argparse.Namespace) -> int:
             },
             indent=2,
             sort_keys=True,
+            allow_nan=False,
         )
     )
     return 0
@@ -2310,6 +2346,7 @@ def _cli_open(args: argparse.Namespace) -> int:
             },
             indent=2,
             sort_keys=True,
+            allow_nan=False,
         )
     )
     return 0
