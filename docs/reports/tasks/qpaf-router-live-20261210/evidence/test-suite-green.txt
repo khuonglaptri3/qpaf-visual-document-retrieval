@@ -4,6 +4,7 @@ test_audit_scope_uses_repo_relative_posix_paths_without_user_home (docs.reports.
 test_hf_path_guard_rejects_qrels_urls_and_unlisted_subdirs (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_hf_path_guard_rejects_qrels_urls_and_unlisted_subdirs) ... ok
 test_namespaced_keys_and_jaccard_085_token_overlap_detection (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_namespaced_keys_and_jaccard_085_token_overlap_detection) ... ok
 test_prior_collision_excludes_from_live_only_and_pairwise_excludes_from_both (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_prior_collision_excludes_from_live_only_and_pairwise_excludes_from_both) ... ok
+test_concurrent_shard_wall_times_and_keyboard_interrupt_reconcile (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_concurrent_shard_wall_times_and_keyboard_interrupt_reconcile) ... ok
 test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256 (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256) ... ok
 test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout) ... ok
 test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv) ... ok
@@ -19,7 +20,7 @@ test_two_tier_verdict_matrix_separate_latency_and_k1_domain_guards (docs.reports
 test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 4.313s
+Ran 19 tests in 4.685s
 
 OK
 
@@ -46,7 +47,7 @@ test_resolve_verification_out_path_and_cache_portability (docs.reports.tasks.qpa
 test_unittest_ok_regex_accepts_skipped_and_rejects_failed (docs.reports.tasks.qpaf-qarf-multiseed-20261209.evidence.test_multiseed.TestVerifyBundleHelpers.test_unittest_ok_regex_accepts_skipped_and_rejects_failed) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 2.281s
+Ran 20 tests in 2.173s
 
 OK
 
@@ -75,7 +76,7 @@ test_trainer_rejects_test_query_ids_in_qrels (docs.reports.tasks.qpaf-controlled
 test_worker_entrypoints_enforce_budget_and_write_calls_journal (docs.reports.tasks.qpaf-controlled-ablation-20261209.evidence.test_ablation.TestWorkersAndBudget.test_worker_entrypoints_enforce_budget_and_write_calls_journal) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 6.005s
+Ran 22 tests in 5.923s
 
 OK
 
@@ -94,7 +95,7 @@ test_vidorag_exports_ordered_context_and_times_queries (test_external_upstream_e
 test_vidorag_preflight_requires_bge_context_nodes_with_nv_index (test_external_upstream_export.UpstreamExportTests.test_vidorag_preflight_requires_bge_context_nodes_with_nv_index) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 4.558s
+Ran 12 tests in 4.557s
 
 OK
 

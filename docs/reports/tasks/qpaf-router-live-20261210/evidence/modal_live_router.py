@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from numbers import Real
 from pathlib import Path
@@ -641,10 +642,15 @@ def validate_live_inputs(policy: dict[str, Any], manifest_subset: dict[str, Any]
         raise ValueError("policy.transfer.anchor must be a 3-element list")
     for idx, val in enumerate(anchor):
         _validate_finite_real(val, f"policy.transfer.anchor[{idx}]", allow_negative=False)
-    sa_sd = transfer.get("state_dicts", {}).get("qpaf_sa")
-    if not isinstance(sa_sd, dict) or not {"log_anchor", "delta.weight", "delta.bias"} <= set(sa_sd.keys()):
+    state_dicts = transfer.get("state_dicts")
+    if not isinstance(state_dicts, dict):
+        raise ValueError("policy.transfer missing 'state_dicts' dict")
+    sa_sd = state_dicts.get("qpaf_sa")
+    required_sa_keys = {"anchor", "log_anchor", "delta.weight", "delta.bias", "log_tau"}
+    if not isinstance(sa_sd, dict) or not required_sa_keys <= set(sa_sd.keys()):
         raise ValueError(
-            "policy.transfer.state_dicts.qpaf_sa must contain log_anchor, delta.weight, and delta.bias"
+            "policy.transfer.state_dicts.qpaf_sa must contain anchor, log_anchor, "
+            "delta.weight, delta.bias, and log_tau"
         )
 
     for block_name in ("tau_tol", "tau_25pct"):
@@ -1636,7 +1642,10 @@ def run_live_domain(
     _assert_no_forbidden_keys(manifest, reject_qrels_key=True, prefix="manifest")
     if manifest.get("qrels_read") is not False:
         raise ValueError("Manifest must certify qrels_read == False")
-    manifest_sub = manifest.get("subsets", {}).get(slug)
+    subsets = manifest.get("subsets")
+    if not isinstance(subsets, dict):
+        raise ValueError(f"Manifest {manifest_path} missing 'subsets' dict")
+    manifest_sub = subsets.get(slug)
     if not isinstance(manifest_sub, dict):
         raise ValueError(f"Slug {slug!r} missing from manifest {manifest_path}")
     validate_live_inputs(policy, manifest_sub)
@@ -1661,10 +1670,11 @@ def run_live_domain(
     )
 
     reconciled_ids: set[str] = set()
-    calls: list[tuple[int, str, Any, float]] = []
+    calls: list[tuple[int, int, str, Any, float, str | None]] = []
+    spawned_meta: dict[str, tuple[str | None, str | None, float]] = {}
     call_records: list[dict[str, Any]] = []
     shard_outputs: list[dict[str, Any]] = []
-    errors: list[tuple[int, BaseException]] = []
+    errors: list[tuple[int, Exception]] = []
     app_id = getattr(app, "app_id", None)
 
     def _flush_calls_journal() -> None:
@@ -1690,7 +1700,9 @@ def run_live_domain(
 
     try:
         spawn_attach: dict[str, tuple[str | None, str | None]] = {}
-        for (s_idx, s_queries), res_id in zip(active_shards, reservation_ids, strict=True):
+        for pos, ((s_idx, s_queries), res_id) in enumerate(
+            zip(active_shards, reservation_ids, strict=True)
+        ):
             spawn_t0 = time.perf_counter()
             call = execute_live_shard.spawn(
                 slug,
@@ -1705,7 +1717,8 @@ def run_live_domain(
                 n_shards,
             )
             fn_call_id = getattr(call, "object_id", None)
-            calls.append((s_idx, res_id, call, spawn_t0))
+            spawned_meta[res_id] = (app_id, fn_call_id, spawn_t0)
+            calls.append((pos, s_idx, res_id, call, spawn_t0, fn_call_id))
             spawn_attach[res_id] = (app_id, fn_call_id)
             call_records.append(
                 {
@@ -1721,70 +1734,117 @@ def run_live_domain(
         attach_shard_call_ids(ledger_path, spawn_attach)
 
         get_timeout = int(timeout_s + overhead_s + 180)
-        for pos, (s_idx, res_id, call, spawn_t0) in enumerate(calls):
-            fn_call_id = getattr(call, "object_id", None)
+
+        def _await_shard_call(
+            call_obj: Any, spawn_ts: float
+        ) -> tuple[bytes | None, float, Exception | None]:
             try:
-                raw_bytes = call.get(timeout=get_timeout)
-                local_wall_s = time.perf_counter() - spawn_t0
-                shard_dict = json.loads(raw_bytes.decode("utf-8"))
-                container_wall_s = float(shard_dict["container_wall_seconds"])
-                reconcile_shard_entry(
-                    ledger_path,
+                raw = call_obj.get(timeout=get_timeout)
+                return raw, (time.perf_counter() - spawn_ts), None
+            except Exception as exc:
+                return None, (time.perf_counter() - spawn_ts), exc
+
+        pool = ThreadPoolExecutor(max_workers=max(1, len(calls)))
+        completed_wait = False
+        try:
+            future_to_meta = {
+                pool.submit(_await_shard_call, call_obj, spawn_ts): (
+                    pos,
+                    s_idx,
                     res_id,
-                    status="completed",
-                    app_id=app_id,
-                    function_call_id=fn_call_id,
-                    container_wall_s=container_wall_s,
-                    local_wall_s=local_wall_s,
+                    fn_call_id,
                 )
-                reconciled_ids.add(res_id)
-                call_records[pos].update(
-                    {
-                        "status": "completed",
-                        "container_wall_seconds": container_wall_s,
-                        "local_wall_seconds": float(local_wall_s),
-                    }
-                )
-                _flush_calls_journal()
-                shard_path = out_cache_path.with_name(
-                    f"{out_cache_path.stem}.shard-{s_idx:02d}.json"
-                )
-                _atomic_write_bytes(shard_path, raw_bytes)
-                shard_outputs.append(shard_dict)
-            except BaseException as exc:
-                local_wall_s = time.perf_counter() - spawn_t0
-                reconcile_shard_entry(
-                    ledger_path,
-                    res_id,
-                    status="timeout_or_cancelled",
-                    app_id=app_id,
-                    function_call_id=fn_call_id,
-                    container_wall_s=None,
-                    local_wall_s=local_wall_s,
-                )
-                reconciled_ids.add(res_id)
-                call_records[pos].update(
-                    {
-                        "status": "timeout_or_cancelled",
-                        "local_wall_seconds": float(local_wall_s),
-                        "error": f"{type(exc).__name__}: {exc}",
-                    }
-                )
-                _flush_calls_journal()
-                errors.append((s_idx, exc))
+                for pos, s_idx, res_id, call_obj, spawn_ts, fn_call_id in calls
+            }
+            for fut in as_completed(future_to_meta):
+                pos, s_idx, res_id, fn_call_id = future_to_meta[fut]
+                raw_bytes, local_wall_s, exc = fut.result()
+                shard_dict: dict[str, Any] | None = None
+                container_wall_s: float | None = None
+                if exc is None:
+                    try:
+                        assert raw_bytes is not None
+                        shard_dict = json.loads(raw_bytes.decode("utf-8"))
+                        container_wall_s = float(shard_dict["container_wall_seconds"])
+                    except Exception as parse_exc:
+                        exc = parse_exc
+
+                if exc is None:
+                    assert raw_bytes is not None and shard_dict is not None and container_wall_s is not None
+                    reconcile_shard_entry(
+                        ledger_path,
+                        res_id,
+                        status="completed",
+                        app_id=app_id,
+                        function_call_id=fn_call_id,
+                        container_wall_s=container_wall_s,
+                        local_wall_s=local_wall_s,
+                    )
+                    reconciled_ids.add(res_id)
+                    call_records[pos].update(
+                        {
+                            "status": "completed",
+                            "container_wall_seconds": container_wall_s,
+                            "local_wall_seconds": float(local_wall_s),
+                        }
+                    )
+                    _flush_calls_journal()
+                    shard_path = out_cache_path.with_name(
+                        f"{out_cache_path.stem}.shard-{s_idx:02d}.json"
+                    )
+                    _atomic_write_bytes(shard_path, raw_bytes)
+                    shard_outputs.append(shard_dict)
+                else:
+                    reconcile_shard_entry(
+                        ledger_path,
+                        res_id,
+                        status="timeout_or_cancelled",
+                        app_id=app_id,
+                        function_call_id=fn_call_id,
+                        container_wall_s=None,
+                        local_wall_s=local_wall_s,
+                    )
+                    reconciled_ids.add(res_id)
+                    call_records[pos].update(
+                        {
+                            "status": "timeout_or_cancelled",
+                            "local_wall_seconds": float(local_wall_s),
+                            "error": f"{type(exc).__name__}: {exc}",
+                        }
+                    )
+                    _flush_calls_journal()
+                    errors.append((s_idx, exc))
+            completed_wait = True
+        finally:
+            pool.shutdown(wait=completed_wait, cancel_futures=not completed_wait)
     finally:
+        pos_by_res_id = {rec["reservation_id"]: idx for idx, rec in enumerate(call_records)}
+        any_fallback_reconciled = False
         for res_id in reservation_ids:
             if res_id not in reconciled_ids:
+                s_app_id, s_call_id, s_spawn_t0 = spawned_meta.get(res_id, (app_id, None, None))
+                elapsed_s = None if s_spawn_t0 is None else (time.perf_counter() - s_spawn_t0)
                 reconcile_shard_entry(
                     ledger_path,
                     res_id,
                     status="timeout_or_cancelled",
-                    app_id=app_id,
-                    function_call_id=None,
+                    app_id=s_app_id,
+                    function_call_id=s_call_id,
                     container_wall_s=None,
-                    local_wall_s=None,
+                    local_wall_s=elapsed_s,
                 )
                 reconciled_ids.add(res_id)
+                any_fallback_reconciled = True
+                if res_id in pos_by_res_id:
+                    call_records[pos_by_res_id[res_id]].update(
+                        {
+                            "status": "timeout_or_cancelled",
+                            "local_wall_seconds": None if elapsed_s is None else float(elapsed_s),
+                            "error": "InterruptedOrUnreconciled",
+                        }
+                    )
+        if any_fallback_reconciled and call_records:
+            _flush_calls_journal()
 
     if errors:
         detail = "; ".join(f"shard {idx}: {type(e).__name__}: {e}" for idx, e in errors)

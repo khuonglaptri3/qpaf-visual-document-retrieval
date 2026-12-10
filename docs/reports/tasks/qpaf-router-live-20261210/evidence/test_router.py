@@ -2691,6 +2691,202 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             self.assertAlmostEqual(ok_ledger["active_reserved_usd"], 0.0, places=12)
             self.assertLessEqual(ok_ledger["billed_usd"], 3.50)
 
+    def test_concurrent_shard_wall_times_and_keyboard_interrupt_reconcile(self) -> None:
+        import contextlib
+        import io
+        import time
+        from unittest.mock import patch
+
+        mod = _import_modal_live_router(is_local=False)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            fx = _make_synthetic_live_fixture(root / "fx", physics_q_count=8, energy_q_count=8)
+            valid_policy = json.loads(json.dumps(fx["policy"]))
+            valid_policy["transfer"] = {
+                "anchor": [0.0, 0.1, 0.9],
+                "state_dicts": {
+                    "qpaf_sa": {
+                        "anchor": [0.0, 0.1, 0.9],
+                        "log_anchor": [-13.8, -2.3, -0.1],
+                        "delta.weight": [[0.0] * 13 for _ in range(3)],
+                        "delta.bias": [0.0, 0.0, 0.0],
+                        "log_tau": -2.7,
+                    }
+                },
+            }
+            valid_sub = json.loads(json.dumps(fx["manifest"]["subsets"]["physics"]))
+
+            # Quick minors: non-dict state_dicts / missing LabGate key must raise ValueError cleanly.
+            bad_sd_pol = json.loads(json.dumps(valid_policy))
+            bad_sd_pol["transfer"]["state_dicts"] = []
+            with self.assertRaises(ValueError):
+                mod.validate_live_inputs(bad_sd_pol, valid_sub)
+            bad_key_pol = json.loads(json.dumps(valid_policy))
+            del bad_key_pol["transfer"]["state_dicts"]["qpaf_sa"]["log_tau"]
+            with self.assertRaises(ValueError):
+                mod.validate_live_inputs(bad_key_pol, valid_sub)
+
+            pol_path = root / "policy.json"
+            pol_path.write_text(json.dumps(valid_policy), encoding="utf-8")
+            man_path = root / "manifest.json"
+            man_path.write_text(json.dumps(fx["manifest"]), encoding="utf-8")
+
+            base_payload = fx["payloads_by_domain"]["physics"]
+            page_ids = sorted(base_payload["page_to_doc"].keys(), key=lambda p: p.encode("utf-8"))
+            qrec_by_qid = {q["query_id"]: q for q in base_payload["queries"]}
+
+            class _DelayedDummyCall:
+                def __init__(
+                    self,
+                    obj_id: str,
+                    *,
+                    delay_s: float,
+                    payload: bytes | None = None,
+                    base_err: BaseException | None = None,
+                ) -> None:
+                    self.object_id = obj_id
+                    self._delay_s = delay_s
+                    self._payload = payload
+                    self._base_err = base_err
+
+                def get(self, timeout: int = 2700) -> bytes:
+                    time.sleep(self._delay_s)
+                    if self._base_err is not None:
+                        raise self._base_err
+                    assert self._payload is not None
+                    return self._payload
+
+            def _make_payload(
+                slug, dataset, revision, allowed_sha, policy_bytes, scheduled_queries, shard_idx, total_shards, c_wall_s
+            ) -> bytes:
+                return json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "qrels_read": False,
+                        "slug": slug,
+                        "domain": dataset,
+                        "revision": revision,
+                        "policy_sha256": hashlib.sha256(policy_bytes).hexdigest(),
+                        "allowed_page_ids_sha256": allowed_sha,
+                        "page_count": len(page_ids),
+                        "query_count": len(scheduled_queries),
+                        "shard_index": shard_idx,
+                        "total_shards": total_shards,
+                        "page_ids": page_ids,
+                        "page_to_doc": base_payload["page_to_doc"],
+                        "gpu": "NVIDIA L4",
+                        "runtimes": {"torch": "2.7.1", "cuda": "12.6"},
+                        "offline_seconds": {
+                            "load_corpus_and_bm25": 1.0,
+                            "load_models": 2.0,
+                            "encode_page_index": 3.0,
+                            "warmup": 0.5,
+                        },
+                        "container_wall_seconds": c_wall_s,
+                        "queries": [qrec_by_qid[q["query_id"]] for q in scheduled_queries],
+                    }
+                ).encode("utf-8")
+
+            # 1. Shard 0 sleeps 0.25s while Shard 1 finishes in 0.01s -> Shard 1 MUST bill its own short local_wall_s!
+            def _spawn_skewed(
+                slug, dataset, revision, expected_pages, excluded_doc_ids,
+                allowed_sha, policy_bytes, scheduled_queries, shard_index, total_shards
+            ):
+                delay = 0.25 if shard_index == 0 else 0.01
+                c_wall = 0.05 if shard_index == 0 else 0.002
+                return _DelayedDummyCall(
+                    f"fc-skew-{shard_index}",
+                    delay_s=delay,
+                    payload=_make_payload(
+                        slug, dataset, revision, allowed_sha, policy_bytes, scheduled_queries, shard_index, total_shards, c_wall
+                    ),
+                )
+
+            ledger_skew = root / "ledger-skew.json"
+            out_skew = root / "skew_predictions.json"
+            calls_skew = root / "skew.calls.json"
+            sum_skew = root / "skew-summary.json"
+            with (
+                patch.object(mod.execute_live_shard, "spawn", side_effect=_spawn_skewed, create=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                mod.main(
+                    slug="physics",
+                    policy=str(pol_path),
+                    manifest=str(man_path),
+                    ledger=str(ledger_skew),
+                    out_cache=str(out_skew),
+                    calls_log=str(calls_skew),
+                    summary_out=str(sum_skew),
+                    shards=2,
+                )
+
+            skew_entries = {e["shard_index"]: e for e in json.loads(ledger_skew.read_text(encoding="utf-8"))["entries"]}
+            self.assertGreaterEqual(skew_entries[0]["local_wall_seconds"], 0.20)
+            self.assertLess(skew_entries[1]["local_wall_seconds"], 0.15)
+            self.assertLess(skew_entries[1]["billed_gpu_seconds"], 0.15)
+            self.assertEqual(skew_entries[1]["function_call_id"], "fc-skew-1")
+
+            # 2. KeyboardInterrupt propagates AND reconciles remaining shards preserving function_call_id.
+            def _spawn_interrupt(
+                slug, dataset, revision, expected_pages, excluded_doc_ids,
+                allowed_sha, policy_bytes, scheduled_queries, shard_index, total_shards
+            ):
+                if shard_index == 0:
+                    return _DelayedDummyCall(
+                        "fc-kb-0",
+                        delay_s=0.005,
+                        payload=_make_payload(
+                            slug, dataset, revision, allowed_sha, policy_bytes, scheduled_queries, shard_index, total_shards, 0.005
+                        ),
+                    )
+                if shard_index == 1:
+                    return _DelayedDummyCall(
+                        "fc-kb-1",
+                        delay_s=0.04,
+                        base_err=KeyboardInterrupt("Simulated Ctrl-C"),
+                    )
+                return _DelayedDummyCall(
+                    "fc-kb-2",
+                    delay_s=0.20,
+                    payload=_make_payload(
+                        slug, dataset, revision, allowed_sha, policy_bytes, scheduled_queries, shard_index, total_shards, 0.20
+                    ),
+                )
+
+            ledger_kb = root / "ledger-kb.json"
+            out_kb = root / "kb_predictions.json"
+            calls_kb = root / "kb.calls.json"
+            sum_kb = root / "kb-summary.json"
+            with (
+                patch.object(mod.execute_live_shard, "spawn", side_effect=_spawn_interrupt, create=True),
+                self.assertRaises(KeyboardInterrupt),
+            ):
+                mod.main(
+                    slug="physics",
+                    policy=str(pol_path),
+                    manifest=str(man_path),
+                    ledger=str(ledger_kb),
+                    out_cache=str(out_kb),
+                    calls_log=str(calls_kb),
+                    summary_out=str(sum_kb),
+                    shards=3,
+                )
+
+            self.assertFalse(out_kb.exists())
+            kb_data = json.loads(ledger_kb.read_text(encoding="utf-8"))
+            self.assertAlmostEqual(kb_data["active_reserved_usd"], 0.0, places=12)
+            kb_entries = {e["shard_index"]: e for e in kb_data["entries"]}
+            self.assertEqual(kb_entries[0]["status"], "completed")
+            self.assertEqual(kb_entries[0]["function_call_id"], "fc-kb-0")
+            self.assertEqual(kb_entries[1]["status"], "timeout_or_cancelled")
+            self.assertEqual(kb_entries[1]["function_call_id"], "fc-kb-1")
+            self.assertAlmostEqual(kb_entries[1]["billed_gpu_seconds"], 2520.0, places=12)
+            self.assertEqual(kb_entries[2]["status"], "timeout_or_cancelled")
+            self.assertEqual(kb_entries[2]["function_call_id"], "fc-kb-2")
+            self.assertAlmostEqual(kb_entries[2]["billed_gpu_seconds"], 2520.0, places=12)
+
 
 if __name__ == "__main__":
     unittest.main()
