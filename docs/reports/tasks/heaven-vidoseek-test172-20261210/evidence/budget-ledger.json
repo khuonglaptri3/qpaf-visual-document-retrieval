@@ -3,7 +3,7 @@
   "active_reserved_seconds": 0.0,
   "active_reserved_usd": 0.0,
   "cap_usd": 3.5,
-  "completed_jobs": 0,
+  "completed_jobs": 1,
   "default_overhead_buffer_seconds": 120,
   "entries": [
     {
@@ -95,14 +95,50 @@
       "reserved_utc": "2026-12-10T18:51:20.408011+00:00",
       "status": "timeout_or_cancelled",
       "timeout_seconds": 600
+    },
+    {
+      "billed_gpu_seconds": 372.3980236000061,
+      "billed_usd": 0.07671399286160126,
+      "container_wall_seconds": 275.263515017,
+      "error": null,
+      "job_id": "pilot-heaven-f052cbc5",
+      "local_wall_seconds": 372.3980236000061,
+      "notes": "Gate 1 & Gate 2 HEAVEN pilot",
+      "overhead_buffer_seconds": 120,
+      "phase": "pilot",
+      "rate_usd_per_s": 0.000206,
+      "reconciled_utc": "2026-12-10T19:21:53.424066+00:00",
+      "reserved_seconds": 720.0,
+      "reserved_usd": 0.14832,
+      "reserved_utc": "2026-12-10T19:15:41.003379+00:00",
+      "status": "completed",
+      "timeout_seconds": 600
+    },
+    {
+      "billed_gpu_seconds": 720.0,
+      "billed_usd": 0.14832,
+      "container_wall_seconds": null,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/m28/runs/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle/raw_scores.parquet'",
+      "job_id": "pilot-f9-f7ac2362",
+      "local_wall_seconds": 10.642597599988221,
+      "notes": "Gate 3 online F9 + static pilot vs raw_scores.parquet",
+      "overhead_buffer_seconds": 120,
+      "phase": "pilot",
+      "rate_usd_per_s": 0.000206,
+      "reconciled_utc": "2026-12-10T19:22:48.358261+00:00",
+      "reserved_seconds": 720.0,
+      "reserved_usd": 0.14832,
+      "reserved_utc": "2026-12-10T19:22:37.695379+00:00",
+      "status": "timeout_or_cancelled",
+      "timeout_seconds": 600
     }
   ],
   "qrels_read": false,
   "rate_usd_per_s": 0.000206,
-  "reconciled_gpu_seconds": 5400.0,
-  "reconciled_usd": 1.1124,
-  "remaining_usd": 2.3876,
+  "reconciled_gpu_seconds": 6492.398023600006,
+  "reconciled_usd": 1.3374339928616013,
+  "remaining_usd": 2.1625660071383987,
   "schema_version": "1.0",
-  "timeout_or_cancelled_jobs": 5,
-  "worst_case_committed_usd": 1.1124
+  "timeout_or_cancelled_jobs": 6,
+  "worst_case_committed_usd": 1.3374339928616013
 }
