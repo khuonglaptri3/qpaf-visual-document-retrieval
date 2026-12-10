@@ -1967,6 +1967,23 @@ def run_heaven_online_c1b_remote(payload: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+_IN_MODAL_ENTRYPOINT: bool = False
+
+
+def _is_app_running(app_obj: Any) -> bool:
+    """Return True when `app_obj` (stub or `synchronicity` Modal wrapper) is already running."""
+    if _IN_MODAL_ENTRYPOINT or getattr(app_obj, "_running_app", None) is not None:
+        return True
+    try:
+        attrs = vars(app_obj)
+    except TypeError:
+        return False
+    return any(
+        k.startswith("_sync_original") and getattr(v, "_running_app", None) is not None
+        for k, v in attrs.items()
+    )
+
+
 def _run_guarded_modal_call(
     *,
     ledger_path: Path,
@@ -1990,7 +2007,7 @@ def _run_guarded_modal_call(
     container_wall_s: float | None = None
     reconciled = False
     try:
-        already_running = getattr(app, "_running_app", None) is not None
+        already_running = _is_app_running(app)
         output_ctx = nullcontext() if already_running else modal.enable_output()
         app_ctx = nullcontext() if already_running else app.run()
         with output_ctx, app_ctx:
@@ -2199,15 +2216,21 @@ def main(
     timeout_s: int = 1800,
 ) -> None:
     """Modal CLI entrypoint for HEAVEN pilot, B1..B4 indexing, C1a batch, and C1b online."""
-    summary = run_heaven_mode(
-        mode=mode,
-        policy_path=Path(policy_path),
-        ledger_path=Path(ledger_path),
-        cache_dir=Path(cache_dir),
-        out_path=Path(out_path),
-        num_shards=num_shards,
-        timeout_s=timeout_s,
-    )
+    global _IN_MODAL_ENTRYPOINT
+    prev_entry = _IN_MODAL_ENTRYPOINT
+    _IN_MODAL_ENTRYPOINT = True
+    try:
+        summary = run_heaven_mode(
+            mode=mode,
+            policy_path=Path(policy_path),
+            ledger_path=Path(ledger_path),
+            cache_dir=Path(cache_dir),
+            out_path=Path(out_path),
+            num_shards=num_shards,
+            timeout_s=timeout_s,
+        )
+    finally:
+        _IN_MODAL_ENTRYPOINT = prev_entry
     print(
         json.dumps(
             {

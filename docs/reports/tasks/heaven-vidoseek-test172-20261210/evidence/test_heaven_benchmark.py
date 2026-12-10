@@ -2371,6 +2371,49 @@ class TestModalWorkers(unittest.TestCase):
         self.assertNotIn('"colpali-engine==0.3.12"', hw_src)
         self.assertIn("--no-deps opencv-python-headless==4.11.0.86", hw_src)
 
+    def test_guarded_modal_call_detects_synchronicity_wrapped_running_app(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=True)
+        fw = _import_worker_with_stub("modal_f9_online_worker.py", is_local=True)
+
+        class _WrappedSyncApp:
+            def __init__(self, inner_running_app: Any) -> None:
+                self._sync_original_999999 = types.SimpleNamespace(_running_app=inner_running_app)
+                self.run_calls = 0
+
+            def run(self):
+                self.run_calls += 1
+                raise AssertionError("app.run() must not be called when _sync_original._running_app is set")
+
+        class _PassthroughFn:
+            def __init__(self) -> None:
+                self.opts: dict[str, Any] = {}
+
+            def with_options(self, **opts: Any) -> "_PassthroughFn":
+                self.opts = dict(opts)
+                return self
+
+            def remote(self, payload: Any) -> dict[str, Any]:
+                return {"container_wall_seconds": 4.2, "echo": payload}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger_path = Path(tmp) / "budget-ledger.json"
+            for mod, job_id in ((hw, "sync-hw"), (fw, "sync-fw")):
+                wrapped_app = _WrappedSyncApp(inner_running_app=object())
+                fn = _PassthroughFn()
+                with mock.patch.object(mod, "app", wrapped_app):
+                    res = mod._run_guarded_modal_call(
+                        ledger_path=ledger_path,
+                        job_id=job_id,
+                        phase="pilot",
+                        timeout_s=600,
+                        notes="synchronicity proxy test",
+                        remote_fn=fn,
+                        payload={"ok": True},
+                    )
+                self.assertEqual(res["container_wall_seconds"], 4.2)
+                self.assertEqual(wrapped_app.run_calls, 0)
+                self.assertEqual(fn.opts["timeout"], 600)
+
 
 if __name__ == "__main__":
     unittest.main()
