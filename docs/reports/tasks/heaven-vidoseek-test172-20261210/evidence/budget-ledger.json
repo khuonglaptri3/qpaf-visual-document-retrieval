@@ -77,14 +77,32 @@
       "reserved_utc": "2026-12-10T18:10:57.641320+00:00",
       "status": "timeout_or_cancelled",
       "timeout_seconds": 600
+    },
+    {
+      "billed_gpu_seconds": 720.0,
+      "billed_usd": 0.14832,
+      "container_wall_seconds": null,
+      "error": "NameError: name 'q_col' is not defined",
+      "job_id": "pilot-heaven-1d791b66",
+      "local_wall_seconds": 309.3227845999936,
+      "notes": "Gate 1 & Gate 2 HEAVEN pilot",
+      "overhead_buffer_seconds": 120,
+      "phase": "pilot",
+      "rate_usd_per_s": 0.000206,
+      "reconciled_utc": "2026-12-10T18:56:29.755797+00:00",
+      "reserved_seconds": 720.0,
+      "reserved_usd": 0.14832,
+      "reserved_utc": "2026-12-10T18:51:20.408011+00:00",
+      "status": "timeout_or_cancelled",
+      "timeout_seconds": 600
     }
   ],
   "qrels_read": false,
   "rate_usd_per_s": 0.000206,
-  "reconciled_gpu_seconds": 4680.0,
-  "reconciled_usd": 0.96408,
-  "remaining_usd": 2.53592,
+  "reconciled_gpu_seconds": 5400.0,
+  "reconciled_usd": 1.1124,
+  "remaining_usd": 2.3876,
   "schema_version": "1.0",
-  "timeout_or_cancelled_jobs": 4,
-  "worst_case_committed_usd": 0.96408
+  "timeout_or_cancelled_jobs": 5,
+  "worst_case_committed_usd": 1.1124
 }

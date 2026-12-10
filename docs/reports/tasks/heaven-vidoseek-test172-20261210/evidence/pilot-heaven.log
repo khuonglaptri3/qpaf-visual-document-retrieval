@@ -1,34 +1,5 @@
 ✓ Initialized. View run at 
-https://modal.com/apps/tlcn-group1/main/ap-9162K9YxvWrwCKX7UMebOE
-Building image im-kL1I4cg972bitSYZuY5ztl
-
-=> Step 0: FROM base
-
-=> Step 1: ENV PYTHONPATH=/opt/qpaf/src:/root
-
-=> Step 2: ENV OMP_NUM_THREADS=1
-
-=> Step 3: ENV OPENBLAS_NUM_THREADS=1
-
-=> Step 4: ENV TOKENIZERS_PARALLELISM=false
-
-=> Step 5: ENV HF_HUB_DISABLE_TELEMETRY=1
-
-=> Step 6: ENV HF_HOME=/tmp/hf_home
-
-=> Step 7: ENV HF_HUB_CACHE=/tmp/hf_home/hub
-
-=> Step 8: ENV TRANSFORMERS_CACHE=/mnt/transformers-cache
-
-=> Step 9: ENV HF_HUB_OFFLINE=1
-
-=> Step 10: ENV TRANSFORMERS_OFFLINE=1
-Saving image...
-Image saved, took 658.86ms
-
-Built image im-kL1I4cg972bitSYZuY5ztl in 1.35s
-
-
+https://modal.com/apps/tlcn-group1/main/ap-CzCC3okcJW3IvQmJZLujsw
 ✓ Created objects.
 ├── 🔨 Created mount 
 │   <REPO_ROOT>\.worktrees\h
@@ -60,94 +31,93 @@ Built image im-kL1I4cg972bitSYZuY5ztl in 1.35s
 └── 🔨 Created function run_heaven_online_c1b_remote.
 
 [1AFetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]
-[1AFetching 3 files: 100%|██████████| 3/3 [00:00<00:00, 34007.87it/s]
+[1AFetching 3 files: 100%|██████████| 3/3 [00:00<00:00, 30840.47it/s]
 
-[1AFetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 10593.73it/s]
+[1AFetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
+[1AFetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 33430.99it/s]
 
-[1AFetching 14 files:   0%|          | 0/14 [00:00<?, ?it/s]
-[1AFetching 14 files: 100%|██████████| 14/14 [00:00<00:00, 11085.57it/s]
+[1AFetching 14 files:   0%|          | 0/14 [00:00<?, ?it/s]Fetching 14 files: 100%|██████████| 14/14 [00:00<00:00, 9445.11it/s]
 
-[1AFetching 24 files:   0%|          | 0/24 [00:00<?, ?it/s]Fetching 24 files: 100%|██████████| 24/24 [00:00<00:00, 12849.54it/s]
+[1AFetching 24 files:   0%|          | 0/24 [00:00<?, ?it/s]Fetching 24 files: 100%|██████████| 24/24 [00:00<00:00, 7198.46it/s]
 
-[1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Fetching 16 files: 100%|██████████| 16/16 [00:00<00:00, 16727.03it/s]
+[1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Fetching 16 files: 100%|██████████| 16/16 [00:00<00:00, 16891.23it/s]
 DLA model loaded on device: 0
 Processing ViDoSeek
 
 [1A  0%|          | 0/85 [00:00<?, ?it/s]
-[1A  1%|          | 1/85 [00:02<03:20,  2.39s/it]
-[1A  2%|▏         | 2/85 [00:02<01:36,  1.17s/it]
-[1A  4%|▎         | 3/85 [00:03<01:05,  1.25it/s]
-[1A  5%|▍         | 4/85 [00:03<00:50,  1.62it/s]
-[1A  6%|▌         | 5/85 [00:03<00:40,  1.99it/s]
-[1A  7%|▋         | 6/85 [00:04<00:35,  2.23it/s]
-[1A  8%|▊         | 7/85 [00:04<00:37,  2.11it/s]
-[1A  9%|▉         | 8/85 [00:04<00:34,  2.22it/s]
-[1A 11%|█         | 9/85 [00:05<00:32,  2.33it/s]
-[1A 12%|█▏        | 10/85 [00:05<00:34,  2.20it/s]
-[1A 13%|█▎        | 11/85 [00:06<00:29,  2.51it/s]
-[1A 14%|█▍        | 12/85 [00:06<00:26,  2.76it/s]
-[1A 15%|█▌        | 13/85 [00:06<00:24,  2.99it/s]
-[1A 16%|█▋        | 14/85 [00:07<00:25,  2.78it/s]
-[1A 18%|█▊        | 15/85 [00:07<00:24,  2.90it/s]
-[1A 19%|█▉        | 16/85 [00:07<00:20,  3.33it/s]
-[1A 20%|██        | 17/85 [00:07<00:18,  3.75it/s]
-[1A 21%|██        | 18/85 [00:07<00:15,  4.46it/s]
-[1A 22%|██▏       | 19/85 [00:08<00:13,  4.93it/s]
-[1A 25%|██▍       | 21/85 [00:08<00:09,  6.41it/s]
-[1A 26%|██▌       | 22/85 [00:08<00:09,  6.74it/s]
-[1A 27%|██▋       | 23/85 [00:08<00:09,  6.69it/s]
-[1A 28%|██▊       | 24/85 [00:08<00:08,  7.21it/s]
-[1A 31%|███       | 26/85 [00:08<00:08,  6.64it/s]
-[1A 32%|███▏      | 27/85 [00:09<00:08,  6.92it/s]
-[1A 34%|███▍      | 29/85 [00:09<00:07,  7.84it/s]
-[1A 35%|███▌      | 30/85 [00:09<00:06,  8.17it/s]
-[1A 36%|███▋      | 31/85 [00:09<00:06,  8.31it/s]
-[1A 38%|███▊      | 32/85 [00:09<00:06,  8.11it/s]
-[1A 39%|███▉      | 33/85 [00:09<00:07,  7.19it/s]
-[1A 41%|████      | 35/85 [00:10<00:06,  8.25it/s]
-[1A 42%|████▏     | 36/85 [00:10<00:05,  8.58it/s]
-[1A 44%|████▎     | 37/85 [00:10<00:05,  8.84it/s]
-[1A 45%|████▍     | 38/85 [00:10<00:05,  9.05it/s]
-[1A 46%|████▌     | 39/85 [00:10<00:05,  9.17it/s]
-[1A 47%|████▋     | 40/85 [00:10<00:04,  9.28it/s]
-[1A 49%|████▉     | 42/85 [00:10<00:04, 10.49it/s]
-[1A 52%|█████▏    | 44/85 [00:10<00:04, 10.20it/s]
-[1A 54%|█████▍    | 46/85 [00:11<00:03, 10.38it/s]
-[1A 56%|█████▋    | 48/85 [00:11<00:03, 10.46it/s]
-[1A 59%|█████▉    | 50/85 [00:11<00:03, 10.52it/s]
-[1A 61%|██████    | 52/85 [00:11<00:03,  9.88it/s]
-[1A 64%|██████▎   | 54/85 [00:11<00:03,  9.82it/s]
-[1A 66%|██████▌   | 56/85 [00:12<00:02,  9.92it/s]
-[1A 67%|██████▋   | 57/85 [00:12<00:02,  9.57it/s]
-[1A 68%|██████▊   | 58/85 [00:12<00:02,  9.09it/s]
-[1A 69%|██████▉   | 59/85 [00:12<00:02,  9.07it/s]
-[1A 71%|███████   | 60/85 [00:12<00:02,  8.65it/s]
-[1A 72%|███████▏  | 61/85 [00:12<00:02,  8.40it/s]
-[1A 73%|███████▎  | 62/85 [00:12<00:02,  8.46it/s]
-[1A 74%|███████▍  | 63/85 [00:13<00:03,  7.17it/s]
-[1A 75%|███████▌  | 64/85 [00:13<00:03,  6.96it/s]
-[1A 76%|███████▋  | 65/85 [00:13<00:03,  6.61it/s]
-[1A 78%|███████▊  | 66/85 [00:13<00:02,  6.43it/s]
-[1A 79%|███████▉  | 67/85 [00:13<00:02,  6.60it/s]
-[1A 80%|████████  | 68/85 [00:13<00:02,  6.67it/s]
-[1A 81%|████████  | 69/85 [00:13<00:02,  7.21it/s]
-[1A 82%|████████▏ | 70/85 [00:14<00:02,  7.41it/s]
-[1A 84%|████████▎ | 71/85 [00:14<00:01,  7.69it/s]
-[1A 85%|████████▍ | 72/85 [00:14<00:01,  7.39it/s]
-[1A 86%|████████▌ | 73/85 [00:14<00:01,  7.17it/s]
-[1A 87%|████████▋ | 74/85 [00:14<00:01,  7.34it/s]
-[1A 88%|████████▊ | 75/85 [00:14<00:01,  7.10it/s]
-[1A 89%|████████▉ | 76/85 [00:14<00:01,  7.56it/s]
-[1A 91%|█████████ | 77/85 [00:15<00:01,  7.36it/s]
-[1A 92%|█████████▏| 78/85 [00:15<00:00,  7.10it/s]
-[1A 93%|█████████▎| 79/85 [00:15<00:00,  7.03it/s]
-[1A 94%|█████████▍| 80/85 [00:15<00:00,  6.59it/s]
-[1A 95%|█████████▌| 81/85 [00:15<00:00,  6.21it/s]
-[1A 96%|█████████▋| 82/85 [00:15<00:00,  6.13it/s]
-[1A 98%|█████████▊| 83/85 [00:16<00:00,  6.05it/s]
-[1A 99%|█████████▉| 84/85 [00:16<00:00,  5.80it/s]
-[1A100%|██████████| 85/85 [00:16<00:00,  5.55it/s]
-[1A100%|██████████| 85/85 [00:16<00:00,  5.18it/s]
+[1A  1%|          | 1/85 [00:02<02:53,  2.06s/it]
+[1A  2%|▏         | 2/85 [00:02<01:24,  1.02s/it]
+[1A  4%|▎         | 3/85 [00:02<00:58,  1.41it/s]
+[1A  5%|▍         | 4/85 [00:03<00:45,  1.79it/s]
+[1A  6%|▌         | 5/85 [00:03<00:37,  2.16it/s]
+[1A  7%|▋         | 6/85 [00:03<00:33,  2.36it/s]
+[1A  8%|▊         | 7/85 [00:04<00:35,  2.18it/s]
+[1A  9%|▉         | 8/85 [00:04<00:33,  2.29it/s]
+[1A 11%|█         | 9/85 [00:04<00:31,  2.40it/s]
+[1A 12%|█▏        | 10/85 [00:05<00:33,  2.24it/s]
+[1A 13%|█▎        | 11/85 [00:05<00:28,  2.60it/s]
+[1A 14%|█▍        | 12/85 [00:05<00:25,  2.89it/s]
+[1A 15%|█▌        | 13/85 [00:06<00:23,  3.11it/s]
+[1A 16%|█▋        | 14/85 [00:06<00:24,  2.88it/s]
+[1A 18%|█▊        | 15/85 [00:06<00:23,  2.98it/s]
+[1A 19%|█▉        | 16/85 [00:07<00:20,  3.41it/s]
+[1A 20%|██        | 17/85 [00:07<00:17,  3.86it/s]
+[1A 21%|██        | 18/85 [00:07<00:14,  4.73it/s]
+[1A 22%|██▏       | 19/85 [00:07<00:12,  5.20it/s]
+[1A 25%|██▍       | 21/85 [00:07<00:09,  6.76it/s]
+[1A 26%|██▌       | 22/85 [00:07<00:08,  7.13it/s]
+[1A 27%|██▋       | 23/85 [00:08<00:08,  7.07it/s]
+[1A 28%|██▊       | 24/85 [00:08<00:08,  7.61it/s]
+[1A 31%|███       | 26/85 [00:08<00:08,  6.92it/s]
+[1A 32%|███▏      | 27/85 [00:08<00:08,  7.21it/s]
+[1A 34%|███▍      | 29/85 [00:08<00:06,  8.18it/s]
+[1A 35%|███▌      | 30/85 [00:08<00:06,  8.52it/s]
+[1A 36%|███▋      | 31/85 [00:08<00:06,  8.69it/s]
+[1A 38%|███▊      | 32/85 [00:09<00:06,  8.51it/s]
+[1A 39%|███▉      | 33/85 [00:09<00:06,  7.65it/s]
+[1A 41%|████      | 35/85 [00:09<00:05,  8.82it/s]
+[1A 44%|████▎     | 37/85 [00:09<00:05,  9.38it/s]
+[1A 46%|████▌     | 39/85 [00:09<00:04,  9.65it/s]
+[1A 47%|████▋     | 40/85 [00:09<00:04,  9.55it/s]
+[1A 49%|████▉     | 42/85 [00:10<00:04, 10.30it/s]
+[1A 52%|█████▏    | 44/85 [00:10<00:04, 10.03it/s]
+[1A 54%|█████▍    | 46/85 [00:10<00:03, 10.36it/s]
+[1A 56%|█████▋    | 48/85 [00:10<00:03, 10.52it/s]
+[1A 59%|█████▉    | 50/85 [00:10<00:03, 10.44it/s]
+[1A 61%|██████    | 52/85 [00:11<00:03,  9.73it/s]
+[1A 62%|██████▏   | 53/85 [00:11<00:03,  9.72it/s]
+[1A 64%|██████▎   | 54/85 [00:11<00:03,  9.55it/s]
+[1A 65%|██████▍   | 55/85 [00:11<00:03,  9.59it/s]
+[1A 66%|██████▌   | 56/85 [00:11<00:03,  9.59it/s]
+[1A 67%|██████▋   | 57/85 [00:11<00:03,  9.16it/s]
+[1A 68%|██████▊   | 58/85 [00:11<00:03,  8.69it/s]
+[1A 69%|██████▉   | 59/85 [00:11<00:02,  8.86it/s]
+[1A 71%|███████   | 60/85 [00:12<00:02,  8.50it/s]
+[1A 72%|███████▏  | 61/85 [00:12<00:02,  8.19it/s]
+[1A 73%|███████▎  | 62/85 [00:12<00:02,  8.27it/s]
+[1A 74%|███████▍  | 63/85 [00:12<00:03,  6.95it/s]
+[1A 75%|███████▌  | 64/85 [00:12<00:03,  6.62it/s]
+[1A 76%|███████▋  | 65/85 [00:12<00:03,  6.18it/s]
+[1A 78%|███████▊  | 66/85 [00:13<00:03,  6.07it/s]
+[1A 79%|███████▉  | 67/85 [00:13<00:02,  6.35it/s]
+[1A 80%|████████  | 68/85 [00:13<00:02,  6.60it/s]
+[1A 81%|████████  | 69/85 [00:13<00:02,  7.19it/s]
+[1A 82%|████████▏ | 70/85 [00:13<00:02,  7.40it/s]
+[1A 84%|████████▎ | 71/85 [00:13<00:01,  7.49it/s]
+[1A 85%|████████▍ | 72/85 [00:13<00:01,  7.24it/s]
+[1A 86%|████████▌ | 73/85 [00:13<00:01,  7.09it/s]
+[1A 87%|████████▋ | 74/85 [00:14<00:01,  7.38it/s]
+[1A 88%|████████▊ | 75/85 [00:14<00:01,  7.22it/s]
+[1A 89%|████████▉ | 76/85 [00:14<00:01,  7.64it/s]
+[1A 91%|█████████ | 77/85 [00:14<00:01,  7.50it/s]
+[1A 92%|█████████▏| 78/85 [00:14<00:00,  7.27it/s]
+[1A 93%|█████████▎| 79/85 [00:14<00:00,  7.28it/s]
+[1A 94%|█████████▍| 80/85 [00:14<00:00,  6.88it/s]
+[1A 95%|█████████▌| 81/85 [00:15<00:00,  6.52it/s]
+[1A 96%|█████████▋| 82/85 [00:15<00:00,  6.49it/s]
+[1A 98%|█████████▊| 83/85 [00:15<00:00,  6.61it/s]
+[1A 99%|█████████▉| 84/85 [00:15<00:00,  6.52it/s]
+[1A100%|██████████| 85/85 [00:15<00:00,  6.12it/s]100%|██████████| 85/85 [00:15<00:00,  5.40it/s]
 Error count: 0
 Saved layout to /data/HEAVEN/benchmark/ViDoSeek/layout.json
 Initialized Assemble for ViDoSeek
@@ -158,11 +128,11 @@ Processing vs-page creation...
   Results will be saved in /data/HEAVEN/benchmark/ViDoSeek/vs-page
 
 [1A  0%|          | 0/5 [00:00<?, ?it/s]
-[1A 20%|██        | 1/5 [00:04<00:19,  4.94s/it]
+[1A 20%|██        | 1/5 [00:04<00:19,  4.92s/it]
 [1A 40%|████      | 2/5 [00:06<00:08,  2.99s/it]
 [1A 60%|██████    | 3/5 [00:08<00:04,  2.35s/it]
-[1A 80%|████████  | 4/5 [00:10<00:02,  2.33s/it]
-[1A100%|██████████| 5/5 [00:11<00:00,  1.82s/it]100%|██████████| 5/5 [00:11<00:00,  2.27s/it]
+[1A 80%|████████  | 4/5 [00:10<00:02,  2.35s/it]
+[1A100%|██████████| 5/5 [00:11<00:00,  1.85s/it]100%|██████████| 5/5 [00:11<00:00,  2.29s/it]
 
 Processing complete:
   Total bboxes: 771
@@ -184,7 +154,7 @@ Processing vs-page creation...
   Results will be saved in /data/HEAVEN/benchmark/ViDoSeekNaiveFixture/vs-page
 
 [1A  0%|          | 0/1 [00:00<?, ?it/s]
-[1A100%|██████████| 1/1 [00:02<00:00,  2.34s/it]100%|██████████| 1/1 [00:02<00:00,  2.34s/it]
+[1A100%|██████████| 1/1 [00:02<00:00,  2.35s/it]100%|██████████| 1/1 [00:02<00:00,  2.35s/it]
 
 Processing complete:
   Total bboxes: 2
@@ -201,36 +171,400 @@ Post-processing complete:
 /usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
   warnings.warn(
 processor loaded!
-Task's current input(s) ["in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0"] cancelled because: Task's current input in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0 hit its timeout of 600s
-[modal-client] 2026-12-10T18:21:15+0000 Received a cancellation signal while processing input ('in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0',)
-WARNING:modal-client:Received a cancellation signal while processing input ('in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0',)
-Stopping app - uncaught exception raised locally: FunctionTimeoutError("Task's current input in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0 hit its timeout of 600s").
-[modal-client] 2026-12-10T18:21:16+0000 Successfully canceled input ('in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0',)
-WARNING:modal-client:Successfully canceled input ('in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0',)
+model loaded!
+Found 7 vs-page images
+Saved mapping_dict to /mnt/HEAVEN/benchmark/ViDoSeek/vs-page_embeddings_mapping.json
+Processing 7 vs-page images
+
+[1AProcessing vs-page:   0%|                                                     | 0/7 [00:00<?, ?it/s]
+[1AProcessing vs-page:  14%|██████▍                                      | 1/7 [00:03<00:18,  3.07s/it]
+[1AProcessing vs-page:  29%|████████████▊                                | 2/7 [00:04<00:11,  2.27s/it]
+[1AProcessing vs-page:  43%|███████████████████▎                         | 3/7 [00:06<00:07,  1.94s/it]
+[1AProcessing vs-page:  57%|█████████████████████████▋                   | 4/7 [00:07<00:04,  1.65s/it]
+[1AProcessing vs-page:  71%|████████████████████████████████▏            | 5/7 [00:09<00:03,  1.66s/it]
+[1AProcessing vs-page:  86%|██████████████████████████████████████▌      | 6/7 [00:10<00:01,  1.58s/it]
+[1AProcessing vs-page: 100%|█████████████████████████████████████████████| 7/7 [00:12<00:00,  1.61s/it]Processing vs-page: 100%|█████████████████████████████████████████████| 7/7 [00:12<00:00,  1.76s/it]
+Saved vs-page embeddings torch.Size([7, 1536]) to /mnt/HEAVEN/benchmark/ViDoSeek/vs-page_embeddings_dse.pt
+Saved mapping_dict to /mnt/HEAVEN/benchmark/ViDoSeek/embeddings_mapping.json
+
+[1AProcessing items:   0%|                                                      | 0/85 [00:00<?, ?it/s]
+[1AProcessing items:   1%|▌                                             | 1/85 [00:02<02:50,  2.03s/it]
+[1AProcessing items:   2%|█                                             | 2/85 [00:03<02:38,  1.90s/it]
+[1AProcessing items:   4%|█▌                                            | 3/85 [00:05<02:35,  1.89s/it]
+[1AProcessing items:   5%|██▏                                           | 4/85 [00:07<02:32,  1.88s/it]
+[1AProcessing items:   6%|██▋                                           | 5/85 [00:09<02:28,  1.86s/it]
+[1AProcessing items:   7%|███▏                                          | 6/85 [00:11<02:26,  1.86s/it]
+[1AProcessing items:   8%|███▊                                          | 7/85 [00:13<02:30,  1.92s/it]
+[1AProcessing items:   9%|████▎                                         | 8/85 [00:15<02:27,  1.92s/it]
+[1AProcessing items:  11%|████▊                                         | 9/85 [00:17<02:25,  1.92s/it]
+[1AProcessing items:  12%|█████▎                                       | 10/85 [00:19<02:26,  1.96s/it]
+[1AProcessing items:  13%|█████▊                                       | 11/85 [00:20<02:21,  1.91s/it]
+[1AProcessing items:  14%|██████▎                                      | 12/85 [00:22<02:16,  1.87s/it]
+[1AProcessing items:  15%|██████▉                                      | 13/85 [00:24<02:13,  1.86s/it]
+[1AProcessing items:  16%|███████▍                                     | 14/85 [00:26<02:13,  1.89s/it]
+[1AProcessing items:  18%|███████▉                                     | 15/85 [00:28<02:11,  1.87s/it]
+[1AProcessing items:  19%|████████▍                                    | 16/85 [00:29<01:59,  1.73s/it]
+[1AProcessing items:  20%|█████████                                    | 17/85 [00:31<01:51,  1.64s/it]
+[1AProcessing items:  21%|█████████▌                                   | 18/85 [00:32<01:44,  1.56s/it]
+[1AProcessing items:  22%|██████████                                   | 19/85 [00:34<01:40,  1.52s/it]
+[1AProcessing items:  24%|██████████▌                                  | 20/85 [00:35<01:35,  1.47s/it]
+[1AProcessing items:  25%|███████████                                  | 21/85 [00:36<01:32,  1.45s/it]
+[1AProcessing items:  26%|███████████▋                                 | 22/85 [00:38<01:29,  1.43s/it]
+[1AProcessing items:  27%|████████████▏                                | 23/85 [00:39<01:29,  1.44s/it]
+[1AProcessing items:  28%|████████████▋                                | 24/85 [00:40<01:26,  1.42s/it]
+[1AProcessing items:  29%|█████████████▏                               | 25/85 [00:42<01:24,  1.40s/it]
+[1AProcessing items:  31%|█████████████▊                               | 26/85 [00:43<01:24,  1.43s/it]
+[1AProcessing items:  32%|██████████████▎                              | 27/85 [00:45<01:22,  1.42s/it]
+[1AProcessing items:  33%|██████████████▊                              | 28/85 [00:46<01:20,  1.41s/it]
+[1AProcessing items:  34%|███████████████▎                             | 29/85 [00:48<01:18,  1.40s/it]
+[1AProcessing items:  35%|███████████████▉                             | 30/85 [00:49<01:16,  1.39s/it]
+[1AProcessing items:  36%|████████████████▍                            | 31/85 [00:50<01:15,  1.39s/it]
+[1AProcessing items:  38%|████████████████▉                            | 32/85 [00:52<01:13,  1.39s/it]
+[1AProcessing items:  39%|█████████████████▍                           | 33/85 [00:53<01:10,  1.36s/it]
+[1AProcessing items:  40%|██████████████████                           | 34/85 [00:54<01:09,  1.36s/it]
+[1AProcessing items:  41%|██████████████████▌                          | 35/85 [00:56<01:07,  1.35s/it]
+[1AProcessing items:  42%|███████████████████                          | 36/85 [00:57<01:05,  1.34s/it]
+[1AProcessing items:  44%|███████████████████▌                         | 37/85 [00:58<01:03,  1.33s/it]
+[1AProcessing items:  45%|████████████████████                         | 38/85 [01:00<01:02,  1.34s/it]
+[1AProcessing items:  46%|████████████████████▋                        | 39/85 [01:01<01:01,  1.33s/it]
+[1AProcessing items:  47%|█████████████████████▏                       | 40/85 [01:02<00:59,  1.33s/it]
+[1AProcessing items:  48%|█████████████████████▋                       | 41/85 [01:04<00:58,  1.32s/it]
+[1AProcessing items:  49%|██████████████████████▏                      | 42/85 [01:05<00:56,  1.32s/it]
+[1AProcessing items:  51%|██████████████████████▊                      | 43/85 [01:06<00:55,  1.32s/it]
+[1AProcessing items:  52%|███████████████████████▎                     | 44/85 [01:08<00:54,  1.32s/it]
+[1AProcessing items:  53%|███████████████████████▊                     | 45/85 [01:09<00:52,  1.32s/it]
+[1AProcessing items:  54%|████████████████████████▎                    | 46/85 [01:10<00:51,  1.32s/it]
+[1AProcessing items:  55%|████████████████████████▉                    | 47/85 [01:11<00:49,  1.31s/it]
+[1AProcessing items:  56%|█████████████████████████▍                   | 48/85 [01:13<00:48,  1.32s/it]
+[1AProcessing items:  58%|█████████████████████████▉                   | 49/85 [01:14<00:47,  1.31s/it]
+[1AProcessing items:  59%|██████████████████████████▍                  | 50/85 [01:15<00:46,  1.32s/it]
+[1AProcessing items:  60%|███████████████████████████                  | 51/85 [01:17<00:45,  1.32s/it]
+[1AProcessing items:  61%|███████████████████████████▌                 | 52/85 [01:18<00:43,  1.33s/it]
+[1AProcessing items:  62%|████████████████████████████                 | 53/85 [01:19<00:42,  1.33s/it]
+[1AProcessing items:  64%|████████████████████████████▌                | 54/85 [01:21<00:41,  1.33s/it]
+[1AProcessing items:  65%|█████████████████████████████                | 55/85 [01:22<00:40,  1.34s/it]
+[1AProcessing items:  66%|█████████████████████████████▋               | 56/85 [01:23<00:38,  1.34s/it]
+[1AProcessing items:  67%|██████████████████████████████▏              | 57/85 [01:25<00:37,  1.35s/it]
+[1AProcessing items:  68%|██████████████████████████████▋              | 58/85 [01:26<00:37,  1.37s/it]
+[1AProcessing items:  69%|███████████████████████████████▏             | 59/85 [01:28<00:35,  1.38s/it]
+[1AProcessing items:  71%|███████████████████████████████▊             | 60/85 [01:29<00:34,  1.39s/it]
+[1AProcessing items:  72%|████████████████████████████████▎            | 61/85 [01:30<00:33,  1.40s/it]
+[1AProcessing items:  73%|████████████████████████████████▊            | 62/85 [01:32<00:32,  1.40s/it]
+[1AProcessing items:  74%|█████████████████████████████████▎           | 63/85 [01:33<00:31,  1.42s/it]
+[1AProcessing items:  75%|█████████████████████████████████▉           | 64/85 [01:35<00:29,  1.42s/it]
+[1AProcessing items:  76%|██████████████████████████████████▍          | 65/85 [01:36<00:28,  1.43s/it]
+[1AProcessing items:  78%|██████████████████████████████████▉          | 66/85 [01:38<00:27,  1.44s/it]
+[1AProcessing items:  79%|███████████████████████████████████▍         | 67/85 [01:39<00:25,  1.44s/it]
+[1AProcessing items:  80%|████████████████████████████████████         | 68/85 [01:41<00:24,  1.43s/it]
+[1AProcessing items:  81%|████████████████████████████████████▌        | 69/85 [01:42<00:22,  1.41s/it]
+[1AProcessing items:  82%|█████████████████████████████████████        | 70/85 [01:43<00:21,  1.41s/it]
+[1AProcessing items:  84%|█████████████████████████████████████▌       | 71/85 [01:45<00:19,  1.40s/it]
+[1AProcessing items:  85%|██████████████████████████████████████       | 72/85 [01:46<00:18,  1.41s/it]
+[1AProcessing items:  86%|██████████████████████████████████████▋      | 73/85 [01:48<00:16,  1.41s/it]
+[1AProcessing items:  87%|███████████████████████████████████████▏     | 74/85 [01:49<00:15,  1.41s/it]
+[1AProcessing items:  88%|███████████████████████████████████████▋     | 75/85 [01:50<00:14,  1.40s/it]
+[1AProcessing items:  89%|████████████████████████████████████████▏    | 76/85 [01:52<00:12,  1.40s/it]
+[1AProcessing items:  91%|████████████████████████████████████████▊    | 77/85 [01:53<00:11,  1.40s/it]
+[1AProcessing items:  92%|█████████████████████████████████████████▎   | 78/85 [01:55<00:09,  1.41s/it]
+[1AProcessing items:  93%|█████████████████████████████████████████▊   | 79/85 [01:56<00:08,  1.43s/it]
+[1AProcessing items:  94%|██████████████████████████████████████████▎  | 80/85 [01:58<00:07,  1.46s/it]
+[1AProcessing items:  95%|██████████████████████████████████████████▉  | 81/85 [01:59<00:05,  1.47s/it]
+[1AProcessing items:  96%|███████████████████████████████████████████▍ | 82/85 [02:01<00:04,  1.49s/it]
+[1AProcessing items:  98%|███████████████████████████████████████████▉ | 83/85 [02:02<00:02,  1.49s/it]
+[1AProcessing items:  99%|████████████████████████████████████████████▍| 84/85 [02:04<00:01,  1.49s/it]
+[1AProcessing items: 100%|█████████████████████████████████████████████| 85/85 [02:05<00:00,  1.51s/it]
+[1AProcessing items: 100%|█████████████████████████████████████████████| 85/85 [02:05<00:00,  1.48s/it]
+Saved embeddings torch.Size([85, 1536]) to /mnt/HEAVEN/benchmark/ViDoSeek/embeddings_dse.pt
+
+[1AProcessing queries:   0%|                                                    | 0/10 [00:00<?, ?it/s]
+[1AProcessing queries:  10%|████▍                                       | 1/10 [00:00<00:01,  7.83it/s]
+[1AProcessing queries:  20%|████████▊                                   | 2/10 [00:00<00:00,  8.16it/s]
+[1AProcessing queries:  30%|█████████████▏                              | 3/10 [00:00<00:00,  8.22it/s]
+[1AProcessing queries:  40%|█████████████████▌                          | 4/10 [00:00<00:00,  8.31it/s]
+[1AProcessing queries:  50%|██████████████████████                      | 5/10 [00:00<00:00,  8.37it/s]
+[1AProcessing queries:  60%|██████████████████████████▍                 | 6/10 [00:00<00:00,  8.42it/s]
+[1AProcessing queries:  70%|██████████████████████████████▊             | 7/10 [00:00<00:00,  8.43it/s]
+[1AProcessing queries:  80%|███████████████████████████████████▏        | 8/10 [00:00<00:00,  8.46it/s]
+[1AProcessing queries:  90%|███████████████████████████████████████▌    | 9/10 [00:01<00:00,  8.49it/s]
+[1AProcessing queries: 100%|███████████████████████████████████████████| 10/10 [00:01<00:00,  8.49it/s]Processing queries: 100%|███████████████████████████████████████████| 10/10 [00:01<00:00,  8.39it/s]
+Saved query embeddings torch.Size([10, 1536]) to /mnt/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:05<00:05,  5.95s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:07<00:00,  3.65s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:07<00:00,  4.00s/it]
+Model loaded on 0
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+Saved mapping_dict to /mnt/HEAVEN/benchmark/ViDoSeek/embeddings_mapping.json
+
+[1AProcessing items:   0%|                                                      | 0/85 [00:00<?, ?it/s]
+[1AProcessing items:   1%|▌                                             | 1/85 [00:01<01:27,  1.04s/it]
+[1AProcessing items:   2%|█                                             | 2/85 [00:01<01:14,  1.11it/s]
+[1AProcessing items:   4%|█▌                                            | 3/85 [00:02<01:10,  1.16it/s]
+[1AProcessing items:   5%|██▏                                           | 4/85 [00:03<01:08,  1.18it/s]
+[1AProcessing items:   6%|██▋                                           | 5/85 [00:04<01:05,  1.23it/s]
+[1AProcessing items:   7%|███▏                                          | 6/85 [00:05<01:04,  1.22it/s]
+[1AProcessing items:   8%|███▊                                          | 7/85 [00:06<01:08,  1.14it/s]
+[1AProcessing items:   9%|████▎                                         | 8/85 [00:06<01:07,  1.14it/s]
+[1AProcessing items:  11%|████▊                                         | 9/85 [00:07<01:05,  1.16it/s]
+[1AProcessing items:  12%|█████▎                                       | 10/85 [00:08<01:07,  1.10it/s]
+[1AProcessing items:  13%|█████▊                                       | 11/85 [00:09<01:02,  1.18it/s]
+[1AProcessing items:  14%|██████▎                                      | 12/85 [00:10<01:00,  1.22it/s]
+[1AProcessing items:  15%|██████▉                                      | 13/85 [00:11<00:57,  1.25it/s]
+[1AProcessing items:  16%|███████▍                                     | 14/85 [00:11<00:59,  1.20it/s]
+[1AProcessing items:  18%|███████▉                                     | 15/85 [00:12<00:57,  1.22it/s]
+[1AProcessing items:  19%|████████▍                                    | 16/85 [00:13<00:50,  1.36it/s]
+[1AProcessing items:  20%|█████████                                    | 17/85 [00:13<00:46,  1.45it/s]
+[1AProcessing items:  21%|█████████▌                                   | 18/85 [00:14<00:43,  1.54it/s]
+[1AProcessing items:  22%|██████████                                   | 19/85 [00:14<00:41,  1.60it/s]
+[1AProcessing items:  24%|██████████▌                                  | 20/85 [00:15<00:38,  1.69it/s]
+[1AProcessing items:  25%|███████████                                  | 21/85 [00:15<00:36,  1.74it/s]
+[1AProcessing items:  26%|███████████▋                                 | 22/85 [00:16<00:35,  1.75it/s]
+[1AProcessing items:  27%|████████████▏                                | 23/85 [00:17<00:35,  1.76it/s]
+[1AProcessing items:  28%|████████████▋                                | 24/85 [00:17<00:33,  1.80it/s]
+[1AProcessing items:  29%|█████████████▏                               | 25/85 [00:18<00:32,  1.83it/s]
+[1AProcessing items:  31%|█████████████▊                               | 26/85 [00:18<00:34,  1.70it/s]
+[1AProcessing items:  32%|██████████████▎                              | 27/85 [00:19<00:33,  1.73it/s]
+[1AProcessing items:  33%|██████████████▊                              | 28/85 [00:19<00:32,  1.78it/s]
+[1AProcessing items:  34%|███████████████▎                             | 29/85 [00:20<00:31,  1.80it/s]
+[1AProcessing items:  35%|███████████████▉                             | 30/85 [00:21<00:30,  1.81it/s]
+[1AProcessing items:  36%|████████████████▍                            | 31/85 [00:21<00:29,  1.83it/s]
+[1AProcessing items:  38%|████████████████▉                            | 32/85 [00:22<00:29,  1.83it/s]
+[1AProcessing items:  39%|█████████████████▍                           | 33/85 [00:22<00:27,  1.87it/s]
+[1AProcessing items:  40%|██████████████████                           | 34/85 [00:23<00:26,  1.92it/s]
+[1AProcessing items:  41%|██████████████████▌                          | 35/85 [00:23<00:25,  1.96it/s]
+[1AProcessing items:  42%|███████████████████                          | 36/85 [00:24<00:24,  1.99it/s]
+[1AProcessing items:  44%|███████████████████▌                         | 37/85 [00:24<00:24,  1.99it/s]
+[1AProcessing items:  45%|████████████████████                         | 38/85 [00:25<00:23,  2.00it/s]
+[1AProcessing items:  46%|████████████████████▋                        | 39/85 [00:25<00:23,  1.99it/s]
+[1AProcessing items:  47%|█████████████████████▏                       | 40/85 [00:26<00:22,  2.01it/s]
+[1AProcessing items:  48%|█████████████████████▋                       | 41/85 [00:26<00:21,  2.03it/s]
+[1AProcessing items:  49%|██████████████████████▏                      | 42/85 [00:27<00:21,  2.05it/s]
+[1AProcessing items:  51%|██████████████████████▊                      | 43/85 [00:27<00:20,  2.06it/s]
+[1AProcessing items:  52%|███████████████████████▎                     | 44/85 [00:27<00:19,  2.06it/s]
+[1AProcessing items:  53%|███████████████████████▊                     | 45/85 [00:28<00:19,  2.07it/s]
+[1AProcessing items:  54%|████████████████████████▎                    | 46/85 [00:28<00:18,  2.08it/s]
+[1AProcessing items:  55%|████████████████████████▉                    | 47/85 [00:29<00:18,  2.07it/s]
+[1AProcessing items:  56%|█████████████████████████▍                   | 48/85 [00:29<00:18,  2.04it/s]
+[1AProcessing items:  58%|█████████████████████████▉                   | 49/85 [00:30<00:17,  2.05it/s]
+[1AProcessing items:  59%|██████████████████████████▍                  | 50/85 [00:30<00:17,  2.01it/s]
+[1AProcessing items:  60%|███████████████████████████                  | 51/85 [00:31<00:17,  1.99it/s]
+[1AProcessing items:  61%|███████████████████████████▌                 | 52/85 [00:31<00:16,  1.99it/s]
+[1AProcessing items:  62%|████████████████████████████                 | 53/85 [00:32<00:16,  2.00it/s]
+[1AProcessing items:  64%|████████████████████████████▌                | 54/85 [00:32<00:15,  2.01it/s]
+[1AProcessing items:  65%|█████████████████████████████                | 55/85 [00:33<00:14,  2.02it/s]
+[1AProcessing items:  66%|█████████████████████████████▋               | 56/85 [00:33<00:14,  2.01it/s]
+[1AProcessing items:  67%|██████████████████████████████▏              | 57/85 [00:34<00:14,  1.92it/s]
+[1AProcessing items:  68%|██████████████████████████████▋              | 58/85 [00:35<00:14,  1.88it/s]
+[1AProcessing items:  69%|███████████████████████████████▏             | 59/85 [00:35<00:13,  1.89it/s]
+[1AProcessing items:  71%|███████████████████████████████▊             | 60/85 [00:36<00:13,  1.86it/s]
+[1AProcessing items:  72%|████████████████████████████████▎            | 61/85 [00:36<00:12,  1.85it/s]
+[1AProcessing items:  73%|████████████████████████████████▊            | 62/85 [00:37<00:12,  1.85it/s]
+[1AProcessing items:  74%|█████████████████████████████████▎           | 63/85 [00:37<00:12,  1.80it/s]
+[1AProcessing items:  75%|█████████████████████████████████▉           | 64/85 [00:38<00:11,  1.79it/s]
+[1AProcessing items:  76%|██████████████████████████████████▍          | 65/85 [00:38<00:11,  1.77it/s]
+[1AProcessing items:  78%|██████████████████████████████████▉          | 66/85 [00:39<00:10,  1.76it/s]
+[1AProcessing items:  79%|███████████████████████████████████▍         | 67/85 [00:40<00:10,  1.77it/s]
+[1AProcessing items:  80%|████████████████████████████████████         | 68/85 [00:40<00:09,  1.77it/s]
+[1AProcessing items:  81%|████████████████████████████████████▌        | 69/85 [00:41<00:08,  1.82it/s]
+[1AProcessing items:  82%|█████████████████████████████████████        | 70/85 [00:41<00:08,  1.84it/s]
+[1AProcessing items:  84%|█████████████████████████████████████▌       | 71/85 [00:42<00:07,  1.86it/s]
+[1AProcessing items:  85%|██████████████████████████████████████       | 72/85 [00:42<00:07,  1.83it/s]
+[1AProcessing items:  86%|██████████████████████████████████████▋      | 73/85 [00:43<00:06,  1.82it/s]
+[1AProcessing items:  87%|███████████████████████████████████████▏     | 74/85 [00:43<00:05,  1.84it/s]
+[1AProcessing items:  88%|███████████████████████████████████████▋     | 75/85 [00:44<00:05,  1.83it/s]
+[1AProcessing items:  89%|████████████████████████████████████████▏    | 76/85 [00:44<00:04,  1.85it/s]
+[1AProcessing items:  91%|████████████████████████████████████████▊    | 77/85 [00:45<00:04,  1.84it/s]
+[1AProcessing items:  92%|█████████████████████████████████████████▎   | 78/85 [00:46<00:03,  1.83it/s]
+[1AProcessing items:  93%|█████████████████████████████████████████▊   | 79/85 [00:46<00:03,  1.83it/s]
+[1AProcessing items:  94%|██████████████████████████████████████████▎  | 80/85 [00:47<00:02,  1.81it/s]
+[1AProcessing items:  95%|██████████████████████████████████████████▉  | 81/85 [00:47<00:02,  1.79it/s]
+[1AProcessing items:  96%|███████████████████████████████████████████▍ | 82/85 [00:48<00:01,  1.78it/s]
+[1AProcessing items:  98%|███████████████████████████████████████████▉ | 83/85 [00:48<00:01,  1.76it/s]
+[1AProcessing items:  99%|████████████████████████████████████████████▍| 84/85 [00:49<00:00,  1.78it/s]
+[1AProcessing items: 100%|█████████████████████████████████████████████| 85/85 [00:50<00:00,  1.76it/s]Processing items: 100%|█████████████████████████████████████████████| 85/85 [00:50<00:00,  1.70it/s]
+Saved embeddings torch.Size([85, 779, 128]) to /mnt/HEAVEN/benchmark/ViDoSeek/embeddings_colqwen25.pt
+Saved input_ids torch.Size([85, 779]) to /mnt/HEAVEN/benchmark/ViDoSeek/input_ids_colqwen25.pt
+
+[1AProcessing queries:   0%|                                                    | 0/10 [00:00<?, ?it/s]
+[1AProcessing queries:  10%|████▍                                       | 1/10 [00:00<00:01,  5.20it/s]
+[1AProcessing queries:  20%|████████▊                                   | 2/10 [00:00<00:01,  5.40it/s]
+[1AProcessing queries:  30%|█████████████▏                              | 3/10 [00:00<00:01,  5.48it/s]
+[1AProcessing queries:  40%|█████████████████▌                          | 4/10 [00:00<00:01,  5.54it/s]
+[1AProcessing queries:  50%|██████████████████████                      | 5/10 [00:00<00:00,  5.59it/s]
+[1AProcessing queries:  60%|██████████████████████████▍                 | 6/10 [00:01<00:00,  5.61it/s]
+[1AProcessing queries:  70%|██████████████████████████████▊             | 7/10 [00:01<00:00,  5.60it/s]
+[1AProcessing queries:  80%|███████████████████████████████████▏        | 8/10 [00:01<00:00,  5.62it/s]
+[1AProcessing queries:  90%|███████████████████████████████████████▌    | 9/10 [00:01<00:00,  5.62it/s]
+[1AProcessing queries: 100%|███████████████████████████████████████████| 10/10 [00:01<00:00,  5.64it/s]Processing queries: 100%|███████████████████████████████████████████| 10/10 [00:01<00:00,  5.58it/s]
+Saved query embeddings torch.Size([10, 55, 128]) to /mnt/HEAVEN/benchmark/ViDoSeek/query_embeddings_colqwen25.pt
+Saved query input_ids torch.Size([10, 55]) to /mnt/HEAVEN/benchmark/ViDoSeek/query_input_ids_colqwen25.pt
+Loading tokenizer: Qwen/Qwen2.5-VL-3B-Instruct
+Tokenizer loaded for model: colqwen25
+
+============================================================
+Preprocessing Dataset: ViDoSeek
+============================================================
+
+
+Tokenizing 10 queries for ViDoSeek...
+Loaded query input IDs from /data/HEAVEN/benchmark/ViDoSeek/query_input_ids_colqwen25.pt
+
+[1ADecoding:   0%|          | 0/10 [00:00<?, ?it/s]Decoding: 100%|██████████| 10/10 [00:00<00:00, 1084.39it/s]
+Tokenized data saved to /data/HEAVEN/benchmark/ViDoSeek/test_tokenized.json
+
+Adding POS tags for 10 queries in ViDoSeek...
+
+[1APOS Tagging:   0%|          | 0/10 [00:00<?, ?it/s]
+[1APOS Tagging:  10%|█         | 1/10 [00:00<00:01,  6.04it/s]POS Tagging: 100%|██████████| 10/10 [00:00<00:00, 56.71it/s]
+POS tags saved to /data/HEAVEN/benchmark/ViDoSeek/test_tokenized.json
+
+============================================================
+Preprocessing Complete for ViDoSeek
+============================================================
+
+
+============================================================
+Initializing HEAVEN Retrieval
+============================================================
+Dataset: ViDoSeek
+Stage 1 Model: dse
+Stage 2 Model: colqwen25
+Device: cuda:0
+
+Stage 1 Parameters:
+  Reduction Factor: 15
+  Alpha: 0.1
+  Filter Ratio: 0.5
+
+Stage 2 Parameters:
+  K: 85
+  Filter Ratio: 0.25 (K Refine: 21)
+  Beta: 0.3
+  Batch Size: 256
+============================================================
+
+
+[1APreparing dataset:   0%|          | 0/10 [00:00<?, ?it/s]
+[1APreparing dataset: 100%|██████████| 10/10 [00:00<00:00, 229196.94it/s]
+Loaded 10 samples from ViDoSeek
+Documents: 85   Pages: 85
+Documents: 7    Pages: 7
+/data/HEAVEN/benchmark/ViDoSeek/vs-page_embeddings_dse.pt:      torch.Size([7, 1536])
+/data/HEAVEN/benchmark/ViDoSeek/embeddings_dse.pt:      torch.Size([85, 1536])
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt:        torch.Size([10, 1536])
+VS-Page embeddings: torch.Size([7, 1536])
+Page embeddings: torch.Size([85, 1536])
+Query embeddings: torch.Size([10, 1536])
+
+[1APreparing dataset:   0%|          | 0/10 [00:00<?, ?it/s]Preparing dataset: 100%|██████████| 10/10 [00:00<00:00, 272357.40it/s]
+Loaded 10 samples from ViDoSeek
+Documents: 85   Pages: 85
+/data/HEAVEN/benchmark/ViDoSeek/embeddings_colqwen25.pt:        torch.Size([85, 779, 128])
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_colqwen25.pt:  torch.Size([10, 55, 128])
+Image embeddings: torch.Size([85, 779, 128])
+Query embeddings: torch.Size([10, 55, 128])
+Decomposing query embeddings by POS tags...
+Query key tokens (nouns): torch.Size([10, 18, 128])
+Query non-key tokens (others): torch.Size([10, 27, 128])
+Token numbers saved: [18, 27]
+Computing stage 1 scores...
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt:        torch.Size([10, 1536])
+/data/HEAVEN/benchmark/ViDoSeek/embeddings_dse.pt:      torch.Size([85, 1536])
+Stage 1 scores saved to score_cache/stage1_ViDoSeek_dse.pt
+Computing key token (noun) scores...
+
+[1AScoring:   0%|          | 0/1 [00:00<?, ?it/s]Scoring: 100%|██████████| 1/1 [00:00<00:00, 194.14it/s]
+Key token scores saved to score_cache/stage2_score_key_ViDoSeek_colqwen25.pt
+Computing non-key token (other) scores...
+
+[1AScoring:   0%|          | 0/1 [00:00<?, ?it/s]
+[1AScoring: 100%|██████████| 1/1 [00:00<00:00, 204.42it/s]
+Non-key token scores saved to score_cache/score_non_key_ViDoSeek_colqwen25.pt
+VS-Page scores: torch.Size([10, 7])
+Page scores: torch.Size([10, 85])
+Filtering to top 42 pages (ratio: 0.5)
+Created mask for top-42 documents
+Masked: 420 / 850 = 49.41%
+Decomposing query embeddings by POS tags...
+Query key tokens (nouns): torch.Size([10, 18, 128])
+Query non-key tokens (others): torch.Size([10, 27, 128])
+Token numbers saved: [18, 27]
+score_cache/stage1_ViDoSeek_dse_rf15_alpha0.1_filter0.5.pt:     torch.Size([10, 85])
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt:        torch.Size([10, 1536])
+Loaded stage 1 scores from score_cache/stage1_ViDoSeek_dse_rf15_alpha0.1_filter0.5.pt
+score_cache/stage2_score_key_ViDoSeek_colqwen25.pt:     torch.Size([10, 85])
+Loaded key token scores from score_cache/stage2_score_key_ViDoSeek_colqwen25.pt
+score_cache/score_non_key_ViDoSeek_colqwen25.pt:        torch.Size([10, 85])
+Loaded non-key token scores from score_cache/score_non_key_ViDoSeek_colqwen25.pt
+
+============================================================
+Applying Hierarchical Filtering
+============================================================
+Step 1: Filtering top-85 using stage 1 scores
+  Kept 85 out of 85 pages
+  Mask ratio: 100.00%
+Step 2: Refining to top-21 from 85 using key token scores (filter_ratio=0.25)
+  Kept 21 out of 85 pages
+  Mask ratio: 24.71%
+============================================================
+
+processor loaded!
+model loaded!
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.37s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.50s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.63s/it]
+Model loaded on 0
+Loading tokenizer: Qwen/Qwen2.5-VL-3B-Instruct
+Tokenizer loaded for model: colqwen25
+Traceback (most recent call last):
+  File "/pkg/modal/_runtime/container_io_manager.py", line 987, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 266, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/modal_heaven_worker.py", line 1258, in pilot_heaven_remote
+    online_res = _run_heaven_online_eval(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/modal_heaven_worker.py", line 964, in _run_heaven_online_eval
+    _run_one(str(query_rows[w_i % len(query_rows)]["query"]))
+  File "/root/modal_heaven_worker.py", line 912, in _run_one
+    score_key_norm = _score_subset_full_norm(key_idx)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/modal_heaven_worker.py", line 859, in _score_subset_full_norm
+    q_sub = q_col[:, token_indices, :]
+            ^^^^^
+NameError: name 'q_col' is not defined
+Stopping app - uncaught exception raised locally: NameError("name 'q_col' is not defined").
 ┌───────────────────── Traceback (most recent call last) ─────────────────────┐
 │ <REPO_ROOT>\.worktrees\h │
 │ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
-│ 20261210/evidence/modal_heaven_worker.py:2604 in main                       │
+│ 20261210/evidence/modal_heaven_worker.py:2631 in main                       │
 │                                                                             │
-│   2603 │   try:                                                             │
-│ > 2604 │   │   summary = run_heaven_mode(                                   │
-│   2605 │   │   │   mode=mode,                                               │
-│                                                                             │
-│ <REPO_ROOT>\.worktrees\h │
-│ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
-│ 20261210/evidence/modal_heaven_worker.py:2430 in run_heaven_mode            │
-│                                                                             │
-│   2429 │   if mode == "pilot":                                              │
-│ > 2430 │   │   res = _run_guarded_modal_call(                               │
-│   2431 │   │   │   ledger_path=ledger_path,                                 │
+│   2630 │   try:                                                             │
+│ > 2631 │   │   summary = run_heaven_mode(                                   │
+│   2632 │   │   │   mode=mode,                                               │
 │                                                                             │
 │ <REPO_ROOT>\.worktrees\h │
 │ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
-│ 20261210/evidence/modal_heaven_worker.py:2367 in _run_guarded_modal_call    │
+│ 20261210/evidence/modal_heaven_worker.py:2457 in run_heaven_mode            │
 │                                                                             │
-│   2366 │   │   with output_ctx, app_ctx:                                    │
-│ > 2367 │   │   │   result = remote_fn.with_options(timeout=timeout_s).remot │
-│   2368 │   │   local_wall_s = time.perf_counter() - local_started           │
+│   2456 │   if mode == "pilot":                                              │
+│ > 2457 │   │   res = _run_guarded_modal_call(                               │
+│   2458 │   │   │   ledger_path=ledger_path,                                 │
+│                                                                             │
+│ <REPO_ROOT>\.worktrees\h │
+│ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
+│ 20261210/evidence/modal_heaven_worker.py:2394 in _run_guarded_modal_call    │
+│                                                                             │
+│   2393 │   │   with output_ctx, app_ctx:                                    │
+│ > 2394 │   │   │   result = remote_fn.with_options(timeout=timeout_s).remot │
+│   2395 │   │   local_wall_s = time.perf_counter() - local_started           │
 │                                                                             │
 │ <REPO_ROOT>\.venv\Lib\si │
 │ te-packages\modal\_object.py:46 in wrapped                                  │
@@ -261,11 +595,32 @@ WARNING:modal-client:Successfully canceled input ('in-01M9GJDSMNNA0C627JJNCJNSFD
 │    504 │   │   │   │   await_response.output.result, await_response.output. │
 │                                                                             │
 │ <REPO_ROOT>\.venv\Lib\si │
-│ te-packages\modal\_utils\function_utils.py:534 in _process_result           │
+│ te-packages\modal\_utils\function_utils.py:572 in _process_result           │
 │                                                                             │
-│   533 │   if result.status == api_pb2.GenericResult.GENERIC_STATUS_TIMEOUT: │
-│ > 534 │   │   raise FunctionTimeoutError(result.exception)                  │
-│   535 │   elif result.status == api_pb2.GenericResult.GENERIC_STATUS_INTERN │
+│   571 │   │   │                                                             │
+│ > 572 │   │   │   raise exc_with_hints(exc)                                 │
+│   573                                                                       │
+│                                                                             │
+│     ...Remote call to Modal Function (ta-01M9GMR80DCJCXYM45CW2QRVYR)...     │
+│                                                                             │
+│ /root/modal_heaven_worker.py:1258 in pilot_heaven_remote                    │
+│                                                                             │
+│ > 1258 online_res = _run_heaven_online_eval(                                │
+│                                                                             │
+│                                                                             │
+│ /root/modal_heaven_worker.py:964 in _run_heaven_online_eval                 │
+│                                                                             │
+│ > 964 _run_one(str(query_rows[w_i % len(query_rows)]["query"]))             │
+│                                                                             │
+│                                                                             │
+│ /root/modal_heaven_worker.py:912 in _run_one                                │
+│                                                                             │
+│ > 912 score_key_norm = _score_subset_full_norm(key_idx)                     │
+│                                                                             │
+│                                                                             │
+│ /root/modal_heaven_worker.py:859 in _score_subset_full_norm                 │
+│                                                                             │
+│ > 859 q_sub = q_col[:, token_indices, :]                                    │
+│                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
-FunctionTimeoutError: Task's current input 
-in-01M9GJDSMNNA0C627JJNCJNSFD:1796926269079-0 hit its timeout of 600s
+NameError: name 'q_col' is not defined
