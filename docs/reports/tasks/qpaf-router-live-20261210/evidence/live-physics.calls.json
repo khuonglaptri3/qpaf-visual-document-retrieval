@@ -1,0 +1,41 @@
+{
+  "app_id": "ap-Xsg6YtbAJo5fELhKg05wbJ",
+  "calls": [
+    {
+      "app_id": "ap-Xsg6YtbAJo5fELhKg05wbJ",
+      "container_wall_seconds": 1562.882921069,
+      "function_call_id": "fc-01M9EWN4HGXQME3ARZXY3MTXHG",
+      "local_wall_seconds": 1584.8216395000018,
+      "query_count": 101,
+      "reservation_id": "physics:shard-00:ccb4848e10",
+      "shard_index": 0,
+      "status": "completed"
+    },
+    {
+      "app_id": "ap-Xsg6YtbAJo5fELhKg05wbJ",
+      "container_wall_seconds": 1357.9958387099998,
+      "function_call_id": "fc-01M9EWN5S34YQAVRB7DGMVC0KH",
+      "local_wall_seconds": 1374.3575777000005,
+      "query_count": 101,
+      "reservation_id": "physics:shard-01:db94aa02a5",
+      "shard_index": 1,
+      "status": "completed"
+    },
+    {
+      "app_id": "ap-Xsg6YtbAJo5fELhKg05wbJ",
+      "container_wall_seconds": 1346.849842622,
+      "function_call_id": "fc-01M9EWN78NDCH7W61YQ8NTQN8B",
+      "local_wall_seconds": 1361.9778853999996,
+      "query_count": 100,
+      "reservation_id": "physics:shard-02:774887129d",
+      "shard_index": 2,
+      "status": "completed"
+    }
+  ],
+  "domain": "vidore/vidore_v3_physics",
+  "qrels_read": false,
+  "revision": "a0de276f515acc044b72cae8de53a44bb5a8f1f5",
+  "schema_version": "1.0",
+  "shards": 3,
+  "slug": "physics"
+}

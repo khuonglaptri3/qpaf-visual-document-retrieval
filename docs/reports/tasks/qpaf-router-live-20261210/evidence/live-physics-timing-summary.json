@@ -1,0 +1,136 @@
+{
+  "allowed_page_ids_sha256": "1e867ee971350661bb6edd07585f011132e661f76dbc432bd65cb7a6d43de214",
+  "domain": "vidore/vidore_v3_physics",
+  "experiment_gpu_cost": {
+    "rate_usd_per_s": 0.000206,
+    "shards": 3,
+    "total_billed_gpu_seconds": 4321.157102600002,
+    "total_billed_usd": 0.8901583631356005
+  },
+  "gpu": "NVIDIA L4",
+  "manifest_sha256": "c9a882f953f8038162faa8172288f12e4447a2479ad0b6aef88772b83b6f2f6b",
+  "offline_seconds": {
+    "encode_page_index": 411.462056381,
+    "load_corpus_and_bm25": 9.295185066999998,
+    "load_models": 20.582485492000004,
+    "warmup": 11.963719741000034
+  },
+  "offline_seconds_per_shard": [
+    {
+      "encode_page_index": 485.75544349100005,
+      "load_corpus_and_bm25": 26.869673625999997,
+      "load_models": 27.152140370999994,
+      "warmup": 14.287071231000027
+    },
+    {
+      "encode_page_index": 411.462056381,
+      "load_corpus_and_bm25": 9.295185066999998,
+      "load_models": 20.29545013,
+      "warmup": 10.800110712999981
+    },
+    {
+      "encode_page_index": 409.355704937,
+      "load_corpus_and_bm25": 8.986159428,
+      "load_models": 20.582485492000004,
+      "warmup": 11.963719741000034
+    }
+  ],
+  "page_count": 1674,
+  "policy_sha256": "2aee01f743923ce61c95e363038a32be6e665dc90ff4237361135ab5b0a9b2db",
+  "predictions_file": "physics_predictions.json",
+  "predictions_sha256": "f6e8036e28675d2f70d595861037d8784b6bb1e6679c68e11625887c732c61be",
+  "predictions_size_bytes": 3205746,
+  "qrels_read": false,
+  "query_count": 302,
+  "revision": "a0de276f515acc044b72cae8de53a44bb5a8f1f5",
+  "runtimes": {
+    "cuda": "12.6",
+    "torch": "2.7.1+cu126"
+  },
+  "schema_version": "1.0",
+  "shards": 3,
+  "slug": "physics",
+  "warm_arm_timings": {
+    "qpaf_sa_0": {
+      "call_rate": 0.0,
+      "gpu_s_per_1000q": 108.78963910926531,
+      "l4_usd_per_1000q": 0.022410665656508653,
+      "mean_ms": 108.78963910926531,
+      "p50_ms": 99.79729600001974,
+      "p95_ms": 137.46792110002843,
+      "queries": 302,
+      "routed_count": 0
+    },
+    "qpaf_sa_100": {
+      "call_rate": 1.0,
+      "gpu_s_per_1000q": 2001.1642709370785,
+      "l4_usd_per_1000q": 0.4122398398130382,
+      "mean_ms": 2001.1642709370785,
+      "p50_ms": 1921.842464000008,
+      "p95_ms": 2652.133117499903,
+      "queries": 302,
+      "routed_count": 302
+    },
+    "qpaf_sa_router_25pct": {
+      "call_rate": 0.347682119205298,
+      "gpu_s_per_1000q": 751.9731836291394,
+      "l4_usd_per_1000q": 0.1549064758276027,
+      "mean_ms": 751.9731836291394,
+      "p50_ms": 129.70727099997248,
+      "p95_ms": 2417.454578999922,
+      "queries": 302,
+      "routed_count": 105
+    },
+    "qpaf_sa_router_tol": {
+      "call_rate": 0.890728476821192,
+      "gpu_s_per_1000q": 1777.1159497880776,
+      "l4_usd_per_1000q": 0.366085885656344,
+      "mean_ms": 1777.1159497880776,
+      "p50_ms": 1874.3272369999886,
+      "p95_ms": 2595.8228825999868,
+      "queries": 302,
+      "routed_count": 269
+    },
+    "static_0": {
+      "call_rate": 0.0,
+      "gpu_s_per_1000q": 107.83925875497009,
+      "l4_usd_per_1000q": 0.022214887303523837,
+      "mean_ms": 107.83925875497009,
+      "p50_ms": 98.66478350005536,
+      "p95_ms": 135.605555949968,
+      "queries": 302,
+      "routed_count": 0
+    },
+    "static_100": {
+      "call_rate": 1.0,
+      "gpu_s_per_1000q": 1943.5839015331126,
+      "l4_usd_per_1000q": 0.4003782837158212,
+      "mean_ms": 1943.5839015331126,
+      "p50_ms": 1880.5832164999856,
+      "p95_ms": 2582.750017450013,
+      "queries": 302,
+      "routed_count": 302
+    },
+    "static_router_25pct": {
+      "call_rate": 0.40728476821192056,
+      "gpu_s_per_1000q": 846.5921167218586,
+      "l4_usd_per_1000q": 0.17439797604470286,
+      "mean_ms": 846.5921167218586,
+      "p50_ms": 129.44777800009888,
+      "p95_ms": 2420.751747349925,
+      "queries": 302,
+      "routed_count": 123
+    },
+    "static_router_tol": {
+      "call_rate": 0.9105960264900662,
+      "gpu_s_per_1000q": 1768.5931962284774,
+      "l4_usd_per_1000q": 0.36433019842306635,
+      "mean_ms": 1768.5931962284774,
+      "p50_ms": 1833.5651250000637,
+      "p95_ms": 2572.003475749949,
+      "queries": 302,
+      "routed_count": 275
+    }
+  },
+  "williams_balance_verified": true
+}

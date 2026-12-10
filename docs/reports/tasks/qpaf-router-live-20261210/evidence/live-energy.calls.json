@@ -1,0 +1,41 @@
+{
+  "app_id": "ap-GReYxTakBUylrisxw9qTeo",
+  "calls": [
+    {
+      "app_id": "ap-GReYxTakBUylrisxw9qTeo",
+      "error": "FunctionTimeoutError: Task's current input in-01M9EY7A8HYKG2W621ZHADY5SG:1796871530787-0 hit its timeout of 2400s",
+      "function_call_id": "fc-01M9EY7A87BM8F793CSEECHTAT",
+      "local_wall_seconds": 2408.883450399997,
+      "query_count": 103,
+      "reservation_id": "energy:shard-00:29e14bf795",
+      "shard_index": 0,
+      "status": "timeout_or_cancelled"
+    },
+    {
+      "app_id": "ap-GReYxTakBUylrisxw9qTeo",
+      "error": "FunctionTimeoutError: Task's current input in-01M9EY7BN1A7XZFECQTC6PB3DJ:1796871532218-0 hit its timeout of 2400s",
+      "function_call_id": "fc-01M9EY7BMVS8KB4G6HZGSH1PJX",
+      "local_wall_seconds": 2460.8492564000007,
+      "query_count": 103,
+      "reservation_id": "energy:shard-01:50daebb2a5",
+      "shard_index": 1,
+      "status": "timeout_or_cancelled"
+    },
+    {
+      "app_id": "ap-GReYxTakBUylrisxw9qTeo",
+      "error": "FunctionTimeoutError: Task's current input in-01M9EY7DCSGC1TRG3ZP8CVGB7B:1796871533997-0 hit its timeout of 2400s",
+      "function_call_id": "fc-01M9EY7DCHKDSM5NBRSHGRPK9F",
+      "local_wall_seconds": 2491.7344946999983,
+      "query_count": 102,
+      "reservation_id": "energy:shard-02:497ea6b723",
+      "shard_index": 2,
+      "status": "timeout_or_cancelled"
+    }
+  ],
+  "domain": "vidore/vidore_v3_energy",
+  "qrels_read": false,
+  "revision": "caec06d3c73434d635f710f93bcd898331c59f20",
+  "schema_version": "1.0",
+  "shards": 3,
+  "slug": "energy"
+}
