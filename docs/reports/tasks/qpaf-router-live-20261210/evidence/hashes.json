@@ -1,5 +1,5 @@
 {
-  "docs/reports/tasks/qpaf-router-live-20261210/README.md": "b931b29f992a2d3b04b3ed96148961f50c2c1c1ba224e0c612336cad90c87dcb",
+  "docs/reports/tasks/qpaf-router-live-20261210/README.md": "e3b0e9831638e685b885bf5a7a823fd1438aed65b98584359cd1f93e197b9978",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/audit_live_sets.py": "d8f9ac6ae0637a933cd89b4978ab0cf37e9b48c3f80762e028ca4b52b5b3a2a9",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/budget-ledger.json": "271e843d7cab84450b18fcf4bcd32c707442d6d5a24f92f9680a1904dce3be62",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/frozen-policy.json": "2aee01f743923ce61c95e363038a32be6e665dc90ff4237361135ab5b0a9b2db",
@@ -23,8 +23,8 @@
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/t1-red.txt": "0150c4a8f0e9c051c88ce19494bae64b221c0c5f2cb91a975814d334566f2db8",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/t3-red.txt": "215119a690040ad62aadccc2c962e729c9fd12e1bc06c369f46e597b37b36862",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/test-suite-green.txt": "e052afdbb12ae1260dec779ee105a0a9c4f6db7247476c62b38de5b9d105d727",
-  "docs/reports/tasks/qpaf-router-live-20261210/evidence/test_router.py": "b859c00ce9c13867ffbdca0959042a8da204d02c557b1b63e0df9bc3c95e2a55",
-  "docs/reports/tasks/qpaf-router-live-20261210/evidence/verification.json": "3d060c707ebc2debcf7d59795fcd538fd163fb14c1caaa5b6ef7540d30c7ea82",
+  "docs/reports/tasks/qpaf-router-live-20261210/evidence/test_router.py": "cec0bcec83c7ba344d037113c7c21a3ac8066fb03230dc799c444ad16842507f",
+  "docs/reports/tasks/qpaf-router-live-20261210/evidence/verification.json": "b336937aa89cf606fddc1802c7e15eaab4f99e279e2ecb08f690d6b4abe23647",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/verify_bundle.py": "34f4b99c4782235ffdc13c7bb27efdd46381f0c79c373d3ce1808347e269b6f1",
   "docs/reports/tasks/qpaf-router-live-20261210/evidence/workflow.md": "d4f564da82fc9501a0b280cc1ab79ef25721359f52b9d24df2793973e3b4ad4a",
   "docs/reports/tasks/qpaf-router-live-20261210/superpowers/plan.md": "a26d91ab2617018e59b66c48010f56d33cd24600e034980fec617bcb1ec72907",

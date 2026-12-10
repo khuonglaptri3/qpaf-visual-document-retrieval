@@ -6,28 +6,28 @@
       "passed": true,
       "suites": {
         "baseline_external": {
-          "duration_seconds": 9.461,
+          "duration_seconds": 9.256,
           "min_expected": 12,
           "passed": true,
           "ran_tests": 12,
           "returncode": 0
         },
         "multiseed": {
-          "duration_seconds": 4.614,
+          "duration_seconds": 3.794,
           "min_expected": 20,
           "passed": true,
           "ran_tests": 20,
           "returncode": 0
         },
         "phase1_ablation": {
-          "duration_seconds": 13.402,
+          "duration_seconds": 12.457,
           "min_expected": 22,
           "passed": true,
           "ran_tests": 22,
           "returncode": 0
         },
         "router": {
-          "duration_seconds": 11.063,
+          "duration_seconds": 10.919,
           "min_expected": 21,
           "passed": true,
           "ran_tests": 23,
@@ -174,5 +174,5 @@
   "require_local_cache_enabled": true,
   "schema_version": "1.0",
   "task_dir": "docs/reports/tasks/qpaf-router-live-20261210",
-  "verified_utc": "2026-12-10T12:00:33+00:00"
+  "verified_utc": "2026-12-10T12:18:25+00:00"
 }
