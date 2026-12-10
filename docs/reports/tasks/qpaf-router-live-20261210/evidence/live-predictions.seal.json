@@ -1,0 +1,592 @@
+{
+  "domain_query_counts": {
+    "energy": 308,
+    "physics": 302
+  },
+  "manifest_file": "live-queries-manifest.json",
+  "manifest_sha256": "c9a882f953f8038162faa8172288f12e4447a2479ad0b6aef88772b83b6f2f6b",
+  "policy_file": "frozen-policy.json",
+  "policy_sha256": "2aee01f743923ce61c95e363038a32be6e665dc90ff4237361135ab5b0a9b2db",
+  "pre_seal_parity": {
+    "by_domain_arm_policy": {
+      "energy": {
+        "qpaf_sa_router_25pct": {
+          "family": "qpaf_sa",
+          "max_abs_gap_diff": 0.0,
+          "queries": 308,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.02482960860324862,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        },
+        "qpaf_sa_router_tol": {
+          "family": "qpaf_sa",
+          "max_abs_gap_diff": 0.0,
+          "queries": 308,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.13878557301258398,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        },
+        "static_router_25pct": {
+          "family": "static",
+          "max_abs_gap_diff": 0.0,
+          "queries": 308,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.018971572195876918,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        },
+        "static_router_tol": {
+          "family": "static",
+          "max_abs_gap_diff": 0.0,
+          "queries": 308,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.13937075031041435,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        }
+      },
+      "physics": {
+        "qpaf_sa_router_25pct": {
+          "family": "qpaf_sa",
+          "max_abs_gap_diff": 0.0,
+          "queries": 302,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.02482960860324862,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        },
+        "qpaf_sa_router_tol": {
+          "family": "qpaf_sa",
+          "max_abs_gap_diff": 0.0,
+          "queries": 302,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.13878557301258398,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        },
+        "static_router_25pct": {
+          "family": "static",
+          "max_abs_gap_diff": 0.0,
+          "queries": 302,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.018971572195876918,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        },
+        "static_router_tol": {
+          "family": "static",
+          "max_abs_gap_diff": 0.0,
+          "queries": 302,
+          "routing_mismatch_count": 0,
+          "routing_mismatch_qids": [],
+          "routing_mismatch_rate": 0.0,
+          "tau": 0.13937075031041435,
+          "top10_order_mismatch_count": 0,
+          "top10_order_mismatch_qids": [],
+          "top20_order_mismatch_count": 0,
+          "top20_order_mismatch_qids": []
+        }
+      }
+    },
+    "max_abs_gap_diff": 0.0,
+    "max_gap_diff_abort": 0.001,
+    "max_routing_mismatch_rate_abort": 0.01,
+    "replay_exact_policy_match": true,
+    "same_logit_rank_mismatches": 0,
+    "same_logit_recompute_max_diff": 0.0,
+    "systematic_abort": false,
+    "total_routing_mismatches": 0,
+    "total_top10_order_mismatches": 0,
+    "total_top20_order_mismatches": 0
+  },
+  "predictions_files": {
+    "energy": "energy_predictions.json",
+    "physics": "physics_predictions.json"
+  },
+  "predictions_sha256": {
+    "energy": "72cfc497fa91585cd7433b1bdaeefdeace04256dc5e65091da0dabf8de800b38",
+    "physics": "f6e8036e28675d2f70d595861037d8784b6bb1e6679c68e11625887c732c61be"
+  },
+  "predictions_size_bytes": {
+    "energy": 3323040,
+    "physics": 3205746
+  },
+  "qrels_read": false,
+  "replay_exact_policy_match": true,
+  "schema_version": "1.0",
+  "sealed_utc": "2026-12-10T11:17:45.896543+00:00",
+  "total_locked_queries": 610,
+  "williams_balance_verified": true,
+  "williams_by_domain": {
+    "energy": {
+      "block_failures": [],
+      "full_blocks_count": 38,
+      "invalid_permutation_rows": [],
+      "partial_tail_block": {
+        "arm_orders": [
+          [
+            "static_100",
+            "qpaf_sa_100",
+            "qpaf_sa_router_tol",
+            "static_0",
+            "static_router_tol",
+            "qpaf_sa_0",
+            "qpaf_sa_router_25pct",
+            "static_router_25pct"
+          ],
+          [
+            "qpaf_sa_100",
+            "static_0",
+            "static_100",
+            "qpaf_sa_0",
+            "qpaf_sa_router_tol",
+            "static_router_25pct",
+            "static_router_tol",
+            "qpaf_sa_router_25pct"
+          ],
+          [
+            "qpaf_sa_0",
+            "static_router_25pct",
+            "static_0",
+            "qpaf_sa_router_25pct",
+            "qpaf_sa_100",
+            "static_router_tol",
+            "static_100",
+            "qpaf_sa_router_tol"
+          ],
+          [
+            "static_router_tol",
+            "qpaf_sa_router_tol",
+            "qpaf_sa_router_25pct",
+            "static_100",
+            "static_router_25pct",
+            "qpaf_sa_100",
+            "qpaf_sa_0",
+            "static_0"
+          ]
+        ],
+        "query_count": 4,
+        "valid_permutations": true
+      },
+      "partial_tail_size": 4,
+      "position_counts": {
+        "qpaf_sa_0": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "qpaf_sa_100": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "qpaf_sa_router_25pct": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "qpaf_sa_router_tol": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "static_0": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "static_100": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "static_router_25pct": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "static_router_tol": [
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ]
+      },
+      "predecessor_pair_counts": {
+        "qpaf_sa_0": {
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_25pct": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_0": 38,
+          "static_100": 38,
+          "static_router_25pct": 38,
+          "static_router_tol": 38
+        },
+        "qpaf_sa_100": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_router_25pct": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_0": 38,
+          "static_100": 38,
+          "static_router_25pct": 38,
+          "static_router_tol": 38
+        },
+        "qpaf_sa_router_25pct": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_0": 38,
+          "static_100": 38,
+          "static_router_25pct": 38,
+          "static_router_tol": 38
+        },
+        "qpaf_sa_router_tol": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_25pct": 38,
+          "static_0": 38,
+          "static_100": 38,
+          "static_router_25pct": 38,
+          "static_router_tol": 38
+        },
+        "static_0": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_25pct": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_100": 38,
+          "static_router_25pct": 38,
+          "static_router_tol": 38
+        },
+        "static_100": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_25pct": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_0": 38,
+          "static_router_25pct": 38,
+          "static_router_tol": 38
+        },
+        "static_router_25pct": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_25pct": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_0": 38,
+          "static_100": 38,
+          "static_router_tol": 38
+        },
+        "static_router_tol": {
+          "qpaf_sa_0": 38,
+          "qpaf_sa_100": 38,
+          "qpaf_sa_router_25pct": 38,
+          "qpaf_sa_router_tol": 38,
+          "static_0": 38,
+          "static_100": 38,
+          "static_router_25pct": 38
+        }
+      },
+      "total_queries": 308,
+      "williams_balance_verified": true
+    },
+    "physics": {
+      "block_failures": [],
+      "full_blocks_count": 37,
+      "invalid_permutation_rows": [],
+      "partial_tail_block": {
+        "arm_orders": [
+          [
+            "static_router_tol",
+            "qpaf_sa_router_tol",
+            "qpaf_sa_router_25pct",
+            "static_100",
+            "static_router_25pct",
+            "qpaf_sa_100",
+            "qpaf_sa_0",
+            "static_0"
+          ],
+          [
+            "static_router_25pct",
+            "qpaf_sa_router_25pct",
+            "qpaf_sa_0",
+            "static_router_tol",
+            "static_0",
+            "qpaf_sa_router_tol",
+            "qpaf_sa_100",
+            "static_100"
+          ],
+          [
+            "static_100",
+            "qpaf_sa_100",
+            "qpaf_sa_router_tol",
+            "static_0",
+            "static_router_tol",
+            "qpaf_sa_0",
+            "qpaf_sa_router_25pct",
+            "static_router_25pct"
+          ],
+          [
+            "qpaf_sa_router_25pct",
+            "static_router_tol",
+            "static_router_25pct",
+            "qpaf_sa_router_tol",
+            "qpaf_sa_0",
+            "static_100",
+            "static_0",
+            "qpaf_sa_100"
+          ],
+          [
+            "qpaf_sa_0",
+            "static_router_25pct",
+            "static_0",
+            "qpaf_sa_router_25pct",
+            "qpaf_sa_100",
+            "static_router_tol",
+            "static_100",
+            "qpaf_sa_router_tol"
+          ],
+          [
+            "qpaf_sa_100",
+            "static_0",
+            "static_100",
+            "qpaf_sa_0",
+            "qpaf_sa_router_tol",
+            "static_router_25pct",
+            "static_router_tol",
+            "qpaf_sa_router_25pct"
+          ]
+        ],
+        "query_count": 6,
+        "valid_permutations": true
+      },
+      "partial_tail_size": 6,
+      "position_counts": {
+        "qpaf_sa_0": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "qpaf_sa_100": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "qpaf_sa_router_25pct": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "qpaf_sa_router_tol": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "static_0": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "static_100": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "static_router_25pct": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "static_router_tol": [
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37,
+          37
+        ]
+      },
+      "predecessor_pair_counts": {
+        "qpaf_sa_0": {
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_25pct": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_0": 37,
+          "static_100": 37,
+          "static_router_25pct": 37,
+          "static_router_tol": 37
+        },
+        "qpaf_sa_100": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_router_25pct": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_0": 37,
+          "static_100": 37,
+          "static_router_25pct": 37,
+          "static_router_tol": 37
+        },
+        "qpaf_sa_router_25pct": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_0": 37,
+          "static_100": 37,
+          "static_router_25pct": 37,
+          "static_router_tol": 37
+        },
+        "qpaf_sa_router_tol": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_25pct": 37,
+          "static_0": 37,
+          "static_100": 37,
+          "static_router_25pct": 37,
+          "static_router_tol": 37
+        },
+        "static_0": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_25pct": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_100": 37,
+          "static_router_25pct": 37,
+          "static_router_tol": 37
+        },
+        "static_100": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_25pct": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_0": 37,
+          "static_router_25pct": 37,
+          "static_router_tol": 37
+        },
+        "static_router_25pct": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_25pct": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_0": 37,
+          "static_100": 37,
+          "static_router_tol": 37
+        },
+        "static_router_tol": {
+          "qpaf_sa_0": 37,
+          "qpaf_sa_100": 37,
+          "qpaf_sa_router_25pct": 37,
+          "qpaf_sa_router_tol": 37,
+          "static_0": 37,
+          "static_100": 37,
+          "static_router_25pct": 37
+        }
+      },
+      "total_queries": 302,
+      "williams_balance_verified": true
+    }
+  }
+}
