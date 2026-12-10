@@ -14,6 +14,7 @@ import numbers
 import os
 from pathlib import Path
 import re
+from statistics import mean, median, quantiles
 import subprocess
 import sys
 from typing import Any, Sequence
@@ -261,6 +262,18 @@ def _validate_unique_page_list(pages: Any, name: str) -> list[str]:
     if len(set(cleaned)) != len(cleaned):
         raise ValueError(f"{name} contains duplicate page IDs")
     return cleaned
+
+
+def _compute_live_timing_stats(latencies: Sequence[float]) -> dict[str, float]:
+    """Compute mean/p50/p95 matching `scripts/external_test172.py:summarize_timing` verbatim."""
+    vals = [float(v) for v in latencies]
+    if len(vals) < 2:
+        raise ValueError("Live latency summary requires at least 2 query measurements")
+    return {
+        "mean_ms": float(mean(vals)),
+        "p50_ms": float(median(vals)),
+        "p95_ms": float(quantiles(vals, n=100, method="inclusive")[94]),
+    }
 
 
 def _minmax_1d(values: np.ndarray) -> np.ndarray:
@@ -1320,6 +1333,12 @@ def verify_committed_seals_and_sidecars(
     if parity.get("passed") is not True:
         raise ValueError("pre-seal-parity.json must certify passed == True")
 
+    expected_q_count = hc._require_non_bool_int(
+        parity.get("expected_query_count"), "pre-seal-parity.expected_query_count", minimum=1
+    )
+    expected_ranking_shas = parity.get("rankings_sha256")
+    if not isinstance(expected_ranking_shas, dict) or set(expected_ranking_shas.keys()) != set(SYSTEM_SPECS.keys()):
+        raise ValueError("pre-seal-parity.json rankings_sha256 missing expected 6 systems")
     expected_sidecar_shas = parity.get("sidecars_sha256")
     if not isinstance(expected_sidecar_shas, dict) or set(expected_sidecar_shas.keys()) != set(SIDECAR_SYSTEMS):
         raise ValueError("pre-seal-parity.json sidecars_sha256 missing expected 4 sidecars")
@@ -1333,6 +1352,34 @@ def verify_committed_seals_and_sidecars(
             raise ValueError(f"Missing seal file for {sys_name}: {s_path}")
         raw = s_path.read_bytes()
         seal_obj = json.loads(raw.decode("utf-8"))
+        if seal_obj.get("method") != spec["method"]:
+            raise ValueError(
+                f"Seal {sys_name} method mismatch: {seal_obj.get('method')!r} != {spec['method']!r}"
+            )
+        if seal_obj.get("ranking_scope") != spec["ranking_scope"]:
+            raise ValueError(
+                f"Seal {sys_name} ranking_scope mismatch: "
+                f"{seal_obj.get('ranking_scope')!r} != {spec['ranking_scope']!r}"
+            )
+        seal_q_count = seal_obj.get("query_count")
+        if isinstance(seal_q_count, bool) or seal_q_count != expected_q_count:
+            raise ValueError(
+                f"Seal {sys_name} query_count mismatch: "
+                f"{seal_q_count!r} != {expected_q_count!r}"
+            )
+        r_entry = expected_ranking_shas[sys_name]
+        parity_r_raw = r_entry.get("sha256") if isinstance(r_entry, dict) else r_entry
+        parity_r_sha = hc._require_nonempty_str(
+            parity_r_raw, f"pre-seal-parity.rankings_sha256[{sys_name}]"
+        ).lower()
+        seal_r_sha = hc._require_nonempty_str(
+            seal_obj.get("rankings_sha256"), f"seal[{sys_name}].rankings_sha256"
+        ).lower()
+        if seal_r_sha != parity_r_sha:
+            raise ValueError(
+                f"Transitive rankings_sha256 mismatch for {sys_name}: "
+                f"seal={seal_r_sha!r} != parity={parity_r_sha!r}"
+            )
         sealed_at_raw = seal_obj.get("sealed_at_utc")
         if not isinstance(sealed_at_raw, str) or not sealed_at_raw.strip():
             raise ValueError(f"Seal {sys_name} missing valid sealed_at_utc")
@@ -1490,7 +1537,7 @@ def score_all_systems(
         if s_path.exists():
             raise FileExistsError(f"Refusing to overwrite existing score receipt: {s_path}")
 
-    # STRICT TRUST GATE: verify committed seals + parity + 4 sidecars + rankings BEFORE opening qrels!
+    # STRICT TRUST GATE: verify committed seals + parity + 4 sidecars + rankings + live timing BEFORE scoring or opening qrels!
     verified = verify_committed_seals_and_sidecars(
         seal_paths,
         parity_path,
@@ -1499,15 +1546,102 @@ def score_all_systems(
         require_committed=require_committed,
     )
     cohort_sha = _verify_sha256(cohort_path, hc.FROZEN_INPUT_SHA256["cohort.json"], "cohort.json")
-    for sys_name, r_path in rankings_paths.items():
+    cohort = json.loads(cohort_path.read_bytes().decode("utf-8"))
+    query_ids = list(cohort["queries"].keys())
+
+    rankings_by_system: dict[str, dict[str, list[str]]] = {}
+    per_query_live_ms: dict[str, dict[str, float]] = {}
+    prechecked_live_timing: dict[str, dict[str, Any]] = {}
+
+    for sys_name, spec in SYSTEM_SPECS.items():
+        r_path = rankings_paths[sys_name]
         r_sha = _sha256_file(r_path)
-        seal_r_sha = verified["seals"][sys_name].get("rankings_sha256")
+        seal_obj = verified["seals"][sys_name]
+        seal_r_sha = seal_obj.get("rankings_sha256")
         if r_sha != seal_r_sha:
             raise ValueError(
                 f"Rankings SHA-256 mismatch for {sys_name}: seal={seal_r_sha} != disk={r_sha}"
             )
-        if verified["seals"][sys_name].get("cohort_sha256") != cohort_sha:
+        if seal_obj.get("cohort_sha256") != cohort_sha:
             raise ValueError(f"Seal cohort_sha256 mismatch for {sys_name}")
+        if seal_obj.get("query_count") != len(query_ids):
+            raise ValueError(
+                f"Seal query_count mismatch for {sys_name}: {seal_obj.get('query_count')} != {len(query_ids)}"
+            )
+
+        rows = _load_jsonl(r_path, f"rankings[{sys_name}]")
+        _, by_q = _validate_ranking_rows(
+            rows,
+            sys_name,
+            has_live_latency=bool(spec["has_live_latency"]),
+            expected_query_count=len(query_ids),
+        )
+        if set(by_q.keys()) != set(query_ids):
+            raise ValueError(f"Rankings query IDs for {sys_name} do not match cohort.json")
+        rankings_by_system[sys_name] = {qid: list(by_q[qid]["page_ids"]) for qid in query_ids}
+
+        if spec["has_live_latency"]:
+            live_ms_map = {qid: float(by_q[qid]["latency_ms"]) for qid in query_ids}
+            per_query_live_ms[sys_name] = live_ms_map
+            lat_list = [live_ms_map[qid] for qid in query_ids]
+            stats = _compute_live_timing_stats(lat_list)
+            seal_timing = seal_obj.get("timing")
+            if not isinstance(seal_timing, dict):
+                raise ValueError(f"Live seal {sys_name} missing timing dict")
+
+            expected_gpu_seconds = sum(lat_list) / 1000.0
+            seal_device = hc._require_nonempty_str(
+                seal_timing.get("device"), f"{sys_name}.seal.timing.device"
+            )
+            seal_scope = hc._require_nonempty_str(
+                seal_timing.get("scope"), f"{sys_name}.seal.timing.scope"
+            )
+            seal_mean_ms = _require_finite_nonnegative(
+                seal_timing.get("mean_ms"), f"{sys_name}.seal.timing.mean_ms"
+            )
+            seal_p50_ms = _require_finite_nonnegative(
+                seal_timing.get("p50_ms"), f"{sys_name}.seal.timing.p50_ms"
+            )
+            seal_p95_ms = _require_finite_nonnegative(
+                seal_timing.get("p95_ms"), f"{sys_name}.seal.timing.p95_ms"
+            )
+            seal_gpu_seconds = _require_finite_nonnegative(
+                seal_timing.get("gpu_seconds"), f"{sys_name}.seal.timing.gpu_seconds"
+            )
+            usd_rate = _require_finite_nonnegative(
+                seal_timing.get("usd_per_gpu_second"), f"{sys_name}.seal.timing.usd_per_gpu_second"
+            )
+            seal_usd_1000 = _require_finite_nonnegative(
+                seal_timing.get("estimated_gpu_usd_per_1000"),
+                f"{sys_name}.seal.timing.estimated_gpu_usd_per_1000",
+            )
+            expected_usd_from_gpu = seal_gpu_seconds * usd_rate * 1000.0 / float(len(query_ids))
+            expected_usd_from_mean = stats["mean_ms"] * usd_rate
+
+            if (
+                abs(stats["mean_ms"] - seal_mean_ms) > PARITY_TOL
+                or abs(stats["p50_ms"] - seal_p50_ms) > PARITY_TOL
+                or abs(stats["p95_ms"] - seal_p95_ms) > PARITY_TOL
+                or abs(expected_gpu_seconds - seal_gpu_seconds) > PARITY_TOL
+                or abs(expected_usd_from_gpu - seal_usd_1000) > PARITY_TOL
+                or abs(expected_usd_from_mean - seal_usd_1000) > PARITY_TOL
+            ):
+                raise ValueError(f"Live seal timing parity mismatch for {sys_name}")
+
+            prechecked_live_timing[sys_name] = {
+                "device": seal_device,
+                "scope": seal_scope,
+                "mean_ms": stats["mean_ms"],
+                "p50_ms": stats["p50_ms"],
+                "p95_ms": stats["p95_ms"],
+                "gpu_seconds": seal_gpu_seconds,
+                "gpu_seconds_per_1000": stats["mean_ms"],
+                "l4_usd_per_1000": float(stats["mean_ms"] * hc.L4_RATE_USD_PER_S),
+                "estimated_gpu_usd_per_1000": seal_usd_1000,
+            }
+        else:
+            if seal_obj.get("timing") is not None:
+                raise ValueError(f"Non-live seal {sys_name} must have timing=null")
 
     # Run unmodified `scripts/external_test172.py score` for all 6 systems.
     score_receipts: dict[str, dict[str, Any]] = {}
@@ -1531,24 +1665,9 @@ def score_all_systems(
         )
         score_receipts[sys_name] = json.loads(score_paths[sys_name].read_bytes().decode("utf-8"))
 
-    cohort = json.loads(cohort_path.read_bytes().decode("utf-8"))
-    query_ids = list(cohort["queries"].keys())
     qrels_expected_sha = hc.FROZEN_INPUT_SHA256["qrels_test_sealed.json"]
     qrels = open_sealed_qrels(qrels_path, qrels_expected_sha, query_ids)
     page_to_doc = _load_page_to_doc(page_manifest_path, hc.FROZEN_INPUT_SHA256["page_hashes.csv"])
-
-    rankings_by_system: dict[str, dict[str, list[str]]] = {}
-    per_query_live_ms: dict[str, dict[str, float]] = {}
-    for sys_name, spec in SYSTEM_SPECS.items():
-        rows = _load_jsonl(rankings_paths[sys_name], f"rankings[{sys_name}]")
-        rankings_by_system[sys_name] = {row["query_id"]: list(row["page_ids"]) for row in rows}
-        if spec["has_live_latency"]:
-            per_query_live_ms[sys_name] = {
-                row["query_id"]: _require_finite_nonnegative(row["latency_ms"], f"{sys_name}.latency_ms")
-                for row in rows
-            }
-        elif any("latency_ms" in row for row in rows):
-            raise ValueError(f"Non-live system {sys_name} rankings must omit 'latency_ms'")
 
     sidecars_by_system: dict[str, dict[str, dict[str, Any]]] = {}
     for sys_name in SIDECAR_SYSTEMS:
@@ -1606,35 +1725,12 @@ def score_all_systems(
             for metric in QUALITY_METRICS
         }
         receipt = score_receipts[sys_name]
+        if receipt.get("timing") != verified["seals"][sys_name].get("timing"):
+            raise ValueError(f"Score receipt timing differs from sealed timing for {sys_name}")
         if spec["has_live_latency"]:
-            ms_vals = np.asarray([per_query_live_ms[sys_name][qid] for qid in query_ids], dtype=np.float64)
-            mean_ms = float(ms_vals.mean())
-            p50_ms = float(np.median(ms_vals))
-            p95_ms = float(np.percentile(ms_vals, 95.0))
-            seal_timing = receipt.get("timing")
-            if not isinstance(seal_timing, dict):
-                raise ValueError(f"Live score receipt {sys_name} missing timing dict")
-            if (
-                abs(mean_ms - float(seal_timing["mean_ms"])) > PARITY_TOL
-                or abs(p50_ms - float(seal_timing["p50_ms"])) > PARITY_TOL
-                or abs(p95_ms - float(seal_timing["p95_ms"])) > PARITY_TOL
-            ):
-                raise ValueError(f"Live latency summary mismatch for {sys_name}")
-            live_lat_block: dict[str, Any] | None = {
-                "device": seal_timing["device"],
-                "scope": seal_timing["scope"],
-                "mean_ms": mean_ms,
-                "p50_ms": p50_ms,
-                "p95_ms": p95_ms,
-                "gpu_seconds": float(seal_timing["gpu_seconds"]),
-                "gpu_seconds_per_1000": mean_ms,
-                "l4_usd_per_1000": float(mean_ms * hc.L4_RATE_USD_PER_S),
-                "estimated_gpu_usd_per_1000": float(seal_timing["estimated_gpu_usd_per_1000"]),
-            }
-            timing_out: dict[str, Any] | None = dict(seal_timing)
+            live_lat_block: dict[str, Any] | None = prechecked_live_timing[sys_name]
+            timing_out: dict[str, Any] | None = dict(receipt["timing"])
         else:
-            if receipt.get("timing") is not None:
-                raise ValueError(f"Non-live score receipt {sys_name} must have timing=null")
             live_lat_block = None
             timing_out = None
 
@@ -1678,10 +1774,10 @@ def score_all_systems(
             draws=hc.BOOTSTRAP_DRAWS,
             seed=hc.BOOTSTRAP_SEED,
         )
-        arr_a = np.asarray([ms_a[qid] for qid in query_ids], dtype=np.float64)
-        arr_b = np.asarray([ms_b[qid] for qid in query_ids], dtype=np.float64)
-        mean_a = float(arr_a.mean())
-        mean_b = float(arr_b.mean())
+        stats_a = _compute_live_timing_stats([ms_a[qid] for qid in query_ids])
+        stats_b = _compute_live_timing_stats([ms_b[qid] for qid in query_ids])
+        mean_a = stats_a["mean_ms"]
+        mean_b = stats_b["mean_ms"]
         latency_contrasts[label] = {
             "arm_a": arm_a,
             "arm_b": arm_b,
@@ -1689,10 +1785,10 @@ def score_all_systems(
             "delta_ms": boot,
             "mean_ms_a": mean_a,
             "mean_ms_b": mean_b,
-            "p50_ms_a": float(np.median(arr_a)),
-            "p50_ms_b": float(np.median(arr_b)),
-            "p95_ms_a": float(np.percentile(arr_a, 95.0)),
-            "p95_ms_b": float(np.percentile(arr_b, 95.0)),
+            "p50_ms_a": stats_a["p50_ms"],
+            "p50_ms_b": stats_b["p50_ms"],
+            "p95_ms_a": stats_a["p95_ms"],
+            "p95_ms_b": stats_b["p95_ms"],
             "speed_ratio_a_over_b": float(mean_a / mean_b) if mean_b > 0.0 else None,
         }
 

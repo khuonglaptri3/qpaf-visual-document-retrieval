@@ -14,6 +14,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
+from statistics import mean, median, quantiles
 from unittest import mock
 
 import numpy as np
@@ -1141,6 +1142,30 @@ class TestHeavenEval(unittest.TestCase):
                         abs(timing["estimated_gpu_usd_per_1000"] - expected_usd), 1e-12
                     )
 
+            # Stepped latency fixture (>= 100 ms jump at 95th percentile) must match statistics.quantiles to <= 1e-12.
+            stepped_latencies = [100.0] * 163 + [250.0] * 9
+            f9_rows = he._load_jsonl(rankings_paths["f9-live"], "f9-live")
+            for row, lat in zip(f9_rows, stepped_latencies, strict=True):
+                row["latency_ms"] = lat
+            _write_jsonl_lf(rankings_paths["f9-live"], f9_rows)
+
+            stepped_seals = he.seal_all_systems(
+                cohort_path,
+                rankings_paths,
+                tmp_dir / "seals_stepped",
+                script_path=script_path,
+            )
+            stepped_receipt = json.loads(stepped_seals["f9-live"].read_bytes().decode("utf-8"))
+            stepped_timing = stepped_receipt["timing"]
+            expected_stats = he._compute_live_timing_stats(stepped_latencies)
+            self.assertLessEqual(abs(stepped_timing["mean_ms"] - expected_stats["mean_ms"]), 1e-12)
+            self.assertLessEqual(abs(stepped_timing["p50_ms"] - expected_stats["p50_ms"]), 1e-12)
+            self.assertLessEqual(abs(stepped_timing["p95_ms"] - expected_stats["p95_ms"]), 1e-12)
+            self.assertLessEqual(
+                abs(stepped_timing["estimated_gpu_usd_per_1000"] - expected_stats["mean_ms"] * hc.L4_RATE_USD_PER_S),
+                1e-12,
+            )
+
     def test_score_all_refuses_uncommitted_seal_or_tampered_sidecar_before_opening_qrels(self) -> None:
         qids = ["q0", "q1", "q2", "q3"]
         pages = [f"doc_page_{i:04d}" for i in range(40)]
@@ -1257,8 +1282,35 @@ class TestHeavenEval(unittest.TestCase):
                     cmd = call.args[0]
                     self.assertNotIn("score", cmd)
 
-            # Restore untampered sidecar and exercise full positive score_all_systems flow on synthetic qrels.
+            # Restore untampered sidecar, then commit stale parity["rankings_sha256"] -> must reject BEFORE opening qrels!
             sidecar_paths["f9-live"].write_bytes(orig_sidecar_bytes)
+            stale_parity = json.loads(parity_path.read_bytes().decode("utf-8"))
+            stale_parity["rankings_sha256"]["f9-live"]["sha256"] = "f" * 64
+            hc._atomic_write_json(parity_path, stale_parity)
+            subprocess.run(["git", "add", str(parity_path.relative_to(repo_dir))], cwd=repo_dir, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "stale parity rankings hash"], cwd=repo_dir, check=True, capture_output=True)
+
+            with (
+                mock.patch.object(he, "open_sealed_qrels", side_effect=AssertionError("qrels opened early")) as mock_qrels,
+                mock.patch.object(he.subprocess, "run", wraps=he.subprocess.run) as spy_run,
+            ):
+                with self.assertRaisesRegex(ValueError, "Transitive rankings_sha256 mismatch"):
+                    he.score_all_systems(
+                        repo_root=repo_dir,
+                        cache_dir=actual_cache,
+                        evidence_dir=ev_dir,
+                        qrels_path=sentinel_qrels,
+                        page_manifest_path=sentinel_manifest,
+                        script_path=REPO_ROOT / "scripts" / "external_test172.py",
+                        require_committed=True,
+                    )
+                mock_qrels.assert_not_called()
+                for call in spy_run.call_args_list:
+                    cmd = call.args[0]
+                    self.assertNotIn("score", cmd)
+
+            # Restore clean parity and test live-seal timing mismatch rejection BEFORE score/qrels.
+            hc._atomic_write_json(parity_path, parity)
             cohort_obj = {
                 "dataset": "vidoseek",
                 "split": "TEST-172",
@@ -1296,22 +1348,84 @@ class TestHeavenEval(unittest.TestCase):
             qrels_file.write_bytes(qrels_bytes)
             qrels_sha = hashlib.sha256(qrels_bytes).hexdigest()
 
-            # Re-write committed seals with real cohort_sha + p50/p95 timing matching rankings, then commit.
+            # Commit mismatched live seal timing (bad p95_ms) -> must fail BEFORE external score or qrels!
             for sys_name, spec in he.SYSTEM_SPECS.items():
                 r_rows = he._load_jsonl(rankings_paths[sys_name], sys_name)
                 timing_obj = None
                 if spec["has_live_latency"]:
-                    lats = np.array([r["latency_ms"] for r in r_rows], dtype=np.float64)
-                    m_ms = float(lats.mean())
+                    lats = [float(r["latency_ms"]) for r in r_rows]
+                    m_ms = mean(lats)
+                    gpu_s = sum(lats) / 1000.0
+                    p95_val = quantiles(lats, n=100, method="inclusive")[94]
+                    if sys_name == "f9-live":
+                        p95_val += 5.0
                     timing_obj = {
                         "device": "NVIDIA L4",
                         "scope": "online_retrieval",
                         "mean_ms": m_ms,
-                        "p50_ms": float(np.median(lats)),
-                        "p95_ms": float(np.percentile(lats, 95.0)),
-                        "gpu_seconds": float(lats.sum() / 1000.0),
+                        "p50_ms": median(lats),
+                        "p95_ms": p95_val,
+                        "gpu_seconds": gpu_s,
                         "usd_per_gpu_second": hc.L4_RATE_USD_PER_S,
-                        "estimated_gpu_usd_per_1000": float(m_ms * hc.L4_RATE_USD_PER_S),
+                        "estimated_gpu_usd_per_1000": gpu_s * hc.L4_RATE_USD_PER_S * 1000.0 / len(lats),
+                    }
+                seal_payload = {
+                    "method": spec["method"],
+                    "ranking_scope": "full_corpus",
+                    "cohort_sha256": cohort_sha,
+                    "rankings_sha256": hashlib.sha256(rankings_paths[sys_name].read_bytes()).hexdigest(),
+                    "query_count": 4,
+                    "timing": timing_obj,
+                    "sealed_at_utc": "2026-12-01T00:00:00+00:00",
+                }
+                hc._atomic_write_json(seal_paths[sys_name], seal_payload)
+            subprocess.run(["git", "add", "evidence"], cwd=repo_dir, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "bad p95 timing"], cwd=repo_dir, check=True, capture_output=True)
+
+            with (
+                mock.patch.dict(
+                    hc.FROZEN_INPUT_SHA256,
+                    {
+                        "cohort.json": cohort_sha,
+                        "page_hashes.csv": manifest_sha,
+                        "qrels_test_sealed.json": qrels_sha,
+                    },
+                ),
+                mock.patch.object(he, "open_sealed_qrels", side_effect=AssertionError("qrels opened early")) as mock_qrels,
+                mock.patch.object(he.subprocess, "run", wraps=he.subprocess.run) as spy_run,
+            ):
+                with self.assertRaisesRegex(ValueError, "Live seal timing parity mismatch"):
+                    he.score_all_systems(
+                        repo_root=repo_dir,
+                        cache_dir=actual_cache,
+                        evidence_dir=ev_dir,
+                        qrels_path=qrels_file,
+                        page_manifest_path=manifest_path,
+                        script_path=REPO_ROOT / "scripts" / "external_test172.py",
+                        require_committed=True,
+                    )
+                mock_qrels.assert_not_called()
+                for call in spy_run.call_args_list:
+                    cmd = call.args[0]
+                    self.assertNotIn("score", cmd)
+
+            # Re-write committed seals with real cohort_sha + statistics.quantiles timing matching rankings, then commit.
+            for sys_name, spec in he.SYSTEM_SPECS.items():
+                r_rows = he._load_jsonl(rankings_paths[sys_name], sys_name)
+                timing_obj = None
+                if spec["has_live_latency"]:
+                    lats = [float(r["latency_ms"]) for r in r_rows]
+                    m_ms = mean(lats)
+                    gpu_s = sum(lats) / 1000.0
+                    timing_obj = {
+                        "device": "NVIDIA L4",
+                        "scope": "online_retrieval",
+                        "mean_ms": m_ms,
+                        "p50_ms": median(lats),
+                        "p95_ms": quantiles(lats, n=100, method="inclusive")[94],
+                        "gpu_seconds": gpu_s,
+                        "usd_per_gpu_second": hc.L4_RATE_USD_PER_S,
+                        "estimated_gpu_usd_per_1000": gpu_s * hc.L4_RATE_USD_PER_S * 1000.0 / len(lats),
                     }
                 seal_payload = {
                     "method": spec["method"],
