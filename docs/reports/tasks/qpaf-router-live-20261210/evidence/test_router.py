@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 EVIDENCE_DIR = Path(__file__).resolve().parent
 if str(EVIDENCE_DIR) not in sys.path:
@@ -31,6 +38,32 @@ from audit_live_sets import (  # noqa: E402
     sanitize_corpus_rows,
     sanitize_query_rows,
     token_jaccard,
+)
+from router_math import (  # noqa: E402
+    ARMS,
+    build_connected_doc_clusters,
+    build_williams_8x8_schedule,
+    compute_aurc_vs_random,
+    compute_help_harm_summary,
+    compute_stage1_gap,
+    enumerate_feasible_thresholds,
+    evaluate_router_verdicts,
+    exact_random_expectation,
+    fit_lodo_ridge_utility_diagnostic,
+    score_full_pool,
+    select_tau_25pct,
+    select_tau_tol,
+    stratified_cluster_bootstrap,
+    stratified_random_curve_by_domain,
+    top_k_pages,
+    verify_williams_balance,
+)
+from router_engine import (  # noqa: E402
+    open_live_results,
+    parse_qrels_allow_list,
+    seal_live_predictions,
+    verify_committed_seal_before_qrels,
+    verify_pre_seal_live_vs_replay,
 )
 
 USER_HOME_PATH_RE = re.compile(
@@ -821,6 +854,1007 @@ class TestAuditLiveSets(unittest.TestCase):
         expected_sha = hashlib.sha256(b'["10","2"]').hexdigest()
         self.assertEqual(compute_allowed_page_ids_sha256(["2", "10", "2"]), expected_sha)
         self.assertEqual(manifest["subsets"]["physics"]["allowed_page_ids_sha256"], expected_sha)
+
+
+def _make_synthetic_live_fixture(
+    tmp: Path,
+    *,
+    physics_q_count: int = 10,
+    energy_q_count: int = 12,
+    drift_boundary_query: bool = False,
+    tau_25_static: float = 0.25,
+    tau_25_qpaf: float = 0.25,
+    tau_tol_static: float = 0.50,
+    tau_tol_qpaf: float = 0.35,
+    dev_rate_25_static: float = 0.21,
+    dev_rate_25_qpaf: float = 0.24,
+) -> dict[str, Any]:
+    """Build deterministic synthetic manifest, frozen policy, 8-arm live payloads, and qrels."""
+    tmp.mkdir(parents=True, exist_ok=True)
+    manifest_subsets: dict[str, Any] = {}
+    page_to_doc_by_domain: dict[str, dict[str, str]] = {}
+    qrels_by_domain: dict[str, dict[str, dict[str, float]]] = {}
+    payloads_by_domain: dict[str, dict[str, Any]] = {}
+
+    domain_configs = [
+        ("physics", physics_q_count, 3),
+        ("energy", energy_q_count, 4),
+    ]
+
+    policy: dict[str, Any] = {
+        "schema_version": "1.0",
+        "qrels_live_read": False,
+        "lambda_transfer": 0.8,
+        "top_k": 20,
+        "channel_depth": 200,
+        "tol_ndcg10": -0.005,
+        "tol_hit1": -0.01,
+        "bootstrap_draws": 10_000,
+        "bootstrap_seed": 20261209,
+        "mc_random_draws": 1_000,
+        "williams_seed": 20261210,
+        "tau_25pct": {
+            "static": {
+                "tau": tau_25_static,
+                "routed_count": int(round(dev_rate_25_static * 965)),
+                "total_queries": 965,
+                "target_count": 241,
+                "dev_rate_actual": dev_rate_25_static,
+            },
+            "qpaf_sa": {
+                "tau": tau_25_qpaf,
+                "routed_count": int(round(dev_rate_25_qpaf * 965)),
+                "total_queries": 965,
+                "target_count": 241,
+                "dev_rate_actual": dev_rate_25_qpaf,
+            },
+        },
+        "tau_tol": {
+            "static": {
+                "tau": tau_tol_static,
+                "routed_count": 400,
+                "total_queries": 965,
+                "routed_rate": 400 / 965,
+            },
+            "qpaf_sa": {
+                "tau": tau_tol_qpaf,
+                "routed_count": 300,
+                "total_queries": 965,
+                "routed_rate": 300 / 965,
+            },
+        },
+        "tau_val_clean_25pct": {
+            "static": {
+                "tau": tau_25_static,
+                "routed_count": 42,
+                "total_queries": 171,
+                "target_count": 42,
+                "dev_rate_actual": 42 / 171,
+            },
+            "qpaf_sa": {
+                "tau": tau_25_qpaf,
+                "routed_count": 41,
+                "total_queries": 171,
+                "target_count": 42,
+                "dev_rate_actual": 41 / 171,
+            },
+        },
+    }
+    policy_path = tmp / "frozen-policy.json"
+    policy_bytes = (json.dumps(policy, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    policy_path.write_bytes(policy_bytes)
+    policy_sha = hashlib.sha256(policy_bytes).hexdigest()
+
+    for slug, n_q, n_docs in domain_configs:
+        pages_per_doc = 7
+        all_pages: list[str] = []
+        p2d: dict[str, str] = {}
+        for d_idx in range(n_docs):
+            doc_id = f"{slug}_doc_{d_idx:02d}"
+            for p_idx in range(pages_per_doc):
+                pid = f"{slug}_p_{d_idx:02d}_{p_idx:02d}"
+                all_pages.append(pid)
+                p2d[pid] = doc_id
+        all_pages.sort(key=lambda p: p.encode("utf-8"))
+        page_to_doc_by_domain[slug] = p2d
+        allowed_sha = compute_allowed_page_ids_sha256(all_pages)
+
+        q_entries = [
+            {
+                "query_id": f"{slug}_q_{i:03d}",
+                "query": f"Synthetic {slug} query number {i}?",
+                "language": "english",
+            }
+            for i in range(n_q)
+        ]
+        q_entries.sort(key=lambda r: r["query_id"].encode("utf-8"))
+        manifest_subsets[slug] = {
+            "dataset": LIVE_SPECS[slug]["dataset"],
+            "revision": LIVE_SPECS[slug]["revision"],
+            "doc_language": LIVE_SPECS[slug]["doc_language"],
+            "doc_type": LIVE_SPECS[slug]["doc_type"],
+            "text_source": "markdown",
+            "version": "v3",
+            "doc_count": n_docs,
+            "page_count": len(all_pages),
+            "query_count": n_q,
+            "excluded_doc_ids": [],
+            "excluded_page_ids": [],
+            "excluded_query_ids": [],
+            "allowed_page_ids_sha256": allowed_sha,
+            "queries": q_entries,
+        }
+
+        schedule = build_williams_8x8_schedule(n_q, arms=ARMS, seed=20261210)
+        qrels_d: dict[str, dict[str, float]] = {}
+        query_records: list[dict[str, Any]] = []
+
+        for q_idx, q_entry in enumerate(q_entries):
+            qid = q_entry["query_id"]
+            doc_idx = q_idx % n_docs
+            pos_pid = f"{slug}_p_{doc_idx:02d}_00"
+            alt_pid = f"{slug}_p_{doc_idx:02d}_01"
+            qrels_d[qid] = {pos_pid: 2.0, alt_pid: 1.0}
+
+            # Deterministic synthetic gaps so static vs qpaf_sa call counts differ by domain.
+            # On physics: static calls more on tol; on energy: qpaf_sa calls more on tol.
+            if slug == "physics":
+                gap_st = (tau_tol_static - 4e-6) if (drift_boundary_query and q_idx == 0) else (0.10 + 0.06 * q_idx)
+                gap_sa = 0.20 + 0.06 * q_idx
+            else:
+                gap_st = 0.40 + 0.06 * q_idx
+                gap_sa = 0.15 + 0.06 * q_idx
+
+            # Build top-20 page pools for static and qpaf_sa.
+            other_pages = [p for p in all_pages if p not in (pos_pid, alt_pid)][:18]
+            s1_ids_st = [alt_pid, pos_pid, *other_pages]
+            s1_scores_st = [0.95, 0.95 - gap_st] + [0.80 - 0.02 * i for i in range(18)]
+            qwen_logits_st = [-2.0, 2.5] + [-5.0 - 0.1 * i for i in range(18)]
+
+            s1_ids_sa = [alt_pid, pos_pid, *other_pages]
+            s1_scores_sa = [0.96, 0.96 - gap_sa] + [0.80 - 0.02 * i for i in range(18)]
+            qwen_logits_sa = [-1.5, 2.8] + [-5.0 - 0.1 * i for i in range(18)]
+
+            # Compute exact Stage-1 top-20 and Qwen-reranked top-20 via score_full_pool(lam=0.8).
+            arr_st = np.asarray(s1_scores_st, dtype=np.float64)
+            rerank_st = dict(zip(s1_ids_st, qwen_logits_st))
+            full_st = score_full_pool(s1_ids_st, arr_st, rerank_st, lam=0.8, k=20)
+            ranked_st_0 = top_k_pages(s1_ids_st, arr_st, k=20)
+            ranked_st_100 = top_k_pages(s1_ids_st, full_st, k=20)
+
+            arr_sa = np.asarray(s1_scores_sa, dtype=np.float64)
+            rerank_sa = dict(zip(s1_ids_sa, qwen_logits_sa))
+            full_sa = score_full_pool(s1_ids_sa, arr_sa, rerank_sa, lam=0.8, k=20)
+            ranked_sa_0 = top_k_pages(s1_ids_sa, arr_sa, k=20)
+            ranked_sa_100 = top_k_pages(s1_ids_sa, full_sa, k=20)
+
+            arm_order = schedule[q_idx]
+            pos_map = {arm: idx for idx, arm in enumerate(arm_order)}
+            pred_map = {arm: (None if idx == 0 else arm_order[idx - 1]) for idx, arm in enumerate(arm_order)}
+
+            def _arm_entry(
+                arm_name: str,
+                *,
+                gap_val: float,
+                routed_val: bool,
+                ranked_val: list[str],
+                ms_val: float,
+                s1_ids: list[str] | None = None,
+                s1_scores: list[float] | None = None,
+                qw_logits: list[float] | None = None,
+            ) -> dict[str, Any]:
+                entry: dict[str, Any] = {
+                    "ranked_top20": list(ranked_val),
+                    "gap": float(gap_val),
+                    "routed": bool(routed_val),
+                    "latency_ms": float(ms_val),
+                    "position_in_query": int(pos_map[arm_name]),
+                    "predecessor_arm": pred_map[arm_name],
+                }
+                if s1_ids is not None:
+                    entry["stage1_top20_ids"] = list(s1_ids)
+                    entry["stage1_top20_scores"] = [float(x) for x in s1_scores]
+                    entry["qwen_top20_logits"] = [float(x) for x in qw_logits]
+                return entry
+
+            r_st_25 = gap_st < tau_25_static
+            r_sa_25 = gap_sa < tau_25_qpaf
+            r_st_tol = gap_st < tau_tol_static
+            r_sa_tol = gap_sa < tau_tol_qpaf
+
+            gap_st_tol_live = gap_st
+            r_st_tol_live = r_st_tol
+            ranked_st_tol_live = ranked_st_100 if r_st_tol else ranked_st_0
+            if drift_boundary_query and slug == "physics" and q_idx == 0:
+                gap_st_tol_live = tau_tol_static + 4e-6
+                r_st_tol_live = False
+                ranked_st_tol_live = ranked_st_0
+
+            arms_dict = {
+                "static_0": _arm_entry(
+                    "static_0",
+                    gap_val=gap_st,
+                    routed_val=False,
+                    ranked_val=ranked_st_0,
+                    ms_val=25.0 + q_idx,
+                ),
+                "qpaf_sa_0": _arm_entry(
+                    "qpaf_sa_0",
+                    gap_val=gap_sa,
+                    routed_val=False,
+                    ranked_val=ranked_sa_0,
+                    ms_val=28.0 + q_idx,
+                ),
+                "static_router_25pct": _arm_entry(
+                    "static_router_25pct",
+                    gap_val=gap_st,
+                    routed_val=r_st_25,
+                    ranked_val=ranked_st_100 if r_st_25 else ranked_st_0,
+                    ms_val=120.0 if r_st_25 else 26.0,
+                ),
+                "qpaf_sa_router_25pct": _arm_entry(
+                    "qpaf_sa_router_25pct",
+                    gap_val=gap_sa,
+                    routed_val=r_sa_25,
+                    ranked_val=ranked_sa_100 if r_sa_25 else ranked_sa_0,
+                    ms_val=110.0 if r_sa_25 else 29.0,
+                ),
+                "static_router_tol": _arm_entry(
+                    "static_router_tol",
+                    gap_val=gap_st_tol_live,
+                    routed_val=r_st_tol_live,
+                    ranked_val=ranked_st_tol_live,
+                    ms_val=130.0 if r_st_tol_live else 27.0,
+                ),
+                "qpaf_sa_router_tol": _arm_entry(
+                    "qpaf_sa_router_tol",
+                    gap_val=gap_sa,
+                    routed_val=r_sa_tol,
+                    ranked_val=ranked_sa_100 if r_sa_tol else ranked_sa_0,
+                    ms_val=105.0 if r_sa_tol else 30.0,
+                ),
+                "static_100": _arm_entry(
+                    "static_100",
+                    gap_val=gap_st,
+                    routed_val=True,
+                    ranked_val=ranked_st_100,
+                    ms_val=210.0,
+                    s1_ids=s1_ids_st,
+                    s1_scores=s1_scores_st,
+                    qw_logits=qwen_logits_st,
+                ),
+                "qpaf_sa_100": _arm_entry(
+                    "qpaf_sa_100",
+                    gap_val=gap_sa,
+                    routed_val=True,
+                    ranked_val=ranked_sa_100,
+                    ms_val=205.0,
+                    s1_ids=s1_ids_sa,
+                    s1_scores=s1_scores_sa,
+                    qw_logits=qwen_logits_sa,
+                ),
+            }
+            query_records.append(
+                {
+                    "manifest_index": q_idx,
+                    "query_id": qid,
+                    "arm_order": arm_order,
+                    "arms": arms_dict,
+                }
+            )
+
+        qrels_by_domain[slug] = qrels_d
+        payloads_by_domain[slug] = {
+            "schema_version": "1.0",
+            "qrels_read": False,
+            "slug": slug,
+            "domain": LIVE_SPECS[slug]["dataset"],
+            "revision": LIVE_SPECS[slug]["revision"],
+            "policy_sha256": policy_sha,
+            "allowed_page_ids_sha256": allowed_sha,
+            "page_count": len(all_pages),
+            "query_count": n_q,
+            "page_to_doc": p2d,
+            "queries": query_records,
+        }
+
+    manifest = {
+        "schema_version": "1.0",
+        "qrels_read": False,
+        "subsets": manifest_subsets,
+        "total_queries": physics_q_count + energy_q_count,
+    }
+    manifest_path = tmp / "live-queries-manifest.json"
+    manifest_path.write_bytes((json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+
+    pred_paths: dict[str, Path] = {}
+    qrels_parquet_dir = tmp / "_qrels_src"
+    qrels_parquet_paths: dict[str, list[Path]] = {}
+    for slug in ("physics", "energy"):
+        p_path = tmp / f"{slug}_predictions.json"
+        p_path.write_bytes((json.dumps(payloads_by_domain[slug], indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        pred_paths[slug] = p_path
+
+        q_dir = qrels_parquet_dir / slug
+        q_dir.mkdir(parents=True, exist_ok=True)
+        pq_path = q_dir / "test-00000-of-00001.parquet"
+        q_rows_qid: list[str] = []
+        q_rows_cid: list[str] = []
+        q_rows_score: list[float] = []
+        q_rows_ct: list[str] = []
+        q_rows_bb: list[str] = []
+        for qid, cmap in sorted(qrels_by_domain[slug].items()):
+            for cid, sc in sorted(cmap.items()):
+                q_rows_qid.append(qid)
+                q_rows_cid.append(cid)
+                q_rows_score.append(float(sc))
+                q_rows_ct.append("text")
+                q_rows_bb.append("[[0,0,1,1]]")
+        pq.write_table(
+            pa.table(
+                {
+                    "query_id": q_rows_qid,
+                    "corpus_id": q_rows_cid,
+                    "score": q_rows_score,
+                    "content_type": q_rows_ct,
+                    "bounding_boxes": q_rows_bb,
+                }
+            ),
+            pq_path,
+        )
+        qrels_parquet_paths[slug] = [pq_path]
+
+    return {
+        "policy": policy,
+        "policy_path": policy_path,
+        "manifest": manifest,
+        "manifest_path": manifest_path,
+        "payloads_by_domain": payloads_by_domain,
+        "pred_paths": pred_paths,
+        "page_to_doc_by_domain": page_to_doc_by_domain,
+        "qrels_by_domain": qrels_by_domain,
+        "qrels_parquet_paths": qrels_parquet_paths,
+    }
+
+
+class TestRouterMathAndEngine(unittest.TestCase):
+    """Task 2: Feasible thresholds, random/AURC baselines, Williams 8x8, pre-seal parity & 2-tier verdicts."""
+
+    def test_feasible_thresholds_tie_break_fewer_calls_and_nonmonotonic_tau_tol(self) -> None:
+        # Tied margins straddling 25% of N=8 (target k* = floor(0.25 * 8) = 2):
+        # Gaps have 1 query at 0.1, 2 queries tied at 0.2 -> feasible k in {0, 1, 3, ...}.
+        # Distances from k*=2: |1 - 2| = 1 vs |3 - 2| = 1 -> tie MUST pick k=1 (fewer Qwen calls)!
+        gaps_tied = [0.1, 0.2, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8]
+        feasible = enumerate_feasible_thresholds(gaps_tied)
+        self.assertEqual(len(feasible), len(set(gaps_tied)) + 1)
+        for item in feasible:
+            self.assertTrue(math.isfinite(item["tau"]))
+            self.assertEqual(
+                item["routed_count"],
+                sum(1 for g in gaps_tied if g < item["tau"]),
+            )
+        self.assertEqual([item["routed_count"] for item in feasible], [0, 1, 3, 4, 5, 6, 7, 8])
+
+        tau25 = select_tau_25pct(gaps_tied, target_fraction=0.25)
+        self.assertTrue(math.isfinite(tau25["tau"]))
+        self.assertEqual(tau25["target_count"], 2)
+        self.assertEqual(tau25["routed_count"], 1)
+        self.assertAlmostEqual(tau25["dev_rate_actual"], 1.0 / 8.0)
+
+        # Nextafter fallback when midpoint rounds to lower endpoint in IEEE-754 float64.
+        v_lo = 1.0
+        v_hi = math.nextafter(v_lo, math.inf)
+        close_feasible = enumerate_feasible_thresholds([v_lo, v_hi])
+        self.assertEqual(len(close_feasible), 3)
+        self.assertEqual([x["routed_count"] for x in close_feasible], [0, 1, 2])
+        self.assertTrue(all(math.isfinite(x["tau"]) for x in close_feasible))
+
+        # Non-monotonic tau_tol curve:
+        # N=6, ref_100 has ndcg=0.80, hit1=0.80.
+        # k=0: ndcg=0.60, hit1=0.50 (fail)
+        # k=1: ndcg=0.795 (>= 0.795), hit1=0.6667 (fail hit1 >= 0.79)
+        # k=2: ndcg=0.81, hit1=0.8333 (PASSES BOTH!)
+        # k=3: dip! Qwen hurts hit1=0.6667 (fail) before recovering at k=4..6.
+        # Also test that if a curve dips at k=1 (fail) and recovers at k=3 (pass), k=3 is found.
+        gaps_nm = [0.05, 0.10, 0.20, 0.30, 0.40, 0.50]
+        ndcg_before = [0.60, 0.60, 0.60, 0.60, 0.60, 0.60]
+        ndcg_after = [0.60, 0.90, 0.85, 0.70, 0.85, 0.90]  # mean = 0.80
+        hit1_before = [0.0, 1.0, 1.0, 1.0, 0.0, 0.0]       # mean = 0.50
+        hit1_after = [1.0, 1.0, 0.0, 1.0, 1.0, 1.0]        # mean = 5/6 = 0.833333
+        # At k=0: ndcg=0.60, hit1=0.50 (fail)
+        # At k=1 (0.05): ndcg=0.60 (fail), hit1=4/6=0.667 (fail)
+        # At k=2 (0.10): ndcg=0.65 (fail), hit1=4/6
+        # At k=3 (0.20): ndcg=0.6917 (fail)
+        # Wait: construct exact values where k=2 dips in Hit@1 and k=4 passes, plus k=2 passes with later dip at k=3.
+        ndcg_b1 = [0.78, 0.78, 0.78, 0.80, 0.80, 0.86]     # mean = 0.80
+        ndcg_a1 = [0.80, 0.84, 0.74, 0.80, 0.80, 0.82]     # mean = 0.80
+        hit1_b1 = [0.0, 0.0, 1.0, 1.0, 1.0, 1.0]           # mean = 4/6 = 0.6667
+        hit1_a1 = [1.0, 1.0, 0.0, 1.0, 1.0, 1.0]           # mean = 5/6 = 0.8333
+        # k=0: ndcg=0.80 (ok), hit1=4/6 (fail)
+        # k=1: ndcg=0.8033 (ok), hit1=5/6 (PASSES -> smallest k=1)
+        # k=2: ndcg=0.8133 (ok), hit1=6/6 (ok)
+        # k=3: dip! ndcg=0.8067, hit1=5/6
+        res_tol1 = select_tau_tol(gaps_nm, ndcg_b1, ndcg_a1, hit1_b1, hit1_a1)
+        self.assertEqual(res_tol1["routed_count"], 1)
+
+        # Now make k=0 fail ndcg, k=1 fail hit1, k=2 pass both, k=4 dip below tolerance, k=5 recover:
+        ndcg_b2 = [0.80, 0.75, 0.80, 0.82, 0.72, 0.85]     # sum=4.74 -> mean=0.790
+        ndcg_a2 = [0.80, 0.81, 0.80, 0.74, 0.81, 0.84]     # sum=4.80 -> mean=0.800 (floor=0.795)
+        hit1_b2 = [1.0, 0.0, 1.0, 1.0, 0.0, 1.0]           # 4/6
+        hit1_a2 = [0.0, 1.0, 1.0, 0.0, 1.0, 1.0]           # 4/6 (floor=4/6 - 0.01)
+        res_tol2 = select_tau_tol(gaps_nm, ndcg_b2, ndcg_a2, hit1_b2, hit1_a2)
+        self.assertEqual(len(res_tol2["feasible_curve"]), 7)
+        self.assertEqual(res_tol2["routed_count"], 2)
+        self.assertFalse(res_tol2["feasible_curve"][4]["meets_both"])  # non-monotonic dip observed!
+
+        # And if k=1..3 fail due to early hurt before recovering at k=4 (strictly < N=6), full scan picks k=4:
+        ndcg_b3 = [0.75, 0.75, 0.80, 0.80, 0.75, 0.85]     # sum=4.70 -> 0.7833
+        ndcg_a3 = [0.75, 0.75, 0.80, 0.86, 0.84, 0.80]     # sum=4.80 -> 0.8000 (floor=0.795)
+        hit1_b3 = [1.0, 1.0, 0.0, 0.0, 1.0, 1.0]           # 4/6
+        hit1_a3 = [0.0, 0.0, 1.0, 1.0, 1.0, 1.0]           # 4/6 -> k=1:3/6, k=2:2/6, k=3:3/6, k=4:4/6 & ndcg=4.76/6=0.7933(fail), k=5:4/6 & ndcg=4.85/6=0.8083(PASS)
+        res_tol3 = select_tau_tol(gaps_nm, ndcg_b3, ndcg_a3, hit1_b3, hit1_a3)
+        self.assertEqual(res_tol3["routed_count"], 5)
+
+    def test_help_harm_exact_random_expectation_mc_stratified_and_aurc(self) -> None:
+        before = [0.5, 0.8, 0.6, 0.4]
+        after = [0.9, 0.8, 0.3, 0.4 + 5e-13]  # helped=1 (+0.4), unchanged=2, hurt=1 (-0.3)
+        hh = compute_help_harm_summary(before, after, tol=1e-12)
+        self.assertEqual(hh["total_queries"], 4)
+        self.assertEqual(hh["helped_count"], 1)
+        self.assertEqual(hh["unchanged_count"], 2)
+        self.assertEqual(hh["hurt_count"], 1)
+        self.assertAlmostEqual(hh["conditional_mean_gain_helped"], 0.4)
+        self.assertAlmostEqual(hh["conditional_mean_loss_hurt"], -0.3)
+        self.assertAlmostEqual(hh["net_mean_delta"], (0.4 - 0.3) / 4.0)
+
+        # Exact linear random expectation vs stratified Monte Carlo across two domains.
+        rng = np.random.default_rng(123)
+        b_d1 = rng.uniform(0.2, 0.7, size=40)
+        a_d1 = b_d1 + rng.normal(0.08, 0.1, size=40)
+        b_d2 = rng.uniform(0.3, 0.8, size=60)
+        a_d2 = b_d2 + rng.normal(0.04, 0.1, size=60)
+        quotas = {"d1": 10, "d2": 15}
+        exp_d1 = exact_random_expectation(float(b_d1.mean()), float(a_d1.mean()), 10, 40)
+        self.assertAlmostEqual(
+            exp_d1,
+            float(b_d1.mean()) + 0.25 * (float(a_d1.mean()) - float(b_d1.mean())),
+            places=12,
+        )
+        mc = stratified_random_curve_by_domain(
+            {"d1": b_d1, "d2": b_d2},
+            {"d1": a_d1, "d2": a_d2},
+            quotas,
+            draws=4000,
+            seed=20261209,
+        )
+        self.assertAlmostEqual(mc["per_domain"]["d1"]["exact_expectation"], exp_d1, places=12)
+        self.assertLess(abs(mc["pooled"]["mc_mean"] - mc["pooled"]["exact_expectation"]), 0.005)
+        self.assertLessEqual(mc["pooled"]["mc_p5"], mc["pooled"]["mc_mean"])
+        self.assertLessEqual(mc["pooled"]["mc_mean"], mc["pooled"]["mc_p95"])
+
+        # AURC_vs_random: smaller gaps have largest positive delta -> AURC_vs_random > 0.
+        qids = ["q0", "q1", "q2", "q3", "q4", "q5"]
+        gaps = [0.01, 0.02, 0.05, 0.20, 0.40, 0.80]
+        b_aurc = [0.4, 0.4, 0.5, 0.6, 0.7, 0.8]
+        a_aurc = [0.9, 0.8, 0.7, 0.6, 0.6, 0.6]  # deltas: +0.5, +0.4, +0.2, 0.0, -0.1, -0.2
+        aurc = compute_aurc_vs_random(gaps, qids, b_aurc, a_aurc)
+        self.assertGreater(aurc["aurc_vs_random"], 0.0)
+        self.assertEqual([g["pct"] for g in aurc["sampled_grid"]], [0, 10, 25, 50, 75, 90, 100])
+
+        # Reverse order -> AURC_vs_random < 0.
+        aurc_rev = compute_aurc_vs_random(list(reversed(gaps)), qids, b_aurc, a_aurc)
+        self.assertLess(aurc_rev["aurc_vs_random"], 0.0)
+
+        # LODO standardized Ridge diagnostic across 3 synthetic domains.
+        domain_rows: dict[str, list[dict[str, Any]]] = {}
+        for dom_idx, dom in enumerate(("hr", "pharmaceuticals", "industrial")):
+            rows_d = []
+            for j in range(15):
+                gf = 0.02 * (j + 1)
+                ndcg_b = 0.50
+                # True utility strongly follows 3 channel features rather than fused gap alone.
+                sig = 0.30 if j % 2 == 0 else -0.05
+                rows_d.append(
+                    {
+                        "qid": f"{dom}_{j}",
+                        "gap_fused": gf,
+                        "gap_bm25": 0.1 if j % 2 == 0 else 0.9,
+                        "gap_dense": 0.1 + 0.01 * dom_idx,
+                        "gap_visual": 0.2 if j % 2 == 0 else 0.8,
+                        "max_bm25": 12.0 if j % 2 == 0 else 3.0,
+                        "max_dense": 0.85,
+                        "max_visual": 25.0,
+                        "mean_disagreement_bm25_dense_top20": 0.4 if j % 2 == 0 else 0.1,
+                        "mean_disagreement_bm25_visual_top20": 0.3,
+                        "mean_disagreement_dense_visual_top20": 0.2,
+                        "norm_query_length": 0.25,
+                        "ndcg_before": ndcg_b,
+                        "ndcg_after": ndcg_b + sig,
+                    }
+                )
+            domain_rows[dom] = rows_d
+        lodo = fit_lodo_ridge_utility_diagnostic(domain_rows)
+        self.assertIn("pooled_oof", lodo)
+        self.assertIn("per_domain", lodo)
+        self.assertGreater(lodo["pooled_oof"]["ridge_aurc_vs_random"], lodo["pooled_oof"]["margin_aurc_vs_random"])
+
+    def test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order(self) -> None:
+        schedule = build_williams_8x8_schedule(19, arms=ARMS, seed=20261210)
+        self.assertEqual(len(schedule), 19)
+        self.assertEqual(schedule, build_williams_8x8_schedule(19, arms=ARMS, seed=20261210))
+
+        ver = verify_williams_balance(schedule, arms=ARMS)
+        self.assertTrue(ver["williams_balance_verified"])
+        self.assertEqual(ver["full_blocks_count"], 2)
+        self.assertEqual(ver["partial_tail_size"], 3)
+        self.assertEqual(ver["partial_tail_block"]["query_count"], 3)
+        self.assertTrue(ver["partial_tail_block"]["valid_permutations"])
+
+        for arm in ARMS:
+            self.assertEqual(ver["position_counts"][arm], [2] * 8)
+            for nxt in ARMS:
+                if nxt != arm:
+                    self.assertEqual(ver["predecessor_pair_counts"][arm][nxt], 2)
+
+        # Cyclic rotation balances positions, NOT ordered predecessor pairs -> MUST fail!
+        cyclic = [list(ARMS[i % 8 :] + ARMS[: i % 8]) for i in range(16)]
+        cyclic_ver = verify_williams_balance(cyclic, arms=ARMS)
+        self.assertFalse(cyclic_ver["williams_balance_verified"])
+        self.assertTrue(cyclic_ver["block_failures"])
+
+    def test_pre_seal_live_vs_replay_detects_bf16_drift_and_aborts_on_bug(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            fx_exact = _make_synthetic_live_fixture(
+                tmp / "exact", physics_q_count=100, energy_q_count=100, drift_boundary_query=False
+            )
+            rep_exact = verify_pre_seal_live_vs_replay(fx_exact["payloads_by_domain"], fx_exact["policy"])
+            self.assertLessEqual(rep_exact["same_logit_recompute_max_diff"], 1e-12)
+            self.assertFalse(rep_exact["systematic_abort"])
+            self.assertTrue(rep_exact["replay_exact_policy_match"])
+            self.assertEqual(rep_exact["total_routing_mismatches"], 0)
+            self.assertEqual(rep_exact["total_top20_order_mismatches"], 0)
+
+            # Small bf16 drift: 1/100 physics query flips at boundary (1% <= 1% abort threshold)
+            # and gap diff = 1e-5 <= 1e-3 -> allowed, sets replay_exact_policy_match=False!
+            fx_drift = _make_synthetic_live_fixture(
+                tmp / "drift", physics_q_count=100, energy_q_count=100, drift_boundary_query=True
+            )
+            rep_drift = verify_pre_seal_live_vs_replay(fx_drift["payloads_by_domain"], fx_drift["policy"])
+            self.assertFalse(rep_drift["systematic_abort"])
+            self.assertFalse(rep_drift["replay_exact_policy_match"])
+            self.assertEqual(rep_drift["total_routing_mismatches"], 1)
+            self.assertEqual(rep_drift["total_top20_order_mismatches"], 1)
+            self.assertEqual(
+                rep_drift["by_domain_arm_policy"]["physics"]["static_router_tol"]["routing_mismatch_qids"],
+                ["physics_q_000"],
+            )
+
+            # Check A hard abort: corrupt top-20 order of static_100 while logits stay unchanged.
+            bad_check_a = json.loads(json.dumps(fx_exact["payloads_by_domain"]))
+            r0 = bad_check_a["physics"]["queries"][0]["arms"]["static_100"]["ranked_top20"]
+            r0[0], r0[1] = r0[1], r0[0]
+            with self.assertRaises(ValueError):
+                verify_pre_seal_live_vs_replay(bad_check_a, fx_exact["policy"])
+
+            # Check B hard abort: gap bug (> 1e-3).
+            bad_gap = json.loads(json.dumps(fx_exact["payloads_by_domain"]))
+            bad_gap["physics"]["queries"][0]["arms"]["static_router_tol"]["gap"] += 5e-3
+            with self.assertRaises(ValueError):
+                verify_pre_seal_live_vs_replay(bad_gap, fx_exact["policy"])
+
+            # Check B hard abort: > 1% routing mismatches (2/100 = 2%).
+            bad_rate = json.loads(json.dumps(fx_drift["payloads_by_domain"]))
+            tau_st_tol = fx_drift["policy"]["tau_tol"]["static"]["tau"]
+            bad_rate["physics"]["queries"][1]["arms"]["static_0"]["gap"] = tau_st_tol - 4e-6
+            bad_rate["physics"]["queries"][1]["arms"]["static_100"]["gap"] = tau_st_tol - 4e-6
+            q1 = bad_rate["physics"]["queries"][1]["arms"]["static_router_tol"]
+            q1["gap"] = tau_st_tol + 4e-6
+            q1["routed"] = False
+            with self.assertRaises(ValueError):
+                verify_pre_seal_live_vs_replay(bad_rate, fx_drift["policy"])
+
+    def test_two_tier_verdict_matrix_separate_latency_and_k1_domain_guards(self) -> None:
+        def _c(
+            *,
+            self_st=(0.0, [-0.002, 0.002], 0.0, [-0.004, 0.004]),
+            self_sa=(0.0, [-0.002, 0.002], 0.0, [-0.004, 0.004]),
+            direct=(0.003, [0.001, 0.005], 0.005, [0.001, 0.009]),
+            calls=(-0.10, [-0.15, -0.05]),
+            lat=(-12.0, [-20.0, -4.0]),
+        ) -> dict[str, Any]:
+            return {
+                "static_tol_vs_static_100": {
+                    "ndcg10": {"mean": self_st[0], "ci95": list(self_st[1])},
+                    "hit1": {"mean": self_st[2], "ci95": list(self_st[3])},
+                },
+                "qpaf_sa_tol_vs_qpaf_sa_100": {
+                    "ndcg10": {"mean": self_sa[0], "ci95": list(self_sa[1])},
+                    "hit1": {"mean": self_sa[2], "ci95": list(self_sa[3])},
+                },
+                "qpaf_sa_tol_vs_static_tol": {
+                    "ndcg10": {"mean": direct[0], "ci95": list(direct[1])},
+                    "hit1": {"mean": direct[2], "ci95": list(direct[3])},
+                },
+                "calls_qpaf_sa_tol_minus_static_tol": {"mean": calls[0], "ci95": list(calls[1])},
+                "latency_ms_qpaf_sa_tol_minus_static_tol": {"mean": lat[0], "ci95": list(lat[1])},
+            }
+
+        ks_ok = {"physics": 6, "energy": 8}
+        dom_ok = {"physics": _c(), "energy": _c()}
+
+        # (i) All 4 + latency pass -> BOTH CONFIRMED.
+        v_all = evaluate_router_verdicts(_c(), dom_ok, ks_ok)
+        self.assertEqual(v_all["call_saving_verdict"], "CALL_SAVING_CONFIRMED")
+        self.assertEqual(v_all["live_latency_verdict"], "LIVE_LATENCY_FASTER_CONFIRMED")
+        self.assertTrue(v_all["raw_latency_faster"])
+        self.assertFalse(v_all["k1_guard_triggered"])
+
+        # (ii) CallsReduced passes, SelfRetain(qpaf_sa) fails -> CALL_SAVING_NOT_CONFIRMED.
+        v_fail_self = evaluate_router_verdicts(
+            _c(self_sa=(-0.004, [-0.007, -0.001], 0.0, [-0.004, 0.004])),
+            dom_ok,
+            ks_ok,
+        )
+        self.assertEqual(v_fail_self["call_saving_verdict"], "CALL_SAVING_NOT_CONFIRMED")
+        self.assertFalse(v_fail_self["pooled_conditions"]["SelfRetain(qpaf_sa)"])
+
+        # (iii) Fewer calls confirmed, BUT slower live latency -> CALL_SAVING_CONFIRMED & LIVE_LATENCY_FASTER_NOT_CONFIRMED.
+        v_slow = evaluate_router_verdicts(
+            _c(lat=(15.0, [5.0, 25.0])),
+            dom_ok,
+            ks_ok,
+        )
+        self.assertEqual(v_slow["call_saving_verdict"], "CALL_SAVING_CONFIRMED")
+        self.assertEqual(v_slow["live_latency_verdict"], "LIVE_LATENCY_FASTER_NOT_CONFIRMED")
+        self.assertFalse(v_slow["raw_latency_faster"])
+
+        # (iv) Raw latency is faster, DirectNI fails -> LIVE_LATENCY_FASTER_NOT_CONFIRMED with raw_latency_faster=True.
+        v_raw_fast = evaluate_router_verdicts(
+            _c(direct=(-0.004, [-0.008, 0.0], 0.0, [-0.004, 0.004]), lat=(-8.0, [-14.0, -2.0])),
+            dom_ok,
+            ks_ok,
+        )
+        self.assertTrue(v_raw_fast["raw_latency_faster"])
+        self.assertEqual(v_raw_fast["live_latency_verdict"], "LIVE_LATENCY_FASTER_NOT_CONFIRMED")
+
+        # (v) Single-cluster domain K_physics = 1:
+        # Check stratified_cluster_bootstrap sets physics variance contribution to exact 0.0.
+        qrels_k1 = {f"pq{i}": {"p0": 1.0} for i in range(4)}
+        p2d_k1 = {"p0": "single_shared_doc"}
+        clusters_k1 = build_connected_doc_clusters(["pq0", "pq1", "pq2", "pq3"], qrels_k1, p2d_k1)
+        self.assertEqual(len(clusters_k1), 1)
+        boot_k1 = stratified_cluster_bootstrap(
+            {"physics": {f"pq{i}": 0.1 * i for i in range(4)}, "energy": {"eq0": 0.1, "eq1": 0.3, "eq2": 0.2}},
+            {"physics": clusters_k1, "energy": [["eq0"], ["eq1"], ["eq2"]]},
+            draws=500,
+            seed=20261209,
+        )
+        self.assertEqual(boot_k1["single_cluster_domains"], ["physics"])
+        self.assertEqual(boot_k1["variance_contributions"]["physics"], 0.0)
+        self.assertEqual(boot_k1["per_domain"]["physics"]["bootstrap_var"], 0.0)
+
+        # K_physics = 1 and K_energy = 8: pooled passes conditionally, but energy (K > 1) fails CallsReduced -> CONDITIONAL!
+        v_cond = evaluate_router_verdicts(
+            _c(),
+            {
+                "physics": _c(),
+                "energy": _c(calls=(0.02, [-0.02, 0.06])),
+            },
+            {"physics": 1, "energy": 8},
+        )
+        self.assertTrue(v_cond["k1_guard_triggered"])
+        self.assertEqual(v_cond["call_saving_verdict"], "CONDITIONAL_ON_SINGLE_CLUSTER_DOMAIN")
+        self.assertEqual(v_cond["live_latency_verdict"], "LIVE_LATENCY_FASTER_CONFIRMED")
+
+        # (vi) Both domains collapse (K=1, K=1) -> DEGENERATE_CLUSTERS_NO_VARIANCE.
+        v_deg = evaluate_router_verdicts(_c(), dom_ok, {"physics": 1, "energy": 1})
+        self.assertEqual(v_deg["call_saving_verdict"], "DEGENERATE_CLUSTERS_NO_VARIANCE")
+        self.assertEqual(v_deg["live_latency_verdict"], "DEGENERATE_CLUSTERS_NO_VARIANCE")
+
+    def test_per_domain_matched_quota_replay_omits_live_latency_and_uses_dev_rate_actual(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            fx = _make_synthetic_live_fixture(
+                tmp,
+                physics_q_count=10,
+                energy_q_count=12,
+                tau_25_static=0.25,
+                tau_25_qpaf=0.25,
+                tau_tol_static=0.50,
+                tau_tol_qpaf=0.35,
+                dev_rate_25_static=0.21,
+                dev_rate_25_qpaf=0.24,
+            )
+            seal_path = tmp / "live-predictions.seal.json"
+            seal = seal_live_predictions(
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                out_seal_path=seal_path,
+                predictions_by_domain=fx["pred_paths"],
+            )
+            self.assertIs(seal["qrels_read"], False)
+            self.assertTrue(seal["williams_balance_verified"])
+
+            out_path = tmp / "live-results.json"
+            res = open_live_results(
+                seal_path=seal_path,
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                predictions_by_domain=fx["pred_paths"],
+                qrels_cache_dir=tmp / "_qrels_dl",
+                out_path=out_path,
+                page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                require_committed_seal=False,
+                qrels_downloader=lambda specs, cache_dir: fx["qrels_parquet_paths"],
+                draws=400,
+                mc_draws=200,
+                seed=20261209,
+            )
+            _assert_no_forbidden_keys(res)
+
+            # Check per-domain matched budget B_d = min(calls_static,d, calls_qpaf,d).
+            # In physics: gap_st = 0.10 + 0.06*i < 0.50 -> 7 calls; gap_sa = 0.20 + 0.06*i < 0.35 -> 3 calls -> B_phys = 3.
+            # In energy: gap_st = 0.40 + 0.06*i < 0.50 -> 2 calls; gap_sa = 0.15 + 0.06*i < 0.35 -> 4 calls -> B_ener = 2.
+            tol_replay = res["replay_matched_budget"]["tau_tol"]
+            self.assertEqual(tol_replay["quotas_by_domain"], {"physics": 3, "energy": 2})
+            self.assertEqual(tol_replay["per_domain"]["physics"]["static"]["routed_count"], 3)
+            self.assertEqual(tol_replay["per_domain"]["physics"]["qpaf_sa"]["routed_count"], 3)
+            self.assertEqual(tol_replay["per_domain"]["energy"]["static"]["routed_count"], 2)
+            self.assertEqual(tol_replay["per_domain"]["energy"]["qpaf_sa"]["routed_count"], 2)
+            self.assertEqual(tol_replay["random_baseline"]["quotas_by_domain"], {"physics": 3, "energy": 2})
+
+            # Every replay section MUST omit live latency and explicitly mark replay_only_no_live_latency.
+            forbidden_latency_keys = {"mean_ms", "p50_ms", "p95_ms", "gpu_s_per_1000q", "l4_usd_per_1000q"}
+            for section_name in ("replay_matched_budget", "replay_budget_grid", "replay_vidoseek_transfer"):
+                section = res[section_name]
+                for entry in section.values():
+                    self.assertIsNone(entry["live_latency_ms"])
+                    self.assertEqual(entry["latency_note"], "replay_only_no_live_latency")
+                    self.assertFalse(forbidden_latency_keys & set(entry.keys()))
+
+            # Check tau_25pct shift uses dev_rate_actual (0.21 / 0.24), NOT nominal 0.25!
+            shift_st = res["tau_25pct_call_rate_shift"]["static"]
+            self.assertAlmostEqual(shift_st["dev_rate_actual"], 0.21)
+            pooled_rate_st = res["live_arms"]["pooled"]["static_router_25pct"]["call_rate"]
+            self.assertAlmostEqual(shift_st["pooled"]["shift_pp"], 100.0 * (pooled_rate_st - 0.21))
+
+    def test_open_never_calls_downloader_if_seal_uncommitted_or_hash_mismatches(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            repo_root = Path(tmpdir)
+            subprocess.run(["git", "init"], cwd=repo_root, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo_root, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.name", "Test User"], cwd=repo_root, check=True, capture_output=True)
+
+            fx = _make_synthetic_live_fixture(repo_root, physics_q_count=8, energy_q_count=8)
+            seal_path = repo_root / "live-predictions.seal.json"
+            seal_live_predictions(
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                out_seal_path=seal_path,
+                predictions_by_domain=fx["pred_paths"],
+            )
+
+            # Commit policy & manifest so only seal is uncommitted.
+            subprocess.run(
+                ["git", "add", fx["policy_path"].name, fx["manifest_path"].name],
+                cwd=repo_root,
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(["git", "commit", "-m", "base"], cwd=repo_root, check=True, capture_output=True)
+
+            class _SpyDownloader:
+                def __init__(self) -> None:
+                    self.call_count = 0
+
+                def __call__(self, specs: dict[str, Any], cache_dir: Path) -> dict[str, list[Path]]:
+                    self.call_count += 1
+                    return fx["qrels_parquet_paths"]
+
+            spy = _SpyDownloader()
+            out_path = repo_root / "live-results.json"
+
+            # (A) Seal uncommitted -> MUST fail BEFORE calling downloader!
+            with self.assertRaises(ValueError):
+                open_live_results(
+                    seal_path=seal_path,
+                    policy_path=fx["policy_path"],
+                    manifest_path=fx["manifest_path"],
+                    predictions_by_domain=fx["pred_paths"],
+                    qrels_cache_dir=repo_root / "_qrels_dl",
+                    out_path=out_path,
+                    repo_root=repo_root,
+                    page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                    require_committed_seal=True,
+                    qrels_downloader=spy,
+                    draws=200,
+                    mc_draws=100,
+                )
+            self.assertEqual(spy.call_count, 0)
+
+            # Commit seal to HEAD.
+            subprocess.run(["git", "add", seal_path.name], cwd=repo_root, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "seal"], cwd=repo_root, check=True, capture_output=True)
+
+            # (B) Tamper 1 byte of physics predictions -> hash mismatch -> spy.call_count stays 0!
+            orig_bytes = fx["pred_paths"]["physics"].read_bytes()
+            fx["pred_paths"]["physics"].write_bytes(orig_bytes[:-1] + b" ")
+            with self.assertRaises(ValueError):
+                open_live_results(
+                    seal_path=seal_path,
+                    policy_path=fx["policy_path"],
+                    manifest_path=fx["manifest_path"],
+                    predictions_by_domain=fx["pred_paths"],
+                    qrels_cache_dir=repo_root / "_qrels_dl",
+                    out_path=out_path,
+                    repo_root=repo_root,
+                    page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                    require_committed_seal=True,
+                    qrels_downloader=spy,
+                    draws=200,
+                    mc_draws=100,
+                )
+            self.assertEqual(spy.call_count, 0)
+            fx["pred_paths"]["physics"].write_bytes(orig_bytes)
+
+            # (C) Valid committed seal + exact hashes -> downloads ONCE and writes create-once!
+            res = open_live_results(
+                seal_path=seal_path,
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                predictions_by_domain=fx["pred_paths"],
+                qrels_cache_dir=repo_root / "_qrels_dl",
+                out_path=out_path,
+                repo_root=repo_root,
+                page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                require_committed_seal=True,
+                qrels_downloader=spy,
+                draws=200,
+                mc_draws=100,
+            )
+            self.assertEqual(spy.call_count, 1)
+            self.assertLess(res["sealed_utc"], res["opened_utc"])
+
+            # (D) Re-opening existing out_path fails create-once WITHOUT calling downloader!
+            with self.assertRaises(FileExistsError):
+                open_live_results(
+                    seal_path=seal_path,
+                    policy_path=fx["policy_path"],
+                    manifest_path=fx["manifest_path"],
+                    predictions_by_domain=fx["pred_paths"],
+                    qrels_cache_dir=repo_root / "_qrels_dl",
+                    out_path=out_path,
+                    repo_root=repo_root,
+                    page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                    require_committed_seal=True,
+                    qrels_downloader=spy,
+                    draws=200,
+                    mc_draws=100,
+                )
+            self.assertEqual(spy.call_count, 1)
+
+    def test_open_fresh_clone_bootstrap_inputs_recompute_ci_without_cache_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            cache_dir = root / "temp_cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            out_dir = root / "committed_evidence"
+            out_dir.mkdir(parents=True, exist_ok=True)
+
+            fx = _make_synthetic_live_fixture(cache_dir, physics_q_count=10, energy_q_count=12)
+            seal_path = out_dir / "live-predictions.seal.json"
+            seal_live_predictions(
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                out_seal_path=seal_path,
+                predictions_by_domain=fx["pred_paths"],
+            )
+            out_path = out_dir / "live-results.json"
+            open_live_results(
+                seal_path=seal_path,
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                predictions_by_domain=fx["pred_paths"],
+                qrels_cache_dir=cache_dir / "_qrels_dl",
+                out_path=out_path,
+                page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                require_committed_seal=False,
+                qrels_downloader=lambda specs, dl_dir: fx["qrels_parquet_paths"],
+                draws=10_000,
+                mc_draws=500,
+                seed=20261209,
+            )
+
+            # Delete ALL raw predictions, logits, and qrels parquets (simulate fresh clone with ZERO .cache/).
+            shutil.rmtree(cache_dir)
+            self.assertFalse(cache_dir.exists())
+
+            loaded = json.loads(out_path.read_bytes().decode("utf-8"))
+            bi = loaded["bootstrap_inputs"]
+            clusters = bi["clusters"]
+            pq_live = bi["per_query_live"]
+
+            # Recompute all 5 primary tau_tol contrasts solely from bootstrap_inputs.
+            recomputed_contrasts: dict[str, Any] = {}
+            recomputed_per_domain: dict[str, dict[str, Any]] = {"physics": {}, "energy": {}}
+
+            def _boot_diff(left_arm: str, right_arm: str, field: str) -> dict[str, Any]:
+                vals = {
+                    d: {
+                        qid: float(pq_live[d][left_arm][qid][field]) - float(pq_live[d][right_arm][qid][field])
+                        for qid in pq_live[d][left_arm]
+                    }
+                    for d in ("physics", "energy")
+                }
+                return stratified_cluster_bootstrap(vals, clusters, draws=10_000, seed=20261209)
+
+            b_self_st_n = _boot_diff("static_router_tol", "static_100", "ndcg10")
+            b_self_st_h = _boot_diff("static_router_tol", "static_100", "hit1")
+            b_self_sa_n = _boot_diff("qpaf_sa_router_tol", "qpaf_sa_100", "ndcg10")
+            b_self_sa_h = _boot_diff("qpaf_sa_router_tol", "qpaf_sa_100", "hit1")
+            b_dir_n = _boot_diff("qpaf_sa_router_tol", "static_router_tol", "ndcg10")
+            b_dir_h = _boot_diff("qpaf_sa_router_tol", "static_router_tol", "hit1")
+            b_calls = _boot_diff("qpaf_sa_router_tol", "static_router_tol", "routed")
+            b_ms = _boot_diff("qpaf_sa_router_tol", "static_router_tol", "ms")
+
+            stored_c = loaded["live_contrasts"]["tau_tol"]
+            for key, boot_obj in (
+                ("calls_qpaf_sa_tol_minus_static_tol", b_calls),
+                ("latency_ms_qpaf_sa_tol_minus_static_tol", b_ms),
+            ):
+                for scope in ("pooled", "macro2"):
+                    self.assertAlmostEqual(boot_obj[scope]["mean"], stored_c[scope][key]["mean"], places=12)
+                    self.assertAlmostEqual(boot_obj[scope]["ci95"][0], stored_c[scope][key]["ci95"][0], places=12)
+                    self.assertAlmostEqual(boot_obj[scope]["ci95"][1], stored_c[scope][key]["ci95"][1], places=12)
+
+            for scope in ("pooled", "macro2"):
+                recomputed_contrasts[scope] = {
+                    "static_tol_vs_static_100": {"ndcg10": b_self_st_n[scope], "hit1": b_self_st_h[scope]},
+                    "qpaf_sa_tol_vs_qpaf_sa_100": {"ndcg10": b_self_sa_n[scope], "hit1": b_self_sa_h[scope]},
+                    "qpaf_sa_tol_vs_static_tol": {"ndcg10": b_dir_n[scope], "hit1": b_dir_h[scope]},
+                    "calls_qpaf_sa_tol_minus_static_tol": b_calls[scope],
+                    "latency_ms_qpaf_sa_tol_minus_static_tol": b_ms[scope],
+                }
+            for d in ("physics", "energy"):
+                recomputed_per_domain[d] = {
+                    "static_tol_vs_static_100": {"ndcg10": b_self_st_n["per_domain"][d], "hit1": b_self_st_h["per_domain"][d]},
+                    "qpaf_sa_tol_vs_qpaf_sa_100": {"ndcg10": b_self_sa_n["per_domain"][d], "hit1": b_self_sa_h["per_domain"][d]},
+                    "qpaf_sa_tol_vs_static_tol": {"ndcg10": b_dir_n["per_domain"][d], "hit1": b_dir_h["per_domain"][d]},
+                    "calls_qpaf_sa_tol_minus_static_tol": b_calls["per_domain"][d],
+                    "latency_ms_qpaf_sa_tol_minus_static_tol": b_ms["per_domain"][d],
+                }
+
+            verdicts = evaluate_router_verdicts(
+                recomputed_contrasts["pooled"],
+                recomputed_per_domain,
+                {d: len(clusters[d]) for d in ("physics", "energy")},
+            )
+            self.assertEqual(verdicts["call_saving_verdict"], loaded["verdicts"]["call_saving_verdict"])
+            self.assertEqual(verdicts["live_latency_verdict"], loaded["verdicts"]["live_latency_verdict"])
+
+            # Verify matched-budget replay CI recomputation from bootstrap_inputs matches <= 1e-12 and omits ms!
+            mb_tol = bi["per_query_replay"]["matched_budget"]["tau_tol"]["per_domain"]
+            for d in ("physics", "energy"):
+                for fam in ("static", "qpaf_sa"):
+                    for qrec in mb_tol[d][fam].values():
+                        self.assertNotIn("ms", qrec)
+                        self.assertNotIn("live_latency_ms", qrec)
+            mb_boot_n = stratified_cluster_bootstrap(
+                {
+                    d: {
+                        q: float(mb_tol[d]["qpaf_sa"][q]["ndcg10"]) - float(mb_tol[d]["static"][q]["ndcg10"])
+                        for q in mb_tol[d]["static"]
+                    }
+                    for d in ("physics", "energy")
+                },
+                clusters,
+                draws=10_000,
+                seed=20261209,
+            )
+            stored_mb = loaded["replay_matched_budget"]["tau_tol"]["contrast_qpaf_sa_minus_static"]["ndcg10"]
+            self.assertAlmostEqual(mb_boot_n["pooled"]["ci95"][0], stored_mb["pooled"]["ci95"][0], places=12)
+            self.assertAlmostEqual(mb_boot_n["pooled"]["ci95"][1], stored_mb["pooled"]["ci95"][1], places=12)
 
 
 if __name__ == "__main__":
