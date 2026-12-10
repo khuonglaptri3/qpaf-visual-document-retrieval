@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 import math
@@ -9,6 +10,9 @@ import numbers
 import os
 from pathlib import Path
 import random
+import re
+import shutil
+import time
 from typing import Any, Callable, Sequence
 import uuid
 
@@ -72,6 +76,7 @@ _PILOT_METRIC_REQUIRED_KEYS: tuple[str, ...] = (
 )
 _SHARD_TIMEOUT_TARGET_S: int = 1800
 _MIN_JOB_TIMEOUT_S: int = 300
+_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 class BudgetExceededError(RuntimeError):
@@ -124,19 +129,165 @@ def _validate_unique_ids(values: Sequence[str], name: str) -> list[str]:
     return cleaned
 
 
-def _atomic_write_json(path: Path, payload: Any) -> None:
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    raw = (json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode(
-        "utf-8"
-    )
     tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
     try:
-        tmp.write_bytes(raw)
+        tmp.write_bytes(data)
         os.replace(tmp, target)
     finally:
         if tmp.exists():
             tmp.unlink()
+
+
+def _atomic_write_json(path: Path, payload: Any) -> None:
+    raw = (json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode(
+        "utf-8"
+    )
+    _atomic_write_bytes(path, raw)
+
+
+def _require_hex40(value: Any, label: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{label} must be a 40-char hex SHA, got {value!r}")
+    norm = value.strip().lower()
+    if not _HEX40_RE.fullmatch(norm):
+        raise ValueError(f"{label} must be a 40-char lowercase hex SHA, got {value!r}")
+    return norm
+
+
+def verify_hf_refs_main_pinned(hub_dir: Path, pinned_revs: dict[str, str]) -> dict[str, Any]:
+    """Verify every repo in `pinned_revs` has `refs/main` and `snapshots/<rev>` matching exact SHA."""
+    if not isinstance(pinned_revs, dict) or not pinned_revs:
+        raise ValueError("pinned_revs must be a non-empty mapping of repo_id -> 40-char SHA")
+
+    hub_root = Path(hub_dir)
+    if not hub_root.is_dir():
+        raise ValueError(f"HF hub cache directory does not exist: {hub_root}")
+
+    verified_repos: dict[str, dict[str, str]] = {}
+    for repo_id, raw_rev in pinned_revs.items():
+        repo_str = _require_nonempty_str(repo_id, "repo_id")
+        if "/" not in repo_str:
+            raise ValueError(f"Invalid HF repo_id {repo_str!r}")
+        expected_rev = _require_hex40(raw_rev, f"pinned_revs[{repo_str!r}]")
+
+        repo_dir = hub_root / f"models--{repo_str.replace('/', '--')}"
+        ref_main = repo_dir / "refs" / "main"
+        snap_dir = repo_dir / "snapshots" / expected_rev
+        if not ref_main.is_file():
+            raise ValueError(f"Missing HF refs/main for {repo_str}: {ref_main}")
+        actual_rev = ref_main.read_text(encoding="utf-8").strip().lower()
+        if actual_rev != expected_rev:
+            raise ValueError(
+                f"HF refs/main mismatch for {repo_str}: expected {expected_rev}, got {actual_rev!r}"
+            )
+        if not snap_dir.is_dir() or not any(snap_dir.iterdir()):
+            raise ValueError(f"Missing or empty HF snapshot directory for {repo_str}: {snap_dir}")
+        verified_repos[repo_str] = {
+            "revision": expected_rev,
+            "snapshot_dir": str(snap_dir),
+            "refs_main": str(ref_main),
+        }
+
+    return {
+        "verified": True,
+        "hub_dir": str(hub_root),
+        "repos": verified_repos,
+    }
+
+
+def _copy_file_dereferenced(task: tuple[Path, Path, int]) -> int:
+    real_src, dst_file, expected_size = task
+    if dst_file.is_symlink() or dst_file.exists():
+        dst_file.unlink()
+    tmp = dst_file.with_name(f".{dst_file.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        shutil.copy2(real_src, tmp, follow_symlinks=True)
+        os.replace(tmp, dst_file)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    return expected_size
+
+
+def stage_hf_repos_to_local_nvme(
+    src_hub_dir: Path,
+    dst_hub_dir: Path,
+    pinned_revs: dict[str, str],
+    *,
+    max_workers: int = 8,
+) -> dict[str, Any]:
+    """Copy pinned HF snapshots from FUSE to local NVMe, dereferencing symlinks and pinning `refs/main`."""
+    t0 = time.perf_counter()
+    workers = _require_non_bool_int(max_workers, "max_workers", minimum=1)
+    if not isinstance(pinned_revs, dict) or not pinned_revs:
+        raise ValueError("pinned_revs must be a non-empty mapping of repo_id -> 40-char SHA")
+
+    src_hub = Path(src_hub_dir)
+    dst_hub = Path(dst_hub_dir)
+    if not src_hub.is_dir():
+        raise FileNotFoundError(f"Source HF hub cache directory does not exist: {src_hub}")
+    dst_hub.mkdir(parents=True, exist_ok=True)
+
+    copy_tasks: list[tuple[Path, Path, int]] = []
+    for repo_id, raw_rev in pinned_revs.items():
+        repo_str = _require_nonempty_str(repo_id, "repo_id")
+        if "/" not in repo_str:
+            raise ValueError(f"Invalid HF repo_id {repo_str!r}")
+        expected_rev = _require_hex40(raw_rev, f"pinned_revs[{repo_str!r}]")
+
+        repo_dir_name = f"models--{repo_str.replace('/', '--')}"
+        src_snap = src_hub / repo_dir_name / "snapshots" / expected_rev
+        if not src_snap.is_dir():
+            raise FileNotFoundError(f"Missing source HF snapshot for {repo_str}: {src_snap}")
+
+        dst_repo = dst_hub / repo_dir_name
+        dst_snap = dst_repo / "snapshots" / expected_rev
+        dst_snap.mkdir(parents=True, exist_ok=True)
+
+        repo_has_files = False
+        for root_str, _, filenames in os.walk(src_snap, followlinks=True):
+            root_path = Path(root_str)
+            for fname in filenames:
+                repo_has_files = True
+                src_file = root_path / fname
+                real_src = Path(os.path.realpath(src_file))
+                if not real_src.is_file():
+                    raise FileNotFoundError(
+                        f"Broken HF snapshot entry for {repo_str}: {src_file} -> {real_src}"
+                    )
+                rel = src_file.relative_to(src_snap)
+                dst_file = dst_snap / rel
+                src_size = real_src.stat().st_size
+                if not dst_file.is_symlink() and dst_file.is_file() and dst_file.stat().st_size == src_size:
+                    continue
+                copy_tasks.append((real_src, dst_file, src_size))
+
+        if not repo_has_files:
+            raise ValueError(f"Missing or empty HF snapshot directory for {repo_str}: {src_snap}")
+
+        # Write exact 40-char rev with NO trailing newline (huggingface_hub does not strip refs/main).
+        _atomic_write_bytes(dst_repo / "refs" / "main", expected_rev.encode("utf-8"))
+
+    for _, dst_file, _ in copy_tasks:
+        dst_file.parent.mkdir(parents=True, exist_ok=True)
+
+    bytes_copied = 0
+    if copy_tasks:
+        with ThreadPoolExecutor(max_workers=min(workers, len(copy_tasks))) as pool:
+            futures = [pool.submit(_copy_file_dereferenced, task) for task in copy_tasks]
+            for fut in futures:
+                bytes_copied += fut.result()
+
+    verify_hf_refs_main_pinned(dst_hub, pinned_revs)
+    return {
+        "staged_repos": len(pinned_revs),
+        "files_copied": len(copy_tasks),
+        "bytes_copied": bytes_copied,
+        "elapsed_seconds": float(time.perf_counter() - t0),
+    }
 
 
 def _l2_normalize_last_axis(arr: Any, eps: float = 1e-12) -> Any:
@@ -1051,6 +1202,13 @@ def _plan_shard_count(total_encode_s: float, overhead_s: float, safety_multiplie
     return 3
 
 
+def _choose_shards(est_s: float, *, max_shards: int = 4, target_s: float = 1200.0) -> int:
+    for n_shards in range(1, max_shards + 1):
+        if est_s / n_shards <= target_s:
+            return n_shards
+    return max_shards
+
+
 def forecast_full_run_escrow(
     pilot_metrics: dict[str, Any],
     *,
@@ -1059,6 +1217,8 @@ def forecast_full_run_escrow(
     safety_multiplier: float = 1.6,
     overhead_buffer_seconds: int = OVERHEAD_BUFFER_SECONDS,
     rate_usd_per_s: float = L4_RATE_USD_PER_S,
+    heaven_online_load_seconds: float | None = None,
+    f9_online_load_seconds: float | None = None,
 ) -> dict[str, Any]:
     """Forecast wall-times, shards, timeouts, and worst-case escrow for B1..B4, C1a, C1b, C2."""
     if not isinstance(pilot_metrics, dict):
@@ -1072,9 +1232,23 @@ def forecast_full_run_escrow(
         "pilot_metrics['index_overhead_seconds']",
         allow_negative=False,
     )
-    online_load = _require_finite_real(
+    default_online_load = _require_finite_real(
         pilot_metrics.get("online_load_seconds", 180.0),
         "pilot_metrics['online_load_seconds']",
+        allow_negative=False,
+    )
+    heaven_online_load = _require_finite_real(
+        heaven_online_load_seconds
+        if heaven_online_load_seconds is not None
+        else pilot_metrics.get("heaven_online_load_seconds", default_online_load),
+        "heaven_online_load_seconds",
+        allow_negative=False,
+    )
+    f9_online_load = _require_finite_real(
+        f9_online_load_seconds
+        if f9_online_load_seconds is not None
+        else pilot_metrics.get("f9_online_load_seconds", default_online_load),
+        "f9_online_load_seconds",
         allow_negative=False,
     )
     reconciled = _require_finite_real(ledger_reconciled_usd, "ledger_reconciled_usd", allow_negative=False)
@@ -1102,7 +1276,14 @@ def forecast_full_run_escrow(
             }
         )
 
-    _add_job("b1-dla", "B1", index_overhead + PAGE_COUNT / metrics["dla_pages_per_s"])
+    b1_total = PAGE_COUNT / metrics["dla_pages_per_s"]
+    b1_shards = _choose_shards(b1_total, max_shards=4, target_s=1200.0)
+    if b1_shards == 1:
+        _add_job("b1-dla", "B1", index_overhead + b1_total)
+    else:
+        for shard_idx in range(b1_shards):
+            _add_job(f"b1-dla-shard-{shard_idx}", "B1", index_overhead + b1_total / b1_shards)
+        _add_job("b1-dla-merge", "B1", index_overhead)
     _add_job(
         "b2-assemble-vspage",
         "B2",
@@ -1121,9 +1302,9 @@ def forecast_full_run_escrow(
         _add_job(f"b4-colqwen-shard-{shard_idx}", "B4", index_overhead + b4_total / b4_shards)
     _add_job("b4-colqwen-merge", "B4", index_overhead)
 
-    _add_job("c1a-heaven-batch", "C1a", online_load + metrics["batch_c1a_seconds_est"])
-    _add_job("c1b-heaven-online", "C1b", online_load + (QUERY_COUNT * metrics["heaven_online_ms_per_query"]) / 1000.0)
-    _add_job("c2-f9-static-online", "C2", online_load + (QUERY_COUNT * metrics["f9_static_both_arms_ms_per_query"]) / 1000.0)
+    _add_job("c1a-heaven-batch", "C1a", heaven_online_load + metrics["batch_c1a_seconds_est"])
+    _add_job("c1b-heaven-online", "C1b", heaven_online_load + (QUERY_COUNT * metrics["heaven_online_ms_per_query"]) / 1000.0)
+    _add_job("c2-f9-static-online", "C2", f9_online_load + (QUERY_COUNT * metrics["f9_static_both_arms_ms_per_query"]) / 1000.0)
 
     groups: dict[str, dict[str, Any]] = {}
     for group_name in ("B1", "B2", "B3", "B4", "C1a", "C1b", "C2"):
@@ -1149,7 +1330,9 @@ def forecast_full_run_escrow(
         "overhead_buffer_seconds": buf_s,
         "rate_usd_per_s": rate,
         "estimated_vspage_chunks": int(math.ceil(PAGE_COUNT * metrics["vspage_chunk_ratio"])),
-        "shards": {"B3": b3_shards, "B4": b4_shards},
+        "heaven_online_load_seconds": heaven_online_load,
+        "f9_online_load_seconds": f9_online_load,
+        "shards": {"B1": b1_shards, "B3": b3_shards, "B4": b4_shards},
         "groups": groups,
         "jobs": jobs,
         "estimated_remaining_usd": est_rem_usd,

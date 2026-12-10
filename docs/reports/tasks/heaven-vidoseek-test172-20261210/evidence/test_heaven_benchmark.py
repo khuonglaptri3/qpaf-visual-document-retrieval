@@ -12,6 +12,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -691,6 +692,65 @@ class TestHeavenCommon(unittest.TestCase):
         self.assertFalse(blocked["within_cap"])
         self.assertEqual(blocked["status"], "BLOCKED")
         self.assertGreater(blocked["projected_total_escrow_usd"], hc.CAP_USD)
+
+    def test_forecast_full_run_escrow_shards_slow_dla_and_uses_separate_f9_online_load_seconds(
+        self,
+    ) -> None:
+        base_metrics = {
+            "dla_pages_per_s": 1.54,
+            "assemble_pages_per_s": 40.0,
+            "vspage_dse_pages_per_s": 30.0,
+            "vspage_chunk_ratio": 0.25,
+            "dse_pages_per_s": 12.0,
+            "colqwen_pages_per_s": 8.0,
+            "batch_c1a_seconds_est": 220.0,
+            "heaven_online_ms_per_query": 650.0,
+            "f9_static_both_arms_ms_per_query": 1900.0,
+            "index_overhead_seconds": 120.0,
+            "online_load_seconds": 180.0,
+        }
+        res_base = hc.forecast_full_run_escrow(
+            base_metrics,
+            ledger_reconciled_usd=0.81576,
+            heaven_online_load_seconds=60.0,
+            f9_online_load_seconds=120.0,
+        )
+        b1_shards = res_base["shards"]["B1"]
+        self.assertGreater(b1_shards, 1)
+        self.assertLessEqual(b1_shards, 4)
+        b1_job_ids = [job["job_id"] for job in res_base["jobs"] if job["group"] == "B1"]
+        self.assertEqual(
+            b1_job_ids,
+            [*(f"b1-dla-shard-{i}" for i in range(b1_shards)), "b1-dla-merge"],
+        )
+
+        # Fast DLA stays single-job without merge.
+        fast_dla = hc.forecast_full_run_escrow(
+            dict(base_metrics, dla_pages_per_s=25.0),
+            ledger_reconciled_usd=0.81576,
+        )
+        self.assertEqual(fast_dla["shards"]["B1"], 1)
+        self.assertEqual(
+            [job["job_id"] for job in fast_dla["jobs"] if job["group"] == "B1"],
+            ["b1-dla"],
+        )
+
+        # Changing f9_online_load_seconds must affect ONLY c2-f9-static-online, NOT C1a/C1b.
+        res_f9_slow = hc.forecast_full_run_escrow(
+            base_metrics,
+            ledger_reconciled_usd=0.81576,
+            heaven_online_load_seconds=60.0,
+            f9_online_load_seconds=420.0,
+        )
+        jobs_base = {job["job_id"]: job for job in res_base["jobs"]}
+        jobs_slow = {job["job_id"]: job for job in res_f9_slow["jobs"]}
+        self.assertEqual(jobs_slow["c1a-heaven-batch"]["est_seconds"], jobs_base["c1a-heaven-batch"]["est_seconds"])
+        self.assertEqual(jobs_slow["c1b-heaven-online"]["est_seconds"], jobs_base["c1b-heaven-online"]["est_seconds"])
+        self.assertAlmostEqual(
+            jobs_slow["c2-f9-static-online"]["est_seconds"] - jobs_base["c2-f9-static-online"]["est_seconds"],
+            300.0,
+            places=9,
+        )
 
     def test_cluster_bootstrap_deterministic_and_zero_variance_when_k_equals_1(self) -> None:
         qids = ["q1", "q2", "q3", "q4", "q5"]
@@ -1683,6 +1743,99 @@ class TestHeavenEval(unittest.TestCase):
             self.assertFalse(blocked["overall_passed"])
             self.assertFalse(blocked["gates"]["4_escrow_forecast"]["passed"])
 
+    def test_build_pilot_report_propagates_separate_heaven_and_f9_online_load_seconds(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            pilot_heaven = tmp_dir / "pilot-heaven.json"
+            pilot_f9 = tmp_dir / "pilot-f9.json"
+            ledger_path = tmp_dir / "budget-ledger.json"
+            out_a = tmp_dir / "pilot-a.json"
+            out_b = tmp_dir / "pilot-b.json"
+
+            pilot_heaven.write_text(
+                json.dumps(
+                    {
+                        "qrels_read": False,
+                        "page_mapping": {
+                            "passed": True,
+                            "page_count": 5385,
+                            "document_count": 292,
+                            "collisions": 0,
+                            "roundtrip_errors": 0,
+                            "missing_images": 0,
+                            "extra_images": 0,
+                        },
+                        "naive_concat": {"verified": True, "name_errors": 0, "invocations": 1},
+                        "online_vs_batch": {
+                            "max_abs_top20_score_diff": 1e-6,
+                            "top20_exact_matches": 10,
+                            "query_count": 10,
+                        },
+                        "batch_probe_172x256": {"peak_vram_gb": 12.5},
+                        "peak_vram_gb": 14.2,
+                        "pilot_metrics": {
+                            "dla_pages_per_s": 25.0,
+                            "assemble_pages_per_s": 40.0,
+                            "vspage_dse_pages_per_s": 30.0,
+                            "vspage_chunk_ratio": 0.25,
+                            "dse_pages_per_s": 12.0,
+                            "colqwen_pages_per_s": 8.0,
+                            "batch_c1a_seconds_est": 220.0,
+                            "heaven_online_ms_per_query": 650.0,
+                            "index_overhead_seconds": 120.0,
+                            "online_load_seconds": 75.0,
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            f9_payload = {
+                "qrels_read": False,
+                "bm25_max_abs_diff": 0.0,
+                "dense_max_abs_diff": 1e-5,
+                "candidate_jaccard_min": 0.99,
+                "static_top20_overlap_min": 1.0,
+                "qpaf_top20_overlap_min": 1.0,
+                "peak_vram_gb": 17.8,
+                "pilot_metrics": {
+                    "f9_static_both_arms_ms_per_query": 1900.0,
+                    "online_load_seconds": 340.0,
+                },
+            }
+            pilot_f9.write_text(json.dumps(f9_payload), encoding="utf-8")
+            hc.load_or_init_ledger(ledger_path)
+
+            rep_a = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_a)
+            self.assertAlmostEqual(rep_a["pilot_metrics"]["heaven_online_load_seconds"], 75.0, places=9)
+            self.assertAlmostEqual(rep_a["pilot_metrics"]["f9_online_load_seconds"], 340.0, places=9)
+            jobs_a = {job["job_id"]: job for job in rep_a["forecast"]["jobs"]}
+            self.assertAlmostEqual(jobs_a["c1a-heaven-batch"]["est_seconds"], 75.0 + 220.0, places=9)
+            self.assertAlmostEqual(
+                jobs_a["c1b-heaven-online"]["est_seconds"],
+                75.0 + (hc.QUERY_COUNT * 650.0) / 1000.0,
+                places=9,
+            )
+            self.assertAlmostEqual(
+                jobs_a["c2-f9-static-online"]["est_seconds"],
+                340.0 + (hc.QUERY_COUNT * 1900.0) / 1000.0,
+                places=9,
+            )
+
+            # Changing pilot-f9 online_load_seconds updates ONLY c2-f9-static-online.
+            f9_payload["pilot_metrics"]["online_load_seconds"] = 640.0
+            pilot_f9.write_text(json.dumps(f9_payload), encoding="utf-8")
+            rep_b = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_b)
+            jobs_b = {job["job_id"]: job for job in rep_b["forecast"]["jobs"]}
+            self.assertEqual(jobs_b["c1a-heaven-batch"]["est_seconds"], jobs_a["c1a-heaven-batch"]["est_seconds"])
+            self.assertEqual(jobs_b["c1b-heaven-online"]["est_seconds"], jobs_a["c1b-heaven-online"]["est_seconds"])
+            self.assertAlmostEqual(
+                jobs_b["c2-f9-static-online"]["est_seconds"] - jobs_a["c2-f9-static-online"]["est_seconds"],
+                300.0,
+                places=9,
+            )
+
 
 HEAVY_ML_MODULES: frozenset[str] = frozenset(
     {
@@ -2056,6 +2209,8 @@ class TestModalWorkers(unittest.TestCase):
             "modal_heaven_worker.py": {
                 "pilot_heaven_remote",
                 "index_b1_dla_remote",
+                "index_b1_dla_shard_remote",
+                "index_b1_dla_merge_remote",
                 "index_b2_assemble_vspage_remote",
                 "index_b3_dse_shard_remote",
                 "index_b3_dse_merge_remote",
@@ -2499,6 +2654,271 @@ class TestModalWorkers(unittest.TestCase):
                     0,
                     msg=f"Offline hf_hub_download failed:\n{dl_proc.stdout}\n{dl_proc.stderr}",
                 )
+
+    def test_stage_hf_repos_to_local_nvme_dereferences_symlinks_and_pins_refs_main(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        repo_id = "MrLight/dse-qwen2-2b-mrl-v1"
+        rev = hc.PINNED_HF_REVISIONS[repo_id]
+        pinned = {repo_id: rev}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            src_hub = tmp_dir / "src_hub"
+            dst_hub = tmp_dir / "dst_hub"
+            src_repo = src_hub / f"models--{repo_id.replace('/', '--')}"
+            blobs_dir = src_repo / "blobs"
+            snap_dir = src_repo / "snapshots" / rev
+            (snap_dir / "sub").mkdir(parents=True, exist_ok=True)
+            blobs_dir.mkdir(parents=True, exist_ok=True)
+            (src_repo / "refs").mkdir(parents=True, exist_ok=True)
+            # Deliberate trailing newline in src refs/main; dst must strip it.
+            (src_repo / "refs" / "main").write_text(f"{rev}\n", encoding="utf-8")
+
+            blob_main = blobs_dir / "blob_weights_bin"
+            blob_sub = blobs_dir / "blob_sub_json"
+            blob_main.write_bytes(b"MONOLITHIC_BIN_PAYLOAD_123456")
+            blob_sub.write_text('{"tok": true}', encoding="utf-8")
+            (snap_dir / "config.json").write_text('{"model": "dse"}', encoding="utf-8")
+
+            snap_weights = snap_dir / "pytorch_model.bin"
+            snap_sub = snap_dir / "sub" / "tokenizer.json"
+            symlink_supported = True
+            try:
+                os.symlink(blob_main, snap_weights)
+                os.symlink(blob_sub, snap_sub)
+            except OSError:
+                symlink_supported = False
+                snap_weights.write_bytes(b"")
+                snap_sub.write_text("", encoding="utf-8")
+
+            orig_realpath = os.path.realpath
+
+            def _realpath_sim(path_arg: Any) -> str:
+                p_str = str(path_arg)
+                if not symlink_supported:
+                    if Path(p_str) == snap_weights:
+                        return str(blob_main)
+                    if Path(p_str) == snap_sub:
+                        return str(blob_sub)
+                return orig_realpath(path_arg)
+
+            copy2_calls: list[tuple[Path, bool]] = []
+            orig_copy2 = shutil.copy2
+
+            def _spy_copy2(src: Any, dst: Any, *, follow_symlinks: bool = True) -> Any:
+                copy2_calls.append((Path(src), follow_symlinks))
+                return orig_copy2(src, dst, follow_symlinks=follow_symlinks)
+
+            with (
+                mock.patch("os.path.realpath", side_effect=_realpath_sim),
+                mock.patch("shutil.copy2", side_effect=_spy_copy2),
+            ):
+                stats = hw.stage_hf_repos_to_local_nvme(src_hub, dst_hub, pinned, max_workers=4)
+
+            self.assertEqual(stats["staged_repos"], 1)
+            self.assertEqual(stats["files_copied"], 3)
+            self.assertGreater(stats["bytes_copied"], len(b"MONOLITHIC_BIN_PAYLOAD_123456"))
+            self.assertGreaterEqual(stats["elapsed_seconds"], 0.0)
+            self.assertTrue(copy2_calls)
+            self.assertTrue(all(follow for _, follow in copy2_calls))
+
+            dst_repo = dst_hub / f"models--{repo_id.replace('/', '--')}"
+            self.assertEqual((dst_repo / "refs" / "main").read_bytes(), rev.encode("utf-8"))
+            dst_snap = dst_repo / "snapshots" / rev
+            for rel, expected_bytes in (
+                ("config.json", b'{"model": "dse"}'),
+                ("pytorch_model.bin", b"MONOLITHIC_BIN_PAYLOAD_123456"),
+                ("sub/tokenizer.json", b'{"tok": true}'),
+            ):
+                out_file = dst_snap / rel
+                self.assertTrue(out_file.is_file(), f"Missing staged file: {out_file}")
+                self.assertFalse(out_file.is_symlink(), f"Staged file must not be a symlink: {out_file}")
+                self.assertEqual(out_file.read_bytes(), expected_bytes)
+
+            verified = hw.verify_hf_refs_main_pinned(dst_hub, pinned)
+            self.assertTrue(verified["verified"])
+
+            # Second pass with identical file sizes must skip copying.
+            with mock.patch("os.path.realpath", side_effect=_realpath_sim):
+                stats2 = hw.stage_hf_repos_to_local_nvme(src_hub, dst_hub, pinned, max_workers=4)
+            self.assertEqual(stats2["files_copied"], 0)
+            self.assertEqual(stats2["bytes_copied"], 0)
+
+    def test_restore_colqwen25_query_prefix_sets_query_prefix_on_processor(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+
+        class _FakeProc:
+            def __init__(self, prefix: str = "") -> None:
+                self.query_prefix = prefix
+
+        class _FakeEnc:
+            def __init__(self) -> None:
+                self.processor = _FakeProc("")
+
+        enc = _FakeEnc()
+        out_enc = hw.restore_colqwen25_query_prefix(enc)
+        self.assertEqual(out_enc, "Query: ")
+        self.assertEqual(enc.processor.query_prefix, "Query: ")
+
+        proc = _FakeProc("")
+        out_proc = hw.restore_colqwen25_query_prefix(proc, prefix="Query: ")
+        self.assertEqual(out_proc, "Query: ")
+        self.assertEqual(proc.query_prefix, "Query: ")
+
+        with self.assertRaises(RuntimeError):
+            hw.restore_colqwen25_query_prefix(types.SimpleNamespace())
+
+        class _ReadOnlyProc:
+            @property
+            def query_prefix(self) -> str:
+                return ""
+
+        with self.assertRaises(RuntimeError):
+            hw.restore_colqwen25_query_prefix(_ReadOnlyProc())
+
+    def test_stage_pages_to_local_nvme_and_sharded_b1_mode(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            ocr_dir = tmp_dir / "m26"
+            dst_pages = tmp_dir / "runtime" / "pages"
+            rows = [
+                {"page_id": "docA_page_0001", "document_id": "docA", "page_number": 1},
+                {"page_id": "docA_page_0002", "document_id": "docA", "page_number": 2},
+            ]
+            for row in rows:
+                img = ocr_dir / "pages" / row["page_id"] / "image.png"
+                img.parent.mkdir(parents=True, exist_ok=True)
+                img.write_bytes(f"PNG-{row['page_id']}".encode("utf-8"))
+            dst_pages.mkdir(parents=True, exist_ok=True)
+            (dst_pages / "stale_page_99.png").write_bytes(b"stale")
+
+            st1 = hw.stage_pages_to_local_nvme(rows, dst_pages, src_ocr_dir=ocr_dir, max_workers=4)
+            self.assertEqual(st1["total_pages"], 2)
+            self.assertEqual(st1["files_copied"], 2)
+            self.assertFalse((dst_pages / "stale_page_99.png").exists())
+            for row in rows:
+                p = dst_pages / f"{row['document_id']}_{row['page_number']}.png"
+                self.assertTrue(p.is_file())
+                self.assertFalse(p.is_symlink())
+                self.assertEqual(p.read_bytes(), f"PNG-{row['page_id']}".encode("utf-8"))
+
+            st2 = hw.stage_pages_to_local_nvme(rows, dst_pages, src_ocr_dir=ocr_dir, max_workers=4)
+            self.assertEqual(st2["files_copied"], 0)
+            self.assertEqual(st2["bytes_copied"], 0)
+
+            # Verify run_heaven_mode(mode="index-b1") routes num_shards==1 vs num_shards==3 cleanly.
+            cache_dir = tmp_dir / "cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cohort_obj = {
+                "queries": {"q0": "hello"},
+                "pages": [
+                    {"page_id": f"doc0_page_{i:04d}", "document_id": "doc0", "page_number": i}
+                    for i in range(1, 6)
+                ],
+            }
+            cohort_bytes = json.dumps(cohort_obj).encode("utf-8")
+            (cache_dir / "cohort.json").write_bytes(cohort_bytes)
+            (cache_dir / "heaven-queries.json").write_text(
+                json.dumps([{"id": "q0", "query": "hello", "doc_ids": []}]), encoding="utf-8"
+            )
+            policy_path = tmp_dir / "policy.json"
+            policy_path.write_text(
+                json.dumps({"qrels_read": False, "pilot": {"documents": {"document_ids": ["doc0"]}, "queries": []}}),
+                encoding="utf-8",
+            )
+            ledger_path = tmp_dir / "budget-ledger.json"
+
+            hw.app.remote_calls.clear()
+            hw.app._running_app = object()
+            hw.app.remote_handler = lambda name, opts, payload: {"container_wall_seconds": 2.0}
+            try:
+                with mock.patch.dict(hw.hc.FROZEN_INPUT_SHA256, {"cohort.json": hashlib.sha256(cohort_bytes).hexdigest()}):
+                    hw.run_heaven_mode(
+                        mode="index-b1",
+                        policy_path=policy_path,
+                        ledger_path=ledger_path,
+                        cache_dir=cache_dir,
+                        out_path=tmp_dir / "b1_single.json",
+                        num_shards=1,
+                        timeout_s=1200,
+                    )
+                    single_calls = [c[0] for c in hw.app.remote_calls]
+                    self.assertEqual(single_calls, ["index_b1_dla_remote"])
+
+                    hw.app.remote_calls.clear()
+                    hw.run_heaven_mode(
+                        mode="index-b1",
+                        policy_path=policy_path,
+                        ledger_path=ledger_path,
+                        cache_dir=cache_dir,
+                        out_path=tmp_dir / "b1_sharded.json",
+                        num_shards=3,
+                        timeout_s=1500,
+                    )
+                    sharded_calls = [c[0] for c in hw.app.remote_calls]
+                    self.assertEqual(
+                        sharded_calls,
+                        [
+                            "index_b1_dla_shard_remote",
+                            "index_b1_dla_shard_remote",
+                            "index_b1_dla_shard_remote",
+                            "index_b1_dla_merge_remote",
+                        ],
+                    )
+            finally:
+                hw.app._running_app = None
+
+    def test_nvme_staging_and_query_prefix_wired_in_workers(self) -> None:
+        fw_src = (EVIDENCE_DIR / "modal_f9_online_worker.py").read_text(encoding="utf-8")
+        self.assertIn("_stage_f9_hf_repos_to_local_nvme", fw_src)
+        self.assertIn("LOCAL_HF_HUB", fw_src)
+        self.assertNotIn("cache_dir=JEV_HF_HUB", fw_src)
+        self.assertIn("_stage_f9_hf_repos_to_local_nvme()", fw_src)
+        # Ensure both F9 remote entrypoints invoke _stage_f9_hf_repos_to_local_nvme before _load_models_and_gate.
+        fw_tree = ast.parse(fw_src)
+        for fn_name in ("pilot_f9_online_remote", "run_f9_static_online_c2_remote"):
+            fn_node = next(
+                n for n in ast.walk(fw_tree) if isinstance(n, ast.FunctionDef) and n.name == fn_name
+            )
+            stage_lines = [
+                n.lineno
+                for n in ast.walk(fn_node)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Name)
+                and n.func.id == "_stage_f9_hf_repos_to_local_nvme"
+            ]
+            load_lines = [
+                n.lineno
+                for n in ast.walk(fn_node)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Name)
+                and n.func.id == "_load_models_and_gate"
+            ]
+            self.assertTrue(stage_lines, f"{fn_name} missing _stage_f9_hf_repos_to_local_nvme() call")
+            self.assertTrue(load_lines, f"{fn_name} missing _load_models_and_gate() call")
+            self.assertLess(min(stage_lines), min(load_lines))
+
+        hw_src = (EVIDENCE_DIR / "modal_heaven_worker.py").read_text(encoding="utf-8")
+        self.assertIn("colqwen25_query_prefix", hw_src)
+        self.assertIn("sample_cleaned_query_tokens", hw_src)
+        hw_tree = ast.parse(hw_src)
+        for fn_name in (
+            "_run_heaven_online_eval",
+            "pilot_heaven_remote",
+            "index_b4_colqwen_merge_remote",
+        ):
+            fn_node = next(
+                n for n in ast.walk(hw_tree) if isinstance(n, ast.FunctionDef) and n.name == fn_name
+            )
+            calls = [
+                n.lineno
+                for n in ast.walk(fn_node)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Name)
+                and n.func.id == "restore_colqwen25_query_prefix"
+            ]
+            self.assertTrue(calls, f"{fn_name} missing restore_colqwen25_query_prefix() call")
 
 
 if __name__ == "__main__":

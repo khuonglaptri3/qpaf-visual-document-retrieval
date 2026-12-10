@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import gc
@@ -29,6 +30,7 @@ if str(_HERE) not in sys.path:
 import modal  # noqa: E402
 
 import heaven_common as hc  # noqa: E402
+from heaven_common import stage_hf_repos_to_local_nvme, verify_hf_refs_main_pinned  # noqa: E402
 
 
 SCHEMA_VERSION: str = "1.0"
@@ -38,6 +40,9 @@ M26_OCR_OUTPUT_DIR: str = "/m26/runs/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z
 JEV_BENCHMARK_BASE: str = "/jev/external-heaven-test172-20261210"
 JEV_HF_HOME: str = "/jev/.huggingface"
 JEV_HF_HUB: str = "/jev/.huggingface/hub"
+LOCAL_HF_HOME: str = "/tmp/hf_home"
+LOCAL_HF_HUB: str = "/tmp/hf_home/hub"
+LOCAL_HEAVEN_RUNTIME_ROOT: str = "/tmp/heaven_runtime"
 DEFAULT_DATASET_DIR: str = "ViDoSeek"
 
 HEAVEN_HF_REPOS: tuple[str, ...] = (
@@ -47,6 +52,15 @@ HEAVEN_HF_REPOS: tuple[str, ...] = (
     "vidore/colqwen2.5-v0.2",
     "vidore/colqwen2.5-base",
 )
+DLA_HF_REPOS: tuple[str, ...] = ("juliozhao/DocLayout-YOLO-DocStructBench",)
+DSE_HF_REPOS: tuple[str, ...] = ("MrLight/dse-qwen2-2b-mrl-v1",)
+COLQWEN_SHARD_HF_REPOS: tuple[str, ...] = ("vidore/colqwen2.5-v0.2", "vidore/colqwen2.5-base")
+COLQWEN_MERGE_HF_REPOS: tuple[str, ...] = (
+    "vidore/colqwen2.5-v0.2",
+    "vidore/colqwen2.5-base",
+    "Qwen/Qwen2.5-VL-3B-Instruct",
+)
+C1A_HF_REPOS: tuple[str, ...] = ("Qwen/Qwen2.5-VL-3B-Instruct",)
 DLA_MODEL_FILENAME: str = "doclayout_yolo_docstructbench_imgsz1024.pt"
 
 _HEAVEN_LINK_PARENTS: tuple[str, ...] = (
@@ -54,7 +68,8 @@ _HEAVEN_LINK_PARENTS: tuple[str, ...] = (
     "/mnt/HEAVEN",
     "/workspace/HEAVEN-main",
 )
-_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+_DEFAULT_JEV_HF_HUB: str = JEV_HF_HUB
+_DEFAULT_LOCAL_HF_HUB: str = LOCAL_HF_HUB
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -65,56 +80,6 @@ def _find_repo_root(start: Path) -> Path:
         ).is_file():
             return candidate
     raise FileNotFoundError(f"Could not locate repo root from {start}")
-
-
-def _require_hex40(value: Any, label: str) -> str:
-    if not isinstance(value, str):
-        raise ValueError(f"{label} must be a 40-char hex SHA, got {value!r}")
-    norm = value.strip().lower()
-    if not _HEX40_RE.fullmatch(norm):
-        raise ValueError(f"{label} must be a 40-char lowercase hex SHA, got {value!r}")
-    return norm
-
-
-def verify_hf_refs_main_pinned(hub_dir: Path, pinned_revs: dict[str, str]) -> dict[str, Any]:
-    """Verify every repo in `pinned_revs` has `refs/main` and `snapshots/<rev>` matching exact SHA."""
-    if not isinstance(pinned_revs, dict) or not pinned_revs:
-        raise ValueError("pinned_revs must be a non-empty mapping of repo_id -> 40-char SHA")
-
-    hub_root = Path(hub_dir)
-    if not hub_root.is_dir():
-        raise ValueError(f"HF hub cache directory does not exist: {hub_root}")
-
-    verified_repos: dict[str, dict[str, str]] = {}
-    for repo_id, raw_rev in pinned_revs.items():
-        repo_str = hc._require_nonempty_str(repo_id, "repo_id")
-        if "/" not in repo_str:
-            raise ValueError(f"Invalid HF repo_id {repo_str!r}")
-        expected_rev = _require_hex40(raw_rev, f"pinned_revs[{repo_str!r}]")
-
-        repo_dir = hub_root / f"models--{repo_str.replace('/', '--')}"
-        ref_main = repo_dir / "refs" / "main"
-        snap_dir = repo_dir / "snapshots" / expected_rev
-        if not ref_main.is_file():
-            raise ValueError(f"Missing HF refs/main for {repo_str}: {ref_main}")
-        actual_rev = ref_main.read_text(encoding="utf-8").strip().lower()
-        if actual_rev != expected_rev:
-            raise ValueError(
-                f"HF refs/main mismatch for {repo_str}: expected {expected_rev}, got {actual_rev!r}"
-            )
-        if not snap_dir.is_dir() or not any(snap_dir.iterdir()):
-            raise ValueError(f"Missing or empty HF snapshot directory for {repo_str}: {snap_dir}")
-        verified_repos[repo_str] = {
-            "revision": expected_rev,
-            "snapshot_dir": str(snap_dir),
-            "refs_main": str(ref_main),
-        }
-
-    return {
-        "verified": True,
-        "hub_dir": str(hub_root),
-        "repos": verified_repos,
-    }
 
 
 def plan_sharded_ranges(total: int, num_shards: int) -> list[tuple[int, int]]:
@@ -263,8 +228,8 @@ def _build_heaven_image() -> modal.Image:
                 "OPENBLAS_NUM_THREADS": "1",
                 "TOKENIZERS_PARALLELISM": "false",
                 "HF_HUB_DISABLE_TELEMETRY": "1",
-                "HF_HOME": JEV_HF_HOME,
-                "HF_HUB_CACHE": JEV_HF_HUB,
+                "HF_HOME": LOCAL_HF_HOME,
+                "HF_HUB_CACHE": LOCAL_HF_HUB,
                 "TRANSFORMERS_CACHE": "/mnt/transformers-cache",
                 "HF_HUB_OFFLINE": "1",
                 "TRANSFORMERS_OFFLINE": "1",
@@ -311,9 +276,22 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _configure_hf_env(*, offline: bool) -> None:
-    os.environ["HF_HOME"] = JEV_HF_HOME
-    os.environ["HF_HUB_CACHE"] = JEV_HF_HUB
+def _resolve_local_hf_paths() -> tuple[Path, Path]:
+    if JEV_HF_HUB != _DEFAULT_JEV_HF_HUB and LOCAL_HF_HUB == _DEFAULT_LOCAL_HF_HUB:
+        local_home = Path(JEV_HF_HOME) / "local_nvme"
+        return local_home, local_home / "hub"
+    return Path(LOCAL_HF_HOME), Path(LOCAL_HF_HUB)
+
+
+def _configure_hf_env(
+    *,
+    offline: bool,
+    hf_home: str | Path | None = None,
+    hf_hub_cache: str | Path | None = None,
+) -> None:
+    default_home, default_hub = _resolve_local_hf_paths()
+    os.environ["HF_HOME"] = str(hf_home if hf_home is not None else default_home)
+    os.environ["HF_HUB_CACHE"] = str(hf_hub_cache if hf_hub_cache is not None else default_hub)
     os.environ["TRANSFORMERS_CACHE"] = "/mnt/transformers-cache"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     if offline:
@@ -324,24 +302,29 @@ def _configure_hf_env(*, offline: bool) -> None:
         os.environ.pop("TRANSFORMERS_OFFLINE", None)
 
 
-def _ensure_transformers_cache_symlink() -> None:
-    Path(JEV_HF_HUB).mkdir(parents=True, exist_ok=True)
+def _ensure_transformers_cache_symlink(target_hub: str | Path | None = None) -> None:
+    hub_str = str(target_hub if target_hub is not None else _resolve_local_hf_paths()[1])
+    Path(hub_str).mkdir(parents=True, exist_ok=True)
     mnt_cache = Path("/mnt/transformers-cache")
     mnt_cache.parent.mkdir(parents=True, exist_ok=True)
     if mnt_cache.is_symlink():
-        if os.readlink(mnt_cache) == JEV_HF_HUB:
+        if os.readlink(mnt_cache) == hub_str:
             return
         mnt_cache.unlink()
     elif mnt_cache.exists():
         shutil.rmtree(mnt_cache)
-    os.symlink(JEV_HF_HUB, mnt_cache)
+    os.symlink(hub_str, mnt_cache)
 
 
-def _hydrate_and_pin_hf_repos(*, hydrate: bool) -> dict[str, Any]:
-    """Hydrate 5 HEAVEN/visual repos in an isolated child process, then lock parent process offline."""
-    _ensure_transformers_cache_symlink()
-    pinned = {repo: hc.PINNED_HF_REVISIONS[repo] for repo in HEAVEN_HF_REPOS}
-    hub_dir = Path(JEV_HF_HUB)
+def _hydrate_and_pin_hf_repos(
+    *,
+    hydrate: bool,
+    repos: Sequence[str] = HEAVEN_HF_REPOS,
+) -> dict[str, Any]:
+    """Hydrate requested repos on /jev (when `hydrate=True`), stage to local NVMe, and lock offline."""
+    pinned = {repo: hc.PINNED_HF_REVISIONS[repo] for repo in repos}
+    src_hub = Path(JEV_HF_HUB)
+    local_home, dst_hub = _resolve_local_hf_paths()
 
     if hydrate:
         # Lock parent env offline BEFORE any child/ML imports; download strictly in child subprocess
@@ -370,13 +353,37 @@ def _hydrate_and_pin_hf_repos(*, hydrate: bool) -> dict[str, Any]:
             "    os.replace(tmp, refs_main)\n"
         )
         subprocess.run(
-            [sys.executable, "-c", child_script, str(hub_dir), json.dumps(pinned)],
+            [sys.executable, "-c", child_script, str(src_hub), json.dumps(pinned)],
             env=child_env,
             check=True,
         )
 
-    _configure_hf_env(offline=True)
-    return verify_hf_refs_main_pinned(hub_dir, pinned)
+    stage_stats = stage_hf_repos_to_local_nvme(src_hub, dst_hub, pinned)
+    _ensure_transformers_cache_symlink()
+    _configure_hf_env(offline=True, hf_home=local_home, hf_hub_cache=dst_hub)
+    verified = verify_hf_refs_main_pinned(dst_hub, pinned)
+    verified["nvme_staging"] = stage_stats
+    return verified
+
+
+def restore_colqwen25_query_prefix(encoder_or_processor: Any, prefix: str = "Query: ") -> str:
+    """Restore `"Query: "` prefix in memory on `ColQwen2_5_Processor` for `colpali-engine==0.3.13` parity."""
+    if not isinstance(prefix, str) or not prefix:
+        raise ValueError(f"prefix must be a non-empty string, got {prefix!r}")
+    proc = getattr(encoder_or_processor, "processor", None)
+    target = proc if proc is not None else encoder_or_processor
+    if target is None or not hasattr(target, "query_prefix"):
+        raise RuntimeError(
+            f"Object {type(encoder_or_processor).__name__} does not expose a processor with 'query_prefix'"
+        )
+    try:
+        setattr(target, "query_prefix", prefix)
+    except (AttributeError, TypeError) as exc:
+        raise RuntimeError(f"Failed to set query_prefix on {type(target).__name__}: {exc}") from exc
+    actual = getattr(target, "query_prefix", None)
+    if actual != prefix:
+        raise RuntimeError(f"query_prefix verification failed: expected {prefix!r}, got {actual!r}")
+    return str(actual)
 
 
 def classify_assemble_document_branches(
@@ -474,66 +481,115 @@ def _m26_existing_page_ids() -> list[str]:
     return sorted(out)
 
 
+def _prune_dir_entries(directory: Path, keep_names: set[str]) -> None:
+    for entry in list(directory.iterdir()):
+        if entry.name in keep_names:
+            continue
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+
+
+def stage_pages_to_local_nvme(
+    page_rows: Sequence[dict[str, Any]],
+    dst_pages_dir: Path,
+    *,
+    src_ocr_dir: str | Path = M26_OCR_OUTPUT_DIR,
+    max_workers: int = 16,
+) -> dict[str, Any]:
+    """Copy selected page PNGs in parallel from `/m26` FUSE into container-local NVMe."""
+    t0 = time.perf_counter()
+    workers = hc._require_non_bool_int(max_workers, "max_workers", minimum=1)
+    if not page_rows:
+        raise ValueError("page_rows must be non-empty")
+
+    dst_dir = Path(dst_pages_dir)
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    src_root = Path(src_ocr_dir)
+
+    expected: list[tuple[str, Path, Path]] = []
+    for row in page_rows:
+        pid = str(row["page_id"])
+        fname = f"{row['document_id']}_{row['page_number']}.png"
+        src = src_root / "pages" / pid / "image.png"
+        expected.append((fname, src, dst_dir / fname))
+
+    _prune_dir_entries(dst_dir, {fname for fname, _, _ in expected})
+
+    copy_tasks: list[tuple[Path, Path, int]] = []
+    for _, src, dst in expected:
+        if not src.is_file():
+            raise FileNotFoundError(f"Missing source page image: {src}")
+        src_size = src.stat().st_size
+        if not dst.is_symlink() and dst.is_file() and dst.stat().st_size == src_size:
+            continue
+        copy_tasks.append((src, dst, src_size))
+
+    bytes_copied = 0
+    if copy_tasks:
+        with ThreadPoolExecutor(max_workers=min(workers, len(copy_tasks))) as pool:
+            futures = [pool.submit(hc._copy_file_dereferenced, task) for task in copy_tasks]
+            for fut in futures:
+                bytes_copied += fut.result()
+
+    return {
+        "total_pages": len(expected),
+        "files_copied": len(copy_tasks),
+        "bytes_copied": bytes_copied,
+        "elapsed_seconds": float(time.perf_counter() - t0),
+    }
+
+
 def _build_runtime_pages_shadow(
     durable_dataset_dir: Path,
     page_rows: Sequence[dict[str, Any]],
     *,
     runtime_name: str,
+    copy_pages: bool = True,
+    link_durable_items: bool = True,
+    skip_link_names: Sequence[str] = (),
 ) -> Path:
-    """Ensure upstream HEAVEN sees readable `pages/` even if Modal Volume drops cross-volume symlinks."""
-    durable_pages = durable_dataset_dir / "pages"
-    durable_pages.mkdir(parents=True, exist_ok=True)
-    expected_links: list[tuple[str, str]] = []
-    for row in page_rows:
-        pid = str(row["page_id"])
-        src = f"{M26_OCR_OUTPUT_DIR}/pages/{pid}/image.png"
-        fname = f"{row['document_id']}_{row['page_number']}.png"
-        expected_links.append((fname, src))
+    """Materialize container-local `/tmp/heaven_runtime/benchmark/ViDoSeek` (NVMe PNGs + `/jev` links)."""
+    _ = runtime_name
+    runtime_bench = Path(LOCAL_HEAVEN_RUNTIME_ROOT) / "benchmark"
+    runtime_ds = runtime_bench / durable_dataset_dir.name
+    runtime_pages = runtime_ds / "pages"
+    runtime_pages.mkdir(parents=True, exist_ok=True)
 
-    volume_symlinks_ok = True
-    try:
-        first_fname, first_src = expected_links[0]
-        first_dst = durable_pages / first_fname
-        if not first_dst.exists() and not first_dst.is_symlink():
-            os.symlink(first_src, first_dst)
-        if not first_dst.is_file():
-            volume_symlinks_ok = False
-    except OSError:
-        volume_symlinks_ok = False
+    # Clear stale non-`pages` artifacts from any prior warm container invocation.
+    _prune_dir_entries(runtime_ds, {"pages"})
 
-    if volume_symlinks_ok:
-        existing = {p.name for p in durable_pages.iterdir() if p.is_file() or p.is_symlink()}
-        needed = {fname for fname, _ in expected_links}
-        if existing - needed:
-            for stale in existing - needed:
-                (durable_pages / stale).unlink()
+    if copy_pages:
+        stage_pages_to_local_nvme(page_rows, runtime_pages, max_workers=16)
+    else:
+        expected_links = [
+            (
+                f"{row['document_id']}_{row['page_number']}.png",
+                f"{M26_OCR_OUTPUT_DIR}/pages/{row['page_id']}/image.png",
+            )
+            for row in page_rows
+        ]
+        _prune_dir_entries(runtime_pages, {fname for fname, _ in expected_links})
         for fname, src in expected_links:
-            dst = durable_pages / fname
+            dst = runtime_pages / fname
             if dst.is_symlink():
                 if os.readlink(dst) != src:
                     dst.unlink()
                     os.symlink(src, dst)
-            elif not dst.exists():
+            elif dst.exists():
+                dst.unlink()
                 os.symlink(src, dst)
-        if not (durable_pages / expected_links[-1][0]).is_file():
-            volume_symlinks_ok = False
+            else:
+                os.symlink(src, dst)
 
-    if volume_symlinks_ok:
-        _link_benchmark_roots(durable_dataset_dir.parent)
-        return durable_dataset_dir
+    skip_set = {"pages", *skip_link_names}
+    if link_durable_items and durable_dataset_dir.is_dir():
+        for item in durable_dataset_dir.iterdir():
+            if item.name in skip_set:
+                continue
+            os.symlink(item, runtime_ds / item.name)
 
-    # Fallback: mount container-local symlinks for `pages/` while exposing durable /jev artifacts directly.
-    runtime_bench = Path("/tmp/heaven_runtime_bench") / runtime_name
-    runtime_ds = runtime_bench / durable_dataset_dir.name
-    shutil.rmtree(runtime_ds, ignore_errors=True)
-    runtime_pages = runtime_ds / "pages"
-    runtime_pages.mkdir(parents=True, exist_ok=True)
-    for fname, src in expected_links:
-        os.symlink(src, runtime_pages / fname)
-    for item in durable_dataset_dir.iterdir():
-        if item.name == "pages":
-            continue
-        os.symlink(item, runtime_ds / item.name)
     _link_benchmark_roots(runtime_bench)
     return runtime_ds
 
@@ -575,6 +631,36 @@ def _verify_benchmark_page_files(dataset_dir: Path, expected_count: int) -> list
     if len(files) != expected_count:
         raise RuntimeError(f"Expected {expected_count} files in {pages_dir}, found {len(files)}")
     return files
+
+
+def _slice_sorted_cohort_pages(
+    cohort_pages: Sequence[dict[str, Any]],
+    start: int,
+    stop: int,
+) -> list[dict[str, Any]]:
+    """Sort 5,385 cohort pages by canonical `{document_id}_{page_number}.png` and return `[start:stop]`."""
+    sorted_pages = sorted(
+        cohort_pages, key=lambda r: f"{r['document_id']}_{r['page_number']}.png"
+    )
+    if len(sorted_pages) != hc.PAGE_COUNT:
+        raise RuntimeError(f"Expected {hc.PAGE_COUNT} cohort pages, got {len(sorted_pages)}")
+    if start < 0 or start >= stop or stop > hc.PAGE_COUNT:
+        raise ValueError(f"Invalid shard range [{start}, {stop}) for {hc.PAGE_COUNT} pages")
+    return sorted_pages[start:stop]
+
+
+def _verify_colqwen_query_prefix_tokens(preprocessor: Any, q_ids_path: Path, context: str) -> list[str]:
+    """Load `query_input_ids_colqwen25.pt` and assert token 0 starts with `'query'`."""
+    import torch
+
+    q_ids = torch.load(q_ids_path, map_location="cpu", weights_only=False)
+    q0_ids = q_ids[0].squeeze(0).tolist()
+    _, cleaned = preprocessor.clean_tokens(preprocessor.decode_query(q0_ids))
+    if not cleaned or not str(cleaned[0]).lower().startswith("query"):
+        raise RuntimeError(
+            f"ColQwen2.5 query_prefix missing on first query in {context}: {cleaned[:5]!r}"
+        )
+    return [str(tok) for tok in cleaned[:5]]
 
 
 def _decode_query_pos_indices(preprocessor: Any, q_input_ids_row: Any) -> tuple[list[int], list[int]]:
@@ -660,6 +746,7 @@ def _run_heaven_online_eval(
 
     dse_enc = dse_mod.DSEEncoder(device="0")
     col_enc = col_mod.ColQwen25Encoder(device="0")
+    restore_colqwen25_query_prefix(col_enc)
     preprocessor = prep_mod.QueryPreprocessor(model="colqwen25")
 
     torch.cuda.synchronize()
@@ -933,9 +1020,9 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     if not page_mapping["passed"]:
         raise RuntimeError(f"5,385-page mapping check failed: {page_mapping}")
 
-    # Hydrate and pin the 5 HEAVEN HF repos on /jev, then enforce offline mode.
+    # Hydrate and pin the 5 HEAVEN HF repos on /jev, stage to local NVMe, then enforce offline mode.
     t_prep0 = time.perf_counter()
-    hf_refs_verified = _hydrate_and_pin_hf_repos(hydrate=True)
+    hf_refs_verified = _hydrate_and_pin_hf_repos(hydrate=True, repos=HEAVEN_HF_REPOS)
 
     pilot_bench = Path(JEV_BENCHMARK_BASE) / "pilot" / "benchmark"
     pilot_ds_durable = pilot_bench / DEFAULT_DATASET_DIR
@@ -943,7 +1030,7 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     pilot_ds_durable.mkdir(parents=True, exist_ok=True)
     _write_heaven_queries_json(pilot_ds_durable, pilot_queries)
     runtime_ds = _build_runtime_pages_shadow(
-        pilot_ds_durable, pilot_pages, runtime_name="pilot"
+        pilot_ds_durable, pilot_pages, runtime_name="pilot", copy_pages=True
     )
     _verify_benchmark_page_files(runtime_ds, len(pilot_pages))
     pilot_aliases: dict[str, str] = {}
@@ -1040,6 +1127,7 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
 
     # Step 4: ColQwen2.5 encoding (pages, queries) on GPU + QueryPreprocessor.
     col_enc = col_mod.ColQwen25Encoder(device="0")
+    colqwen25_query_prefix = restore_colqwen25_query_prefix(col_enc)
     t0 = time.perf_counter()
     col_page_emb, _ = col_enc.process_dataset(encoder_type="colqwen25", dataset=DEFAULT_DATASET_DIR)
     torch.cuda.synchronize()
@@ -1056,6 +1144,9 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     (prep_mod,) = _import_heaven_modules("retrieval/heaven", ("preprocess",))
     preprocessor = prep_mod.QueryPreprocessor(model="colqwen25")
     tokenized_rows = preprocessor.preprocess_dataset(DEFAULT_DATASET_DIR)
+    sample_cleaned_tokens = _verify_colqwen_query_prefix_tokens(
+        preprocessor, runtime_ds / "query_input_ids_colqwen25.pt", "pilot"
+    )
     del preprocessor
 
     # Step 5: 10-query Batch vs Online HEAVEN parity on 85 pilot pages.
@@ -1163,6 +1254,8 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "pilot_pages_count": len(pilot_pages),
         "pilot_doc_count": len(pilot_doc_ids),
         "pilot_max_page_tokens": pilot_max_page_tokens,
+        "colqwen25_query_prefix": colqwen25_query_prefix,
+        "sample_cleaned_query_tokens": [str(tok) for tok in sample_cleaned_tokens[:5]],
         "page_mapping": page_mapping,
         "hf_refs_verified": hf_refs_verified,
         "assemble_branches": assemble_branches,
@@ -1232,14 +1325,18 @@ def index_b1_dla_remote(payload: dict[str, Any]) -> dict[str, Any]:
     if not page_mapping["passed"]:
         raise RuntimeError(f"5,385-page mapping check failed: {page_mapping}")
 
-    hf_refs = _hydrate_and_pin_hf_repos(hydrate=True)
+    hf_refs = _hydrate_and_pin_hf_repos(hydrate=True, repos=DLA_HF_REPOS)
 
     bench_root = Path(JEV_BENCHMARK_BASE) / "benchmark"
     ds_durable = bench_root / DEFAULT_DATASET_DIR
     ds_durable.mkdir(parents=True, exist_ok=True)
     _write_heaven_queries_json(ds_durable, heaven_queries)
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name="b1_full"
+        ds_durable,
+        cohort_pages,
+        runtime_name="b1_full",
+        copy_pages=True,
+        skip_link_names=("layout.json",),
     )
     files = _verify_benchmark_page_files(runtime_ds, hc.PAGE_COUNT)
 
@@ -1289,6 +1386,185 @@ def index_b1_dla_remote(payload: dict[str, Any]) -> dict[str, Any]:
     memory=32768,
     timeout=2400,
     retries=0,
+    max_containers=4,
+    volumes=_HEAVEN_VOLUMES,
+)
+def index_b1_dla_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
+    """B1 Shard: Stage `[start, stop)` PNGs to container-local NVMe, run DLA, save shard JSON to `/jev`."""
+    import torch
+
+    started = time.perf_counter()
+    torch.cuda.reset_peak_memory_stats()
+    jev_volume.reload()
+    _verify_repo_clean()
+
+    cohort_pages: list[dict[str, Any]] = list(payload["pages"])
+    shard_index = hc._require_non_bool_int(payload["shard_index"], "shard_index", minimum=0)
+    num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
+    start = hc._require_non_bool_int(payload["start"], "start", minimum=0)
+    stop = hc._require_non_bool_int(payload["stop"], "stop", minimum=1)
+    hf_refs = _hydrate_and_pin_hf_repos(hydrate=False, repos=DLA_HF_REPOS)
+    shard_pages = _slice_sorted_cohort_pages(cohort_pages, start, stop)
+
+    ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
+    runtime_ds = _build_runtime_pages_shadow(
+        ds_durable,
+        shard_pages,
+        runtime_name=f"b1_s{shard_index}",
+        copy_pages=True,
+        link_durable_items=False,
+    )
+    files = _verify_benchmark_page_files(runtime_ds, stop - start)
+
+    (dla_mod, vs_utils_mod) = _import_heaven_modules("indexing/vs-page", ("DLA", "utils"))
+    t0 = time.perf_counter()
+    with _allow_legacy_torch_load():
+        dla = dla_mod.DLA(device="0")
+    layout_data = dla.process_dataset(dataset=DEFAULT_DATASET_DIR)
+    torch.cuda.synchronize()
+    dla_elapsed = time.perf_counter() - t0
+    del dla
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    expected_keys = {vs_utils_mod.clean_name(f) for f in files}
+    if len(layout_data) != (stop - start) or set(layout_data.keys()) != expected_keys:
+        raise RuntimeError(
+            f"B1 DLA shard {shard_index} keys mismatch: {len(layout_data)} != {stop - start}"
+        )
+    empty_keys = [k for k, v in layout_data.items() if not v]
+    if empty_keys:
+        raise RuntimeError(f"B1 DLA shard {shard_index} error_cnt={len(empty_keys)} (e.g. {empty_keys[:3]})")
+
+    shard_dir = Path(JEV_BENCHMARK_BASE) / "shards" / "b1_dla"
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    shard_path = shard_dir / f"shard_{shard_index:02d}.json"
+    _atomic_write_text(
+        shard_path,
+        json.dumps(
+            {
+                "shard_index": shard_index,
+                "num_shards": num_shards,
+                "start": start,
+                "stop": stop,
+                "filenames": files,
+                "layout": layout_data,
+            },
+            ensure_ascii=False,
+        ),
+    )
+    jev_volume.commit()
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "qrels_read": False,
+        "stage": "B1_DLA_SHARD",
+        "shard_index": shard_index,
+        "num_shards": num_shards,
+        "start": start,
+        "stop": stop,
+        "page_count": len(files),
+        "layout_keys": len(layout_data),
+        "error_cnt": 0,
+        "shard_path": str(shard_path),
+        "hf_refs_verified": bool(hf_refs["verified"]),
+        "dla_seconds": float(dla_elapsed),
+        "dla_pages_per_s": float(len(files) / max(dla_elapsed, 1e-6)),
+        "peak_vram_gb": float(torch.cuda.max_memory_allocated() / (1024**3)),
+        "container_wall_seconds": float(time.perf_counter() - started),
+    }
+
+
+@app.function(
+    image=heaven_image,
+    gpu="L4",
+    cpu=4,
+    memory=32768,
+    timeout=1200,
+    retries=0,
+    max_containers=1,
+    volumes=_HEAVEN_VOLUMES,
+)
+def index_b1_dla_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
+    """B1 Merge: Merge `b1_dla` shards in sorted order, verify 5,385 keys & 0 errors, write `layout.json`."""
+    started = time.perf_counter()
+    jev_volume.reload()
+    _verify_repo_clean()
+    _configure_hf_env(offline=True)
+
+    cohort_pages: list[dict[str, Any]] = list(payload["pages"])
+    heaven_queries: list[dict[str, str]] = [
+        {"id": str(q["id"]), "query": str(q["query"])} for q in payload["heaven_queries"]
+    ]
+    num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
+
+    existing_pids = _m26_existing_page_ids()
+    page_mapping = hc.verify_5385_page_mapping(cohort_pages, existing_pids)
+    if not page_mapping["passed"]:
+        raise RuntimeError(f"5,385-page mapping check failed: {page_mapping}")
+
+    expected_ranges = plan_sharded_ranges(hc.PAGE_COUNT, num_shards)
+    expected_files = sorted(f"{row['document_id']}_{row['page_number']}.png" for row in cohort_pages)
+    if len(expected_files) != hc.PAGE_COUNT:
+        raise RuntimeError(f"Expected {hc.PAGE_COUNT} files, got {len(expected_files)}")
+
+    shard_dir = Path(JEV_BENCHMARK_BASE) / "shards" / "b1_dla"
+    merged_layout: dict[str, Any] = {}
+    seen_files: list[str] = []
+    for shard_idx, (exp_start, exp_stop) in enumerate(expected_ranges):
+        shard_path = shard_dir / f"shard_{shard_idx:02d}.json"
+        if not shard_path.is_file():
+            raise FileNotFoundError(f"Missing B1 DLA shard: {shard_path}")
+        obj = json.loads(shard_path.read_bytes().decode("utf-8"))
+        if obj.get("start") != exp_start or obj.get("stop") != exp_stop:
+            raise RuntimeError(
+                f"B1 DLA shard {shard_idx} range mismatch: {obj.get('start')}..{obj.get('stop')} != {exp_start}..{exp_stop}"
+            )
+        shard_files = list(obj.get("filenames", []))
+        if shard_files != expected_files[exp_start:exp_stop]:
+            raise RuntimeError(f"B1 DLA shard {shard_idx} filenames mismatch")
+        shard_layout = obj.get("layout", {})
+        if not isinstance(shard_layout, dict) or len(shard_layout) != (exp_stop - exp_start):
+            raise RuntimeError(f"B1 DLA shard {shard_idx} layout count mismatch")
+        for fname in shard_files:
+            key = hc._heaven_clean_name(fname)
+            if key not in shard_layout or not shard_layout[key]:
+                raise RuntimeError(f"B1 DLA shard {shard_idx} missing or empty layout entry for {key!r}")
+            if key in merged_layout:
+                raise RuntimeError(f"Duplicate layout key across B1 DLA shards: {key!r}")
+            merged_layout[key] = shard_layout[key]
+        seen_files.extend(shard_files)
+
+    if seen_files != expected_files or len(merged_layout) != hc.PAGE_COUNT:
+        raise RuntimeError(f"Merged B1 DLA layout keys {len(merged_layout)} != {hc.PAGE_COUNT}")
+
+    ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
+    ds_durable.mkdir(parents=True, exist_ok=True)
+    _write_heaven_queries_json(ds_durable, heaven_queries)
+    layout_path = ds_durable / "layout.json"
+    _atomic_write_text(layout_path, json.dumps(merged_layout, ensure_ascii=False))
+    jev_volume.commit()
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "qrels_read": False,
+        "stage": "B1_DLA_MERGE",
+        "num_shards": num_shards,
+        "page_count": len(expected_files),
+        "layout_keys": len(merged_layout),
+        "error_cnt": 0,
+        "layout_sha256": _sha256_file(layout_path),
+        "container_wall_seconds": float(time.perf_counter() - started),
+    }
+
+
+@app.function(
+    image=heaven_image,
+    gpu="L4",
+    cpu=4,
+    memory=32768,
+    timeout=2400,
+    retries=0,
     max_containers=1,
     volumes=_HEAVEN_VOLUMES,
 )
@@ -1300,14 +1576,22 @@ def index_b2_assemble_vspage_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
-    _ensure_transformers_cache_symlink()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=DSE_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name="b2_full"
+        ds_durable,
+        cohort_pages,
+        runtime_name="b2_full",
+        copy_pages=True,
+        skip_link_names=(
+            "vs-page",
+            "layout_chunk_mapping.json",
+            "layout_chunk_mapping_postprocessed.json",
+            "vs-page_embeddings_dse.pt",
+            "vs-page_embeddings_mapping.json",
+        ),
     )
     _verify_benchmark_page_files(runtime_ds, hc.PAGE_COUNT)
 
@@ -1376,9 +1660,7 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
-    _ensure_transformers_cache_symlink()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=DSE_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     shard_index = hc._require_non_bool_int(payload["shard_index"], "shard_index", minimum=0)
@@ -1386,12 +1668,17 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     start = hc._require_non_bool_int(payload["start"], "start", minimum=0)
     stop = hc._require_non_bool_int(payload["stop"], "stop", minimum=1)
 
+    shard_pages = _slice_sorted_cohort_pages(cohort_pages, start, stop)
+
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name=f"b3_s{shard_index}"
+        ds_durable,
+        shard_pages,
+        runtime_name=f"b3_s{shard_index}",
+        copy_pages=True,
+        link_durable_items=False,
     )
-    files = _verify_benchmark_page_files(runtime_ds, hc.PAGE_COUNT)
-    shard_files = files[start:stop]
+    shard_files = _verify_benchmark_page_files(runtime_ds, stop - start)
 
     (dse_mod,) = _import_heaven_modules("indexing/encode", ("dse_encoder",))
     dse_enc = dse_mod.DSEEncoder(device="0")
@@ -1464,9 +1751,7 @@ def index_b3_dse_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
-    _ensure_transformers_cache_symlink()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=DSE_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
@@ -1474,7 +1759,7 @@ def index_b3_dse_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
 
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name="b3_merge"
+        ds_durable, cohort_pages, runtime_name="b3_merge", copy_pages=False
     )
     files = _verify_benchmark_page_files(runtime_ds, hc.PAGE_COUNT)
 
@@ -1550,9 +1835,7 @@ def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
-    _ensure_transformers_cache_symlink()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=COLQWEN_SHARD_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     shard_index = hc._require_non_bool_int(payload["shard_index"], "shard_index", minimum=0)
@@ -1560,15 +1843,21 @@ def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     start = hc._require_non_bool_int(payload["start"], "start", minimum=0)
     stop = hc._require_non_bool_int(payload["stop"], "stop", minimum=1)
 
+    shard_pages = _slice_sorted_cohort_pages(cohort_pages, start, stop)
+
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name=f"b4_s{shard_index}"
+        ds_durable,
+        shard_pages,
+        runtime_name=f"b4_s{shard_index}",
+        copy_pages=True,
+        link_durable_items=False,
     )
-    files = _verify_benchmark_page_files(runtime_ds, hc.PAGE_COUNT)
-    shard_files = files[start:stop]
+    shard_files = _verify_benchmark_page_files(runtime_ds, stop - start)
 
     (col_mod,) = _import_heaven_modules("indexing/encode", ("colqwen25_encoder",))
     col_enc = col_mod.ColQwen25Encoder(device="0")
+    restore_colqwen25_query_prefix(col_enc)
     embs_list: list[torch.Tensor] = []
     ids_list: list[torch.Tensor] = []
     t0 = time.perf_counter()
@@ -1643,9 +1932,7 @@ def index_b4_colqwen_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
-    _ensure_transformers_cache_symlink()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=COLQWEN_MERGE_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
@@ -1659,7 +1946,7 @@ def index_b4_colqwen_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     b3_mapping_sha = hashlib.sha256(b3_mapping_bytes).hexdigest()
 
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name="b4_merge"
+        ds_durable, cohort_pages, runtime_name="b4_merge", copy_pages=False
     )
     files = _verify_benchmark_page_files(runtime_ds, hc.PAGE_COUNT)
 
@@ -1687,6 +1974,7 @@ def index_b4_colqwen_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
 
     (col_mod,) = _import_heaven_modules("indexing/encode", ("colqwen25_encoder",))
     col_enc = col_mod.ColQwen25Encoder(device="0")
+    colqwen25_query_prefix = restore_colqwen25_query_prefix(col_enc)
 
     expected_mapping = col_enc.create_mapping(files)
     if json.loads(b3_mapping_bytes.decode("utf-8")) != expected_mapping:
@@ -1730,7 +2018,6 @@ def index_b4_colqwen_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     (prep_mod,) = _import_heaven_modules("retrieval/heaven", ("preprocess",))
     preprocessor = prep_mod.QueryPreprocessor(model="colqwen25")
     tokenized = preprocessor.preprocess_dataset(DEFAULT_DATASET_DIR)
-    del preprocessor
     if len(tokenized) != hc.QUERY_COUNT or "query_pos_colqwen25" not in tokenized[0]:
         raise RuntimeError("QueryPreprocessor failed to generate query_pos_colqwen25 for 172 queries")
 
@@ -1739,12 +2026,18 @@ def index_b4_colqwen_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     q_ids = torch.load(ds_durable / "query_input_ids_colqwen25.pt", map_location="cpu", weights_only=False)
     if q_emb.shape[0] != hc.QUERY_COUNT or q_ids.shape[0] != hc.QUERY_COUNT:
         raise RuntimeError("ColQwen2.5 query tensor count != 172")
+    sample_cleaned_tokens = _verify_colqwen_query_prefix_tokens(
+        preprocessor, ds_durable / "query_input_ids_colqwen25.pt", "B4 merge"
+    )
+    del preprocessor
 
     jev_volume.commit()
     return {
         "schema_version": SCHEMA_VERSION,
         "qrels_read": False,
         "stage": "B4_COLQWEN_MERGE",
+        "colqwen25_query_prefix": colqwen25_query_prefix,
+        "sample_cleaned_query_tokens": [str(tok) for tok in sample_cleaned_tokens[:5]],
         "page_embeddings_shape": emb_shape,
         "page_input_ids_shape": ids_shape,
         "query_embeddings_shape": list(q_emb.shape),
@@ -1774,15 +2067,13 @@ def run_heaven_batch_c1a_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     rev = _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
-    _ensure_transformers_cache_symlink()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=C1A_HF_REPOS)
 
     cohort_bytes = str(payload["cohort_json_text"]).encode("utf-8")
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name="c1a_batch"
+        ds_durable, cohort_pages, runtime_name="c1a_batch", copy_pages=False
     )
 
     with tempfile.TemporaryDirectory(prefix="c1a-cohort-") as tmp:
@@ -1888,8 +2179,7 @@ def run_heaven_online_c1b_remote(payload: dict[str, Any]) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     rev = _verify_repo_clean()
-    _configure_hf_env(offline=True)
-    verify_hf_refs_main_pinned(Path(JEV_HF_HUB), {r: hc.PINNED_HF_REVISIONS[r] for r in HEAVEN_HF_REPOS})
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=HEAVEN_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     query_rows: list[dict[str, str]] = [
@@ -1900,7 +2190,7 @@ def run_heaven_online_c1b_remote(payload: dict[str, Any]) -> dict[str, Any]:
 
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
-        ds_durable, cohort_pages, runtime_name="c1b_online"
+        ds_durable, cohort_pages, runtime_name="c1b_online", copy_pages=False
     )
     aliases = {
         f"{row['document_id']}_{row['page_number']}{suf}": str(row["page_id"])
@@ -2091,17 +2381,45 @@ def run_heaven_mode(
         return res
 
     if mode == "index-b1":
-        res = _run_guarded_modal_call(
+        shards_i = hc._require_non_bool_int(num_shards, "num_shards", minimum=1)
+        if shards_i == 1:
+            res = _run_guarded_modal_call(
+                ledger_path=ledger_path,
+                job_id=f"b1-dla-{run_suffix}",
+                phase="B1",
+                timeout_s=timeout_s,
+                notes="Full-corpus DLA on 5,385 pages",
+                remote_fn=index_b1_dla_remote,
+                payload={"pages": pages, "heaven_queries": hq_rows},
+            )
+            hc._atomic_write_json(out_file, res)
+            return res
+
+        ranges = plan_sharded_ranges(hc.PAGE_COUNT, shards_i)
+        shard_results = [
+            _run_guarded_modal_call(
+                ledger_path=ledger_path,
+                job_id=f"b1-dla-shard-{idx}-{run_suffix}",
+                phase="B1",
+                timeout_s=timeout_s,
+                notes=f"DLA shard {idx}/{shards_i} [{s}:{e})",
+                remote_fn=index_b1_dla_shard_remote,
+                payload={"pages": pages, "shard_index": idx, "num_shards": shards_i, "start": s, "stop": e},
+            )
+            for idx, (s, e) in enumerate(ranges)
+        ]
+        merge_res = _run_guarded_modal_call(
             ledger_path=ledger_path,
-            job_id=f"b1-dla-{run_suffix}",
+            job_id=f"b1-dla-merge-{run_suffix}",
             phase="B1",
             timeout_s=timeout_s,
-            notes="Full-corpus DLA on 5,385 pages",
-            remote_fn=index_b1_dla_remote,
-            payload={"pages": pages, "heaven_queries": hq_rows},
+            notes="DLA merge -> layout.json + test.json",
+            remote_fn=index_b1_dla_merge_remote,
+            payload={"pages": pages, "heaven_queries": hq_rows, "num_shards": shards_i},
         )
-        hc._atomic_write_json(out_file, res)
-        return res
+        combined = {"qrels_read": False, "shards": shard_results, "merge": merge_res}
+        hc._atomic_write_json(out_file, combined)
+        return combined
 
     if mode == "index-b2":
         res = _run_guarded_modal_call(

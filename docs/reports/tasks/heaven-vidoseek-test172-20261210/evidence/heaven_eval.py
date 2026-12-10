@@ -732,6 +732,12 @@ def build_pilot_report(
             pilot_metrics[opt_key] = h_metrics_src[opt_key]
         elif opt_key in f9_metrics_src:
             pilot_metrics[opt_key] = f9_metrics_src[opt_key]
+    heaven_online_load = h_metrics_src.get("online_load_seconds", p_heaven.get("online_load_seconds"))
+    f9_online_load = f9_metrics_src.get("online_load_seconds", p_f9.get("online_load_seconds"))
+    if heaven_online_load is not None:
+        pilot_metrics["heaven_online_load_seconds"] = heaven_online_load
+    if f9_online_load is not None:
+        pilot_metrics["f9_online_load_seconds"] = f9_online_load
 
     # Gate 1: 5,385/5,385 page mapping.
     pm = p_heaven.get("page_mapping", {})
@@ -795,6 +801,8 @@ def build_pilot_report(
         ledger_reconciled_usd=ledger["worst_case_committed_usd"],
         cap_usd=cap_usd,
         safety_multiplier=safety_multiplier,
+        heaven_online_load_seconds=heaven_online_load,
+        f9_online_load_seconds=f9_online_load,
     )
     gate4_ok = bool(forecast["within_cap"])
 
