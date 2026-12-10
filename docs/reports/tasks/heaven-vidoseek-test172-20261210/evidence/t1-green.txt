@@ -8,6 +8,6 @@ test_naive_concat_shim_fixes_nameerror_and_counts_invocations (docs.reports.task
 test_select_pilot_documents_deterministic_and_page_mapping_roundtrip (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_select_pilot_documents_deterministic_and_page_mapping_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.399s
+Ran 8 tests in 0.800s
 
 OK

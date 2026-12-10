@@ -614,13 +614,22 @@ def score_heaven_3eea5ca6_single_query(
 def _pad_token_arrays(token_arrays: Sequence[Any], embed_dim: int) -> Any:
     import numpy as np
 
-    n_queries = len(token_arrays)
-    max_len = max((arr.shape[0] for arr in token_arrays), default=0)
-    padded = np.zeros((n_queries, max_len, embed_dim), dtype=np.float64)
+    coerced: list[Any] = []
     for idx, arr in enumerate(token_arrays):
-        t_arr = np.asarray(arr, dtype=np.float64)
+        try:
+            t_arr = np.asarray(arr, dtype=np.float64)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f"Token array [{idx}] must have shape (T, {embed_dim}) and finite entries"
+            ) from exc
         if t_arr.ndim != 2 or t_arr.shape[1] != embed_dim or not np.isfinite(t_arr).all():
             raise ValueError(f"Token array [{idx}] must have shape (T, {embed_dim}) and finite entries")
+        coerced.append(t_arr)
+
+    n_queries = len(coerced)
+    max_len = max((t_arr.shape[0] for t_arr in coerced), default=0)
+    padded = np.zeros((n_queries, max_len, embed_dim), dtype=np.float64)
+    for idx, t_arr in enumerate(coerced):
         if t_arr.shape[0] > 0:
             padded[idx, : t_arr.shape[0]] = _l2_normalize_last_axis(t_arr)
     return padded

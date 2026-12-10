@@ -492,6 +492,48 @@ class TestHeavenCommon(unittest.TestCase):
             0.5,
         )
 
+        # Nested Python lists/tuples in q_key_list must coerce identically, and 0-D scalars raise ValueError.
+        nested_q_key_list = [
+            q_key_list[0].tolist(),
+            q_key_list[1],
+            tuple(tuple(row) for row in q_key_list[2].tolist()),
+            q_key_list[3],
+        ]
+        nested_batch = hc.score_heaven_3eea5ca6_batch(
+            q_dse_batch,
+            vs_page_emb,
+            page_emb,
+            page_to_chunk_indices,
+            nested_q_key_list,
+            q_non_key_list,
+            image_emb,
+            page_ids,
+            alpha=0.1,
+            filter_ratio_stage1=0.5,
+            k=20,
+            filter_ratio_stage2=0.25,
+            beta=0.3,
+            top_k_out=10,
+        )
+        self.assertLessEqual(
+            float(np.max(np.abs(nested_batch["final_scores"] - batch_out["final_scores"]))),
+            1e-12,
+        )
+        for bad_scalar in (np.array(1.0), 1.0):
+            with self.assertRaises(ValueError):
+                hc.score_heaven_3eea5ca6_batch(
+                    q_dse_batch[:1],
+                    vs_page_emb,
+                    page_emb,
+                    page_to_chunk_indices,
+                    [bad_scalar],
+                    q_non_key_list[:1],
+                    image_emb,
+                    page_ids,
+                    k=20,
+                    top_k_out=10,
+                )
+
     def test_abba_schedule_172_is_86_86_balanced_and_rejects_skew(self) -> None:
         sched_a = hc.build_abba_schedule(hc.QUERY_COUNT, seed=hc.ABBA_SEED)
         sched_b = hc.build_abba_schedule(hc.QUERY_COUNT, seed=hc.ABBA_SEED)
