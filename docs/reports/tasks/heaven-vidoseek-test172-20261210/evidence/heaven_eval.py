@@ -546,6 +546,77 @@ def verify_f9_gate_parity(
     }
 
 
+def extract_pilot_raw_scores_reference(
+    raw_scores_parquet: Path,
+    pilot_qids: Sequence[str],
+    out_json: Path,
+    *,
+    expected_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Extract SHA-verified M2.8 raw_scores rows for `pilot_qids` into portable JSON without reading qrels."""
+    import pyarrow.parquet as pq
+
+    qids = hc._validate_unique_ids(list(pilot_qids), "pilot_qids")
+    exp_sha = (
+        hc.FROZEN_INPUT_SHA256["raw_scores.parquet"]
+        if expected_sha256 is None
+        else expected_sha256
+    )
+    actual_sha = _verify_sha256(Path(raw_scores_parquet), exp_sha, "raw_scores.parquet")
+
+    table = pq.read_table(
+        Path(raw_scores_parquet),
+        columns=["query_id", "page_id", "bm25_score", "dense_score", "visual_score"],
+        filters=[("query_id", "in", qids)],
+    )
+    by_q: dict[str, dict[str, tuple[float, float, float]]] = {qid: {} for qid in qids}
+    for qid, pid, b_s, d_s, v_s in zip(
+        table.column("query_id").to_pylist(),
+        table.column("page_id").to_pylist(),
+        table.column("bm25_score").to_pylist(),
+        table.column("dense_score").to_pylist(),
+        table.column("visual_score").to_pylist(),
+        strict=True,
+    ):
+        qid_s = str(qid)
+        if qid_s not in by_q:
+            continue
+        pid_s = hc._require_nonempty_str(pid, f"raw_scores[{qid_s}].page_id")
+        if pid_s in by_q[qid_s]:
+            raise ValueError(
+                f"Duplicate page_id {pid_s!r} for pilot query {qid_s!r} in raw_scores.parquet"
+            )
+        by_q[qid_s][pid_s] = (
+            hc._require_finite_real(b_s, f"raw_scores[{qid_s}][{pid_s}].bm25_score"),
+            hc._require_finite_real(d_s, f"raw_scores[{qid_s}][{pid_s}].dense_score"),
+            hc._require_finite_real(v_s, f"raw_scores[{qid_s}][{pid_s}].visual_score"),
+        )
+
+    rows_by_qid: dict[str, list[list[Any]]] = {}
+    total_rows = 0
+    for qid in qids:
+        q_map = by_q[qid]
+        if not q_map:
+            raise ValueError(f"raw_scores.parquet contains zero rows for pilot query {qid!r}")
+        rows_sorted = [
+            [pid, *q_map[pid]]
+            for pid in sorted(q_map, key=lambda item: item.encode("utf-8"))
+        ]
+        rows_by_qid[qid] = rows_sorted
+        total_rows += len(rows_sorted)
+
+    payload = {
+        "schema_version": "1.0",
+        "qrels_read": False,
+        "raw_scores_sha256": actual_sha,
+        "pilot_qids": qids,
+        "row_count": total_rows,
+        "rows_by_qid": rows_by_qid,
+    }
+    hc._atomic_write_json(Path(out_json), payload)
+    return payload
+
+
 def _run_external_cli(script_path: Path, args: Sequence[str], label: str) -> subprocess.CompletedProcess[str]:
     cmd = [sys.executable, str(script_path), *args]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
@@ -1872,6 +1943,32 @@ def _cli_prepare_policy(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cli_extract_pilot_ref(args: argparse.Namespace) -> int:
+    policy = json.loads(Path(args.policy).read_bytes().decode("utf-8"))
+    if policy.get("qrels_read") is not False:
+        raise ValueError("benchmark-policy.json must certify qrels_read == False")
+    pilot_block = policy.get("pilot", {})
+    raw_qids = pilot_block.get("query_ids")
+    if not raw_qids:
+        raw_qids = [str(q["query_id"]) for q in pilot_block.get("queries", [])]
+    payload = extract_pilot_raw_scores_reference(args.raw_scores, raw_qids, args.out)
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "qrels_read": payload["qrels_read"],
+                "raw_scores_sha256": payload["raw_scores_sha256"],
+                "pilot_qids": len(payload["pilot_qids"]),
+                "row_count": payload["row_count"],
+                "out": str(args.out),
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
 def _cli_build_pilot_report(args: argparse.Namespace) -> int:
     report = build_pilot_report(
         args.pilot_heaven,
@@ -1996,6 +2093,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p_prep.add_argument("--out-policy", type=Path, required=True)
     p_prep.add_argument("--script-path", type=Path, default=None)
     p_prep.set_defaults(handler=_cli_prepare_policy)
+
+    p_ref = sub.add_parser(
+        "extract-pilot-ref",
+        help="Extract SHA-verified 10-query M2.8 raw_scores reference JSON for pilot_f9.",
+    )
+    p_ref.add_argument("--policy", type=Path, required=True)
+    p_ref.add_argument("--raw-scores", type=Path, required=True)
+    p_ref.add_argument("--out", type=Path, required=True)
+    p_ref.set_defaults(handler=_cli_extract_pilot_ref)
 
     p_pilot = sub.add_parser("build-pilot-report", help="Validate 4 pilot gates & escrow forecast into pilot-report.json.")
     p_pilot.add_argument("--pilot-heaven", type=Path, required=True)

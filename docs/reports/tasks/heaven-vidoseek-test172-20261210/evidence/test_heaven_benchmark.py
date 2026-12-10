@@ -3737,6 +3737,401 @@ class TestModalWorkers(unittest.TestCase):
             f"Found undefined closure/local/global variables in worker modules: {undefined_hits}",
         )
 
+    def test_extract_pilot_raw_scores_ref_and_f9_pilot_uses_payload_not_m28_parquet(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            cache_dir = tmp_dir / "cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+
+            pages = [
+                {"page_id": "docA_page_0001", "document_id": "docA", "page_number": 1},
+                {"page_id": "docA_page_0002", "document_id": "docA", "page_number": 2},
+                {"page_id": "docB_page_0001", "document_id": "docB", "page_number": 1},
+            ]
+            pilot_queries = [
+                {"query_id": "q1", "query": "first pilot question"},
+                {"query_id": "q2", "query": "second pilot question"},
+            ]
+            cohort_obj = {
+                "queries": {
+                    "q1": "first pilot question",
+                    "q2": "second pilot question",
+                    "q_extra": "non pilot query",
+                },
+                "pages": pages,
+            }
+            cohort_bytes = json.dumps(cohort_obj).encode("utf-8")
+            (cache_dir / "cohort.json").write_bytes(cohort_bytes)
+            cohort_sha = hashlib.sha256(cohort_bytes).hexdigest()
+
+            policy_path = tmp_dir / "benchmark-policy.json"
+            policy_path.write_text(
+                json.dumps(
+                    {
+                        "qrels_read": False,
+                        "pilot": {
+                            "query_ids": ["q1", "q2"],
+                            "queries": pilot_queries,
+                        },
+                        "static_anchor": [0.0, 0.1, 0.9],
+                        "f9_lambda": 0.9,
+                        "static_lambda": 0.8,
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            frozen_policy_path = tmp_dir / "frozen-policy.json"
+            sa_state = {
+                "anchor": [0.0, 0.1, 0.9],
+                "log_anchor": [-10.0, -2.3025850929940455, -0.10536051565782628],
+                "delta.weight": [[0.0] * 13 for _ in range(3)],
+                "delta.bias": [0.0, 0.0, 0.0],
+            }
+            frozen_policy_path.write_text(
+                json.dumps({"transfer": {"state_dicts": {"qpaf_sa": sa_state}}}),
+                encoding="utf-8",
+            )
+
+            # Write Parquet with unsorted page_ids and an extra non-pilot query.
+            pq_path = tmp_dir / "raw_scores.parquet"
+            table = pa.table(
+                {
+                    "query_id": ["q1", "q1", "q2", "q2", "q_extra"],
+                    "page_id": [
+                        "docB_page_0001",
+                        "docA_page_0001",
+                        "docA_page_0002",
+                        "docA_page_0001",
+                        "docB_page_0001",
+                    ],
+                    "bm25_score": [1.25, 2.5, 0.5, 3.0, 9.0],
+                    "dense_score": [0.4, 0.7, 0.2, 0.8, 0.1],
+                    "visual_score": [11.5, 14.0, 8.25, 16.5, 4.0],
+                }
+            )
+            pq.write_table(table, pq_path)
+            pq_sha = hashlib.sha256(pq_path.read_bytes()).hexdigest()
+
+            ref_json_path = cache_dir / "pilot-f9-ref10.json"
+
+            # SHA mismatch must fail without writing output.
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                he.extract_pilot_raw_scores_reference(pq_path, ["q1", "q2"], ref_json_path)
+            self.assertFalse(ref_json_path.exists())
+
+            with mock.patch.dict(hc.FROZEN_INPUT_SHA256, {"raw_scores.parquet": pq_sha}):
+                # Missing pilot query rows must fail.
+                with self.assertRaisesRegex(ValueError, "q_missing"):
+                    he.extract_pilot_raw_scores_reference(pq_path, ["q1", "q_missing"], ref_json_path)
+
+                # Extract via CLI subcommand `extract-pilot-ref`.
+                cli_buf = io.StringIO()
+                with contextlib.redirect_stdout(cli_buf):
+                    rc = he.main(
+                        [
+                            "extract-pilot-ref",
+                            "--policy",
+                            str(policy_path),
+                            "--raw-scores",
+                            str(pq_path),
+                            "--out",
+                            str(ref_json_path),
+                        ]
+                    )
+                self.assertEqual(rc, 0)
+                cli_out = json.loads(cli_buf.getvalue())
+                self.assertEqual(cli_out["status"], "ok")
+                self.assertIs(cli_out["qrels_read"], False)
+                self.assertEqual(cli_out["row_count"], 4)
+
+            self.assertTrue(ref_json_path.is_file())
+            extracted = json.loads(ref_json_path.read_text(encoding="utf-8"))
+            self.assertIs(extracted["qrels_read"], False)
+            self.assertEqual(extracted["raw_scores_sha256"], pq_sha)
+            self.assertEqual(extracted["pilot_qids"], ["q1", "q2"])
+            self.assertEqual(set(extracted["rows_by_qid"].keys()), {"q1", "q2"})
+            self.assertEqual(
+                extracted["rows_by_qid"]["q1"],
+                [
+                    ["docA_page_0001", 2.5, 0.7, 14.0],
+                    ["docB_page_0001", 1.25, 0.4, 11.5],
+                ],
+            )
+            self.assertEqual(
+                extracted["rows_by_qid"]["q2"],
+                [
+                    ["docA_page_0001", 3.0, 0.8, 16.5],
+                    ["docA_page_0002", 0.5, 0.2, 8.25],
+                ],
+            )
+
+            fw = _import_worker_with_stub("modal_f9_online_worker.py", is_local=True)
+            self.assertFalse(hasattr(fw, "M28_RAW_SCORES_PARQUET"))
+            ledger_path = tmp_dir / "budget-ledger.json"
+            out_path = tmp_dir / "pilot-f9.json"
+
+            # Verify `run_f9_mode(mode="pilot")` reads `pilot-f9-ref10.json` using pure stdlib JSON
+            # (with pyarrow explicitly blocked) and validates SHA before reserving GPU escrow.
+            bad_ref = dict(extracted, raw_scores_sha256="0" * 64)
+            bad_cache = tmp_dir / "bad_cache"
+            bad_cache.mkdir(parents=True, exist_ok=True)
+            (bad_cache / "cohort.json").write_bytes(cohort_bytes)
+            (bad_cache / "pilot-f9-ref10.json").write_text(json.dumps(bad_ref), encoding="utf-8")
+
+            fw.app.remote_calls.clear()
+            fw.app._running_app = object()
+            try:
+                with (
+                    mock.patch.dict(
+                        sys.modules,
+                        {"pyarrow": None, "pyarrow.parquet": None},
+                    ),
+                    mock.patch.dict(
+                        fw.hc.FROZEN_INPUT_SHA256,
+                        {"cohort.json": cohort_sha, "raw_scores.parquet": pq_sha},
+                    ),
+                ):
+                    with self.assertRaises(ValueError):
+                        fw.run_f9_mode(
+                            mode="pilot",
+                            policy_path=policy_path,
+                            ledger_path=ledger_path,
+                            cache_dir=bad_cache,
+                            out_path=out_path,
+                            frozen_policy_path=frozen_policy_path,
+                            timeout_s=600,
+                        )
+                    self.assertEqual(fw.app.remote_calls, [])
+
+                    fw.app.remote_handler = lambda name, opts, payload: {
+                        "qrels_read": False,
+                        "container_wall_seconds": 3.0,
+                    }
+                    res_local = fw.run_f9_mode(
+                        mode="pilot",
+                        policy_path=policy_path,
+                        ledger_path=ledger_path,
+                        cache_dir=cache_dir,
+                        out_path=out_path,
+                        frozen_policy_path=frozen_policy_path,
+                        timeout_s=600,
+                    )
+            finally:
+                fw.app._running_app = None
+
+            self.assertIs(res_local["qrels_read"], False)
+            self.assertEqual(len(fw.app.remote_calls), 1)
+            fn_name, _, call_args, _ = fw.app.remote_calls[0]
+            self.assertEqual(fn_name, "pilot_f9_online_remote")
+            sent_payload = call_args[0]
+            self.assertEqual(sent_payload["pilot_reference_scores"], extracted)
+
+            # Verify `.venv` (which lacks pyarrow/numpy) runs `run_f9_mode(mode="pilot")` cleanly.
+            venv_python = _find_venv_python(EVIDENCE_DIR)
+            if venv_python is not None:
+                venv_out = tmp_dir / "pilot-f9-venv.json"
+                venv_ledger = tmp_dir / "ledger-venv.json"
+                venv_script = "\n".join(
+                    [
+                        "import json, sys, types",
+                        "from pathlib import Path",
+                        f"sys.path.insert(0, {str(EVIDENCE_DIR)!r})",
+                        "stub = types.ModuleType('modal')",
+                        "stub.is_local = lambda: True",
+                        "class _Img:",
+                        "    @classmethod",
+                        "    def debian_slim(cls, **kw): return cls()",
+                        "    def pip_install_from_requirements(self, *a, **kw): return self",
+                        "    def pip_install(self, *a, **kw): return self",
+                        "    def env(self, *a, **kw): return self",
+                        "    def add_local_dir(self, *a, **kw): return self",
+                        "    def add_local_file(self, *a, **kw): return self",
+                        "class _Vol:",
+                        "    @classmethod",
+                        "    def from_name(cls, *a, **kw): return cls()",
+                        "    def with_mount_options(self, **kw): return self",
+                        "class _Fn:",
+                        "    def __init__(self, f): self._fn = f",
+                        "    def with_options(self, **kw): return self",
+                        "    def remote(self, payload): return {'qrels_read': False, 'container_wall_seconds': 2.0, 'has_ref': 'pilot_reference_scores' in payload}",
+                        "class _App:",
+                        "    def __init__(self, name): self._running_app = object()",
+                        "    def function(self, **kw): return lambda f: _Fn(f)",
+                        "    def local_entrypoint(self): return lambda f: f",
+                        "stub.Image = _Img",
+                        "stub.Volume = _Vol",
+                        "stub.App = _App",
+                        "sys.modules['modal'] = stub",
+                        "import modal_f9_online_worker as fw",
+                        f"fw.hc.FROZEN_INPUT_SHA256['cohort.json'] = {cohort_sha!r}",
+                        f"fw.hc.FROZEN_INPUT_SHA256['raw_scores.parquet'] = {pq_sha!r}",
+                        (
+                            "out = fw.run_f9_mode("
+                            "mode='pilot', "
+                            f"policy_path=Path({str(policy_path)!r}), "
+                            f"ledger_path=Path({str(venv_ledger)!r}), "
+                            f"cache_dir=Path({str(cache_dir)!r}), "
+                            f"out_path=Path({str(venv_out)!r}), "
+                            f"frozen_policy_path=Path({str(frozen_policy_path)!r}), "
+                            "timeout_s=600)"
+                        ),
+                        "assert out.get('has_ref') is True",
+                        "assert 'pyarrow' not in sys.modules and 'numpy' not in sys.modules",
+                        "print('VENV_F9_PILOT_PAYLOAD_OK')",
+                    ]
+                )
+                env = os.environ.copy()
+                env["PYTHONUTF8"] = "1"
+                env["PYTHONIOENCODING"] = "utf-8"
+                proc = subprocess.run(
+                    [str(venv_python), "-c", venv_script],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, msg=f".venv run_f9_mode failed:\n{proc.stdout}\n{proc.stderr}")
+                self.assertIn("VENV_F9_PILOT_PAYLOAD_OK", proc.stdout)
+
+            # Verify `pilot_f9_online_remote` reads `payload["pilot_reference_scores"]`
+            # without `/m28/.../raw_scores.parquet` or `pyarrow`.
+            sorted_pids = sorted(p["page_id"] for p in pages)
+            pid_to_idx = {pid: idx for idx, pid in enumerate(sorted_pids)}
+            score_by_qid = {
+                "q1": (
+                    np.array([2.5, 0.0, 1.25], dtype=np.float64),
+                    np.array([0.7, 0.0, 0.4], dtype=np.float64),
+                    np.array([14.0, 0.0, 11.5], dtype=np.float64),
+                ),
+                "q2": (
+                    np.array([3.0, 0.5, 0.0], dtype=np.float64),
+                    np.array([0.8, 0.2, 0.0], dtype=np.float64),
+                    np.array([16.5, 8.25, 0.0], dtype=np.float64),
+                ),
+            }
+            fake_cpu_data = {
+                "page_ids": sorted_pids,
+                "page_id_to_idx": pid_to_idx,
+                "documents": ["docA", "docA", "docB"],
+                "texts": ["t0", "t1", "t2"],
+            }
+
+            class _FakeCudaArr:
+                def __init__(self, arr: np.ndarray) -> None:
+                    self._arr = np.asarray(arr, dtype=np.float64)
+
+                def cpu(self) -> "_FakeCudaArr":
+                    return self
+
+                def numpy(self) -> np.ndarray:
+                    return self._arr
+
+            class _FakeGate:
+                def __call__(self, values: Any, scores: Any, mask: Any) -> tuple[list[_FakeCudaArr], None]:
+                    # Mean across channels to give deterministic 1D base score per page.
+                    arr = np.asarray(scores.arr, dtype=np.float64)
+                    return [_FakeCudaArr(arr[0].mean(axis=1))], None
+
+            class _FakeTensorObj:
+                def __init__(self, arr: Any) -> None:
+                    self.arr = np.asarray(arr, dtype=np.float64)
+
+            fake_torch = types.ModuleType("torch")
+            fake_torch.bfloat16 = "bf16"
+            fake_torch.float32 = "fp32"
+            fake_torch.float64 = np.float64
+            fake_torch.__version__ = "2.7.1-fake"
+            fake_torch.version = types.SimpleNamespace(cuda="12.6")
+            fake_torch.cuda = types.SimpleNamespace(
+                reset_peak_memory_stats=lambda: None,
+                empty_cache=lambda: None,
+                synchronize=lambda: None,
+                max_memory_allocated=lambda: int(12.0 * (1024**3)),
+                get_device_name=lambda idx: "NVIDIA L4",
+            )
+            fake_torch.as_tensor = lambda data, dtype=None: _FakeTensorObj(data)
+            fake_torch.no_grad = contextlib.nullcontext
+
+            fake_qpaf = types.ModuleType("qpaf")
+            fake_qpaf_lab = types.ModuleType("qpaf.lab")
+            fake_qpaf_rerank = types.ModuleType("qpaf.lab.rerank")
+            fake_qpaf_rerank.minmax = lambda x: he._minmax_1d(np.asarray(x, dtype=np.float64))
+            fake_qpaf_m12 = types.ModuleType("qpaf.m12")
+            fake_qpaf_features = types.ModuleType("qpaf.m12.features")
+            fake_qpaf_features.build_features = lambda scores, queries, pids, query_length_cap=64: types.SimpleNamespace(
+                values=None, scores=scores, mask=None
+            )
+
+            def _fake_arm_query(*, query_text, arm, lam, cpu_data, dense_gpu, visual_gpu, valid_tokens, models):
+                qid = "q1" if "first" in query_text else "q2"
+                ref_rows = extracted["rows_by_qid"][qid]
+                cand_pids = [row[0] for row in ref_rows]
+                ranked = [row[0] for row in sorted(ref_rows, key=lambda r: (-r[3], r[0].encode("utf-8")))]
+                return {
+                    "ranked_top20": ranked,
+                    "latency_ms": 42.0,
+                    "raw_channels": score_by_qid[qid],
+                    "sidecar": {"candidate_pool_page_ids": cand_pids},
+                }
+
+            def _fake_rerank(*, query_text, base_scores, cand_pids, cand_corpus_idx, lam, texts, models):
+                qid = "q1" if "first" in query_text else "q2"
+                ref_rows = extracted["rows_by_qid"][qid]
+                ranked = [row[0] for row in sorted(ref_rows, key=lambda r: (-r[3], r[0].encode("utf-8")))]
+                return {"ranked_top20": ranked}
+
+            fw_remote = _import_worker_with_stub("modal_f9_online_worker.py", is_local=False)
+            with (
+                mock.patch.dict(
+                    sys.modules,
+                    {
+                        "pyarrow": None,
+                        "pyarrow.parquet": None,
+                        "torch": fake_torch,
+                        "qpaf": fake_qpaf,
+                        "qpaf.lab": fake_qpaf_lab,
+                        "qpaf.lab.rerank": fake_qpaf_rerank,
+                        "qpaf.m12": fake_qpaf_m12,
+                        "qpaf.m12.features": fake_qpaf_features,
+                    },
+                ),
+                mock.patch.dict(fw_remote.hc.FROZEN_INPUT_SHA256, {"raw_scores.parquet": pq_sha}),
+                mock.patch.object(fw_remote, "_load_m26_and_m28_cpu_artifacts", return_value=fake_cpu_data),
+                mock.patch.object(fw_remote, "_mount_cuda_indices", return_value=(None, None, None)),
+                mock.patch.object(
+                    fw_remote,
+                    "_load_models_and_gate",
+                    return_value={
+                        "static_anchor_arr": np.array([0.0, 0.1, 0.9], dtype=np.float64),
+                        "sa_gate": _FakeGate(),
+                    },
+                ),
+                mock.patch.object(fw_remote, "_run_independent_arm_query", side_effect=_fake_arm_query),
+                mock.patch.object(fw_remote, "_rerank_and_select_top20", side_effect=_fake_rerank),
+            ):
+                remote_res = fw_remote.pilot_f9_online_remote(sent_payload)
+
+            self.assertIs(remote_res["qrels_read"], False)
+            self.assertEqual(remote_res["pilot_reference_source"], "local_json_payload")
+            self.assertEqual(remote_res["pilot_reference_row_count"], 4)
+            self.assertEqual(remote_res["bm25_max_abs_diff"], 0.0)
+            self.assertEqual(remote_res["dense_max_abs_diff"], 0.0)
+            self.assertEqual(remote_res["visual_max_abs_diff"], 0.0)
+            self.assertEqual(remote_res["candidate_jaccard_min"], 1.0)
+            self.assertEqual(remote_res["static_top20_overlap_min"], 1.0)
+            self.assertEqual(remote_res["qpaf_top20_overlap_min"], 1.0)
+            self.assertFalse(remote_res["fallback_probed"])
+
+            # Remote entrypoint must also reject missing or SHA-mismatched pilot reference payloads.
+            with mock.patch.dict(sys.modules, {"torch": fake_torch, "qpaf.lab.rerank": fake_qpaf_rerank, "qpaf.m12.features": fake_qpaf_features}):
+                with mock.patch.dict(fw_remote.hc.FROZEN_INPUT_SHA256, {"raw_scores.parquet": pq_sha}):
+                    with self.assertRaisesRegex(ValueError, "pilot_reference_scores"):
+                        fw_remote.pilot_f9_online_remote({k: v for k, v in sent_payload.items() if k != "pilot_reference_scores"})
+                    with self.assertRaisesRegex(ValueError, "raw_scores_sha256"):
+                        fw_remote.pilot_f9_online_remote({**sent_payload, "pilot_reference_scores": bad_ref})
+
 
 if __name__ == "__main__":
     unittest.main()

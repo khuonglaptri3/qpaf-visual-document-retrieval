@@ -32,9 +32,6 @@ JEV_VOLUME_NAME: str = "jev-khuong"
 
 M26_OCR_OUTPUT_DIR: str = "/m26/runs/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output"
 M28_CACHE_DIR: str = "/m28/runs/RUN-QPAF-M2_8-CACHE-001-20261020T144311Z-A01"
-M28_RAW_SCORES_PARQUET: str = (
-    "/m28/runs/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle/raw_scores.parquet"
-)
 JEV_HF_HOME: str = "/jev/.huggingface"
 JEV_HF_HUB: str = "/jev/.huggingface/hub"
 
@@ -152,6 +149,58 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _parse_pilot_reference_scores(
+    ref_payload: Any,
+    pilot_qids: Sequence[str],
+    *,
+    valid_page_ids: set[str] | None = None,
+) -> dict[str, dict[str, tuple[float, float, float]]]:
+    """Validate and unpack SHA-verified 10-query M2.8 pilot reference JSON using pure stdlib."""
+    if not isinstance(ref_payload, dict):
+        raise ValueError("pilot_reference_scores must be a JSON object")
+    if ref_payload.get("qrels_read") is True:
+        raise ValueError("pilot_reference_scores must certify qrels_read == False")
+    expected_sha = hc.FROZEN_INPUT_SHA256["raw_scores.parquet"]
+    actual_sha = ref_payload.get("raw_scores_sha256")
+    if not isinstance(actual_sha, str) or actual_sha.strip().lower() != expected_sha:
+        raise ValueError(
+            f"pilot_reference_scores raw_scores_sha256 mismatch: expected {expected_sha}, got {actual_sha!r}"
+        )
+
+    expected_qids = [hc._require_nonempty_str(q, f"pilot_qids[{idx}]") for idx, q in enumerate(pilot_qids)]
+    payload_qids = ref_payload.get("pilot_qids")
+    if not isinstance(payload_qids, list) or [str(q) for q in payload_qids] != expected_qids:
+        raise ValueError("pilot_reference_scores pilot_qids does not match expected pilot queries")
+
+    rows_by_qid = ref_payload.get("rows_by_qid")
+    if not isinstance(rows_by_qid, dict) or set(rows_by_qid.keys()) != set(expected_qids):
+        raise ValueError("pilot_reference_scores rows_by_qid keys do not match expected pilot queries")
+
+    ref_by_q: dict[str, dict[str, tuple[float, float, float]]] = {}
+    for qid in expected_qids:
+        raw_rows = rows_by_qid[qid]
+        if not isinstance(raw_rows, list) or not raw_rows:
+            raise ValueError(f"pilot_reference_scores missing rows for query {qid!r}")
+        q_map: dict[str, tuple[float, float, float]] = {}
+        for idx, row in enumerate(raw_rows):
+            if not isinstance(row, (list, tuple)) or len(row) != 4:
+                raise ValueError(
+                    f"pilot_reference_scores[{qid}][{idx}] must be [page_id, bm25, dense, visual]"
+                )
+            pid = hc._require_nonempty_str(row[0], f"pilot_reference_scores[{qid}][{idx}][0]")
+            if valid_page_ids is not None and pid not in valid_page_ids:
+                raise ValueError(f"pilot_reference_scores[{qid}] references unknown page_id {pid!r}")
+            if pid in q_map:
+                raise ValueError(f"pilot_reference_scores[{qid}] contains duplicate page_id {pid!r}")
+            q_map[pid] = (
+                hc._require_finite_real(row[1], f"pilot_reference_scores[{qid}][{idx}][1]"),
+                hc._require_finite_real(row[2], f"pilot_reference_scores[{qid}][{idx}][2]"),
+                hc._require_finite_real(row[3], f"pilot_reference_scores[{qid}][{idx}][3]"),
+            )
+        ref_by_q[qid] = q_map
+    return ref_by_q
 
 
 # ---------------------------------------------------------------------------
@@ -632,9 +681,8 @@ def _run_independent_arm_query(
     volumes=_F9_READONLY_VOLUMES,
 )
 def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
-    """Gate 3: Run 10-query online F9 + static pilot vs M2.8 raw_scores.parquet with automatic precision probe."""
+    """Gate 3: Run 10-query online F9 + static pilot vs local M2.8 reference JSON with automatic precision probe."""
     import numpy as np
-    import pyarrow.parquet as pq
     import torch
 
     from qpaf.lab.rerank import minmax
@@ -651,32 +699,18 @@ def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
     sa_state = dict(payload["sa_state_dict"])
     f9_lam = float(payload["f9_lambda"])
     static_lam = float(payload["static_lambda"])
+    pilot_qids = [q["query_id"] for q in pilot_queries]
 
-    if _sha256_file(Path(M28_RAW_SCORES_PARQUET)) != hc.FROZEN_INPUT_SHA256["raw_scores.parquet"]:
-        raise RuntimeError("raw_scores.parquet SHA-256 mismatch on /m28")
+    ref_by_q = _parse_pilot_reference_scores(
+        payload.get("pilot_reference_scores"),
+        pilot_qids,
+        valid_page_ids=set(expected_page_ids),
+    )
 
     t_cpu0 = time.perf_counter()
     cpu_data = _load_m26_and_m28_cpu_artifacts(expected_page_ids)
     cpu_load_seconds = time.perf_counter() - t_cpu0
     pid_to_idx = cpu_data["page_id_to_idx"]
-    pilot_qids = [q["query_id"] for q in pilot_queries]
-
-    table = pq.read_table(
-        M28_RAW_SCORES_PARQUET,
-        columns=["query_id", "page_id", "bm25_score", "dense_score", "visual_score"],
-        filters=[("query_id", "in", pilot_qids)],
-    )
-    ref_by_q: dict[str, dict[str, tuple[float, float, float]]] = {qid: {} for qid in pilot_qids}
-    for qid, pid, bs, ds, vs in zip(
-        table.column("query_id").to_pylist(),
-        table.column("page_id").to_pylist(),
-        table.column("bm25_score").to_pylist(),
-        table.column("dense_score").to_pylist(),
-        table.column("visual_score").to_pylist(),
-        strict=True,
-    ):
-        if qid in ref_by_q:
-            ref_by_q[qid][str(pid)] = (float(bs), float(ds), float(vs))
 
     def _run_mode(precision_mode: str) -> dict[str, Any]:
         torch.cuda.empty_cache()
@@ -898,6 +932,8 @@ def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
             "f9_static_both_arms_ms_per_query": selected["online_both_arms_ms_per_query"],
             "online_load_seconds": selected["online_load_seconds"],
         },
+        "pilot_reference_source": "local_json_payload",
+        "pilot_reference_row_count": sum(len(v) for v in ref_by_q.values()),
         "container_wall_seconds": float(time.perf_counter() - started),
     }
 
@@ -1132,6 +1168,7 @@ def run_f9_mode(
     out_path: Path,
     pilot_report_path: Path | None = None,
     frozen_policy_path: Path | None = None,
+    pilot_ref_path: Path | None = None,
     timeout_s: int = 1800,
 ) -> dict[str, Any]:
     """Execute one local->Modal F9/static stage (`pilot` or `run-c2`) under escrow."""
@@ -1158,6 +1195,20 @@ def run_f9_mode(
     cache_root.mkdir(parents=True, exist_ok=True)
 
     if mode == "pilot":
+        ref_path = pilot_ref_path if pilot_ref_path is not None else cache_root / "pilot-f9-ref10.json"
+        if not ref_path.is_file():
+            raise FileNotFoundError(
+                f"Missing local 10-query M2.8 pilot reference JSON at {ref_path}; "
+                "run `heaven_eval.py extract-pilot-ref` first."
+            )
+        pilot_ref = json.loads(ref_path.read_bytes().decode("utf-8"))
+        pilot_queries = list(policy["pilot"]["queries"])
+        pilot_qids = [str(q["query_id"]) for q in pilot_queries]
+        _parse_pilot_reference_scores(
+            pilot_ref,
+            pilot_qids,
+            valid_page_ids=set(expected_page_ids),
+        )
         res = _run_guarded_modal_call(
             ledger_path=ledger_path,
             job_id=f"pilot-f9-{run_suffix}",
@@ -1167,7 +1218,8 @@ def run_f9_mode(
             remote_fn=pilot_f9_online_remote,
             payload={
                 "expected_page_ids": expected_page_ids,
-                "pilot_queries": list(policy["pilot"]["queries"]),
+                "pilot_queries": pilot_queries,
+                "pilot_reference_scores": pilot_ref,
                 "static_anchor": list(policy["static_anchor"]),
                 "f9_lambda": float(policy["f9_lambda"]),
                 "static_lambda": float(policy["static_lambda"]),
@@ -1240,6 +1292,7 @@ def main(
     out_path: str,
     pilot_report_path: str = "",
     frozen_policy_path: str = "",
+    pilot_ref_path: str = "",
     timeout_s: int = 1800,
 ) -> None:
     """Modal CLI entrypoint for F9/static online pilot and C2 AB/BA experiment."""
@@ -1255,6 +1308,7 @@ def main(
             out_path=Path(out_path),
             pilot_report_path=Path(pilot_report_path) if pilot_report_path else None,
             frozen_policy_path=Path(frozen_policy_path) if frozen_policy_path else None,
+            pilot_ref_path=Path(pilot_ref_path) if pilot_ref_path else None,
             timeout_s=timeout_s,
         )
     finally:
