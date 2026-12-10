@@ -1991,5 +1991,706 @@ class TestRouterMathAndEngine(unittest.TestCase):
                 self.assertEqual(edge_rand["pooled"]["ci95"], [0.0, 0.0])
 
 
+def _make_modal_stub(*, is_local: bool = False):
+    """Build a minimal `modal` module stub matching Modal 1.5.5 decorator & Volume APIs."""
+    import types
+
+    stub = types.ModuleType("modal")
+    stub.is_local = lambda: is_local
+
+    class _StubImage:
+        @classmethod
+        def debian_slim(cls, python_version: str = "3.11"):
+            return cls()
+
+        def pip_install_from_requirements(self, path: str):
+            return self
+
+        def pip_install(self, *packages: str):
+            return self
+
+        def env(self, mapping: dict[str, str]):
+            return self
+
+        def add_local_dir(self, local_path: str, remote_path: str, ignore: list[str] | None = None):
+            return self
+
+        def add_local_file(self, local_path: str, remote_path: str):
+            return self
+
+    class _StubVolume:
+        @classmethod
+        def from_name(cls, name: str):
+            inst = cls()
+            inst.name = name
+            inst.read_only = False
+            return inst
+
+        def with_mount_options(self, *, read_only: bool = False):
+            clone = _StubVolume()
+            clone.name = self.name
+            clone.read_only = read_only
+            return clone
+
+    class _StubApp:
+        def __init__(self, name: str):
+            self.name = name
+            self.app_id = f"ap-stub-{name}"
+            self.functions: dict[str, dict[str, Any]] = {}
+
+        def function(self, **kwargs: Any):
+            def _decorator(fn):
+                self.functions[fn.__name__] = kwargs
+                return fn
+
+            return _decorator
+
+        def local_entrypoint(self):
+            def _decorator(fn):
+                return fn
+
+            return _decorator
+
+    stub.Image = _StubImage
+    stub.Volume = _StubVolume
+    stub.App = _StubApp
+    return stub
+
+
+def _import_modal_live_router(*, is_local: bool = False):
+    """Import `modal_live_router` using a stubbed `modal` module."""
+    import importlib
+    from unittest.mock import patch
+
+    sys.modules.pop("modal_live_router", None)
+    with patch.dict(sys.modules, {"modal": _make_modal_stub(is_local=is_local)}):
+        return importlib.import_module("modal_live_router")
+
+
+def _find_venv_python(start: Path) -> Path | None:
+    """Locate `.venv` Python interpreter across the worktree or parent checkout."""
+    for base in (start, *start.parents):
+        for rel in (Path(".venv/Scripts/python.exe"), Path(".venv/bin/python")):
+            cand = base / rel
+            if cand.is_file():
+                return cand
+    return None
+
+
+class TestModalLiveWorkerAndEscrow(unittest.TestCase):
+    """Task 3: Escrow budget ledger, pure-stdlib Modal import isolation, corpus filter & shard merge."""
+
+    def test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout(self) -> None:
+        mod = _import_modal_live_router(is_local=False)
+
+        self.assertAlmostEqual(mod.CAP_USD, 3.50, places=12)
+        self.assertAlmostEqual(mod.L4_RATE_USD_PER_S, 0.000206, places=12)
+        self.assertEqual(mod.SHARD_TIMEOUT_SECONDS, 2400)
+        self.assertEqual(mod.OVERHEAD_BUFFER_SECONDS, 120)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ledger_path = Path(tmpdir) / "budget-ledger.json"
+
+            # Reserve 3 physics shards: 3 * (2400 + 120) * 0.000206 = $1.55736 <= $3.50.
+            phys_res = mod.reserve_shard_batch(
+                ledger_path,
+                domain_slug="physics",
+                shard_ids=[0, 1, 2],
+            )
+            self.assertEqual(len(phys_res), 3)
+            ledger_1 = json.loads(ledger_path.read_text(encoding="utf-8"))
+            _assert_no_forbidden_keys(ledger_1)
+            self.assertIs(ledger_1["qrels_read"], False)
+            self.assertAlmostEqual(ledger_1["active_reserved_usd"], 1.55736, places=12)
+            self.assertAlmostEqual(ledger_1["reconciled_usd"], 0.0, places=12)
+            self.assertAlmostEqual(ledger_1["billed_usd"], 0.0, places=12)
+            self.assertEqual([e["status"] for e in ledger_1["entries"]], ["reserved"] * 3)
+
+            # Attempting 4 more concurrent shards pushes worst-case to 7 * $0.51912 = $3.63384 > $3.50 -> BLOCK!
+            with self.assertRaises(RuntimeError):
+                mod.reserve_shard_batch(
+                    ledger_path,
+                    domain_slug="energy",
+                    shard_ids=[0, 1, 2, 3],
+                )
+            ledger_after_block = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(ledger_after_block["entries"]), 3)
+            self.assertAlmostEqual(ledger_after_block["active_reserved_usd"], 1.55736, places=12)
+
+            # Reserving 3 energy shards concurrently is allowed: 6 * $0.51912 = $3.11472 <= $3.50.
+            ener_res = mod.reserve_shard_batch(
+                ledger_path,
+                domain_slug="energy",
+                shard_ids=[0, 1, 2],
+            )
+            self.assertEqual(len(ener_res), 3)
+            ledger_2 = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertAlmostEqual(ledger_2["active_reserved_usd"], 3.11472, places=12)
+
+            # Reconcile completed physics shard 0: bills max(container_wall_s, local_wall_s) = 525.0s.
+            mod.reconcile_shard_entry(
+                ledger_path,
+                phys_res[0],
+                status="completed",
+                app_id="ap-phys",
+                function_call_id="fc-p0",
+                container_wall_s=500.0,
+                local_wall_s=525.0,
+            )
+            # Reconcile completed physics shard 1: bills max(540.0, 510.0) = 540.0s.
+            mod.reconcile_shard_entry(
+                ledger_path,
+                phys_res[1],
+                status="completed",
+                app_id="ap-phys",
+                function_call_id="fc-p1",
+                container_wall_s=540.0,
+                local_wall_s=510.0,
+            )
+            # Reconcile timeout/cancelled physics shard 2: MUST bill FULL reserved 2520.0s ($0.51912)!
+            mod.reconcile_shard_entry(
+                ledger_path,
+                phys_res[2],
+                status="timeout_or_cancelled",
+                app_id="ap-phys",
+                function_call_id="fc-p2",
+                container_wall_s=None,
+                local_wall_s=2410.0,
+            )
+            # Reconcile all 3 energy shards as completed.
+            for idx, rid in enumerate(ener_res):
+                mod.reconcile_shard_entry(
+                    ledger_path,
+                    rid,
+                    status="completed",
+                    app_id="ap-ener",
+                    function_call_id=f"fc-e{idx}",
+                    container_wall_s=510.0 + idx,
+                    local_wall_s=530.0 + idx,
+                )
+
+            final_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            expected_gpu_s = 525.0 + 540.0 + 2520.0 + 530.0 + 531.0 + 532.0
+            expected_usd = expected_gpu_s * 0.000206
+            self.assertAlmostEqual(final_ledger["active_reserved_usd"], 0.0, places=12)
+            self.assertAlmostEqual(final_ledger["reconciled_gpu_seconds"], expected_gpu_s, places=12)
+            self.assertAlmostEqual(final_ledger["reconciled_usd"], expected_usd, places=12)
+            self.assertAlmostEqual(final_ledger["billed_usd"], expected_usd, places=12)
+            self.assertLessEqual(final_ledger["billed_usd"], 3.50)
+
+            p2_entry = final_ledger["entries"][2]
+            self.assertEqual(p2_entry["status"], "timeout_or_cancelled")
+            self.assertAlmostEqual(p2_entry["billed_gpu_seconds"], 2520.0, places=12)
+            self.assertAlmostEqual(p2_entry["billed_usd"], 0.51912, places=12)
+
+            # Invalid status, missing ID, double reconciliation, or missing wall_s on completed must fail.
+            with self.assertRaises(ValueError):
+                mod.reconcile_shard_entry(
+                    ledger_path,
+                    phys_res[0],
+                    status="completed",
+                    app_id="ap-phys",
+                    function_call_id="fc-p0",
+                    container_wall_s=10.0,
+                    local_wall_s=10.0,
+                )
+            with self.assertRaises(ValueError):
+                mod.reconcile_shard_entry(
+                    ledger_path,
+                    "missing-res-id",
+                    status="completed",
+                    app_id="a",
+                    function_call_id="f",
+                    container_wall_s=1.0,
+                    local_wall_s=1.0,
+                )
+            extra_res = mod.reserve_shard_batch(
+                ledger_path, domain_slug="extra", shard_ids=[0], timeout_s=100, overhead_s=10
+            )
+            with self.assertRaises(ValueError):
+                mod.reconcile_shard_entry(
+                    ledger_path,
+                    extra_res[0],
+                    status="completed",
+                    app_id="a",
+                    function_call_id="f",
+                    container_wall_s=None,
+                    local_wall_s=5.0,
+                )
+            with self.assertRaises(ValueError):
+                mod.reconcile_shard_entry(
+                    ledger_path,
+                    extra_res[0],
+                    status="bogus_status",
+                    app_id="a",
+                    function_call_id="f",
+                    container_wall_s=5.0,
+                    local_wall_s=5.0,
+                )
+
+    def test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv(self) -> None:
+        from unittest.mock import patch
+        import ast
+        import importlib.util
+
+        worker_src = EVIDENCE_DIR / "modal_live_router.py"
+        self.assertTrue(worker_src.is_file(), f"Missing worker file: {worker_src}")
+
+        # 1. Verify top-level imports are strictly pure stdlib + `modal` ONLY (Pre-Flight Ruling).
+        tree = ast.parse(worker_src.read_text(encoding="utf-8"), filename=str(worker_src))
+        allowed_top = sys.stdlib_module_names | {"modal"}
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    root_mod = alias.name.split(".")[0]
+                    self.assertIn(root_mod, allowed_top, f"Disallowed top-level import: {alias.name}")
+            elif isinstance(node, ast.ImportFrom):
+                if node.module is not None:
+                    root_mod = node.module.split(".")[0]
+                    self.assertIn(root_mod, allowed_top, f"Disallowed top-level import from: {node.module}")
+
+        # 2. Isolated /root/ import without local repo or sibling modules (`modal.is_local() == False`).
+        with tempfile.TemporaryDirectory() as tmpdir:
+            isolated_dir = Path(tmpdir)
+            isolated_worker = isolated_dir / "modal_live_router.py"
+            shutil.copy2(worker_src, isolated_worker)
+
+            stub = _make_modal_stub(is_local=False)
+            cleaned_path = [
+                p for p in sys.path if Path(p or ".").resolve() != EVIDENCE_DIR.resolve()
+            ]
+            spec = importlib.util.spec_from_file_location("_isolated_modal_live_router", isolated_worker)
+            self.assertIsNotNone(spec)
+            module = importlib.util.module_from_spec(spec)
+            with (
+                patch.dict(sys.modules, {"modal": stub}),
+                patch.object(sys, "path", [str(isolated_dir), *cleaned_path]),
+            ):
+                spec.loader.exec_module(module)
+
+            self.assertTrue(hasattr(module, "app"))
+            self.assertIn("execute_live_shard", module.app.functions)
+            fn_cfg = module.app.functions["execute_live_shard"]
+            self.assertEqual(fn_cfg.get("gpu"), "L4")
+            self.assertEqual(fn_cfg.get("cpu"), 4)
+            self.assertEqual(fn_cfg.get("memory"), 16384)
+            self.assertEqual(fn_cfg.get("timeout"), 2400)
+            self.assertEqual(fn_cfg.get("retries"), 0)
+            self.assertEqual(fn_cfg.get("max_containers"), 3)
+            self.assertIn("/jev", fn_cfg.get("volumes", {}))
+            self.assertTrue(getattr(fn_cfg["volumes"]["/jev"], "read_only", False))
+
+        # 3. Real `.venv` import check (real `modal`, zero numpy/torch installed).
+        venv_python = _find_venv_python(EVIDENCE_DIR)
+        self.assertIsNotNone(venv_python, "Expected .venv Python interpreter to exist")
+        proc = subprocess.run(
+            [
+                str(venv_python),
+                "-c",
+                (
+                    "import sys; "
+                    f"sys.path.insert(0, {str(EVIDENCE_DIR)!r}); "
+                    "import modal_live_router as m; "
+                    "from router_math import ARMS, build_williams_8x8_schedule; "
+                    "sched = m.dispatch_domain_schedule("
+                    "[{'query_id': f'q{i}', 'query': f'Question {i}?', 'language': 'english'} for i in range(8)], "
+                    "shards=3, seed=20261210); "
+                    "assert len(sched) == 3 and sum(len(s) for s in sched) == 8; "
+                    "assert m.CAP_USD == 3.50; "
+                    "print('MODAL_VENV_IMPORTS_OK')"
+                ),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f".venv import failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("MODAL_VENV_IMPORTS_OK", proc.stdout)
+
+    def test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256(self) -> None:
+        mod = _import_modal_live_router(is_local=False)
+
+        raw_pages = [
+            {"corpus_id": "p_excl_1", "doc_id": "Excl_Doc.pdf", "markdown": "excluded 1"},
+            {"corpus_id": "p_\u00e9", "doc_id": "Doc_B.pdf", "markdown": "kept accent"},
+            {"corpus_id": "p_10", "doc_id": "Doc_A.pdf", "markdown": "kept 10"},
+            {"corpus_id": "p_excl_2", "doc_id": "Excl_Doc.pdf", "markdown": "excluded 2"},
+            {"corpus_id": "p_2", "doc_id": "Doc_A.pdf", "markdown": "kept 2"},
+        ]
+        kept_ids = ["p_10", "p_2", "p_\u00e9"]  # UTF-8 ascending order
+        expected_sha = compute_allowed_page_ids_sha256(kept_ids)
+
+        kept = mod.filter_and_verify_corpus_pages(
+            raw_pages,
+            excluded_doc_ids=["Excl_Doc.pdf"],
+            expected_pages=3,
+            allowed_page_ids_sha256=expected_sha,
+        )
+        self.assertEqual([r["corpus_id"] for r in kept], kept_ids)
+
+        # Wrong expected_pages count -> ValueError.
+        with self.assertRaises(ValueError):
+            mod.filter_and_verify_corpus_pages(
+                raw_pages,
+                excluded_doc_ids=["Excl_Doc.pdf"],
+                expected_pages=5,
+                allowed_page_ids_sha256=expected_sha,
+            )
+
+        # Unfiltered SHA-256 or mismatched SHA-256 -> ValueError.
+        unfiltered_sha = compute_allowed_page_ids_sha256([r["corpus_id"] for r in raw_pages])
+        with self.assertRaises(ValueError):
+            mod.filter_and_verify_corpus_pages(
+                raw_pages,
+                excluded_doc_ids=["Excl_Doc.pdf"],
+                expected_pages=3,
+                allowed_page_ids_sha256=unfiltered_sha,
+            )
+
+        # Duplicate corpus_id -> ValueError.
+        with self.assertRaises(ValueError):
+            mod.filter_and_verify_corpus_pages(
+                [*raw_pages, {"corpus_id": "p_2", "doc_id": "Doc_C.pdf", "markdown": "dup"}],
+                excluded_doc_ids=["Excl_Doc.pdf"],
+                expected_pages=3,
+                allowed_page_ids_sha256=expected_sha,
+            )
+
+        # Forbidden key inside corpus row -> ValueError.
+        with self.assertRaises(ValueError):
+            mod.filter_and_verify_corpus_pages(
+                [{**raw_pages[1], "summary": "leak"}],
+                excluded_doc_ids=[],
+                expected_pages=1,
+                allowed_page_ids_sha256=compute_allowed_page_ids_sha256(["p_\u00e9"]),
+            )
+
+    def test_shard_dispatch_preserves_domain_level_williams_order_on_merge(self) -> None:
+        mod = _import_modal_live_router(is_local=False)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            fx = _make_synthetic_live_fixture(Path(tmpdir), physics_q_count=19, energy_q_count=8)
+            manifest_sub = fx["manifest"]["subsets"]["physics"]
+            policy_bytes = fx["policy_path"].read_bytes()
+            policy_sha = hashlib.sha256(policy_bytes).hexdigest()
+            expected_qids = [q["query_id"] for q in manifest_sub["queries"]]
+
+            # Dispatch 19 queries across 3 shards in canonical manifest order.
+            sharded = mod.dispatch_domain_schedule(manifest_sub["queries"], shards=3, seed=20261210)
+            self.assertEqual(len(sharded), 3)
+            self.assertEqual([len(s) for s in sharded], [7, 6, 6])
+
+            # Reconstruct full-domain schedule and confirm bit-for-bit match with router_math.
+            by_idx = {item["manifest_index"]: item for shard in sharded for item in shard}
+            self.assertEqual(sorted(by_idx.keys()), list(range(19)))
+            full_orders = [by_idx[i]["arm_order"] for i in range(19)]
+            self.assertEqual(full_orders, build_williams_8x8_schedule(19, arms=ARMS, seed=20261210))
+
+            # Build 3 synthetic shard results matching fixture query payloads & scrambled completion order.
+            base_payload = fx["payloads_by_domain"]["physics"]
+            page_ids = sorted(base_payload["page_to_doc"].keys(), key=lambda p: p.encode("utf-8"))
+            qrec_by_qid = {q["query_id"]: q for q in base_payload["queries"]}
+
+            shard_dicts: list[dict[str, Any]] = []
+            for s_idx, shard_sched in enumerate(sharded):
+                shard_queries = []
+                for item in shard_sched:
+                    qrec = json.loads(json.dumps(qrec_by_qid[item["query_id"]]))
+                    self.assertEqual(qrec["arm_order"], item["arm_order"])
+                    shard_queries.append(qrec)
+                shard_dicts.append(
+                    {
+                        "schema_version": "1.0",
+                        "qrels_read": False,
+                        "slug": "physics",
+                        "domain": manifest_sub["dataset"],
+                        "revision": manifest_sub["revision"],
+                        "policy_sha256": policy_sha,
+                        "allowed_page_ids_sha256": manifest_sub["allowed_page_ids_sha256"],
+                        "page_count": len(page_ids),
+                        "query_count": len(shard_queries),
+                        "shard_index": s_idx,
+                        "total_shards": 3,
+                        "page_ids": page_ids,
+                        "page_to_doc": base_payload["page_to_doc"],
+                        "gpu": "NVIDIA L4",
+                        "runtimes": {"torch": "2.7.1", "cuda": "12.6"},
+                        "offline_seconds": {
+                            "load_corpus_and_bm25": 4.0 + s_idx,
+                            "load_models": 12.0 + s_idx,
+                            "encode_page_index": 30.0 + s_idx,
+                            "warmup": 2.0 + s_idx,
+                        },
+                        "container_wall_seconds": 120.0 + s_idx,
+                        "queries": shard_queries,
+                    }
+                )
+
+            # Merge in scrambled shard completion order [2, 0, 1].
+            merged = mod.merge_live_shards(
+                [shard_dicts[2], shard_dicts[0], shard_dicts[1]],
+                expected_qids,
+                expected_policy_sha256=policy_sha,
+                expected_allowed_page_ids_sha256=manifest_sub["allowed_page_ids_sha256"],
+            )
+            self.assertEqual([q["manifest_index"] for q in merged["queries"]], list(range(19)))
+            self.assertEqual([q["query_id"] for q in merged["queries"]], expected_qids)
+            self.assertAlmostEqual(merged["offline_seconds"]["load_models"], 13.0, places=12)
+            self.assertEqual(len(merged["offline_seconds_per_shard"]), 3)
+            self.assertTrue(
+                verify_williams_balance([q["arm_order"] for q in merged["queries"]], arms=ARMS)[
+                    "williams_balance_verified"
+                ]
+            )
+
+            # Merged payload must pass router_engine's pre-seal parity check (Check A <= 1e-12 & Check B).
+            parity = verify_pre_seal_live_vs_replay(
+                {"physics": merged, "energy": fx["payloads_by_domain"]["energy"]},
+                fx["policy"],
+            )
+            self.assertLessEqual(parity["same_logit_recompute_max_diff"], 1e-12)
+            self.assertTrue(parity["replay_exact_policy_match"])
+
+            # Cross-shard mismatch, missing query, broken Williams order, or leaked logits on static_0 -> ValueError.
+            bad_rev = json.loads(json.dumps(shard_dicts))
+            bad_rev[1]["revision"] = "0" * 40
+            with self.assertRaises(ValueError):
+                mod.merge_live_shards(
+                    bad_rev,
+                    expected_qids,
+                    expected_policy_sha256=policy_sha,
+                    expected_allowed_page_ids_sha256=manifest_sub["allowed_page_ids_sha256"],
+                )
+
+            bad_missing = json.loads(json.dumps(shard_dicts))
+            bad_missing[2]["queries"].pop()
+            with self.assertRaises(ValueError):
+                mod.merge_live_shards(
+                    bad_missing,
+                    expected_qids,
+                    expected_policy_sha256=policy_sha,
+                    expected_allowed_page_ids_sha256=manifest_sub["allowed_page_ids_sha256"],
+                )
+
+            bad_logit_leak = json.loads(json.dumps(shard_dicts))
+            bad_logit_leak[0]["queries"][0]["arms"]["static_0"]["qwen_top20_logits"] = [0.1] * 20
+            with self.assertRaises(ValueError):
+                mod.merge_live_shards(
+                    bad_logit_leak,
+                    expected_qids,
+                    expected_policy_sha256=policy_sha,
+                    expected_allowed_page_ids_sha256=manifest_sub["allowed_page_ids_sha256"],
+                )
+
+            bad_missing_100 = json.loads(json.dumps(shard_dicts))
+            del bad_missing_100[0]["queries"][0]["arms"]["qpaf_sa_100"]["qwen_top20_logits"]
+            with self.assertRaises(ValueError):
+                mod.merge_live_shards(
+                    bad_missing_100,
+                    expected_qids,
+                    expected_policy_sha256=policy_sha,
+                    expected_allowed_page_ids_sha256=manifest_sub["allowed_page_ids_sha256"],
+                )
+
+    def test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false(self) -> None:
+        import contextlib
+        import io
+        from unittest.mock import patch
+
+        mod = _import_modal_live_router(is_local=False)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            fx = _make_synthetic_live_fixture(root / "fx", physics_q_count=8, energy_q_count=8)
+            valid_policy = json.loads(json.dumps(fx["policy"]))
+            valid_policy["transfer"] = {
+                "anchor": [0.0, 0.1, 0.9],
+                "state_dicts": {
+                    "qpaf_sa": {
+                        "anchor": [0.0, 0.1, 0.9],
+                        "log_anchor": [-13.8, -2.3, -0.1],
+                        "delta.weight": [[0.0] * 13 for _ in range(3)],
+                        "delta.bias": [0.0, 0.0, 0.0],
+                        "log_tau": -2.7,
+                    }
+                },
+            }
+            valid_sub = json.loads(json.dumps(fx["manifest"]["subsets"]["physics"]))
+
+            # Clean inputs pass.
+            mod.validate_live_inputs(valid_policy, valid_sub)
+
+            # Missing or non-False qrels_live_read -> ValueError.
+            bad_pol = json.loads(json.dumps(valid_policy))
+            bad_pol["qrels_live_read"] = True
+            with self.assertRaises(ValueError):
+                mod.validate_live_inputs(bad_pol, valid_sub)
+            del bad_pol["qrels_live_read"]
+            with self.assertRaises(ValueError):
+                mod.validate_live_inputs(bad_pol, valid_sub)
+
+            # Forbidden fields or non-English queries in manifest_subset -> ValueError.
+            for key in ("answer", "raw_answers", "summary", "query_format", "query_generator"):
+                bad_sub = json.loads(json.dumps(valid_sub))
+                bad_sub["queries"][0][key] = "leaked"
+                with self.assertRaises(ValueError):
+                    mod.validate_live_inputs(valid_policy, bad_sub)
+
+            bad_lang = json.loads(json.dumps(valid_sub))
+            bad_lang["queries"][0]["language"] = "french"
+            with self.assertRaises(ValueError):
+                mod.validate_live_inputs(valid_policy, bad_lang)
+
+            # Mocked local_entrypoint / run_live_domain: timeout reconciles full reservation!
+            pol_path = root / "policy.json"
+            pol_path.write_text(json.dumps(valid_policy), encoding="utf-8")
+            man_path = root / "manifest.json"
+            man_path.write_text(json.dumps(fx["manifest"]), encoding="utf-8")
+            ledger_path = root / "budget-ledger.json"
+            out_cache = root / "cache" / "physics_predictions.json"
+            calls_log = root / "live-physics.calls.json"
+            summary_out = root / "live-physics-timing-summary.json"
+
+            class _DummyCall:
+                def __init__(self, obj_id: str, payload: bytes | None = None, err: Exception | None = None):
+                    self.object_id = obj_id
+                    self._payload = payload
+                    self._err = err
+
+                def get(self, timeout: int = 2700) -> bytes:
+                    if self._err is not None:
+                        raise self._err
+                    assert self._payload is not None
+                    return self._payload
+
+            pol_sha = hashlib.sha256(pol_path.read_bytes()).hexdigest()
+            base_payload = fx["payloads_by_domain"]["physics"]
+            page_ids = sorted(base_payload["page_to_doc"].keys(), key=lambda p: p.encode("utf-8"))
+            qrec_by_qid = {q["query_id"]: q for q in base_payload["queries"]}
+
+            def _spawn_with_timeout(
+                slug, dataset, revision, expected_pages, excluded_doc_ids,
+                allowed_page_ids_sha256, policy_bytes, scheduled_queries, shard_index, total_shards
+            ):
+                if shard_index == 1:
+                    return _DummyCall(f"fc-timeout-{shard_index}", err=TimeoutError("Shard 1 timed out"))
+                shard_payload = {
+                    "schema_version": "1.0",
+                    "qrels_read": False,
+                    "slug": slug,
+                    "domain": dataset,
+                    "revision": revision,
+                    "policy_sha256": hashlib.sha256(policy_bytes).hexdigest(),
+                    "allowed_page_ids_sha256": allowed_page_ids_sha256,
+                    "page_count": len(page_ids),
+                    "query_count": len(scheduled_queries),
+                    "shard_index": shard_index,
+                    "total_shards": total_shards,
+                    "page_ids": page_ids,
+                    "page_to_doc": base_payload["page_to_doc"],
+                    "gpu": "NVIDIA L4",
+                    "runtimes": {"torch": "2.7.1", "cuda": "12.6"},
+                    "offline_seconds": {
+                        "load_corpus_and_bm25": 2.0,
+                        "load_models": 5.0,
+                        "encode_page_index": 10.0,
+                        "warmup": 1.0,
+                    },
+                    "container_wall_seconds": 60.0 + shard_index,
+                    "queries": [qrec_by_qid[q["query_id"]] for q in scheduled_queries],
+                }
+                return _DummyCall(
+                    f"fc-ok-{shard_index}", payload=json.dumps(shard_payload).encode("utf-8")
+                )
+
+            with (
+                patch.object(mod.execute_live_shard, "spawn", side_effect=_spawn_with_timeout, create=True),
+                self.assertRaises(RuntimeError),
+            ):
+                mod.main(
+                    slug="physics",
+                    policy=str(pol_path),
+                    manifest=str(man_path),
+                    ledger=str(ledger_path),
+                    out_cache=str(out_cache),
+                    calls_log=str(calls_log),
+                    summary_out=str(summary_out),
+                    shards=3,
+                )
+
+            self.assertFalse(out_cache.exists())
+            timeout_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertAlmostEqual(timeout_ledger["active_reserved_usd"], 0.0, places=12)
+            self.assertEqual(timeout_ledger["entries"][1]["status"], "timeout_or_cancelled")
+            self.assertAlmostEqual(timeout_ledger["entries"][1]["billed_gpu_seconds"], 2520.0, places=12)
+
+            # Happy path on fresh ledger: writes predictions, calls.json, summary-out, and reconciled ledger.
+            ledger_ok_path = root / "budget-ok.json"
+
+            def _spawn_ok(
+                slug, dataset, revision, expected_pages, excluded_doc_ids,
+                allowed_page_ids_sha256, policy_bytes, scheduled_queries, shard_index, total_shards
+            ):
+                shard_payload = {
+                    "schema_version": "1.0",
+                    "qrels_read": False,
+                    "slug": slug,
+                    "domain": dataset,
+                    "revision": revision,
+                    "policy_sha256": hashlib.sha256(policy_bytes).hexdigest(),
+                    "allowed_page_ids_sha256": allowed_page_ids_sha256,
+                    "page_count": len(page_ids),
+                    "query_count": len(scheduled_queries),
+                    "shard_index": shard_index,
+                    "total_shards": total_shards,
+                    "page_ids": page_ids,
+                    "page_to_doc": base_payload["page_to_doc"],
+                    "gpu": "NVIDIA L4",
+                    "runtimes": {"torch": "2.7.1", "cuda": "12.6"},
+                    "offline_seconds": {
+                        "load_corpus_and_bm25": 2.0,
+                        "load_models": 5.0,
+                        "encode_page_index": 10.0,
+                        "warmup": 1.0,
+                    },
+                    "container_wall_seconds": 60.0 + shard_index,
+                    "queries": [qrec_by_qid[q["query_id"]] for q in scheduled_queries],
+                }
+                return _DummyCall(
+                    f"fc-ok-{shard_index}", payload=json.dumps(shard_payload).encode("utf-8")
+                )
+
+            with (
+                patch.object(mod.execute_live_shard, "spawn", side_effect=_spawn_ok, create=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                mod.main(
+                    slug="physics",
+                    policy=str(pol_path),
+                    manifest=str(man_path),
+                    ledger=str(ledger_ok_path),
+                    out_cache=str(out_cache),
+                    calls_log=str(calls_log),
+                    summary_out=str(summary_out),
+                    shards=3,
+                )
+
+            self.assertTrue(out_cache.is_file())
+            self.assertTrue(calls_log.is_file())
+            self.assertTrue(summary_out.is_file())
+            merged_disk = json.loads(out_cache.read_text(encoding="utf-8"))
+            self.assertEqual(merged_disk["policy_sha256"], pol_sha)
+            self.assertIs(merged_disk["qrels_read"], False)
+            summary_disk = json.loads(summary_out.read_text(encoding="utf-8"))
+            _assert_no_forbidden_keys(summary_disk)
+            self.assertIsNone(USER_HOME_PATH_RE.search(summary_out.read_text(encoding="utf-8")))
+            self.assertIn("experiment_gpu_cost", summary_disk)
+            self.assertIn("warm_arm_timings", summary_disk)
+            ok_ledger = json.loads(ledger_ok_path.read_text(encoding="utf-8"))
+            self.assertAlmostEqual(ok_ledger["active_reserved_usd"], 0.0, places=12)
+            self.assertLessEqual(ok_ledger["billed_usd"], 3.50)
+
+
 if __name__ == "__main__":
     unittest.main()

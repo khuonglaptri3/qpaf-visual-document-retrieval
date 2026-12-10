@@ -1,0 +1,100 @@
+test_allow_list_strips_all_v3_answer_and_generation_fields (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_allow_list_strips_all_v3_answer_and_generation_fields) ... ok
+test_audit_scope_uses_repo_relative_posix_paths_without_user_home (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_audit_scope_uses_repo_relative_posix_paths_without_user_home) ... ok
+test_hf_path_guard_rejects_qrels_urls_and_unlisted_subdirs (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_hf_path_guard_rejects_qrels_urls_and_unlisted_subdirs) ... ok
+test_namespaced_keys_and_jaccard_085_token_overlap_detection (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_namespaced_keys_and_jaccard_085_token_overlap_detection) ... ok
+test_prior_collision_excludes_from_live_only_and_pairwise_excludes_from_both (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_prior_collision_excludes_from_live_only_and_pairwise_excludes_from_both) ... ok
+test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256 (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256) ... ERROR
+test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout) ... ERROR
+test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv) ... FAIL
+test_shard_dispatch_preserves_domain_level_williams_order_on_merge (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_shard_dispatch_preserves_domain_level_williams_order_on_merge) ... ERROR
+test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false) ... ERROR
+test_feasible_thresholds_tie_break_fewer_calls_and_nonmonotonic_tau_tol (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_feasible_thresholds_tie_break_fewer_calls_and_nonmonotonic_tau_tol) ... ok
+test_help_harm_exact_random_expectation_mc_stratified_and_aurc (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_help_harm_exact_random_expectation_mc_stratified_and_aurc) ... ok
+test_open_fresh_clone_bootstrap_inputs_recompute_ci_without_cache_dir (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_open_fresh_clone_bootstrap_inputs_recompute_ci_without_cache_dir) ... ok
+test_open_never_calls_downloader_if_seal_uncommitted_or_hash_mismatches (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_open_never_calls_downloader_if_seal_uncommitted_or_hash_mismatches) ... ok
+test_per_domain_matched_quota_replay_omits_live_latency_and_uses_dev_rate_actual (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_per_domain_matched_quota_replay_omits_live_latency_and_uses_dev_rate_actual) ... ok
+test_pre_seal_live_vs_replay_detects_bf16_drift_and_aborts_on_bug (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_pre_seal_live_vs_replay_detects_bf16_drift_and_aborts_on_bug) ... ok
+test_two_tier_verdict_matrix_separate_latency_and_k1_domain_guards (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_two_tier_verdict_matrix_separate_latency_and_k1_domain_guards) ... ok
+test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestRouterMathAndEngine.test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order) ... ok
+
+======================================================================
+ERROR: test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256 (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2312, in test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256
+    mod = _import_modal_live_router(is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2067, in _import_modal_live_router
+    return importlib.import_module("modal_live_router")
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1335, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'modal_live_router'
+
+======================================================================
+ERROR: test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2084, in test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout
+    mod = _import_modal_live_router(is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2067, in _import_modal_live_router
+    return importlib.import_module("modal_live_router")
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1335, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'modal_live_router'
+
+======================================================================
+ERROR: test_shard_dispatch_preserves_domain_level_williams_order_on_merge (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_shard_dispatch_preserves_domain_level_williams_order_on_merge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2370, in test_shard_dispatch_preserves_domain_level_williams_order_on_merge
+    mod = _import_modal_live_router(is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2067, in _import_modal_live_router
+    return importlib.import_module("modal_live_router")
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1335, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'modal_live_router'
+
+======================================================================
+ERROR: test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2501, in test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false
+    mod = _import_modal_live_router(is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2067, in _import_modal_live_router
+    return importlib.import_module("modal_live_router")
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1335, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'modal_live_router'
+
+======================================================================
+FAIL: test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestModalLiveWorkerAndEscrow.test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 2237, in test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv
+    self.assertTrue(worker_src.is_file(), f"Missing worker file: {worker_src}")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Missing worker file: C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\modal_live_router.py
+
+----------------------------------------------------------------------
+Ran 18 tests in 2.725s
+
+FAILED (failures=1, errors=4)
