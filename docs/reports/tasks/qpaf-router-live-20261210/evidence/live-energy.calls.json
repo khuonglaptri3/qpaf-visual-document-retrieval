@@ -1,0 +1,41 @@
+{
+  "app_id": "ap-667kL9AWWmHMUjbx0CpL5l",
+  "calls": [
+    {
+      "app_id": "ap-667kL9AWWmHMUjbx0CpL5l",
+      "container_wall_seconds": 2848.89632742,
+      "function_call_id": "fc-01M9FQK6A8B9N5KGV0Q9ZF5ASE",
+      "local_wall_seconds": 2874.8673239000054,
+      "query_count": 103,
+      "reservation_id": "energy:shard-00:46fb5c3dd4",
+      "shard_index": 0,
+      "status": "completed"
+    },
+    {
+      "app_id": "ap-667kL9AWWmHMUjbx0CpL5l",
+      "container_wall_seconds": 2778.443750501,
+      "function_call_id": "fc-01M9FQK7QBRWQTTF7GH8WGRB5S",
+      "local_wall_seconds": 2804.3745406000016,
+      "query_count": 103,
+      "reservation_id": "energy:shard-01:8a73a07ad6",
+      "shard_index": 1,
+      "status": "completed"
+    },
+    {
+      "app_id": "ap-667kL9AWWmHMUjbx0CpL5l",
+      "container_wall_seconds": 2741.6348634009996,
+      "function_call_id": "fc-01M9FQK8XN9WPX8BVR01ZHDQDX",
+      "local_wall_seconds": 2768.5904152999938,
+      "query_count": 102,
+      "reservation_id": "energy:shard-02:3b306dfaa1",
+      "shard_index": 2,
+      "status": "completed"
+    }
+  ],
+  "domain": "vidore/vidore_v3_energy",
+  "qrels_read": false,
+  "revision": "caec06d3c73434d635f710f93bcd898331c59f20",
+  "schema_version": "1.0",
+  "shards": 3,
+  "slug": "energy"
+}
