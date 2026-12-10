@@ -1,0 +1,154 @@
+{
+  "audit_scope": {
+    "live_cs": {
+      "available": true,
+      "doc_ids_checked": 2,
+      "image_sha256_checked": false,
+      "image_sha256_count": 0,
+      "queries_checked": 215,
+      "source": [
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/live_cs/d5cc75883d92e294f0c0fc2662551c9708a06ebc/documents_metadata/test-00000-of-00001.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/live_cs/d5cc75883d92e294f0c0fc2662551c9708a06ebc/queries/test-00000-of-00001.parquet"
+      ]
+    },
+    "muc3_confirmation": {
+      "available": true,
+      "doc_ids_checked": 68,
+      "image_sha256_checked": true,
+      "image_sha256_count": 5887,
+      "queries_checked": 584,
+      "source": [
+        "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/confirmation-queries-manifest.json",
+        ".cache/qpaf-qarf-multiseed-20261209/confirmation/finance_en/page_to_doc.json",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/finance_en/7f432c176d82e27546501ad8064a713ac3071809/corpus/test-00000-of-00003.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/finance_en/7f432c176d82e27546501ad8064a713ac3071809/corpus/test-00001-of-00003.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/finance_en/7f432c176d82e27546501ad8064a713ac3071809/corpus/test-00002-of-00003.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/confirmation/biomedical/page_to_doc.json",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/biomedical/e82eb2f3e9f701688e6f3ba41fffad68c5b3b5fa/corpus/test-00000-of-00001.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/confirmation/esg/page_to_doc.json",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/esg/9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb/corpus/test-00000-of-00002.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/esg/9c88db1f8b7b5e7a629ed3cbaf1056ee170db9bb/corpus/test-00001-of-00002.parquet",
+        ".cache/qpaf-qarf-multiseed-20261209/confirmation/economics/page_to_doc.json",
+        ".cache/qpaf-qarf-multiseed-20261209/hf_audit/economics/d4fba7cf3d620c42810d961435afcfaaa0678e8d/corpus/test-00000-of-00001.parquet"
+      ]
+    },
+    "phase1_vidore": {
+      "available": true,
+      "doc_ids_checked": 93,
+      "image_sha256_checked": false,
+      "image_sha256_count": 0,
+      "queries_checked": 965,
+      "source": [
+        ".cache/controlled-ablation-20261209/vidore_run/hr/page_to_doc.json",
+        ".cache/controlled-ablation-20261209/vidore_run/hr/queries.json",
+        ".cache/controlled-ablation-20261209/vidore_run/pharmaceuticals/page_to_doc.json",
+        ".cache/controlled-ablation-20261209/vidore_run/pharmaceuticals/queries.json",
+        ".cache/controlled-ablation-20261209/vidore_run/industrial/page_to_doc.json",
+        ".cache/controlled-ablation-20261209/vidore_run/industrial/queries.json"
+      ]
+    },
+    "vidoseek": {
+      "available": true,
+      "doc_ids_checked": 292,
+      "image_sha256_checked": true,
+      "image_sha256_count": 5380,
+      "queries_checked": 1142,
+      "source": [
+        "data/raw/vidoseek-e91a92b/vidoseek.json",
+        "docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/vidoseek-clean-split-manifest.json",
+        "results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/page_hashes.csv"
+      ]
+    }
+  },
+  "excluded_doc_ids": {
+    "energy": [],
+    "physics": []
+  },
+  "excluded_page_ids": {
+    "energy": [],
+    "physics": []
+  },
+  "excluded_query_ids": {
+    "energy": [],
+    "physics": []
+  },
+  "jaccard_threshold": 0.85,
+  "live_specs": {
+    "energy": {
+      "dataset": "vidore/vidore_v3_energy",
+      "doc_language": "french",
+      "doc_type": "report",
+      "revision": "caec06d3c73434d635f710f93bcd898331c59f20",
+      "text_source": "markdown",
+      "version": "v3"
+    },
+    "physics": {
+      "dataset": "vidore/vidore_v3_physics",
+      "doc_language": "french",
+      "doc_type": "slides",
+      "revision": "a0de276f515acc044b72cae8de53a44bb5a8f1f5",
+      "text_source": "markdown",
+      "version": "v3"
+    }
+  },
+  "min_jaccard_tokens": 4,
+  "overview": {
+    "pairwise_collision_count": 0,
+    "prior_collision_count": 0,
+    "subset_counts": {
+      "energy": {
+        "doc_count": 41,
+        "excluded_doc_count": 0,
+        "excluded_page_count": 0,
+        "excluded_query_count": 0,
+        "page_count": 2225,
+        "query_count": 308,
+        "raw_doc_count": 41,
+        "raw_page_count": 2225,
+        "raw_query_count": 308
+      },
+      "physics": {
+        "doc_count": 42,
+        "excluded_doc_count": 0,
+        "excluded_page_count": 0,
+        "excluded_query_count": 0,
+        "page_count": 1674,
+        "query_count": 302,
+        "raw_doc_count": 42,
+        "raw_page_count": 1674,
+        "raw_query_count": 302
+      }
+    },
+    "total_excluded_docs": 0,
+    "total_excluded_pages": 0,
+    "total_excluded_queries": 0
+  },
+  "pairwise_collisions": [],
+  "prior_collisions": [],
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "subset_counts": {
+    "energy": {
+      "doc_count": 41,
+      "excluded_doc_count": 0,
+      "excluded_page_count": 0,
+      "excluded_query_count": 0,
+      "page_count": 2225,
+      "query_count": 308,
+      "raw_doc_count": 41,
+      "raw_page_count": 2225,
+      "raw_query_count": 308
+    },
+    "physics": {
+      "doc_count": 42,
+      "excluded_doc_count": 0,
+      "excluded_page_count": 0,
+      "excluded_query_count": 0,
+      "page_count": 1674,
+      "query_count": 302,
+      "raw_doc_count": 42,
+      "raw_page_count": 1674,
+      "raw_query_count": 302
+    }
+  }
+}

@@ -1,0 +1,3097 @@
+{
+  "qrels_read": false,
+  "schema_version": "1.0",
+  "subsets": {
+    "energy": {
+      "allowed_page_ids_sha256": "e006708a26a4f1b9efc92c94e5956fa501895e3e6b9e24609372cf6b1cb92592",
+      "dataset": "vidore/vidore_v3_energy",
+      "doc_count": 41,
+      "doc_language": "french",
+      "doc_type": "report",
+      "excluded_doc_ids": [],
+      "excluded_page_ids": [],
+      "excluded_query_ids": [],
+      "page_count": 2225,
+      "queries": [
+        {
+          "language": "english",
+          "query": "How do the annual amounts planned for investments in rail freight differ from those allocated to inland waterway freight?",
+          "query_id": "308"
+        },
+        {
+          "language": "english",
+          "query": "In 2024, were LNG imports to France higher than those by pipeline?",
+          "query_id": "309"
+        },
+        {
+          "language": "english",
+          "query": "What structural factors explain the difference in energy consumption between households that received public assistance and others before insulation work?",
+          "query_id": "310"
+        },
+        {
+          "language": "english",
+          "query": "What are the main categories of energy renovation work responsible for the reduction in CO₂ emissions between 2017 and 2019?",
+          "query_id": "311"
+        },
+        {
+          "language": "english",
+          "query": "What is the distinction between electricity storage systems intended for short durations and those designed for seasonal storage in France?",
+          "query_id": "312"
+        },
+        {
+          "language": "english",
+          "query": "What factors influenced changes in energy consumption in Auvergne-Rhône-Alpes in 2023?",
+          "query_id": "313"
+        },
+        {
+          "language": "english",
+          "query": "Is the increase in annual investments planned for RTE under TURPE 7 higher than that planned for Enedis?",
+          "query_id": "314"
+        },
+        {
+          "language": "english",
+          "query": "Explain the challenges related to balancing the exploitation of natural hydrogen and the protection of environmental rights in France.",
+          "query_id": "315"
+        },
+        {
+          "language": "english",
+          "query": "How do metropolitan and overseas electrical systems differ in terms of their energy mix and level of interconnection?",
+          "query_id": "316"
+        },
+        {
+          "language": "english",
+          "query": "Has the increase in energy prices in France led to a massive transfer of businesses to the United States or China?",
+          "query_id": "317"
+        },
+        {
+          "language": "english",
+          "query": "percentage of households in energy poverty in metropolitan France in 2021",
+          "query_id": "318"
+        },
+        {
+          "language": "english",
+          "query": "environmental impact wind onshore on biodiversity France",
+          "query_id": "319"
+        },
+        {
+          "language": "english",
+          "query": "What is the maximum possible duration of an extended exclusive exploration permit for natural hydrogen in France?",
+          "query_id": "320"
+        },
+        {
+          "language": "english",
+          "query": "Is the difference between theoretical predictions and actual energy savings more pronounced for electricity than for gas after thermal insulation?",
+          "query_id": "321"
+        },
+        {
+          "language": "english",
+          "query": "Identify the factors contributing to the gap between theoretical and actual energy savings after thermal insulation work in French homes.",
+          "query_id": "322"
+        },
+        {
+          "language": "english",
+          "query": "total value of green industrial investments in france in 2021",
+          "query_id": "323"
+        },
+        {
+          "language": "english",
+          "query": "Is the increase in the value of energy wood imports since 2013 due solely to the rise in imported volumes?",
+          "query_id": "324"
+        },
+        {
+          "language": "english",
+          "query": "comparison nuclear electricity and renewables in france year 2024",
+          "query_id": "325"
+        },
+        {
+          "language": "english",
+          "query": "net electricity exports France 2024 TWh",
+          "query_id": "326"
+        },
+        {
+          "language": "english",
+          "query": "Describe the main methods used by the TiTAN model to achieve decarbonization of the French energy system by 2050.",
+          "query_id": "327"
+        },
+        {
+          "language": "english",
+          "query": "Did nuclear power generation in the Auvergne-Rhône-Alpes region represent 22% of the national total in 2018?",
+          "query_id": "328"
+        },
+        {
+          "language": "english",
+          "query": "What impact did the energy crisis that occurred between 2021 and 2022 have on the development of regulated electricity sales tariffs in France?",
+          "query_id": "329"
+        },
+        {
+          "language": "english",
+          "query": "How do the target achievement rates for 2023 compare between photovoltaic and offshore wind in France?",
+          "query_id": "330"
+        },
+        {
+          "language": "english",
+          "query": "What factors determine the decision to bring solar panel component production back to Europe?",
+          "query_id": "331"
+        },
+        {
+          "language": "english",
+          "query": "Describe the steps in the process of electricity production in France, incorporating the concepts of gross production, internal losses, and gross domestic consumption.",
+          "query_id": "332"
+        },
+        {
+          "language": "english",
+          "query": "What are the main reasons behind the increase in spending dedicated to the environment in the French industrial sector in 2021?",
+          "query_id": "333"
+        },
+        {
+          "language": "english",
+          "query": "What are the reasons behind the dominance of crystalline silicon photovoltaic cells in the international market?",
+          "query_id": "334"
+        },
+        {
+          "language": "english",
+          "query": "Examine the transformations of various renewable energy sectors in France over the past ten years, highlighting the divergent developments between hydroelectric power production and wind energy.",
+          "query_id": "335"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference in objective between using wood for heat and using biogas in France's energy strategy by 2028?",
+          "query_id": "336"
+        },
+        {
+          "language": "english",
+          "query": "What are the CO₂eq/kg emissions for polysilicon production in France and in China?",
+          "query_id": "337"
+        },
+        {
+          "language": "english",
+          "query": "Have the steel sectors returned to their pre-crisis production levels after the drop in energy prices in 2023?",
+          "query_id": "338"
+        },
+        {
+          "language": "english",
+          "query": "non-methanized biomass needs 2030",
+          "query_id": "339"
+        },
+        {
+          "language": "english",
+          "query": "How many units of geothermal heat pumps were sold in France in 2022?",
+          "query_id": "340"
+        },
+        {
+          "language": "english",
+          "query": "Examine the factors responsible for the 75% growth in renewable energy sources in France since 2005.",
+          "query_id": "341"
+        },
+        {
+          "language": "english",
+          "query": "What is the estimated total volume of energy production from biomass expected in 2028, taking into account biomethane and recyclable wood, expressed in TWh?",
+          "query_id": "342"
+        },
+        {
+          "language": "english",
+          "query": "How do data privacy measures influence the analysis of residential energy consumption trends in France between 2018 and 2022?",
+          "query_id": "343"
+        },
+        {
+          "language": "english",
+          "query": "What percentage of IRIS is excluded for gas data due to the threshold of 300 delivery points?",
+          "query_id": "344"
+        },
+        {
+          "language": "english",
+          "query": "comparison growth renewable energy France targets 2030",
+          "query_id": "345"
+        },
+        {
+          "language": "english",
+          "query": "Compare the respective performances of hydrogen and lithium-ion batteries for long-term electricity storage in the French context.",
+          "query_id": "346"
+        },
+        {
+          "language": "english",
+          "query": "What are the main factors influencing the accuracy of data on energy consumption in heating and cooling networks in France since 2018?",
+          "query_id": "347"
+        },
+        {
+          "language": "english",
+          "query": "Calculate the percentage of the total decrease in the exploitable potential of virgin sites (2013-2022) attributable to projects authorized or awarded during this period.",
+          "query_id": "348"
+        },
+        {
+          "language": "english",
+          "query": "Do heat pumps reduce CO₂ emissions more than individual gas boilers?",
+          "query_id": "349"
+        },
+        {
+          "language": "english",
+          "query": "Can the rise in France's industrial energy bill in 2021 be explained primarily by rising prices rather than by increased consumption volumes?",
+          "query_id": "350"
+        },
+        {
+          "language": "english",
+          "query": "decarbonization technologies industry steel cement",
+          "query_id": "351"
+        },
+        {
+          "language": "english",
+          "query": "What are the reasons behind the decline in final energy consumption in France between 2020 and 2050?",
+          "query_id": "352"
+        },
+        {
+          "language": "english",
+          "query": "What was the evolution of polysilicon consumption from 2013 to 2019, and what technological innovations are responsible for this decrease?",
+          "query_id": "353"
+        },
+        {
+          "language": "english",
+          "query": "What are the main types of renewable energies responsible for the 169 TWh increase in gross final consumption in France between 2005 and 2022, and what proportion does each represent in this growth?",
+          "query_id": "354"
+        },
+        {
+          "language": "english",
+          "query": "List the types of energy networks concerned by data publication and the confidentiality thresholds associated with their residential information.",
+          "query_id": "355"
+        },
+        {
+          "language": "english",
+          "query": "Calculate the increase in the coverage rate of district heating networks between 2020 and 2021.",
+          "query_id": "356"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the factors influencing the demand for critical resources for photovoltaic systems by 2030.",
+          "query_id": "357"
+        },
+        {
+          "language": "english",
+          "query": "Examine the differences between the Auvergne-Rhône-Alpes region and the entire national territory regarding the sectors targeted by industrial investments dedicated to the environment in 2021.",
+          "query_id": "358"
+        },
+        {
+          "language": "english",
+          "query": "What are the factors that explain the high energy dependence of industry in the Hauts-de-France region?",
+          "query_id": "359"
+        },
+        {
+          "language": "english",
+          "query": "What percentage of residential consumers benefited from regulated electricity prices in France at the end of 2024?",
+          "query_id": "360"
+        },
+        {
+          "language": "english",
+          "query": "What are the expected impacts of phasing out the Base option on consumers and the electrical system?",
+          "query_id": "361"
+        },
+        {
+          "language": "english",
+          "query": "How does TiTAN integrate the effects of energy sobriety on final energy demand?",
+          "query_id": "362"
+        },
+        {
+          "language": "english",
+          "query": "Compare the energy consumption of the metallurgical and chemical industries in the Hauts-de-France region in 2019, as a percentage of the total national consumption of each of these two sectors.",
+          "query_id": "363"
+        },
+        {
+          "language": "english",
+          "query": "Identify the target installed capacity for France in 2030 according to the photovoltaic report.",
+          "query_id": "364"
+        },
+        {
+          "language": "english",
+          "query": "What are the regions of mainland France where energy poverty is most pronounced, as well as the corresponding proportions?",
+          "query_id": "365"
+        },
+        {
+          "language": "english",
+          "query": "biogas use evolution France 2012 to 2022",
+          "query_id": "366"
+        },
+        {
+          "language": "english",
+          "query": "Which sector recorded a greater decline in its production between 2021 and 2024: the steel industry or the basic chemical products industry?",
+          "query_id": "367"
+        },
+        {
+          "language": "english",
+          "query": "Compare the evolution of electricity rates between 2021 and 2024 for low-power contracts (C4-C5) and those in high voltage (C2-C3).",
+          "query_id": "368"
+        },
+        {
+          "language": "english",
+          "query": "Compare actual proportions and targets set for renewable energies in the fields of electricity, heating and transport in France in 2022",
+          "query_id": "369"
+        },
+        {
+          "language": "english",
+          "query": "What benefits do permanent magnet synchronous machines offer compared to other electric machines in the fields of wind energy and automotive?",
+          "query_id": "370"
+        },
+        {
+          "language": "english",
+          "query": "Describe the impact of the unusual weather conditions observed in 2023 on energy consumption and production in the Auvergne-Rhône-Alpes region.",
+          "query_id": "371"
+        },
+        {
+          "language": "english",
+          "query": "comparison role renewable energies and nuclear in electricity mix 2050",
+          "query_id": "372"
+        },
+        {
+          "language": "english",
+          "query": "Identify the projected demand for non-methanized biomass in France for 2030 according to energy scenarios.",
+          "query_id": "373"
+        },
+        {
+          "language": "english",
+          "query": "Compare the supply risks associated with tellurium and lead in the photovoltaic supply chains, and explain their main origins.",
+          "query_id": "374"
+        },
+        {
+          "language": "english",
+          "query": "What is France's target for renewable energy by 2030 and in which strategic framework does it fit?",
+          "query_id": "375"
+        },
+        {
+          "language": "english",
+          "query": "Which thermal production technologies have emissions below 500 kgCO₂/MWh according to the available data?",
+          "query_id": "376"
+        },
+        {
+          "language": "english",
+          "query": "What proportion of domestic consumers was covered by regulated electricity sales tariffs at the end of 2024?",
+          "query_id": "377"
+        },
+        {
+          "language": "english",
+          "query": "Identify the quantity of liquefied natural gas imported into France in 2024",
+          "query_id": "378"
+        },
+        {
+          "language": "english",
+          "query": "difference emissions polysilicon france china kgco2eq/kg",
+          "query_id": "379"
+        },
+        {
+          "language": "english",
+          "query": "Describe the actions required to strengthen the governance of the article 179 framework by relying on feedback from the stakeholders involved",
+          "query_id": "380"
+        },
+        {
+          "language": "english",
+          "query": "What are the environmental differences between the use of agricultural and forest biomass in France by 2050?",
+          "query_id": "381"
+        },
+        {
+          "language": "english",
+          "query": "Describe how the various energy sources demonstrate synergy within the framework of the French electricity system, according to the analysis carried out by the TiTAN model.",
+          "query_id": "382"
+        },
+        {
+          "language": "english",
+          "query": "comparative strategic role of China and Europe in the offshore wind value chain and rare earths",
+          "query_id": "383"
+        },
+        {
+          "language": "english",
+          "query": "List the technical challenges identified in the implementation of Article 179 and their impacts on the quality of energy data",
+          "query_id": "384"
+        },
+        {
+          "language": "english",
+          "query": "What factors can increase the lifespan of photovoltaic panels and what environmental impact could this have?",
+          "query_id": "385"
+        },
+        {
+          "language": "english",
+          "query": "Do comprehensive energy renovations allow for greater reductions in CO₂ emissions than isolated works?",
+          "query_id": "386"
+        },
+        {
+          "language": "english",
+          "query": "List the categories of stakeholders involved in the Article 179 scheme and their respective areas of intervention.",
+          "query_id": "387"
+        },
+        {
+          "language": "english",
+          "query": "Describe the distinction between final energy consumption and non-energy use in France, specifying the criteria according to which fuels are excluded from each category.",
+          "query_id": "388"
+        },
+        {
+          "language": "english",
+          "query": "Role of TRVE in electricity price stability France 2023",
+          "query_id": "389"
+        },
+        {
+          "language": "english",
+          "query": "Give the actual rate of reduction in electricity consumption compared to standard model estimates following insulation work in France.",
+          "query_id": "390"
+        },
+        {
+          "language": "english",
+          "query": "Why are regulated tariffs perceived as more stable than alternative suppliers' offers, even with the gradual phasing out of ARENH?",
+          "query_id": "391"
+        },
+        {
+          "language": "english",
+          "query": "List the government assistance measures mentioned to mitigate the rise in energy prices between 2021 and 2024, with their respective areas of application.",
+          "query_id": "392"
+        },
+        {
+          "language": "english",
+          "query": "What are the seven energy renovation jobs identified in the Tremi 2020 study?",
+          "query_id": "393"
+        },
+        {
+          "language": "english",
+          "query": "What metals or ores are essential for the development of the photovoltaic technologies described in the text, and where are their main sources of supply located?",
+          "query_id": "394"
+        },
+        {
+          "language": "english",
+          "query": "comparison of heat pump jobs and wood energy sector in the renewable energy sector in France",
+          "query_id": "395"
+        },
+        {
+          "language": "english",
+          "query": "Is it true that international electricity exchanges contribute to grid stability without always requiring new line reinforcements?",
+          "query_id": "396"
+        },
+        {
+          "language": "english",
+          "query": "Is it correct that the mechanism in Article 179 sets a threshold of 10 delivery points in order to preserve data confidentiality in the residential sector?",
+          "query_id": "397"
+        },
+        {
+          "language": "english",
+          "query": "Describe the role of the nuclear industry in the economic and social dynamics of the Auvergne-Rhône-Alpes and Normandy regions.",
+          "query_id": "398"
+        },
+        {
+          "language": "english",
+          "query": "What impact has the implementation of RE 2020 had on measuring CO₂ emissions in heating and cooling networks in France?",
+          "query_id": "399"
+        },
+        {
+          "language": "english",
+          "query": "Examine the factors that contributed to the rapid growth of photovoltaic solar energy production in France starting from 2009.",
+          "query_id": "400"
+        },
+        {
+          "language": "english",
+          "query": "What are the environmental and social impacts associated with the production of copper and aluminium, and how can recycling mitigate these effects?",
+          "query_id": "401"
+        },
+        {
+          "language": "english",
+          "query": "What is the approximate ratio between the average investment of large establishments and that of small establishments in 2021?",
+          "query_id": "402"
+        },
+        {
+          "language": "english",
+          "query": "Calculate the percentage share of self-consumed solar photovoltaic production relative to total production in mainland France for the year 2022.",
+          "query_id": "403"
+        },
+        {
+          "language": "english",
+          "query": "In 2024, were liquefied natural gas deliveries higher than pipeline import volumes in France?",
+          "query_id": "404"
+        },
+        {
+          "language": "english",
+          "query": "Examine how public consultations and hearings contributed to the development of decisions made by the CRE in 2024.",
+          "query_id": "405"
+        },
+        {
+          "language": "english",
+          "query": "What are the main factors that explain geographical disparities in energy vulnerability in metropolitan France?",
+          "query_id": "406"
+        },
+        {
+          "language": "english",
+          "query": "investments reduction energy consumption clean energies priority issues industrial sector 2021",
+          "query_id": "407"
+        },
+        {
+          "language": "english",
+          "query": "Does France impose stricter gas supply security standards than those of the European Union?",
+          "query_id": "408"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the diversification of renewable energy sources in France has evolved since 2005 and what factors have contributed to this transformation.",
+          "query_id": "409"
+        },
+        {
+          "language": "english",
+          "query": "What are the differences between trapped natural hydrogen reservoirs and hydrogen dissolved in aquifers in terms of exploitation potential?",
+          "query_id": "410"
+        },
+        {
+          "language": "english",
+          "query": "What was the total amount, in 2021, of studies dedicated to preparing investments in environmental protection?",
+          "query_id": "411"
+        },
+        {
+          "language": "english",
+          "query": "Was the average amount of investments dedicated to the environment in 2021 higher in large establishments than in small ones, even though they are less numerous?",
+          "query_id": "412"
+        },
+        {
+          "language": "english",
+          "query": "Was the increase in the French industry's energy bill between 2019 and 2022 primarily attributable to rising energy prices rather than volume consumption?",
+          "query_id": "413"
+        },
+        {
+          "language": "english",
+          "query": "gas market evolution according to the PPE versus industrial strategy 2020-2030",
+          "query_id": "414"
+        },
+        {
+          "language": "english",
+          "query": "Is the metallurgical sector in the Hauts-de-France region primarily using natural gas for its energy supply in 2022?",
+          "query_id": "415"
+        },
+        {
+          "language": "english",
+          "query": "What elements justify maintaining TRVE as a tariff reference, even with the announced changes up to 2026?",
+          "query_id": "416"
+        },
+        {
+          "language": "english",
+          "query": "Assess the impact of integrating final data on energy savings certificates on estimates of the number of households that benefited from assistance and the energy gains achieved in 2019.",
+          "query_id": "417"
+        },
+        {
+          "language": "english",
+          "query": "offshore wind investment RTE millions euros",
+          "query_id": "418"
+        },
+        {
+          "language": "english",
+          "query": "Does the increased reliance on materials such as copper and ruthenium in smart grids increase supply risks due to their geographical concentration?",
+          "query_id": "419"
+        },
+        {
+          "language": "english",
+          "query": "Compare the factors that intensify energy vulnerability in rural areas and urban areas in France in 2021.",
+          "query_id": "420"
+        },
+        {
+          "language": "english",
+          "query": "Has the gradual removal of the Base option for powers from 9 to 15 kVA started in February 2025?",
+          "query_id": "421"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of gas supply authorizations among major players for different types of customers",
+          "query_id": "422"
+        },
+        {
+          "language": "english",
+          "query": "At temperatures above 200 °C, what type of reaction occurs during the migration of H₂?",
+          "query_id": "423"
+        },
+        {
+          "language": "english",
+          "query": "Is the district heating connection rate in France lower than in other European countries?",
+          "query_id": "424"
+        },
+        {
+          "language": "english",
+          "query": "Compare the hydropower potential of undeveloped sites and existing weirs in MW and in GWh/year.",
+          "query_id": "425"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the percentage difference on a global scale between the use of crystalline silicon cells and thin-film technologies.",
+          "query_id": "426"
+        },
+        {
+          "language": "english",
+          "query": "Explain how thermal insulation work since 2020 has reduced gas consumption and why these actual savings differ from theoretical predictions.",
+          "query_id": "427"
+        },
+        {
+          "language": "english",
+          "query": "Analyze how TRV and the scheduled end of ARENH influence price stability and consumer protection in France.",
+          "query_id": "428"
+        },
+        {
+          "language": "english",
+          "query": "What are the concerns regarding the availability of rare earths, considering the demand for wind power and electric vehicles?",
+          "query_id": "429"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of volumes and uses: sawnwood vs. energy wood in the forest-wood sector in France",
+          "query_id": "430"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the factors determining the seasonal storage of hydrogen in France.",
+          "query_id": "431"
+        },
+        {
+          "language": "english",
+          "query": "Road diesel price excluding tax 2024 (€/l)",
+          "query_id": "432"
+        },
+        {
+          "language": "english",
+          "query": "What is the year of reaching the maximum potential of the \"maize cane\" resource in Brittany?",
+          "query_id": "433"
+        },
+        {
+          "language": "english",
+          "query": "List the main developments in photovoltaic solar electricity production in France between 2009 and 2022.",
+          "query_id": "434"
+        },
+        {
+          "language": "english",
+          "query": "Give the value added in metallurgy in 2021 in millions of euros.",
+          "query_id": "435"
+        },
+        {
+          "language": "english",
+          "query": "Was the food processing sector the one that incurred the highest anti-pollution expenditure in France in 2021?",
+          "query_id": "436"
+        },
+        {
+          "language": "english",
+          "query": "What percentages of municipalities and population were covered each year by electricity operators from 2018 to 2022?",
+          "query_id": "437"
+        },
+        {
+          "language": "english",
+          "query": "Summarize the environmental impact of large-scale retail distribution.",
+          "query_id": "438"
+        },
+        {
+          "language": "english",
+          "query": "Do silicon crystalline cells represent more than 90% of the global photovoltaic market?",
+          "query_id": "439"
+        },
+        {
+          "language": "english",
+          "query": "Wastewater loss rate in the Nord-Pas-de-Calais sanitation network",
+          "query_id": "440"
+        },
+        {
+          "language": "english",
+          "query": "List the industrial sectors in France that consume the most energy according to 2022 data.",
+          "query_id": "441"
+        },
+        {
+          "language": "english",
+          "query": "Country supplying all of gas B in France",
+          "query_id": "442"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of average CO₂ reduction in kgCO₂eq: houses over 150 m2 vs houses under 70 m2",
+          "query_id": "443"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference between the dissemination of data at the address level for businesses and for the residential sector in 2020?",
+          "query_id": "444"
+        },
+        {
+          "language": "english",
+          "query": "What is the meaning of the variable PARTR ?",
+          "query_id": "445"
+        },
+        {
+          "language": "english",
+          "query": "Present the progress of the main renewable energy sectors in France in 2022, the PPE's 2023 objectives, and the evolution of public investments in this sector.",
+          "query_id": "446"
+        },
+        {
+          "language": "english",
+          "query": "French region that produces the most waste per capita",
+          "query_id": "447"
+        },
+        {
+          "language": "english",
+          "query": "What are the main types of agricultural biomass identified and how does their contribution change over the period 2016-2028?",
+          "query_id": "448"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the amount in TWh of the cumulative energy saving target set by the CEE for the period 2006-2010.",
+          "query_id": "449"
+        },
+        {
+          "language": "english",
+          "query": "What are the main sources of surface water pollution in the Artois-Picardie basin?",
+          "query_id": "450"
+        },
+        {
+          "language": "english",
+          "query": "Does the use of cadmium in CdTe modules pose a major environmental risk according to the text?",
+          "query_id": "451"
+        },
+        {
+          "language": "english",
+          "query": "List the variables CONSO, PDL, INDQUAL and THERMOR with their meaning.",
+          "query_id": "452"
+        },
+        {
+          "language": "english",
+          "query": "In 2012, did regional industrial waste production decrease compared to 2011?",
+          "query_id": "453"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference in the consideration of investment costs between the installation of a piece of equipment and the last optimization period in TiTAN?",
+          "query_id": "454"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the emission rate of the French offshore wind farm in gCO₂ eq/kWh.",
+          "query_id": "455"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the most used process in the production of titanium metal.",
+          "query_id": "456"
+        },
+        {
+          "language": "english",
+          "query": "Identify the energy sectors covered, then indicate for each the period of data availability in the DROM.",
+          "query_id": "457"
+        },
+        {
+          "language": "english",
+          "query": "Explain the matching approach used to create a subsample of dwellings that received the MaPrimeRénov grant or Energy Savings Certificates between 2018 and 2022.",
+          "query_id": "458"
+        },
+        {
+          "language": "english",
+          "query": "What insulation work results in the greatest reduction in electricity consumption?",
+          "query_id": "459"
+        },
+        {
+          "language": "english",
+          "query": "What resource has the greatest mobilization potential in Brittany by the year 2038?",
+          "query_id": "460"
+        },
+        {
+          "language": "english",
+          "query": "Summarize the PPE objectives specific to reducing primary coal consumption.",
+          "query_id": "461"
+        },
+        {
+          "language": "english",
+          "query": "What are the chemical symbols of the nutrients that make up forest residues?",
+          "query_id": "462"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the environmental risks associated with increased mobilization of forest biomass and the measures proposed to mitigate them.",
+          "query_id": "463"
+        },
+        {
+          "language": "english",
+          "query": "What are the instructions for carrying out the data anonymization procedure?",
+          "query_id": "464"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the power of the electric motor in kW of the new generation of electric vehicles from the PSA Group.",
+          "query_id": "465"
+        },
+        {
+          "language": "english",
+          "query": "Global production of natural hydrogen Mt/year",
+          "query_id": "466"
+        },
+        {
+          "language": "english",
+          "query": "Give the average reduction in electricity consumption resulting from insulation work.",
+          "query_id": "467"
+        },
+        {
+          "language": "english",
+          "query": "What are the main sectors responsible for light pollution in Pas-de-Calais in 2012?",
+          "query_id": "468"
+        },
+        {
+          "language": "english",
+          "query": "List the macroeconomic indicators mentioned in the PPE for the year 2016 in France.",
+          "query_id": "469"
+        },
+        {
+          "language": "english",
+          "query": "SNMB figures on the estimated total supply of non-methanizable solid biomass for 2028 - TWh",
+          "query_id": "470"
+        },
+        {
+          "language": "english",
+          "query": "Which energy suppliers received a red card from the national energy mediator in 2024?",
+          "query_id": "471"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the regions whose development of solar thermal energy production is being studied.",
+          "query_id": "472"
+        },
+        {
+          "language": "english",
+          "query": "The marginal cost in €/MWh of nuclear reactors",
+          "query_id": "473"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the impact of thermal insulation work on electricity and gas consumption in France between 2018 and 2023.",
+          "query_id": "474"
+        },
+        {
+          "language": "english",
+          "query": "How do climatic conditions and household living standards influence the effectiveness of thermal renovations in reducing energy consumption?",
+          "query_id": "475"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the INSEE analysis in 2021 considers the wealthiest households whose TEE exceeds the threshold of 9.2%.",
+          "query_id": "476"
+        },
+        {
+          "language": "english",
+          "query": "Give the number of DPE diagnostics remaining after excluding inconsistent and atypical cases.",
+          "query_id": "477"
+        },
+        {
+          "language": "english",
+          "query": "What is the ratio between the amount of aluminum required in kg per m2 for a ground-mounted PV module and that of a standard rooftop-mounted module?",
+          "query_id": "478"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the gaps between the structuring trajectory of the PPE and that of the project published in January 2019.",
+          "query_id": "479"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the measures provided by the State for the implementation of low emission zones (ZFE).",
+          "query_id": "480"
+        },
+        {
+          "language": "english",
+          "query": "Number of electricity operators responding per year, 2018-2022",
+          "query_id": "481"
+        },
+        {
+          "language": "english",
+          "query": "State the nuclear emission factor in gCO2/kWh published by the IPCC.",
+          "query_id": "482"
+        },
+        {
+          "language": "english",
+          "query": "Are non-climate externalities such as health or pollution valued in the French energy system optimization techno-economic model TiTAN?",
+          "query_id": "483"
+        },
+        {
+          "language": "english",
+          "query": "How many renewable energy sources produce electricity exclusively?",
+          "query_id": "484"
+        },
+        {
+          "language": "english",
+          "query": "What is the maximum estimated amount of investments, in euros, required for the local production of ingots, wafers, cells and assembly?",
+          "query_id": "485"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the geological processes that characterize the back-arc extension zone of Tuscany.",
+          "query_id": "486"
+        },
+        {
+          "language": "english",
+          "query": "Is the PSA Group's new generation vehicle equipped with a 50 kWh lithium-ion battery?",
+          "query_id": "487"
+        },
+        {
+          "language": "english",
+          "query": "Give the number of jobs created in France by the installation, development and maintenance of the PV sector.",
+          "query_id": "488"
+        },
+        {
+          "language": "english",
+          "query": "What was the percentage decrease in industrial waste in Nord-Pas-de-Calais between 2011 and 2012?",
+          "query_id": "489"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the privacy threshold in MWh for residential data.",
+          "query_id": "490"
+        },
+        {
+          "language": "english",
+          "query": "Renewable energy production in France in 2022: household waste versus biogas",
+          "query_id": "491"
+        },
+        {
+          "language": "english",
+          "query": "Is Kseniya Khromova named co-chair of the ACER REMIT Steering Committee?",
+          "query_id": "492"
+        },
+        {
+          "language": "english",
+          "query": "Additional costs (%) and average duration (years) of wind project development related to local opposition",
+          "query_id": "493"
+        },
+        {
+          "language": "english",
+          "query": "Was the supplier EDF accused of incorrectly assessing the monthly payments of a consumer who switched gas suppliers?",
+          "query_id": "494"
+        },
+        {
+          "language": "english",
+          "query": "What is the cumulative energy saving target in TWh set by the CEE for the period 2015-2017?",
+          "query_id": "495"
+        },
+        {
+          "language": "english",
+          "query": "Differences: registered area of DPE-rated semi-detached houses: France",
+          "query_id": "496"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the climate, income and building components influence regional rates of energy vulnerability in France in 2022.",
+          "query_id": "497"
+        },
+        {
+          "language": "english",
+          "query": "Which sector has the highest energy intensity according to INSEE?",
+          "query_id": "498"
+        },
+        {
+          "language": "english",
+          "query": "How are the technological pathways of the steel industry built?",
+          "query_id": "499"
+        },
+        {
+          "language": "english",
+          "query": "Percentage of studies showing negative effects of digestates on microflora",
+          "query_id": "500"
+        },
+        {
+          "language": "english",
+          "query": "List the different types of capital stocks defined in TiTAN.",
+          "query_id": "501"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of energy consumption data dissemination: Enedis/GRDF vs Agence ORE",
+          "query_id": "502"
+        },
+        {
+          "language": "english",
+          "query": "Did energy from the combustion of solid biomass account for more than 50% of renewable heat produced in France in 2017?",
+          "query_id": "503"
+        },
+        {
+          "language": "english",
+          "query": "Hydropower potential of undeveloped sites and existing weirs (MW and GWh/year)",
+          "query_id": "504"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the decline in hydropower potential between 2013 and 2022 by distinguishing undeveloped sites, existing weirs, and the regions most affected.",
+          "query_id": "505"
+        },
+        {
+          "language": "english",
+          "query": "List the strategies EDF uses to strengthen its supply security.",
+          "query_id": "506"
+        },
+        {
+          "language": "english",
+          "query": "What activities are included in the energy sector of the TiTAN techno-economic model?",
+          "query_id": "507"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of residual potential in France for virgin sites: 2013 vs 2022",
+          "query_id": "508"
+        },
+        {
+          "language": "english",
+          "query": "pressures on surface waters in Artois-Picardie",
+          "query_id": "509"
+        },
+        {
+          "language": "english",
+          "query": "Quantity withdrawn from groundwater in 2011 in the natural environment (Mm3)",
+          "query_id": "510"
+        },
+        {
+          "language": "english",
+          "query": "Identify the elements that position eco-design as a strategic lever in reducing France's vulnerability to semiconductor supply disruptions.",
+          "query_id": "511"
+        },
+        {
+          "language": "english",
+          "query": "Does the 2024 report of the Médiateur national de l’énergie mention that consumer disputes account for 35% of cases?",
+          "query_id": "512"
+        },
+        {
+          "language": "english",
+          "query": "Give in millions of euros the budget of the Commission de régulation de l’énergie (CRE) of France.",
+          "query_id": "513"
+        },
+        {
+          "language": "english",
+          "query": "Indicate what strongly influences the social acceptability of hydrogen.",
+          "query_id": "514"
+        },
+        {
+          "language": "english",
+          "query": "Have insulation works reduced gas consumption by 8.9% in France between 2018 and 2023?",
+          "query_id": "515"
+        },
+        {
+          "language": "english",
+          "query": "Quantity in TWh of wood-energy imports into France for 2022",
+          "query_id": "516"
+        },
+        {
+          "language": "english",
+          "query": "Does the Phoenix project fit into the energy storage strategy initiated in France?",
+          "query_id": "517"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the factors explaining the decrease in industrial wastewater discharges between 2005 and 2012 in Nord-Pas-de-Calais.",
+          "query_id": "518"
+        },
+        {
+          "language": "english",
+          "query": "Evolution of energy consumption for housing undergoing thermal insulation work in France over the period 2018-2023",
+          "query_id": "519"
+        },
+        {
+          "language": "english",
+          "query": "Compare the average CO2 savings (in kgCO2eq per dwelling) between heat pumps and hybrid systems.",
+          "query_id": "520"
+        },
+        {
+          "language": "english",
+          "query": "List the different matching percentages according to Fideli 2022.",
+          "query_id": "521"
+        },
+        {
+          "language": "english",
+          "query": "What recommendations are proposed to encourage local investments related to the enhancement of hedgerow wood?",
+          "query_id": "522"
+        },
+        {
+          "language": "english",
+          "query": "What are the three types of prices in which the evolution of electricity prices for households in France is presented?",
+          "query_id": "523"
+        },
+        {
+          "language": "english",
+          "query": "List the main stakeholders involved in the collection and use of energy data, such as network operators, local authorities and the CRE.",
+          "query_id": "524"
+        },
+        {
+          "language": "english",
+          "query": "Compare energy consumption differences between households that renovate and those that do not, then explain the structural factors that could justify these differences.",
+          "query_id": "525"
+        },
+        {
+          "language": "english",
+          "query": "How do energy equivalents allow comparing different renewable energy sources on a common basis?",
+          "query_id": "526"
+        },
+        {
+          "language": "english",
+          "query": "What is the estimated CAPEX in 2030 for a hydrogen heavy-duty truck according to the TiTAN model?",
+          "query_id": "527"
+        },
+        {
+          "language": "english",
+          "query": "List the conditions to be met for recycling to effectively reduce the environmental impacts of PV.",
+          "query_id": "528"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the economic factors that make wood energy an important sector in France in 2022, taking into account expenditures and the foreign trade plan.",
+          "query_id": "529"
+        },
+        {
+          "language": "english",
+          "query": "List the types of thermal insulation work carried out as well as the financial assistance used by households.",
+          "query_id": "530"
+        },
+        {
+          "language": "english",
+          "query": "What percentage of annual crop areas was covered by CIPAN in 2010?",
+          "query_id": "531"
+        },
+        {
+          "language": "english",
+          "query": "Calculate the total number of nuclear jobs in Auvergne-Rhône-Alpes in 2018.",
+          "query_id": "532"
+        },
+        {
+          "language": "english",
+          "query": "Quantity in Mtep of non-methanized biomass demand that could be reached in 2030",
+          "query_id": "533"
+        },
+        {
+          "language": "english",
+          "query": "Summarize the evolution of the all-in diesel price (€/l) between 2015 and 2024.",
+          "query_id": "534"
+        },
+        {
+          "language": "english",
+          "query": "How do local tensions and social acceptability affect the development of wind energy projects in France and what solutions are proposed to address them?",
+          "query_id": "535"
+        },
+        {
+          "language": "english",
+          "query": "What is the total potential in 2013 excluding site 1 (SETEC study)?",
+          "query_id": "536"
+        },
+        {
+          "language": "english",
+          "query": "What is the meaning of the variables associated with superunleaded fuel sales?",
+          "query_id": "537"
+        },
+        {
+          "language": "english",
+          "query": "Quantity Mt additional volume available cereal straws SMNB 2023",
+          "query_id": "538"
+        },
+        {
+          "language": "english",
+          "query": "What was the geographical and demographic coverage percentage of local gas data in France in 2022?",
+          "query_id": "539"
+        },
+        {
+          "language": "english",
+          "query": "PPE 2019-2028 nuclear reactors to be closed",
+          "query_id": "540"
+        },
+        {
+          "language": "english",
+          "query": "What is the estimated residual hydropower potential in 2022 for existing weirs in France?",
+          "query_id": "541"
+        },
+        {
+          "language": "english",
+          "query": "residential thermosensitivity unit of measurement",
+          "query_id": "542"
+        },
+        {
+          "language": "english",
+          "query": "List the main types of anti-pollution investments made by French industrial establishments with 20 or more employees in 2021.",
+          "query_id": "543"
+        },
+        {
+          "language": "english",
+          "query": "Explain how, despite low emissions according to LCA, onshore and offshore wind energy in France raises environmental, social and landscape issues.",
+          "query_id": "544"
+        },
+        {
+          "language": "english",
+          "query": "Contribution of ACER and CRE to the operational implementation of the REMIT regulation",
+          "query_id": "545"
+        },
+        {
+          "language": "english",
+          "query": "Share of renewable energy in gross final energy consumption in France in 2022 (%)",
+          "query_id": "546"
+        },
+        {
+          "language": "english",
+          "query": "Identify the sector with the largest gap between the current share and the 2030 renewable energy target.",
+          "query_id": "547"
+        },
+        {
+          "language": "english",
+          "query": "Who are the key stakeholders (local authorities, managers, associations, institutions) that participated in the evaluation of the \"article 179\" scheme?",
+          "query_id": "548"
+        },
+        {
+          "language": "english",
+          "query": "Length of motorways and national roads Nord-Pas-de-Calais in km",
+          "query_id": "549"
+        },
+        {
+          "language": "english",
+          "query": "Does the TiTAN model consider final energy demand as an endogenous variable?",
+          "query_id": "550"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the average emissions of onshore wind and offshore wind in gCO2eq/kWh according to life cycle analysis.",
+          "query_id": "551"
+        },
+        {
+          "language": "english",
+          "query": "Overall and sector-specific targets for renewable energies in France by 2023 under the Energy Programming Plan (PPE)",
+          "query_id": "552"
+        },
+        {
+          "language": "english",
+          "query": "Analysis of the interactions between income, housing quality and location in the construction of energy vulnerability",
+          "query_id": "553"
+        },
+        {
+          "language": "english",
+          "query": "What is the quantity, in tonnes, of additional resources potentially mobilizable as class A wood waste in Île-de-France by 2038?",
+          "query_id": "554"
+        },
+        {
+          "language": "english",
+          "query": "Calculate the percentage increase in energy prices in France between June 2021 and March 2023.",
+          "query_id": "555"
+        },
+        {
+          "language": "english",
+          "query": "Which segment of the production chain has the highest geographical concentration, and what is its HHI index?",
+          "query_id": "556"
+        },
+        {
+          "language": "english",
+          "query": "What quantity of CO2 in gCO2eq/kWh is emitted for onshore wind in France according to life cycle analysis (LCA)?",
+          "query_id": "557"
+        },
+        {
+          "language": "english",
+          "query": "Equivalence of 1 Mtoe in gigawatt-hours (GWh)",
+          "query_id": "558"
+        },
+        {
+          "language": "english",
+          "query": "Thermochemical conversion pathways of lignocellulosic biomass",
+          "query_id": "559"
+        },
+        {
+          "language": "english",
+          "query": "What is the annual level of national emissions projected by TiTAN in 2050?",
+          "query_id": "560"
+        },
+        {
+          "language": "english",
+          "query": "What are the economic and environmental impacts of developing rooftop photovoltaic self-consumption compared to ground-mounted solar power plants?",
+          "query_id": "561"
+        },
+        {
+          "language": "english",
+          "query": "Provide the household consumption in MWh before renovation work.",
+          "query_id": "562"
+        },
+        {
+          "language": "english",
+          "query": "What conclusion can be drawn from the evolution of solar thermal energy production between 1990 and 2022 for the DROM?",
+          "query_id": "563"
+        },
+        {
+          "language": "english",
+          "query": "Is the transmission of data on heating and cooling networks provided for in Article 179 of the LTECV?",
+          "query_id": "564"
+        },
+        {
+          "language": "english",
+          "query": "What is the technical and economic potential of photovoltaic self-consumption estimated by RTE for the year 2035 in France?",
+          "query_id": "565"
+        },
+        {
+          "language": "english",
+          "query": "Describe the methodology used to build and analyze the bibliographic corpus on biomass in France in the 2050 horizon.",
+          "query_id": "566"
+        },
+        {
+          "language": "english",
+          "query": "Are the health costs related to air pollution included in the TiTAN model?",
+          "query_id": "567"
+        },
+        {
+          "language": "english",
+          "query": "Summarize the technological aspect of photovoltaic cells (materials used and operating process).",
+          "query_id": "568"
+        },
+        {
+          "language": "english",
+          "query": "What was the total gas consumption in France in 2024, expressed in TWh, and its percentage change?",
+          "query_id": "569"
+        },
+        {
+          "language": "english",
+          "query": "Which decree published in the Journal Officiel de la République Française modified in 2021 the calculation method and the procedures for establishing the energy performance diagnosis?",
+          "query_id": "570"
+        },
+        {
+          "language": "english",
+          "query": "Explain the role of the matching maximization algorithm when cross-referencing energy performance diagnostics (DPE) and Fideli tax data.",
+          "query_id": "571"
+        },
+        {
+          "language": "english",
+          "query": "What are the effects of regional nuclear power on employment and the local economy?",
+          "query_id": "572"
+        },
+        {
+          "language": "english",
+          "query": "economic, technological, environmental and geopolitical risks related to platinum in 2020",
+          "query_id": "573"
+        },
+        {
+          "language": "english",
+          "query": "What are the different heating systems replaced in mainland France between 2017 and 2019, with average savings expressed in kgCO₂eq/year?",
+          "query_id": "574"
+        },
+        {
+          "language": "english",
+          "query": "How many direct and indirect jobs did the biogas sector in France have in 2013?",
+          "query_id": "575"
+        },
+        {
+          "language": "english",
+          "query": "Provide the total amount in billions of euros spent on environmental expenditures in 2021 by French industrial establishments with 20 employees or more.",
+          "query_id": "576"
+        },
+        {
+          "language": "english",
+          "query": "What is the total amount (in tonnes) of estimated methanizable biomass for the year 2036 according to the ADEME 2013 study?",
+          "query_id": "577"
+        },
+        {
+          "language": "english",
+          "query": "What are the issues surrounding mineral resources in the large-scale deployment of photovoltaics?",
+          "query_id": "578"
+        },
+        {
+          "language": "english",
+          "query": "List living organisms for which hedges promote biodiversity by providing habitats.",
+          "query_id": "579"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of the added value of the photovoltaic supply chain in France: downstream of the chain based on production vs module manufacturing",
+          "query_id": "580"
+        },
+        {
+          "language": "english",
+          "query": "Methods used by the CRE to monitor wholesale markets",
+          "query_id": "581"
+        },
+        {
+          "language": "english",
+          "query": "What energy renovation measures have the greatest impact on CO₂ emissions reductions according to the Tremi 2020 survey?",
+          "query_id": "582"
+        },
+        {
+          "language": "english",
+          "query": "Does investment in energy production, storage and distribution technologies constitute a variable in the energy sector of the TiTAN techno-economic model?",
+          "query_id": "583"
+        },
+        {
+          "language": "english",
+          "query": "Are the surface areas recorded by DPE assessors generally higher than those of Fideli for strictly matched houses?",
+          "query_id": "584"
+        },
+        {
+          "language": "english",
+          "query": "What do we observe when comparing the number of referrals related to JPME between 2023 and 2024?",
+          "query_id": "585"
+        },
+        {
+          "language": "english",
+          "query": "Has the number of dwellings that have benefited from insulation work increased between 2016 and 2019?",
+          "query_id": "586"
+        },
+        {
+          "language": "english",
+          "query": "How does the high energy burden of low-income households influence energy transition strategies in France?",
+          "query_id": "587"
+        },
+        {
+          "language": "english",
+          "query": "What is the percentage difference globally between the use of crystalline silicon cells and thin-film technologies?",
+          "query_id": "588"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the geographical concentration of energy consumption affects companies' financial strategy?",
+          "query_id": "589"
+        },
+        {
+          "language": "english",
+          "query": "Does the production of one kilogram of titanium sponge require 1.5 kg of magnesium?",
+          "query_id": "590"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the projected number of light utility electric vehicles in France in 2028.",
+          "query_id": "591"
+        },
+        {
+          "language": "english",
+          "query": "Give the share of 100% electric cars in 2028 and in 2018.",
+          "query_id": "592"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference in quantity between the direct, indirect and induced jobs generated by EDF's nuclear activities in Auvergne-Rhône-Alpes?",
+          "query_id": "593"
+        },
+        {
+          "language": "english",
+          "query": "Comparison of emission factors at consumption between coal and oil (kgCO2/kWh)",
+          "query_id": "594"
+        },
+        {
+          "language": "english",
+          "query": "Analyze how the carbon budget approach and energy sobriety assumptions influence the decarbonization trajectory projected by TiTan.",
+          "query_id": "595"
+        },
+        {
+          "language": "english",
+          "query": "Energy savings from MaPrimeRénov' in ventilation for the year 2020 expressed in MWh/year in metropolitan France",
+          "query_id": "596"
+        },
+        {
+          "language": "english",
+          "query": "Name of French electricity supplier that received a red card in 2024 for failure to pay photovoltaic electricity producers",
+          "query_id": "597"
+        },
+        {
+          "language": "english",
+          "query": "Analysis of the economic limits of the TiTAN model",
+          "query_id": "598"
+        },
+        {
+          "language": "english",
+          "query": "Changes due to a significant modification in the quantities mobilized by the PV: Tantalum and other materials",
+          "query_id": "599"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the regulation that could threaten the use of lead in certain submarine cables in Europe.",
+          "query_id": "600"
+        },
+        {
+          "language": "english",
+          "query": "Has the hydropower potential at undeveloped sites outside List 1 increased between 2013 and 2022?",
+          "query_id": "601"
+        },
+        {
+          "language": "english",
+          "query": "Period of the aggressive development policy of the permanent magnet industry in China",
+          "query_id": "602"
+        },
+        {
+          "language": "english",
+          "query": "percentage of vulnerable households in Île-de-France: 2022",
+          "query_id": "603"
+        },
+        {
+          "language": "english",
+          "query": "What percentage of the primary lead production, used in perovskite technology, comes from China?",
+          "query_id": "604"
+        },
+        {
+          "language": "english",
+          "query": "What are the potential sources of magnets that have been identified?",
+          "query_id": "605"
+        },
+        {
+          "language": "english",
+          "query": "Give the lifespan in years of the photovoltaic panels.",
+          "query_id": "606"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the main global market for offshore wind and electric vehicles.",
+          "query_id": "607"
+        },
+        {
+          "language": "english",
+          "query": "List the different types of work benefiting from the zero-interest eco-loan (éco-PTZ) as well as the associated energy savings in MWh/year for the year 2019.",
+          "query_id": "608"
+        },
+        {
+          "language": "english",
+          "query": "Present and explain the role of Nord-Pas-de-Calais as a European crossroads for transport and logistics.",
+          "query_id": "609"
+        },
+        {
+          "language": "english",
+          "query": "Does the TiTAN model cover emissions related to forests and land use (UTCATF)?",
+          "query_id": "610"
+        },
+        {
+          "language": "english",
+          "query": "What is the percentage difference in passenger-kilometers between 1990 and 2018?",
+          "query_id": "611"
+        },
+        {
+          "language": "english",
+          "query": "What is the number of jobs generated by a 250 kWe methanization unit during the construction and operation phases?",
+          "query_id": "612"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the percentage reduction in electricity consumption resulting from wall insulation work.",
+          "query_id": "613"
+        },
+        {
+          "language": "english",
+          "query": "Difficulties in recycling crystalline and CdTe photovoltaic panels",
+          "query_id": "614"
+        },
+        {
+          "language": "english",
+          "query": "From how many PDL and how much consumption in MWh is distribution blocked, and for which type of professional?",
+          "query_id": "615"
+        }
+      ],
+      "query_count": 308,
+      "raw_doc_count": 41,
+      "raw_page_count": 2225,
+      "raw_query_count": 308,
+      "revision": "caec06d3c73434d635f710f93bcd898331c59f20",
+      "text_source": "markdown",
+      "version": "v3"
+    },
+    "physics": {
+      "allowed_page_ids_sha256": "1e867ee971350661bb6edd07585f011132e661f76dbc432bd65cb7a6d43de214",
+      "dataset": "vidore/vidore_v3_physics",
+      "doc_count": 42,
+      "doc_language": "french",
+      "doc_type": "slides",
+      "excluded_doc_ids": [],
+      "excluded_page_ids": [],
+      "excluded_query_ids": [],
+      "page_count": 1674,
+      "queries": [
+        {
+          "language": "english",
+          "query": "What is the characteristic distance at which the residual strong nuclear force becomes strongly attractive between nucleons?",
+          "query_id": "302"
+        },
+        {
+          "language": "english",
+          "query": "effects of electromagnetic waves on the human body according to their frequency",
+          "query_id": "303"
+        },
+        {
+          "language": "english",
+          "query": "differences Galilean relativity special foundations absolute simultaneity",
+          "query_id": "304"
+        },
+        {
+          "language": "english",
+          "query": "effects of electromagnetic waves on public health and risk perception",
+          "query_id": "305"
+        },
+        {
+          "language": "english",
+          "query": "What are the opposing structural characteristics between waves and particles mentioned in the historical comparison of classical physics?",
+          "query_id": "306"
+        },
+        {
+          "language": "english",
+          "query": "What factors allow the emergence of complex structures in the universe despite the overall increase in entropy?",
+          "query_id": "307"
+        },
+        {
+          "language": "english",
+          "query": "Explain how small variations in initial conditions can lead to unpredictable behavior in nonlinear dynamical systems.",
+          "query_id": "308"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the reasons why climate action is hindered despite the growing ecological and energy urgency.",
+          "query_id": "309"
+        },
+        {
+          "language": "english",
+          "query": "Analyze how advances in mathematics, particularly the development of calculus, enabled the modeling of planetary motion and the unification of celestial physics with terrestrial physics.",
+          "query_id": "310"
+        },
+        {
+          "language": "english",
+          "query": "impact of sensitivity to initial conditions on forecasting in complex systems",
+          "query_id": "311"
+        },
+        {
+          "language": "english",
+          "query": "switch value [X, P] quantum harmonic oscillator",
+          "query_id": "312"
+        },
+        {
+          "language": "english",
+          "query": "Visual metaphors to explain complex wave function",
+          "query_id": "313"
+        },
+        {
+          "language": "english",
+          "query": "What energy range in electronvolts corresponds to molecular transitions in the electromagnetic spectrum?",
+          "query_id": "314"
+        },
+        {
+          "language": "english",
+          "query": "How does entropy help us understand the limitations of modern energy systems, particularly regarding the efficiency of renewable energy sources compared to fossil fuels?",
+          "query_id": "315"
+        },
+        {
+          "language": "english",
+          "query": "What are the extreme quantities defined by Planck and their roles in high-energy physics?",
+          "query_id": "316"
+        },
+        {
+          "language": "english",
+          "query": "comparison between living systems and computational models in the emergence of intelligence",
+          "query_id": "317"
+        },
+        {
+          "language": "english",
+          "query": "Implications of negative energy solutions Dirac",
+          "query_id": "318"
+        },
+        {
+          "language": "english",
+          "query": "Schrödinger equation role evolution wave function",
+          "query_id": "319"
+        },
+        {
+          "language": "english",
+          "query": "factors influencing the stability of atomic nuclei and their decays",
+          "query_id": "320"
+        },
+        {
+          "language": "english",
+          "query": "What factors led to the failure of classical physics in fully describing the behavior of light and elementary particles?",
+          "query_id": "321"
+        },
+        {
+          "language": "english",
+          "query": "What type of particles is the Klein-Gordon equation particularly suited to model?",
+          "query_id": "322"
+        },
+        {
+          "language": "english",
+          "query": "CGS vs MKS base units evolution measurement system",
+          "query_id": "323"
+        },
+        {
+          "language": "english",
+          "query": "Compare the molecular cohesion mechanisms through covalent bonds and van der Waals forces by analyzing their electrostatic origin, their energy intensity, and their role in condensed states.",
+          "query_id": "324"
+        },
+        {
+          "language": "english",
+          "query": "lost mass Sun second exact conversion nuclear energy",
+          "query_id": "325"
+        },
+        {
+          "language": "english",
+          "query": "What is the gap in years between Dirac's theoretical prediction of antimatter and its experimental confirmation?",
+          "query_id": "326"
+        },
+        {
+          "language": "english",
+          "query": "What are the fundamental equations used to describe quantum particles and their respective theoretical frameworks, and what physical properties distinguish each of these equations?",
+          "query_id": "327"
+        },
+        {
+          "language": "english",
+          "query": "How do the different phases of the human life cycle influence the long-term evolution of entropy?",
+          "query_id": "328"
+        },
+        {
+          "language": "english",
+          "query": "Extract the exact value of the speed of light in meters per second as defined today.",
+          "query_id": "329"
+        },
+        {
+          "language": "english",
+          "query": "Identify the particles responsible for the binding between quarks according to the strong interaction.",
+          "query_id": "330"
+        },
+        {
+          "language": "english",
+          "query": "principle of least action lagrangian symmetry conservation angular momentum",
+          "query_id": "331"
+        },
+        {
+          "language": "english",
+          "query": "Is the weak interaction necessary for the formation of deuterium in the core of the Sun?",
+          "query_id": "332"
+        },
+        {
+          "language": "english",
+          "query": "Analyze how weather phenomena can be used to illustrate the limits of predictability in chaotic systems.",
+          "query_id": "333"
+        },
+        {
+          "language": "english",
+          "query": "Can quantum field theory describe particles as excitations of quantized fields?",
+          "query_id": "334"
+        },
+        {
+          "language": "english",
+          "query": "What are the relativistic equations proposed to describe high-energy quantum phenomena, and what physical properties do they respectively attempt to model?",
+          "query_id": "335"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the links between the evolution of human energy consumption, technological advancements, and global environmental consequences since the Paleolithic.",
+          "query_id": "336"
+        },
+        {
+          "language": "english",
+          "query": "Does the document explain whether the laws of thermodynamics can predict the emergence of complex structures in the universe?",
+          "query_id": "337"
+        },
+        {
+          "language": "english",
+          "query": "What is the main difference between the Mandelbrot set and Julia sets regarding how parameters are applied in their respective recurrences?",
+          "query_id": "338"
+        },
+        {
+          "language": "english",
+          "query": "Describe the fundamental differences between the variation of electrical resistance with temperature in normal materials and superconductors based on their graphical behavior.",
+          "query_id": "339"
+        },
+        {
+          "language": "english",
+          "query": "Explain how variations in initial conditions influence the divergence of trajectories in chaotic systems, using a graphical representation.",
+          "query_id": "340"
+        },
+        {
+          "language": "english",
+          "query": "link between the principle of least action and physical trajectories in classical mechanics",
+          "query_id": "341"
+        },
+        {
+          "language": "english",
+          "query": "factors influencing the speed of propagation of mechanical waves",
+          "query_id": "342"
+        },
+        {
+          "language": "english",
+          "query": "What is the precise mathematical form of the Schrödinger equation and how does it incorporate principles different from classical wave equations in Newtonian mechanics?",
+          "query_id": "343"
+        },
+        {
+          "language": "english",
+          "query": "links between entropy, morphogenesis and thermodynamic laws in living systems",
+          "query_id": "344"
+        },
+        {
+          "language": "english",
+          "query": "Explain how collective properties emerge in physical systems from interactions between individual components.",
+          "query_id": "345"
+        },
+        {
+          "language": "english",
+          "query": "How did the constancy of the speed of light observed in the Michelson and Morley experiment lead to the questioning of Galilean relativity and the emergence of the Lorentz transformations?",
+          "query_id": "346"
+        },
+        {
+          "language": "english",
+          "query": "energy conversion efficiency terrestrial system",
+          "query_id": "347"
+        },
+        {
+          "language": "english",
+          "query": "Compare the respective ranges of the electromagnetic interaction and the weak interaction in terms of effective distance.",
+          "query_id": "348"
+        },
+        {
+          "language": "english",
+          "query": "What medical techniques exploit the natural electromagnetic fields of the human body according to the documents?",
+          "query_id": "349"
+        },
+        {
+          "language": "english",
+          "query": "Analyze how the key equations mentioned illustrate the evolution of the complexity of theoretical tools in modern physics.",
+          "query_id": "350"
+        },
+        {
+          "language": "english",
+          "query": "Is it possible to predict with certainty the exact position of a quantum particle before a measurement if one knows its complete wave function?",
+          "query_id": "351"
+        },
+        {
+          "language": "english",
+          "query": "Identify the mathematical formula symbolizing Newtonian dynamics",
+          "query_id": "352"
+        },
+        {
+          "language": "english",
+          "query": "ionizing radiation effects DNA vs non-ionizing radiation thermal effects",
+          "query_id": "353"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the input of solar energy allows living organisms to maintain a state of order despite the natural increase in entropy in the universe, and what impact this has on their environment.",
+          "query_id": "354"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference between methodological reductionism and ontological reductionism regarding the approach to complex systems in physics?",
+          "query_id": "355"
+        },
+        {
+          "language": "english",
+          "query": "Do the Klein-Gordon and Dirac equations allow modeling gravitational interactions at speeds close to the speed of light?",
+          "query_id": "356"
+        },
+        {
+          "language": "english",
+          "query": "Name a specific example of a living system mentioned in the document that illustrates the temporary decrease of local entropy during its growth phase.",
+          "query_id": "357"
+        },
+        {
+          "language": "english",
+          "query": "How does the balance between nuclear and electrostatic forces influence the stability of atomic nuclei depending on their number of protons and neutrons?",
+          "query_id": "358"
+        },
+        {
+          "language": "english",
+          "query": "What are the potential effects of low-frequency electromagnetic fields on human health, and how does science assess these risks?",
+          "query_id": "359"
+        },
+        {
+          "language": "english",
+          "query": "decoherence time dust vs molecular aggregate ratio",
+          "query_id": "360"
+        },
+        {
+          "language": "english",
+          "query": "Explain the quantum mechanisms that determine the distribution of electrons in atomic shells and their influence on the chemical properties of the elements in the periodic table.",
+          "query_id": "361"
+        },
+        {
+          "language": "english",
+          "query": "How do the concepts of space-time, symmetries, and fundamental interactions jointly contribute to our current understanding of the universe?",
+          "query_id": "362"
+        },
+        {
+          "language": "english",
+          "query": "Why don't S-waves travel through the Earth's outer core, and what evidence does this provide about its physical state?",
+          "query_id": "363"
+        },
+        {
+          "language": "english",
+          "query": "Extract the value of the fractal dimension observed in the chaotic regime of the logistic map.",
+          "query_id": "364"
+        },
+        {
+          "language": "english",
+          "query": "Explain why science, despite its technological and mathematical advances, encounters limits in predicting complex phenomena.",
+          "query_id": "365"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the differences between the forces ensuring the cohesion of molecules and those responsible for the stability of atomic nuclei, highlighting the quantum principles involved in each of these phenomena.",
+          "query_id": "366"
+        },
+        {
+          "language": "english",
+          "query": "exchanged particle electromagnetic interaction Feynman diagram",
+          "query_id": "367"
+        },
+        {
+          "language": "english",
+          "query": "What are the types of differential equations used to model dynamical systems in physics, and what differences do they present in terms of time reversibility and examples of associated phenomena?",
+          "query_id": "368"
+        },
+        {
+          "language": "english",
+          "query": "Compare the fundamental properties of fermions and bosons in terms of spin and collective behavior.",
+          "query_id": "369"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the differences between the biological effects of ionizing and non-ionizing electromagnetic waves, taking into account the risks to human health and the scientific basis of the associated safety standards.",
+          "query_id": "370"
+        },
+        {
+          "language": "english",
+          "query": "How can the fractal structures observed in nature be related to self-organization processes and the emergence of life according to the principles of non-equilibrium thermodynamics?",
+          "query_id": "371"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the fundamental differences between spontaneous and controlled organization mechanisms in energy systems.",
+          "query_id": "372"
+        },
+        {
+          "language": "english",
+          "query": "How does the accuracy of Titius-Bode law predictions for terrestrial planets compare to that for Neptune, according to the data in the document?",
+          "query_id": "373"
+        },
+        {
+          "language": "english",
+          "query": "Describe how the fundamental constants such as h, c, and G are interconnected in the structure of the SI illustrated by the 'SI wheel', explaining their role in modern physical equations.",
+          "query_id": "374"
+        },
+        {
+          "language": "english",
+          "query": "Does the collapse of the wave function observed in the double-slit experiment necessarily imply a real and measurable physical transition between a wave state and a particle state?",
+          "query_id": "375"
+        },
+        {
+          "language": "english",
+          "query": "Extract the value of the percentage of matter-energy density represented by the visible universe in the observable universe.",
+          "query_id": "376"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the definition of the kilogram has evolved since its creation until 2018, specifying the scientific reasons that led to its redefinition based on a fundamental constant.",
+          "query_id": "377"
+        },
+        {
+          "language": "english",
+          "query": "What are the different types of solid materials classified according to their energy band properties and what are the specific characteristics of each category in terms of electronic filling?",
+          "query_id": "378"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference between the fractal dimension of cauliflower (approximately 2.33) and that of the Breton coast (approximately 1.25) mentioned in the examples in the document?",
+          "query_id": "379"
+        },
+        {
+          "language": "english",
+          "query": "How do black holes and Earth illustrate fundamental thermodynamic principles in cosmic and terrestrial contexts?",
+          "query_id": "380"
+        },
+        {
+          "language": "english",
+          "query": "How do energy exchanges between the Sun, Earth, and space influence the thermodynamic imbalance driving Earth's climate processes?",
+          "query_id": "381"
+        },
+        {
+          "language": "english",
+          "query": "Which cellular automaton rule is specifically associated with generating pseudo-random behavior from a simple initial condition according to Wolfram's classification?",
+          "query_id": "382"
+        },
+        {
+          "language": "english",
+          "query": "Describe how the shape of a potential well affects the probability distribution of a quantum particle.",
+          "query_id": "383"
+        },
+        {
+          "language": "english",
+          "query": "quantized energy particle potential well width L quantum number n",
+          "query_id": "384"
+        },
+        {
+          "language": "english",
+          "query": "Do the linear improvements in weather forecasts despite the exponential increase in computing power indicate that all natural systems exhibit diminishing returns in terms of predictability?",
+          "query_id": "385"
+        },
+        {
+          "language": "english",
+          "query": "numerical modeling transition continuous discrete methods physics",
+          "query_id": "386"
+        },
+        {
+          "language": "english",
+          "query": "Is it true that fermions and bosons obey the same rules for occupying energy levels according to the principles of quantum mechanics?",
+          "query_id": "387"
+        },
+        {
+          "language": "english",
+          "query": "What are the fundamental constants used to define the units of the International System and how do they contribute to the consistency of measurements in physics?",
+          "query_id": "388"
+        },
+        {
+          "language": "english",
+          "query": "theoretical challenges unification quantum mechanics special relativity",
+          "query_id": "389"
+        },
+        {
+          "language": "english",
+          "query": "stationary quantum time wave function form",
+          "query_id": "390"
+        },
+        {
+          "language": "english",
+          "query": "differences between mathematical representation of classical standing wave and quantum stationary state time dependence",
+          "query_id": "391"
+        },
+        {
+          "language": "english",
+          "query": "Compare the use of analytical methods and numerical simulations in modeling dynamic systems such as free fall and the harmonic oscillator, explaining the advantages and limitations of each approach depending on the nature of the system studied.",
+          "query_id": "392"
+        },
+        {
+          "language": "english",
+          "query": "List all examples of open systems capable of reducing local entropy while increasing global entropy, specifying their specific energy transfer mechanisms.",
+          "query_id": "393"
+        },
+        {
+          "language": "english",
+          "query": "What are the main types of waves that propagate without displacing matter, and how does their propagation differ depending on the medium?",
+          "query_id": "394"
+        },
+        {
+          "language": "english",
+          "query": "What are the factors that contribute to the stability of an atomic nucleus and how do these factors vary with the mass of the nucleus?",
+          "query_id": "395"
+        },
+        {
+          "language": "english",
+          "query": "What is the formula used to calculate gravitational potential energy in terrestrial and near-Earth contexts?",
+          "query_id": "396"
+        },
+        {
+          "language": "english",
+          "query": "continuous evolution quantum state quantum measurement difference",
+          "query_id": "397"
+        },
+        {
+          "language": "english",
+          "query": "Analyze the implications of the formal and practical limitations of physics on the quest for a universal deterministic theory.",
+          "query_id": "398"
+        },
+        {
+          "language": "english",
+          "query": "effects of ionizing vs non-ionizing electromagnetic waves on DNA",
+          "query_id": "399"
+        },
+        {
+          "language": "english",
+          "query": "low frequency electromagnetic fields health effect",
+          "query_id": "400"
+        },
+        {
+          "language": "english",
+          "query": "What are the foundations of quantum mechanics explained through geometric analogies?",
+          "query_id": "401"
+        },
+        {
+          "language": "english",
+          "query": "Does the document indicate that symmetry principles play an identical role in the conservation of energy and in the conservation of angular momentum?",
+          "query_id": "402"
+        },
+        {
+          "language": "english",
+          "query": "collective properties matter fermions bosons",
+          "query_id": "403"
+        },
+        {
+          "language": "english",
+          "query": "Explain how ancient approaches to knowledge, based on philosophy and belief, influenced the development of modern scientific methods in physics.",
+          "query_id": "404"
+        },
+        {
+          "language": "english",
+          "query": "Compare the statistical behaviors of fermions and bosons in low-temperature quantum systems, detailing their characteristic energy distributions.",
+          "query_id": "405"
+        },
+        {
+          "language": "english",
+          "query": "Describe how the scanning tunneling microscope uses quantum properties to obtain images at the atomic scale, explaining the mechanism illustrated in the diagrams of the document.",
+          "query_id": "406"
+        },
+        {
+          "language": "english",
+          "query": "Which optimization method inspired by the physical processes of cooling is mentioned in the context of solving complex problems?",
+          "query_id": "407"
+        },
+        {
+          "language": "english",
+          "query": "sensitivity to initial conditions implications predictability nonlinear dynamical systems",
+          "query_id": "408"
+        },
+        {
+          "language": "english",
+          "query": "Which fundamental force is primarily associated with cosmic structures according to the diagram described in the text?",
+          "query_id": "409"
+        },
+        {
+          "language": "english",
+          "query": "Does a smaller light source improve the spatial coherence of the beam?",
+          "query_id": "410"
+        },
+        {
+          "language": "english",
+          "query": "How do the conservation of energy and the increase of entropy differently influence the evolution of thermodynamic systems?",
+          "query_id": "411"
+        },
+        {
+          "language": "english",
+          "query": "Create a table listing thought experiments related to wave function collapse, specifying for each one its main hypothesis and its philosophical implication.",
+          "query_id": "412"
+        },
+        {
+          "language": "english",
+          "query": "Compare the behavior of a classical particle and a quantum particle when they encounter a potential barrier, explaining the fundamental differences in their respective dynamics.",
+          "query_id": "413"
+        },
+        {
+          "language": "english",
+          "query": "Does the entropy of a human being decrease from conception to adulthood?",
+          "query_id": "414"
+        },
+        {
+          "language": "english",
+          "query": "In what way does the measurement process in quantum mechanics fundamentally differ from the time evolution described by the Schrödinger equation, and what are the consequences for the nature of the observed reality?",
+          "query_id": "415"
+        },
+        {
+          "language": "english",
+          "query": "Identify the type of dominant astrophysical entities contributing to the current entropy of the Universe.",
+          "query_id": "416"
+        },
+        {
+          "language": "english",
+          "query": "technological applications based on stimulated emission and photon coherence",
+          "query_id": "417"
+        },
+        {
+          "language": "english",
+          "query": "Limits equation Schrödinger physics modern",
+          "query_id": "418"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the probabilistic interpretation of the wave function replaces the notion of deterministic trajectory in classical physics.",
+          "query_id": "419"
+        },
+        {
+          "language": "english",
+          "query": "Identify the biological or physical systems that use energy flows to maintain local order, by describing their mechanism for managing entropy.",
+          "query_id": "420"
+        },
+        {
+          "language": "english",
+          "query": "How can ordered structures emerge in a universe where entropy naturally tends to increase?",
+          "query_id": "421"
+        },
+        {
+          "language": "english",
+          "query": "differences between fermions and bosons spin collective behavior",
+          "query_id": "422"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the transition from laminar flow to turbulent flow illustrates the loss of predictability in chaotic systems, in connection with the Navier-Stokes equations and sensitivity to initial conditions.",
+          "query_id": "423"
+        },
+        {
+          "language": "english",
+          "query": "Explain the role of dynamic attractors in modeling the life and reproductive cycles of artificial biological structures.",
+          "query_id": "424"
+        },
+        {
+          "language": "english",
+          "query": "unexplained classical physical anomaly black body thermal spectrum early 20th century",
+          "query_id": "425"
+        },
+        {
+          "language": "english",
+          "query": "In what way does the document illustrate the distinction between explaining, understanding, and predicting in the context of scientific limits?",
+          "query_id": "426"
+        },
+        {
+          "language": "english",
+          "query": "Can quantum field theory model the fundamental interactions within the same formalism?",
+          "query_id": "427"
+        },
+        {
+          "language": "english",
+          "query": "DAS Europe electromagnetic waves limit value",
+          "query_id": "428"
+        },
+        {
+          "language": "english",
+          "query": "What process is represented as essential for transforming an opinion into scientific knowledge according to the described diagram?",
+          "query_id": "429"
+        },
+        {
+          "language": "english",
+          "query": "Illustration of quark interactions in the formation of atomic nuclei",
+          "query_id": "430"
+        },
+        {
+          "language": "english",
+          "query": "How does the concept of entropy explain the limitations in the conversion and transport of energy through energy systems?",
+          "query_id": "431"
+        },
+        {
+          "language": "english",
+          "query": "scientific consensus electromagnetic fields health effects",
+          "query_id": "432"
+        },
+        {
+          "language": "english",
+          "query": "List all the artificial sources of electromagnetic waves mentioned in the document.",
+          "query_id": "433"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the principle of least action serves as a unifying foundation in modern physics, describing its implications across different scales from classical mechanics to cosmology.",
+          "query_id": "434"
+        },
+        {
+          "language": "english",
+          "query": "What are the scientists associated with the discoveries marking the progress from the microscopic to the cosmic scale described in the document, and what are their specific contributions?",
+          "query_id": "435"
+        },
+        {
+          "language": "english",
+          "query": "Extract estimates of the depletion times of major fossil resources at the current rate of consumption",
+          "query_id": "436"
+        },
+        {
+          "language": "english",
+          "query": "Compare the characteristics of spontaneous emission and stimulated emission in terms of coherence and properties of emitted photons",
+          "query_id": "437"
+        },
+        {
+          "language": "english",
+          "query": "What are the effects of quantized transitions on modern measurement and communication technologies?",
+          "query_id": "438"
+        },
+        {
+          "language": "english",
+          "query": "How does the geometric structure of space influence the evolution of physical systems described in these works?",
+          "query_id": "439"
+        },
+        {
+          "language": "english",
+          "query": "Quantities explicitly related to conservation laws in composite objects",
+          "query_id": "440"
+        },
+        {
+          "language": "english",
+          "query": "Is the transition from continuous to discrete in models presented as an obstacle preventing the study of chaotic systems?",
+          "query_id": "441"
+        },
+        {
+          "language": "english",
+          "query": "How does the entropy production associated with energy exchanges between Earth and space influence long-term geological and biological cycles?",
+          "query_id": "442"
+        },
+        {
+          "language": "english",
+          "query": "How are the effects of electromagnetic waves on human health differentiated according to the physical, physiological, and psychological levels in the presented analysis?",
+          "query_id": "443"
+        },
+        {
+          "language": "english",
+          "query": "Compare the density characteristics of supermassive black holes and stellar-mass black holes as a function of their mass.",
+          "query_id": "444"
+        },
+        {
+          "language": "english",
+          "query": "How do special relativity and general relativity differ in their approach to the unification of the concepts of space-time and gravitation?",
+          "query_id": "445"
+        },
+        {
+          "language": "english",
+          "query": "Speed distribution gas particles thermodynamic properties",
+          "query_id": "446"
+        },
+        {
+          "language": "english",
+          "query": "differences linear nonlinear systems physics determinism",
+          "query_id": "447"
+        },
+        {
+          "language": "english",
+          "query": "How have measurement systems evolved from a dependence on human dimensions to universal references based on physical constants, and what implications has this had for modern science?",
+          "query_id": "448"
+        },
+        {
+          "language": "english",
+          "query": "schematic organization of fermions and bosons by generation",
+          "query_id": "449"
+        },
+        {
+          "language": "english",
+          "query": "What physical interpretation does the square of the wave function's norm have in quantum mechanics?",
+          "query_id": "450"
+        },
+        {
+          "language": "english",
+          "query": "correspondence between classical observables and quantum operators",
+          "query_id": "451"
+        },
+        {
+          "language": "english",
+          "query": "Compare the characteristics of the quantum world and the classical world by highlighting the differences related to superposition, entanglement, and decoherence.",
+          "query_id": "452"
+        },
+        {
+          "language": "english",
+          "query": "What types of visualizations are used to illustrate concepts such as strange attractors in the described educational resources?",
+          "query_id": "453"
+        },
+        {
+          "language": "english",
+          "query": "How do gamma rays and radio waves interact with matter according to the figure illustrating the electromagnetic spectrum?",
+          "query_id": "454"
+        },
+        {
+          "language": "english",
+          "query": "How does the curvature of spacetime described by general relativity influence our understanding of cosmic phenomena, outside specific cases such as black holes or GPS?",
+          "query_id": "455"
+        },
+        {
+          "language": "english",
+          "query": "How do the radiative properties of the atmosphere influence the distribution of energy between the Earth's surface and space, and what role do they play in recent climate evolution?",
+          "query_id": "456"
+        },
+        {
+          "language": "english",
+          "query": "Storage capabilities, CD (780 nm), DVD (650 nm), Blu-ray (405 nm)",
+          "query_id": "457"
+        },
+        {
+          "language": "english",
+          "query": "Quantum entanglement and decoherence EPR Schrödinger Haroche implications technologies",
+          "query_id": "458"
+        },
+        {
+          "language": "english",
+          "query": "Number of components of the wave function Ψ",
+          "query_id": "459"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the order of differential equations influences time reversibility and then show how numerical methods such as cellular automata enable simulating these dynamics.",
+          "query_id": "460"
+        },
+        {
+          "language": "english",
+          "query": "Does deterministic chaos imply strange attractors?",
+          "query_id": "461"
+        },
+        {
+          "language": "english",
+          "query": "What is the wavelength of X-rays in meters?",
+          "query_id": "462"
+        },
+        {
+          "language": "english",
+          "query": "Quantum entanglement: fundamental principles, remote correlation and applications in cryptography and quantum computing",
+          "query_id": "463"
+        },
+        {
+          "language": "english",
+          "query": "Reduction of greenhouse gas emissions France 2050",
+          "query_id": "464"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the four fundamental forces mentioned.",
+          "query_id": "465"
+        },
+        {
+          "language": "english",
+          "query": "Does the electromagnetic spectrum include both kilometer-long radio waves and picometer-order gamma rays?",
+          "query_id": "466"
+        },
+        {
+          "language": "english",
+          "query": "What are the consequences of the second principle of thermodynamics on the entropy of a system and on its environment?",
+          "query_id": "467"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the liquid drop model and the residual strong nuclear force describe the stability and energy transformations of atomic nuclei.",
+          "query_id": "468"
+        },
+        {
+          "language": "english",
+          "query": "State the idea introduced by Planck to solve the ultraviolet catastrophe.",
+          "query_id": "469"
+        },
+        {
+          "language": "english",
+          "query": "Wave-particle duality and Young's experiment: implications for the classical wave/particle distinction",
+          "query_id": "470"
+        },
+        {
+          "language": "english",
+          "query": "Role of black holes in Einstein's general relativity",
+          "query_id": "471"
+        },
+        {
+          "language": "english",
+          "query": "Explain how a living organism locally reduces its entropy and describe the role of external energy in this process.",
+          "query_id": "472"
+        },
+        {
+          "language": "english",
+          "query": "What interaction between the spin of particles and the magnetic field enables medical imaging?",
+          "query_id": "473"
+        },
+        {
+          "language": "english",
+          "query": "Which fundamental force, acting at very short range, is responsible for the cohesion of the atomic nucleus?",
+          "query_id": "474"
+        },
+        {
+          "language": "english",
+          "query": "Role of the harmonic oscillator in quantum field theory: Dirac equation, antimatter, Feynman diagrams",
+          "query_id": "475"
+        },
+        {
+          "language": "english",
+          "query": "How did the transition from Schrödinger to Dirac enable the prediction of antimatter, and how does quantum field theory generalize this framework to explain the interactions of the standard model?",
+          "query_id": "476"
+        },
+        {
+          "language": "english",
+          "query": "How does statistical physics explain the emergence of entropy, and how does this concept shed light on complex systems such as human societies?",
+          "query_id": "477"
+        },
+        {
+          "language": "english",
+          "query": "Explain the difference in time reversibility between first-order and second-order differential equations, then show how this affects the accuracy of numerical methods through discretization.",
+          "query_id": "478"
+        },
+        {
+          "language": "english",
+          "query": "Compare the physical characteristics of the Earth and the Sun, their mass, their angular momentum, their electric charge, and their Schwarzschild radius.",
+          "query_id": "479"
+        },
+        {
+          "language": "english",
+          "query": "Indicates the number of types of fundamental particles mentioned on page 2, such as fermions and bosons.",
+          "query_id": "480"
+        },
+        {
+          "language": "english",
+          "query": "Electrosensitivity and wind turbines: public opinion and the precautionary principle",
+          "query_id": "481"
+        },
+        {
+          "language": "english",
+          "query": "dynamical systems and differential equations in the modeling of deterministic chaos and strange attractors",
+          "query_id": "482"
+        },
+        {
+          "language": "english",
+          "query": "How many fundamental interactions are associated with classical objects?",
+          "query_id": "483"
+        },
+        {
+          "language": "english",
+          "query": "CPT symmetry and fundamental particles",
+          "query_id": "484"
+        },
+        {
+          "language": "english",
+          "query": "List the three qualifying criteria of the types of energy mentioned.",
+          "query_id": "485"
+        },
+        {
+          "language": "english",
+          "query": "What physical law, by name, describes the distribution of molecular speeds of an ideal gas in thermal equilibrium as a function of temperature and molecular masses?",
+          "query_id": "486"
+        },
+        {
+          "language": "english",
+          "query": "What are the difficulties in reconciling quantum mechanics and general relativity, and what is their impact on the quest for a Theory of Everything?",
+          "query_id": "487"
+        },
+        {
+          "language": "english",
+          "query": "Superconductivity, zero resistance and critical temperature, the microscopic explanation",
+          "query_id": "488"
+        },
+        {
+          "language": "english",
+          "query": "How many fundamental elements did Empedocles and Aristotle identify to explain natural phenomena?",
+          "query_id": "489"
+        },
+        {
+          "language": "english",
+          "query": "How do the fundamental forces act at different scales (subatomic, atomic, molecular, cosmic) to ensure the cohesion of matter and explain the emergence of collective properties?",
+          "query_id": "490"
+        },
+        {
+          "language": "english",
+          "query": "Explain why the Schrödinger equation is insufficient for relativistic phenomena and show how the Klein-Gordon equation addresses this, highlighting its limitations in interpretation.",
+          "query_id": "491"
+        },
+        {
+          "language": "english",
+          "query": "How does random walk allow modeling Brownian motion, and is it used in Monte-Carlo methods to simulate the spread of epidemics?",
+          "query_id": "492"
+        },
+        {
+          "language": "english",
+          "query": "Wave function and wave-particle duality in quantum mechanics: interferences and measurement",
+          "query_id": "493"
+        },
+        {
+          "language": "english",
+          "query": "Implications of Noether's theorem on the conservation of energy and momentum",
+          "query_id": "494"
+        },
+        {
+          "language": "english",
+          "query": "At what speed do electromagnetic waves propagate in a vacuum according to Maxwell's equations?",
+          "query_id": "495"
+        },
+        {
+          "language": "english",
+          "query": "What are the main factors limiting the efficiency of heat engines and what consequences does this have for modern energy systems?",
+          "query_id": "496"
+        },
+        {
+          "language": "english",
+          "query": "Role of collective intelligence and biomimicry in nature's algorithms: ants, bees, genetic algorithms, neural networks",
+          "query_id": "497"
+        },
+        {
+          "language": "english",
+          "query": "List the quantum cryptography mechanisms based on entanglement and superposition to secure keys and detect eavesdropping.",
+          "query_id": "498"
+        },
+        {
+          "language": "english",
+          "query": "How do the distinctive properties of waves and particles in classical physics allow us to explain various physical phenomena?",
+          "query_id": "499"
+        },
+        {
+          "language": "english",
+          "query": "Explain the wave-particle duality and its role in the quantization of energy.",
+          "query_id": "500"
+        },
+        {
+          "language": "english",
+          "query": "In what way do the dimensional expressions of force (MLT⁻²) and energy (ML²T⁻²) differ, and what does this reveal about their physical relationship?",
+          "query_id": "501"
+        },
+        {
+          "language": "english",
+          "query": "Energies in the nucleus – balance between attraction, repulsion and quantum mechanics",
+          "query_id": "502"
+        },
+        {
+          "language": "english",
+          "query": "What is the expression for the average energy ⟨E⟩ in an infinite quantum well of width L?",
+          "query_id": "503"
+        },
+        {
+          "language": "english",
+          "query": "Numerical value of the curvature Ω for a flat geometry",
+          "query_id": "504"
+        },
+        {
+          "language": "english",
+          "query": "How does the distinction between ionizing and non-ionizing radiation help in understanding their potential effects on human health?",
+          "query_id": "505"
+        },
+        {
+          "language": "english",
+          "query": "What is the difference and what are the common points between the thermodynamic approach to entropy and its statistical interpretation according to Boltzmann?",
+          "query_id": "506"
+        },
+        {
+          "language": "english",
+          "query": "How do Wheeler's experiment and the wave packet reduction principle illustrate the influence of observation on the quantum past?",
+          "query_id": "507"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the number of distinct hierarchical levels identified in the car example corresponding to the viewpoints of the pedestrian, the driver, the mechanic, and the engineer.",
+          "query_id": "508"
+        },
+        {
+          "language": "english",
+          "query": "Compare the evolution characteristics of an observed and unobserved quantum particle according to quantum mechanics.",
+          "query_id": "509"
+        },
+        {
+          "language": "english",
+          "query": "List the major stages of the quest for unification in physics, from Newtonian mechanics and electromagnetism to the birth of quantum mechanics and relativity.",
+          "query_id": "510"
+        },
+        {
+          "language": "english",
+          "query": "Are sound waves described as compression waves whose speed depends on the rigidity of the medium?",
+          "query_id": "511"
+        },
+        {
+          "language": "english",
+          "query": "Describe the evolution of the representation of a pendulum in phase space and its role in understanding energy conservation.",
+          "query_id": "512"
+        },
+        {
+          "language": "english",
+          "query": "Decoherence and radiation: from the molecule to the aggregate in vacuum (Schrödinger's experiment)",
+          "query_id": "513"
+        },
+        {
+          "language": "english",
+          "query": "Explain how quantum interactions at the atomic and molecular scale ensure the cohesion of matter and illustrate the formation of chemical bonds.",
+          "query_id": "514"
+        },
+        {
+          "language": "english",
+          "query": "What is the gravitational potential energy of a 1000 kg mass raised 50 m above the ground surface?",
+          "query_id": "515"
+        },
+        {
+          "language": "english",
+          "query": "Which conservation law is associated with time invariance?",
+          "query_id": "516"
+        },
+        {
+          "language": "english",
+          "query": "Is general relativity presented as an extension of special relativity?",
+          "query_id": "517"
+        },
+        {
+          "language": "english",
+          "query": "How did the Dirac equation allow for the introduction of the concept of antimatter and the redefinition of the quantum vacuum?",
+          "query_id": "518"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the form of energy that produces entropy during transformations.",
+          "query_id": "519"
+        },
+        {
+          "language": "english",
+          "query": "What are the main sources of entropy in the visible universe and what are their respective values?",
+          "query_id": "520"
+        },
+        {
+          "language": "english",
+          "query": "How do the concepts of emergence, deterministic chaos, and self-organization enable a better understanding of complex systems compared to the classical reductionist paradigm?",
+          "query_id": "521"
+        },
+        {
+          "language": "english",
+          "query": "Quantum observables in an infinite potential well according to the Schrödinger equation: calculation and interpretation of position, momentum, and average values",
+          "query_id": "522"
+        },
+        {
+          "language": "english",
+          "query": "Do flow energies (wind, hydro, solar) actually produce less energy per square meter than stored energies (gas, nuclear)?",
+          "query_id": "523"
+        },
+        {
+          "language": "english",
+          "query": "Number of microscopic configurations - Boltzmann entropy",
+          "query_id": "524"
+        },
+        {
+          "language": "english",
+          "query": "List the electrical and ionic phenomena involved in the functioning of the human body.",
+          "query_id": "525"
+        },
+        {
+          "language": "english",
+          "query": "What are the main arguments presented to distinguish classical mechanics from quantum mechanics?",
+          "query_id": "526"
+        },
+        {
+          "language": "english",
+          "query": "How do frequency and wavelength determine the type of sound perceived, such as low or high-pitched sounds?",
+          "query_id": "527"
+        },
+        {
+          "language": "english",
+          "query": "What are the 6 categories of energy forms identified at our scale?",
+          "query_id": "528"
+        },
+        {
+          "language": "english",
+          "query": "Count the number of physical quantities described by the wave function Ψ(r,t).",
+          "query_id": "529"
+        },
+        {
+          "language": "english",
+          "query": "Compare the mechanisms of electrical conduction between metals, insulators, and semiconductors by analyzing their energy band structures.",
+          "query_id": "530"
+        },
+        {
+          "language": "english",
+          "query": "Explain the tunnel effect and how it differs from the behavior predicted by classical mechanics for a particle crossing an energy barrier.",
+          "query_id": "531"
+        },
+        {
+          "language": "english",
+          "query": "How do the four fundamental forces shape the evolution of the universe and the organization of energetic phenomena since the Big Bang?",
+          "query_id": "532"
+        },
+        {
+          "language": "english",
+          "query": "State the expression for the resultant intensity of the interference between two coherent slits.",
+          "query_id": "533"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the fundamental forces ensure the cohesion of confined quantum systems from elementary particles to complex systems.",
+          "query_id": "534"
+        },
+        {
+          "language": "english",
+          "query": "Classical vs quantum mechanics, key concepts: spin, integration into the standard model",
+          "query_id": "535"
+        },
+        {
+          "language": "english",
+          "query": "Are the conservation laws in quantum physics related to fundamental symmetries?",
+          "query_id": "536"
+        },
+        {
+          "language": "english",
+          "query": "How is the Schrödinger equation derived from classical Hamiltonian mechanics, and what energy components are involved in the most common cases?",
+          "query_id": "537"
+        },
+        {
+          "language": "english",
+          "query": "What are the main technological applications of quantum physics?",
+          "query_id": "538"
+        },
+        {
+          "language": "english",
+          "query": "How does the wave function control the evolution of dynamic variables?",
+          "query_id": "539"
+        },
+        {
+          "language": "english",
+          "query": "How do fixed and variable characteristics differentiate a classical corpuscle from a quantum object?",
+          "query_id": "540"
+        },
+        {
+          "language": "english",
+          "query": "What difference is observed between the interference pattern obtained in the Young's double-slit experiment without measurement and the one obtained when the particle's trajectory is detected?",
+          "query_id": "541"
+        },
+        {
+          "language": "english",
+          "query": "What is the wavelength associated with the electron in the atom according to Louis de Broglie?",
+          "query_id": "542"
+        },
+        {
+          "language": "english",
+          "query": "Can complex systems such as living organisms or societies be effectively described by a hierarchical and reductionist approach?",
+          "query_id": "543"
+        },
+        {
+          "language": "english",
+          "query": "How many types of atomic orbitals (s, p, d) are mentioned?",
+          "query_id": "544"
+        },
+        {
+          "language": "english",
+          "query": "What are the potential effects of non-ionizing electromagnetic fields on human health and how are they regulated by safety standards?",
+          "query_id": "545"
+        },
+        {
+          "language": "english",
+          "query": "One-dimensional mechanical wave differential equation, fundamental parameters: frequency, wavelength, velocity, energy",
+          "query_id": "546"
+        },
+        {
+          "language": "english",
+          "query": "What is the particularity of the parameters of the Lagrangian of the standard model?",
+          "query_id": "547"
+        },
+        {
+          "language": "english",
+          "query": "Properties and differences of waves and particles in classical physics, as well as their fundamental interactions and effects in gravity and electromagnetism",
+          "query_id": "548"
+        },
+        {
+          "language": "english",
+          "query": "Are the Planck units derived from the constants *c*, *G* and ℏ ?",
+          "query_id": "549"
+        },
+        {
+          "language": "english",
+          "query": "What does the environment undergo when organized life gains in order?",
+          "query_id": "550"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the Lorenz attractor illustrates sensitivity to initial conditions and what implications this has for weather forecasting.",
+          "query_id": "551"
+        },
+        {
+          "language": "english",
+          "query": "Schrödinger vs Dirac equations, relativity and spin",
+          "query_id": "552"
+        },
+        {
+          "language": "english",
+          "query": "According to the historical definition of Bernoulli presented, what is energy and how has this concept developed?",
+          "query_id": "553"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the Dirac equation and quantum field theory have enabled the description of antimatter and the unification of fundamental interactions within the standard model.",
+          "query_id": "554"
+        },
+        {
+          "language": "english",
+          "query": "What is the expression of the Hamiltonian of the simple pendulum in the Hamiltonian formalism?",
+          "query_id": "555"
+        },
+        {
+          "language": "english",
+          "query": "Explain how time dilation is affected by proximity to a mass according to the Schwarzschild radius.",
+          "query_id": "556"
+        },
+        {
+          "language": "english",
+          "query": "Does the electromagnetic force have an infinite range, decreasing as 1/r?",
+          "query_id": "557"
+        },
+        {
+          "language": "english",
+          "query": "Relationship between energy flow, entropy, and the emergence of organized structures in human and biological systems.",
+          "query_id": "558"
+        },
+        {
+          "language": "english",
+          "query": "Liquid drop model applied to the atomic nucleus",
+          "query_id": "559"
+        },
+        {
+          "language": "english",
+          "query": "Differences between metals and non-metals: reactivity and electronic configuration",
+          "query_id": "560"
+        },
+        {
+          "language": "english",
+          "query": "Compare the perception of time in classical physics and in special relativity, based on the light clock train experiment.",
+          "query_id": "561"
+        },
+        {
+          "language": "english",
+          "query": "What is the quantum energy ΔE in nuclear physics?",
+          "query_id": "562"
+        },
+        {
+          "language": "english",
+          "query": "List the methods of storing mechanical energy.",
+          "query_id": "563"
+        },
+        {
+          "language": "english",
+          "query": "What generalizations of the Pythagorean theorem allow defining the metric of a space in physics?",
+          "query_id": "564"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the Pauli exclusion principle influences the organization of the periodic table and the chemical properties of elements.",
+          "query_id": "565"
+        },
+        {
+          "language": "english",
+          "query": "What gradient is necessary for the self-organization of a low-entropy structure?",
+          "query_id": "566"
+        },
+        {
+          "language": "english",
+          "query": "Explain how mobile phones, 5G and microwave ovens are assessed under international safety standards regarding electromagnetic waves.",
+          "query_id": "567"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the Pauli exclusion principle and quantum interactions between particles contribute to the stability of atomic nuclei and molecules.",
+          "query_id": "568"
+        },
+        {
+          "language": "english",
+          "query": "Describe the role of scales of size and speed in structuring the domains of modern physics.",
+          "query_id": "569"
+        },
+        {
+          "language": "english",
+          "query": "What are the main differences between the Klein-Gordon equation and the Dirac equation in their treatment of special relativity?",
+          "query_id": "570"
+        },
+        {
+          "language": "english",
+          "query": "Does stimulated emission in a laser produce photons identical in frequency, phase, direction, and polarization, enabling precise interference unlike spontaneous emission?",
+          "query_id": "571"
+        },
+        {
+          "language": "english",
+          "query": "Differences between Lagrangian and Hamiltonian formalisms: treatment of dynamic systems",
+          "query_id": "572"
+        },
+        {
+          "language": "english",
+          "query": "Specify the temperature range of a fuel cell during its exothermic reaction.",
+          "query_id": "573"
+        },
+        {
+          "language": "english",
+          "query": "How do energy exchanges and entropy production between the Sun, Earth, and space explain the greenhouse effect and climate evolution at the planetary scale?",
+          "query_id": "574"
+        },
+        {
+          "language": "english",
+          "query": "Operation of air-source heat pumps and their actual efficiencies",
+          "query_id": "575"
+        },
+        {
+          "language": "english",
+          "query": "Compare the three forms of relativity by analyzing their respective conceptions of space-time and their implications for the understanding of gravity.",
+          "query_id": "576"
+        },
+        {
+          "language": "english",
+          "query": "Does the Higgs mechanism directly assign a numerical value to the masses of elementary particles?",
+          "query_id": "577"
+        },
+        {
+          "language": "english",
+          "query": "Why, according to the Bekenstein–Hawking formula, do black holes possess much higher entropy than stars or photons in the universe?",
+          "query_id": "578"
+        },
+        {
+          "language": "english",
+          "query": "Numerical values of the Planck length, time and mass (m, s, kg)",
+          "query_id": "579"
+        },
+        {
+          "language": "english",
+          "query": "electronic energy levels, ground state, excited state",
+          "query_id": "580"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the interactions of Standard Model particles form atomic nuclei and lead to phenomena such as solar fusion and MRI.",
+          "query_id": "581"
+        },
+        {
+          "language": "english",
+          "query": "Compare energy transfer by conduction and convection?",
+          "query_id": "582"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the average value of the position ⟨x⟩ and the momentum ⟨p⟩ for a particle in an infinite potential well.",
+          "query_id": "583"
+        },
+        {
+          "language": "english",
+          "query": "Differences, conversion of mechanical energy into heat, conversion of heat into work, thermodynamic principles",
+          "query_id": "584"
+        },
+        {
+          "language": "english",
+          "query": "How do energy flows maintain order in living and human systems, despite the global increase in entropy?",
+          "query_id": "585"
+        },
+        {
+          "language": "english",
+          "query": "Which equation of quantum mechanics can be obtained by quantization of classical Hamiltonian mechanics?",
+          "query_id": "586"
+        },
+        {
+          "language": "english",
+          "query": "Indicate the number of variables needed to describe the motion of a simple pendulum and that of an elastic double pendulum.",
+          "query_id": "587"
+        },
+        {
+          "language": "english",
+          "query": "Biomimicry and optimization simulated annealing local minima",
+          "query_id": "588"
+        },
+        {
+          "language": "english",
+          "query": "Klein-Gordon equation (special relativity) vs Schrödinger equation: limits and probability density problems",
+          "query_id": "589"
+        },
+        {
+          "language": "english",
+          "query": "Compare the behavior of deterministic and non-linear automata: predictability, proportionality of results, and presence of chaos/sensitivity to initial conditions?",
+          "query_id": "590"
+        },
+        {
+          "language": "english",
+          "query": "List the different mass-energy equivalence formulas and the associated authors?",
+          "query_id": "591"
+        },
+        {
+          "language": "english",
+          "query": "Does any measurement operation of an observable on a quantum particle necessarily cause the reduction (collapse) of its wave packet?",
+          "query_id": "592"
+        },
+        {
+          "language": "english",
+          "query": "Explain how energy conservation and the Carnot cycle constrain engine efficiency and influence the choice of storage technologies.",
+          "query_id": "593"
+        },
+        {
+          "language": "english",
+          "query": "reversible equations (Newton, waves) and irreversible equations (heat, Boltzmann, Schrödinger): temporal determinism",
+          "query_id": "594"
+        },
+        {
+          "language": "english",
+          "query": "Explain how universal constants have redefined the fundamental units of the International System since 2019.",
+          "query_id": "595"
+        },
+        {
+          "language": "english",
+          "query": "How do EROI and entropy influence the overall efficiency of energy systems, and what implications do these concepts have on the choice between fossil, nuclear, and renewable energy sources?",
+          "query_id": "596"
+        },
+        {
+          "language": "english",
+          "query": "Explain how the Schrödinger equation, the Klein-Gordon equation, and the Dirac equation relate to each other in order to overcome the limitations of the initial theories and establish quantum field theory.",
+          "query_id": "597"
+        },
+        {
+          "language": "english",
+          "query": "Estimate the energy of a nuclear explosion from the radius of the atomic mushroom cloud, time, and air density according to the example of G.I. Taylor.",
+          "query_id": "598"
+        },
+        {
+          "language": "english",
+          "query": "Schwarzschild radius in km for a solar mass black hole",
+          "query_id": "599"
+        },
+        {
+          "language": "english",
+          "query": "Weight of a 1 kg mass at the equator in newtons",
+          "query_id": "600"
+        },
+        {
+          "language": "english",
+          "query": "What phenomena are predicted by general relativity?",
+          "query_id": "601"
+        },
+        {
+          "language": "english",
+          "query": "How does the increase in entropy according to Boltzmann explain both thermodynamic irreversibility and the degradation of useful energy in energy systems?",
+          "query_id": "602"
+        },
+        {
+          "language": "english",
+          "query": "How does chance operate both in complex systems and in statistical physics, and how does this interaction shed light on the relationship between determinism and unpredictability?",
+          "query_id": "603"
+        }
+      ],
+      "query_count": 302,
+      "raw_doc_count": 42,
+      "raw_page_count": 1674,
+      "raw_query_count": 302,
+      "revision": "a0de276f515acc044b72cae8de53a44bb5a8f1f5",
+      "text_source": "markdown",
+      "version": "v3"
+    }
+  },
+  "total_queries": 610
+}
