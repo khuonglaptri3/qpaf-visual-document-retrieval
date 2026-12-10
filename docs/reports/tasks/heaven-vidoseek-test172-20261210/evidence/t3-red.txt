@@ -1,0 +1,119 @@
+python : test_abba_schedule_172_is_86_86_balanced_and_rejects_skew (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_bench
+mark.TestHeavenCommon.test_abba_schedule_172_is_86_86_balanced_and_rejects_skew) ... ok
+At line:1 char:252
++ ... 10"; $out = python -m unittest docs/reports/tasks/heaven-vidoseek-tes ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_abba_sched...ts_skew) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_budget_ledger_escrow_cap_350_and_full_timeout_billing (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.Tes
+tHeavenCommon.test_budget_ledger_escrow_cap_350_and_full_timeout_billing) ... ok
+test_cluster_bootstrap_deterministic_and_zero_variance_when_k_equals_1 (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_b
+enchmark.TestHeavenCommon.test_cluster_bootstrap_deterministic_and_zero_variance_when_k_equals_1) ... ok
+test_expand_candidates_single_query_matches_m28_expansion_bit_exact (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benc
+hmark.TestHeavenCommon.test_expand_candidates_single_query_matches_m28_expansion_bit_exact) ... ok
+test_forecast_full_run_escrow_includes_c1a_batch_and_blocks_over_350 (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_ben
+chmark.TestHeavenCommon.test_forecast_full_run_escrow_includes_c1a_batch_and_blocks_over_350) ... ok
+test_heaven_3eea5ca6_single_query_matches_batch_l2_norm_and_handles_empty_pos_splits (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence
+.test_heaven_benchmark.TestHeavenCommon.test_heaven_3eea5ca6_single_query_matches_batch_l2_norm_and_handles_empty_pos_splits) ... ok
+test_naive_concat_shim_fixes_nameerror_and_counts_invocations (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.
+TestHeavenCommon.test_naive_concat_shim_fixes_nameerror_and_counts_invocations) ... ok
+test_select_pilot_documents_deterministic_and_page_mapping_roundtrip (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_ben
+chmark.TestHeavenCommon.test_select_pilot_documents_deterministic_and_page_mapping_roundtrip) ... ok
+test_build_lam08_replay_omits_latency_key_and_matches_live_static_within_1e12 (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_h
+eaven_benchmark.TestHeavenEval.test_build_lam08_replay_omits_latency_key_and_matches_live_static_within_1e12) ... ok
+test_pre_seal_parity_detects_heaven_score_drift_and_sidecar_ranking_mismatch (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_he
+aven_benchmark.TestHeavenEval.test_pre_seal_parity_detects_heaven_score_drift_and_sidecar_ranking_mismatch) ... ok
+test_score_all_refuses_uncommitted_seal_or_tampered_sidecar_before_opening_qrels (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.tes
+t_heaven_benchmark.TestHeavenEval.test_score_all_refuses_uncommitted_seal_or_tampered_sidecar_before_opening_qrels) ... ok
+test_seal_all_sets_timing_null_on_replays_and_consistent_usd_per_1000_on_live (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_h
+eaven_benchmark.TestHeavenEval.test_seal_all_sets_timing_null_on_replays_and_consistent_usd_per_1000_on_live) ... ok
+test_supplementary_coverage_computes_recall20_and_m28_pool_recall_from_sidecars (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test
+_heaven_benchmark.TestHeavenEval.test_supplementary_coverage_computes_recall20_and_m28_pool_recall_from_sidecars) ... ok
+test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_he
+aven_benchmark.TestModalWorkers.test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl) ... ERROR
+test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_b
+enchmark.TestModalWorkers.test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel) ... FAIL
+test_plan_sharded_ranges_covers_5385_contiguously_without_gaps (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark
+.TestModalWorkers.test_plan_sharded_ranges_covers_5385_contiguously_without_gaps) ... ERROR
+test_verify_hf_refs_main_pinned_rejects_mismatched_sha (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestMod
+alWorkers.test_verify_hf_refs_main_pinned_rejects_mismatched_sha) ... ERROR
+test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_ben
+chmark.TestModalWorkers.test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero) ... ERROR
+
+======================================================================
+ERROR: test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.
+test_heaven_benchmark.TestModalWorkers.test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1929, in 
+test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl
+    hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1796, in _import_worker_with_stub
+    raise FileNotFoundError(f"Missing Modal worker file: {worker_path}")
+FileNotFoundError: Missing Modal worker file: C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20
+261210\docs\reports\tasks\heaven-vidoseek-test172-20261210\evidence\modal_heaven_worker.py
+
+======================================================================
+ERROR: test_plan_sharded_ranges_covers_5385_contiguously_without_gaps (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_be
+nchmark.TestModalWorkers.test_plan_sharded_ranges_covers_5385_contiguously_without_gaps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1988, in test_plan_sharded_ranges_covers_5385_contiguously_without_gaps
+    hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1796, in _import_worker_with_stub
+    raise FileNotFoundError(f"Missing Modal worker file: {worker_path}")
+FileNotFoundError: Missing Modal worker file: C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20
+261210\docs\reports\tasks\heaven-vidoseek-test172-20261210\evidence\modal_heaven_worker.py
+
+======================================================================
+ERROR: test_verify_hf_refs_main_pinned_rejects_mismatched_sha (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.
+TestModalWorkers.test_verify_hf_refs_main_pinned_rejects_mismatched_sha)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1883, in test_verify_hf_refs_main_pinned_rejects_mismatched_sha
+    hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1796, in _import_worker_with_stub
+    raise FileNotFoundError(f"Missing Modal worker file: {worker_path}")
+FileNotFoundError: Missing Modal worker file: C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20
+261210\docs\reports\tasks\heaven-vidoseek-test172-20261210\evidence\modal_heaven_worker.py
+
+======================================================================
+ERROR: test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_hea
+ven_benchmark.TestModalWorkers.test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 2031, in test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero
+    src_text = src_path.read_text(encoding="utf-8")
+  File "C:\ProgramData\anaconda3\Lib\pathlib\__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lanph\\OneDrive\\Desktop\\Artificial_Intelligent_Project\\.worktrees\\heaven-v
+idoseek-test172-20261210\\docs\\reports\\tasks\\heaven-vidoseek-test172-20261210\\evidence\\modal_heaven_worker.py'
+
+======================================================================
+FAIL: test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_he
+aven_benchmark.TestModalWorkers.test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidos
+eek-test172-20261210\evidence\test_heaven_benchmark.py", line 1817, in test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel
+    self.assertTrue(worker_src.is_file(), f"Missing worker file: {worker_src}")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Missing worker file: C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek
+-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-20261210\evidence\modal_heaven_worker.py
+
+----------------------------------------------------------------------
+Ran 18 tests in 18.505s
+
+FAILED (failures=1, errors=4)

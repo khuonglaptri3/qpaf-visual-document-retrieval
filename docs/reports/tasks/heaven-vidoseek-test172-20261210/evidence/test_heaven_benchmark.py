@@ -6,8 +6,11 @@ import ast
 import csv
 import gzip
 import hashlib
+import importlib.util
 import json
 import math
+import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -1678,6 +1681,393 @@ class TestHeavenEval(unittest.TestCase):
             self.assertEqual(blocked["overall_status"], "BLOCKED")
             self.assertFalse(blocked["overall_passed"])
             self.assertFalse(blocked["gates"]["4_escrow_forecast"]["passed"])
+
+
+HEAVY_ML_MODULES: frozenset[str] = frozenset(
+    {
+        "torch",
+        "transformers",
+        "colpali_engine",
+        "doclayout_yolo",
+        "cv2",
+        "nltk",
+        "numpy",
+        "pyarrow",
+        "peft",
+        "sentence_transformers",
+        "qwen_vl_utils",
+        "PIL",
+        "pandas",
+    }
+)
+
+
+def _make_modal_stub(*, is_local: bool = False) -> types.ModuleType:
+    """Build a minimal `modal` module stub matching Modal 1.5.5 decorator & Volume APIs."""
+    stub = types.ModuleType("modal")
+    stub.is_local = lambda: is_local
+
+    class _StubImage:
+        @classmethod
+        def debian_slim(cls, python_version: str = "3.11") -> "_StubImage":
+            return cls()
+
+        def apt_install(self, *packages: str, **kwargs: Any) -> "_StubImage":
+            return self
+
+        def pip_install_from_requirements(self, path: str, **kwargs: Any) -> "_StubImage":
+            return self
+
+        def pip_install(self, *packages: str, **kwargs: Any) -> "_StubImage":
+            return self
+
+        def run_commands(self, *commands: str, **kwargs: Any) -> "_StubImage":
+            return self
+
+        def env(self, mapping: dict[str, str]) -> "_StubImage":
+            return self
+
+        def add_local_dir(
+            self,
+            local_path: str,
+            remote_path: str,
+            ignore: list[str] | None = None,
+        ) -> "_StubImage":
+            return self
+
+        def add_local_file(self, local_path: str, remote_path: str) -> "_StubImage":
+            return self
+
+    class _StubVolume:
+        @classmethod
+        def from_name(cls, name: str, *, create_if_missing: bool = False) -> "_StubVolume":
+            inst = cls()
+            inst.name = name
+            inst.read_only = False
+            inst.create_if_missing = create_if_missing
+            return inst
+
+        def with_mount_options(self, *, read_only: bool = False) -> "_StubVolume":
+            clone = _StubVolume()
+            clone.name = self.name
+            clone.read_only = read_only
+            clone.create_if_missing = self.create_if_missing
+            return clone
+
+    class _StubApp:
+        def __init__(self, name: str):
+            self.name = name
+            self.app_id = f"ap-stub-{name}"
+            self.functions: dict[str, dict[str, Any]] = {}
+
+        def function(self, **kwargs: Any):
+            def _decorator(fn):
+                self.functions[fn.__name__] = kwargs
+                return fn
+
+            return _decorator
+
+        def local_entrypoint(self):
+            def _decorator(fn):
+                return fn
+
+            return _decorator
+
+    stub.Image = _StubImage
+    stub.Volume = _StubVolume
+    stub.App = _StubApp
+    return stub
+
+
+def _find_venv_python(start: Path) -> Path | None:
+    """Locate `.venv` Python interpreter across the worktree or parent checkout."""
+    for base in (start, *start.parents):
+        for rel in (Path(".venv/Scripts/python.exe"), Path(".venv/bin/python")):
+            cand = base / rel
+            if cand.is_file():
+                return cand
+    return None
+
+
+def _import_worker_with_stub(filename: str, *, is_local: bool = False) -> types.ModuleType:
+    """Import a Modal worker module from `EVIDENCE_DIR` under a stubbed `modal` module."""
+    worker_path = EVIDENCE_DIR / filename
+    if not worker_path.is_file():
+        raise FileNotFoundError(f"Missing Modal worker file: {worker_path}")
+    mod_name = f"_test_{worker_path.stem}_{'local' if is_local else 'remote'}"
+    sys.modules.pop(mod_name, None)
+    spec = importlib.util.spec_from_file_location(mod_name, worker_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Failed to load spec for {worker_path}")
+    module = importlib.util.module_from_spec(spec)
+    with mock.patch.dict(sys.modules, {"modal": _make_modal_stub(is_local=is_local)}):
+        spec.loader.exec_module(module)
+    return module
+
+
+class TestModalWorkers(unittest.TestCase):
+    """Task 3: Pure-stdlib/modal import isolation, HF pinning, batch sidecar parity, sharding, and retries=0."""
+
+    WORKER_FILES: tuple[str, str] = ("modal_heaven_worker.py", "modal_f9_online_worker.py")
+
+    def test_modal_workers_import_cleanly_under_venv_without_heavy_ml_toplevel(self) -> None:
+        allowed_top = sys.stdlib_module_names | {"modal", "heaven_common"}
+        for fname in self.WORKER_FILES:
+            worker_src = EVIDENCE_DIR / fname
+            self.assertTrue(worker_src.is_file(), f"Missing worker file: {worker_src}")
+            tree = ast.parse(worker_src.read_text(encoding="utf-8"), filename=str(worker_src))
+            for node in tree.body:
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        root_mod = alias.name.split(".")[0]
+                        self.assertNotIn(root_mod, HEAVY_ML_MODULES, f"Heavy ML top-level import in {fname}: {alias.name}")
+                        self.assertIn(root_mod, allowed_top, f"Disallowed top-level import in {fname}: {alias.name}")
+                elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                    root_mod = node.module.split(".")[0]
+                    self.assertNotIn(root_mod, HEAVY_ML_MODULES, f"Heavy ML top-level import in {fname}: {node.module}")
+                    self.assertIn(root_mod, allowed_top, f"Disallowed top-level import from in {fname}: {node.module}")
+
+        heaven_mod = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        f9_mod = _import_worker_with_stub("modal_f9_online_worker.py", is_local=False)
+        _import_worker_with_stub("modal_heaven_worker.py", is_local=True)
+        _import_worker_with_stub("modal_f9_online_worker.py", is_local=True)
+
+        # Verify mount isolation: HEAVEN worker never mounts /m28; F9 mounts /m26, /m28, /jev read-only.
+        for fn_name, fn_cfg in heaven_mod.app.functions.items():
+            vols = fn_cfg.get("volumes", {})
+            self.assertNotIn("/m28", vols, f"HEAVEN function {fn_name} must never mount /m28")
+            self.assertIn("/m26", vols, f"HEAVEN function {fn_name} missing /m26")
+            self.assertTrue(getattr(vols["/m26"], "read_only", False))
+            self.assertIn("/jev", vols, f"HEAVEN function {fn_name} missing /jev")
+
+        for fn_name, fn_cfg in f9_mod.app.functions.items():
+            vols = fn_cfg.get("volumes", {})
+            for mount in ("/m26", "/m28", "/jev"):
+                self.assertIn(mount, vols, f"F9 function {fn_name} missing {mount}")
+                self.assertTrue(getattr(vols[mount], "read_only", False), f"F9 {fn_name} {mount} must be read_only")
+
+        venv_python = _find_venv_python(EVIDENCE_DIR)
+        if venv_python is None:
+            self.skipTest("Gitignored .venv Python interpreter not present in fresh clone")
+
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+        proc = subprocess.run(
+            [
+                str(venv_python),
+                "-c",
+                (
+                    "import sys; "
+                    f"sys.path.insert(0, {str(EVIDENCE_DIR)!r}); "
+                    "import modal_heaven_worker as hw; "
+                    "import modal_f9_online_worker as fw; "
+                    "banned = {'torch', 'transformers', 'colpali_engine', 'doclayout_yolo', "
+                    "'cv2', 'nltk', 'numpy', 'pyarrow', 'peft', 'sentence_transformers'}; "
+                    "leaked = sorted(banned & set(sys.modules)); "
+                    "assert not leaked, f'Heavy modules loaded at import: {leaked}'; "
+                    "assert hw.plan_sharded_ranges(10, 2) == [(0, 5), (5, 10)]; "
+                    "print('VENV_MODAL_WORKERS_OK')"
+                ),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f".venv import failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("VENV_MODAL_WORKERS_OK", proc.stdout)
+
+    def test_verify_hf_refs_main_pinned_rejects_mismatched_sha(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        pinned = {
+            "juliozhao/DocLayout-YOLO-DocStructBench": hc.PINNED_HF_REVISIONS["juliozhao/DocLayout-YOLO-DocStructBench"],
+            "MrLight/dse-qwen2-2b-mrl-v1": hc.PINNED_HF_REVISIONS["MrLight/dse-qwen2-2b-mrl-v1"],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            hub_dir = Path(tmp) / "hub"
+            for repo, rev in pinned.items():
+                repo_dir = hub_dir / f"models--{repo.replace('/', '--')}"
+                (repo_dir / "refs").mkdir(parents=True, exist_ok=True)
+                (repo_dir / "refs" / "main").write_text(f"{rev}\n", encoding="utf-8")
+                snap_dir = repo_dir / "snapshots" / rev
+                snap_dir.mkdir(parents=True, exist_ok=True)
+                (snap_dir / "config.json").write_text("{}", encoding="utf-8")
+
+            ok = hw.verify_hf_refs_main_pinned(hub_dir, pinned)
+            self.assertTrue(ok["verified"])
+            self.assertEqual(set(ok["repos"]), set(pinned))
+
+            # Mismatched refs/main SHA must raise ValueError.
+            bad_ref = hub_dir / "models--MrLight--dse-qwen2-2b-mrl-v1" / "refs" / "main"
+            orig_ref = bad_ref.read_text(encoding="utf-8")
+            bad_ref.write_text("0" * 40 + "\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                hw.verify_hf_refs_main_pinned(hub_dir, pinned)
+            bad_ref.write_text(orig_ref, encoding="utf-8")
+
+            # Missing refs/main must raise ValueError.
+            bad_ref.unlink()
+            with self.assertRaises(ValueError):
+                hw.verify_hf_refs_main_pinned(hub_dir, pinned)
+            bad_ref.write_text(orig_ref, encoding="utf-8")
+
+            # Missing snapshot dir must raise ValueError.
+            snap_to_remove = hub_dir / "models--MrLight--dse-qwen2-2b-mrl-v1" / "snapshots" / pinned["MrLight/dse-qwen2-2b-mrl-v1"]
+            (snap_to_remove / "config.json").unlink()
+            snap_to_remove.rmdir()
+            with self.assertRaises(ValueError):
+                hw.verify_hf_refs_main_pinned(hub_dir, pinned)
+
+            # Non-40-hex revision must raise ValueError.
+            with self.assertRaises(ValueError):
+                hw.verify_hf_refs_main_pinned(hub_dir, {"MrLight/dse-qwen2-2b-mrl-v1": "main"})
+
+    def test_batch_sidecar_validator_requires_exact_172_top20_match_with_batch_jsonl(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+
+        ranking_rows: list[dict] = []
+        sidecar_rows: list[dict] = []
+        pages = [f"doc_p_{i:04d}" for i in range(60)]
+        for qi in range(172):
+            qid = f"q_{qi:03d}"
+            top20 = pages[:20]
+            scores = {pid: 1.0 - 0.01 * idx for idx, pid in enumerate(top20)}
+            ranking_rows.append({"query_id": qid, "page_ids": list(top20)})
+            sidecar_rows.append(
+                {
+                    "query_id": qid,
+                    "top20_scores": dict(scores),
+                    "stage1_top200_page_ids": pages[:40],
+                    "stage2_top50_page_ids": pages[:25],
+                }
+            )
+
+        res = hw.validate_batch_sidecar_against_rankings(
+            ranking_rows, sidecar_rows, expected_query_count=172
+        )
+        self.assertTrue(res["verified"])
+        self.assertEqual(res["query_count"], 172)
+        self.assertEqual(res["exact_top20_matches"], 172)
+
+        # Missing 1 query -> ValueError.
+        with self.assertRaises(ValueError):
+            hw.validate_batch_sidecar_against_rankings(
+                ranking_rows[:-1], sidecar_rows[:-1], expected_query_count=172
+            )
+
+        # Swapped top-20 ranking on query 0 -> ValueError.
+        bad_rank = [dict(r, page_ids=list(r["page_ids"])) for r in ranking_rows]
+        bad_rank[0]["page_ids"][0], bad_rank[0]["page_ids"][1] = (
+            bad_rank[0]["page_ids"][1],
+            bad_rank[0]["page_ids"][0],
+        )
+        with self.assertRaises(ValueError):
+            hw.validate_batch_sidecar_against_rankings(
+                bad_rank, sidecar_rows, expected_query_count=172
+            )
+
+        # Batch ranking row containing `latency_ms` -> ValueError.
+        bad_lat = [dict(r) for r in ranking_rows]
+        bad_lat[0]["latency_ms"] = 100.0
+        with self.assertRaises(ValueError):
+            hw.validate_batch_sidecar_against_rankings(
+                bad_lat, sidecar_rows, expected_query_count=172
+            )
+
+        # Query order mismatch -> ValueError.
+        reordered_sc = [sidecar_rows[1], sidecar_rows[0], *sidecar_rows[2:]]
+        with self.assertRaises(ValueError):
+            hw.validate_batch_sidecar_against_rankings(
+                ranking_rows, reordered_sc, expected_query_count=172
+            )
+
+    def test_plan_sharded_ranges_covers_5385_contiguously_without_gaps(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+
+        for n_shards in (1, 2, 3, 4):
+            ranges = hw.plan_sharded_ranges(5385, n_shards)
+            self.assertEqual(len(ranges), n_shards)
+            self.assertEqual(ranges[0][0], 0)
+            self.assertEqual(ranges[-1][1], 5385)
+            covered: list[int] = []
+            for idx, (start, stop) in enumerate(ranges):
+                self.assertLess(start, stop)
+                if idx > 0:
+                    self.assertEqual(start, ranges[idx - 1][1])
+                covered.extend(range(start, stop))
+            self.assertEqual(covered, list(range(5385)))
+
+        self.assertEqual(hw.plan_sharded_ranges(10, 3), [(0, 4), (4, 7), (7, 10)])
+
+        for bad_args in ((0, 1), (10, 0), (3, 4), (True, 1), (10, False)):
+            with self.assertRaises(ValueError):
+                hw.plan_sharded_ranges(*bad_args)
+
+    def test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero(self) -> None:
+        expected_functions = {
+            "modal_heaven_worker.py": {
+                "pilot_heaven_remote",
+                "index_b1_dla_remote",
+                "index_b2_assemble_vspage_remote",
+                "index_b3_dse_shard_remote",
+                "index_b3_dse_merge_remote",
+                "index_b4_colqwen_shard_remote",
+                "index_b4_colqwen_merge_remote",
+                "run_heaven_batch_c1a_remote",
+                "run_heaven_online_c1b_remote",
+            },
+            "modal_f9_online_worker.py": {
+                "pilot_f9_online_remote",
+                "run_f9_static_online_c2_remote",
+            },
+        }
+        token_re = re.compile(r"[A-Za-z0-9_./\\-]*qrels[A-Za-z0-9_./\\-]*", re.IGNORECASE)
+
+        for fname, req_fns in expected_functions.items():
+            src_path = EVIDENCE_DIR / fname
+            src_text = src_path.read_text(encoding="utf-8")
+
+            # Any occurrence of `qrels` in worker source must be strictly the `"qrels_read"` certification key.
+            matches = [m.group(0) for m in token_re.finditer(src_text)]
+            disallowed = [m for m in matches if m != "qrels_read"]
+            self.assertEqual(
+                disallowed,
+                [],
+                f"{fname} contains disallowed qrels path/identifier references: {disallowed}",
+            )
+
+            tree = ast.parse(src_text, filename=str(src_path))
+            found_app_fns: set[str] = set()
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.FunctionDef):
+                    continue
+                for dec in node.decorator_list:
+                    if (
+                        isinstance(dec, ast.Call)
+                        and isinstance(dec.func, ast.Attribute)
+                        and isinstance(dec.func.value, ast.Name)
+                        and dec.func.value.id == "app"
+                        and dec.func.attr == "function"
+                    ):
+                        found_app_fns.add(node.name)
+                        kw_map = {kw.arg: kw.value for kw in dec.keywords if kw.arg is not None}
+                        self.assertIn("gpu", kw_map, f"{fname}:{node.name} missing gpu= kwarg")
+                        self.assertIsInstance(kw_map["gpu"], ast.Constant)
+                        self.assertEqual(kw_map["gpu"].value, "L4", f"{fname}:{node.name} gpu must be 'L4'")
+                        self.assertIn("retries", kw_map, f"{fname}:{node.name} missing retries= kwarg")
+                        self.assertIsInstance(kw_map["retries"], ast.Constant)
+                        self.assertEqual(kw_map["retries"].value, 0, f"{fname}:{node.name} retries must be 0")
+            self.assertEqual(
+                found_app_fns,
+                req_fns,
+                f"{fname} @app.function set mismatch: {sorted(found_app_fns)} != {sorted(req_fns)}",
+            )
+
+        f9_mod = _import_worker_with_stub("modal_f9_online_worker.py", is_local=False)
+        self.assertEqual(f9_mod.PROMPT_SHA256, hc.QWEN_PROMPT_SHA256)
 
 
 if __name__ == "__main__":
