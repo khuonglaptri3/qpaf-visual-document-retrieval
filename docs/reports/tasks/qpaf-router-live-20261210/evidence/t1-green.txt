@@ -1,0 +1,10 @@
+test_allow_list_strips_all_v3_answer_and_generation_fields (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_allow_list_strips_all_v3_answer_and_generation_fields) ... ok
+test_audit_scope_uses_repo_relative_posix_paths_without_user_home (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_audit_scope_uses_repo_relative_posix_paths_without_user_home) ... ok
+test_hf_path_guard_rejects_qrels_urls_and_unlisted_subdirs (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_hf_path_guard_rejects_qrels_urls_and_unlisted_subdirs) ... ok
+test_namespaced_keys_and_jaccard_085_token_overlap_detection (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_namespaced_keys_and_jaccard_085_token_overlap_detection) ... ok
+test_prior_collision_excludes_from_live_only_and_pairwise_excludes_from_both (docs.reports.tasks.qpaf-router-live-20261210.evidence.test_router.TestAuditLiveSets.test_prior_collision_excludes_from_live_only_and_pairwise_excludes_from_both) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.925s
+
+OK

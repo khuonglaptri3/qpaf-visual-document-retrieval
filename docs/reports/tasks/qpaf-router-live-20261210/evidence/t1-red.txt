@@ -1,0 +1,20 @@
+test_router (unittest.loader._FailedTest.test_router) ... ERROR
+
+======================================================================
+ERROR: test_router (unittest.loader._FailedTest.test_router)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_router
+Traceback (most recent call last):
+  File "C:\ProgramData\anaconda3\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\qpaf-router-live-20261210\docs\reports\tasks\qpaf-router-live-20261210\evidence\test_router.py", line 18, in <module>
+    from audit_live_sets import (  # noqa: E402
+    ...<15 lines>...
+    )
+ModuleNotFoundError: No module named 'audit_live_sets'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)
