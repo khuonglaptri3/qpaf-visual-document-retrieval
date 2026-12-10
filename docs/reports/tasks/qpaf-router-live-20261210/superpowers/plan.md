@@ -62,7 +62,7 @@
   - `FORBIDDEN_FIELDS: frozenset[str]` (all 13 forbidden column/key names from Global Constraints)
   - `assert_label_free_hf_path(path_or_url: str) -> str`
   - `sanitize_query_rows(rows: Sequence[dict], *, slug: str) -> list[dict]` (returns `[{"query_id": str, "query": str, "language": str}]`, English-only filtered, strips all forbidden keys)
-  - `run_overlap_audit(live_data: dict[str, dict], prior_refs: dict[str, dict], *, repo_root: Path | None = None) -> tuple[dict, dict]` returning `(audit_report, manifest)` where `audit_report["qrels_read"] is False`, `audit_scope.*.source` uses repo-relative POSIX paths (no `C:/Users/...`), pairwise collisions drop from BOTH domains, prior collisions drop from live only, and `manifest["subsets"][slug]` stores authoritative `doc_count`, `page_count`, `query_count`, `doc_language`, `queries`, `excluded_doc_ids`, `excluded_query_ids`.
+  - `run_overlap_audit(live_data: dict[str, dict], prior_refs: dict[str, dict], *, repo_root: Path | None = None) -> tuple[dict, dict]` returning `(audit_report, manifest)` where `audit_report["qrels_read"] is False`, `audit_scope.*.source` uses repo-relative POSIX paths (no `C:/Users/...`), pairwise collisions drop from BOTH domains, prior collisions drop from live only, and `manifest["subsets"][slug]` stores authoritative `doc_count`, `page_count`, `query_count`, `doc_language`, `queries`, `excluded_doc_ids`, `excluded_query_ids`, and **`allowed_page_ids_sha256`** (SHA-256 of canonical UTF-8 sorted JSON array of all kept `corpus_id`s after applying `excluded_doc_ids`).
   - CLI `python audit_live_sets.py --cache-dir <dir> --out-audit <path> --out-manifest <path>`
 
 - [ ] **Step 1: Write failing `TestAuditLiveSets` tests in `evidence/test_router.py`**
@@ -118,14 +118,17 @@ git commit -m "feat(router): add label-free EN-FR allow-list sanitizer and 3-lay
   - `stratified_random_curve_by_domain(before_by_domain: dict[str, np.ndarray], after_by_domain: dict[str, np.ndarray], quotas_by_domain: dict[str, int], *, draws: int = 1000, seed: int = 20261209) -> dict`
   - `compute_aurc_vs_random(gaps: Sequence[float], qids: Sequence[str], before: Sequence[float], after: Sequence[float]) -> dict`
   - `fit_lodo_ridge_utility_diagnostic(domain_rows: dict[str, list[dict]], *, alphas: Sequence[float] = (0.1, 1.0, 10.0, 100.0)) -> dict`
-  - `build_williams_8x8_schedule(n_queries: int, *, arms: Sequence[str] = ARMS, seed: int = 20261210) -> list[list[str]]` (exact 8×8 Williams Digram-Balanced Latin Square repeated with deterministic block-row shuffle)
-  - `verify_williams_balance(arm_orders: Sequence[Sequence[str]], *, arms: Sequence[str] = ARMS) -> dict`
+  - `build_williams_8x8_schedule(n_queries: int, *, arms: Sequence[str] = ARMS, seed: int = 20261210) -> list[list[str]]` (exact 8×8 Williams Digram-Balanced Latin Square generated ONCE per domain in canonical manifest query order before sharding, with deterministic per-block row shuffle)
+  - `verify_williams_balance(arm_orders: Sequence[Sequence[str]], *, arms: Sequence[str] = ARMS) -> dict` (validates every complete 8-query block in restored manifest order for exact position AND exact ordered-pair digram balance, and records any trailing partial block `N % 8` separately under `partial_tail_block`)
   - `build_connected_doc_clusters(qids: Sequence[str], qrels: dict[str, dict[str, float]], page_to_doc: dict[str, str]) -> list[list[str]]`
   - `stratified_cluster_bootstrap(values_by_domain: dict[str, dict[str, float]], clusters_by_domain: dict[str, list[list[str]]], *, draws: int = 10000, seed: int = 20261209) -> dict` (returns `pooled`, `macro2`, `per_domain`, `cluster_counts`, `single_cluster_domains`, `variance_contributions`)
   - `evaluate_router_verdicts(pooled_contrasts: dict, per_domain_contrasts: dict, cluster_counts: dict[str, int], *, tol_ndcg10: float = -0.005, tol_hit1: float = -0.01) -> dict` (returns exact `call_saving_verdict`, `live_latency_verdict`, `raw_latency_faster`, `k1_guard_triggered`, per-condition booleans for `SelfRetain(static)`, `SelfRetain(qpaf_sa)`, `DirectNI`, `CallsReduced`, `LatencyFaster`)
 - Produces (`router_engine.py`):
   - `verify_pre_seal_live_vs_replay(live_payloads_by_domain: dict[str, dict], policy: dict, *, max_gap_diff_abort: float = 1e-3, max_routing_mismatch_rate_abort: float = 0.01) -> dict` (Check A `<= 1e-12` same-logit recomputation; Check B live vs replay `gap`, `routed`, ordered `top-20`; sets `replay_exact_policy_match`; raises on systematic bug)
+  - `verify_committed_seal_before_qrels(seal_path: Path, *, repo_root: Path, policy_path: Path, manifest_path: Path, predictions_by_domain: dict[str, Path], out_path: Path, require_committed_seal: bool = True) -> dict` (verifies `seal_path` bytes equal `git show HEAD:<rel_seal_path>`, `qrels_read is False`, `williams_balance_verified is True`, `systematic_abort is False`, all 4 file SHA-256 digests match, and `out_path` does not exist — runs STRICTLY BEFORE any `qrels` download!)
+  - `download_pinned_qrels(specs: dict[str, dict[str, str]], cache_dir: Path) -> dict[str, list[Path]]` (called ONLY inside `open` AFTER `verify_committed_seal_before_qrels` succeeds; supports injectable `qrels_downloader` for tests)
   - `parse_qrels_allow_list(parquet_paths: Sequence[Path]) -> tuple[dict[str, dict[str, float]], str]` (strictly `{query_id, corpus_id, score}` + canonical `qrels_sha256`)
+  - `open_live_results(...)` emits a self-contained `"bootstrap_inputs"` block in `live-results.json` (normalized per-domain `clusters`, `per_query_live` 8-arm `ndcg10`/`hit1`/`hit3`/`routed`/`ms`, and `per_query_replay` matched-budget `ndcg10`/`hit1` without `ms`) sufficient for fresh-clone `verify_bundle.py --check-hashes` to recompute ALL 10,000-draw CIs with zero `.cache/` files on disk!
   - CLI subcommands: `analyze-offline`, `lock-policy`, `seal`, `open`.
 
 - [ ] **Step 1: Write failing `TestRouterMathAndEngine` tests in `evidence/test_router.py`**
@@ -134,11 +137,12 @@ git commit -m "feat(router): add label-free EN-FR allow-list sanitizer and 3-lay
 class TestRouterMathAndEngine(unittest.TestCase):
     def test_feasible_thresholds_tie_break_fewer_calls_and_nonmonotonic_tau_tol(self): ...
     def test_help_harm_exact_random_expectation_mc_stratified_and_aurc(self): ...
-    def test_williams_8x8_balances_positions_and_every_ordered_predecessor_pair(self): ...
+    def test_williams_8x8_balances_full_blocks_and_tracks_partial_tail_in_manifest_order(self): ...
     def test_pre_seal_live_vs_replay_detects_bf16_drift_and_aborts_on_bug(self): ...
     def test_two_tier_verdict_matrix_separate_latency_and_k1_domain_guards(self): ...
     def test_per_domain_matched_quota_replay_omits_live_latency_and_uses_dev_rate_actual(self): ...
-    def test_seal_and_open_enforce_sha256_utc_order_allow_list_and_create_once(self): ...
+    def test_open_never_calls_downloader_if_seal_uncommitted_or_hash_mismatches(self): ...
+    def test_open_fresh_clone_bootstrap_inputs_recompute_ci_without_cache_dir(self): ...
 ```
 
 - [ ] **Step 2: Run RED test to verify failure**
@@ -157,7 +161,7 @@ Key precision points:
 - [ ] **Step 4: Run GREEN tests under `-W error`**
 
 Run: `python -W error -m unittest docs/reports/tasks/qpaf-router-live-20261210/evidence/test_router.py -v`
-Expected: `Ran 12 tests ... OK` (5 Task 1 + 7 Task 2).
+Expected: `Ran 13 tests ... OK` (5 Task 1 + 8 Task 2).
 
 - [ ] **Step 5: Commit Task 2**
 
@@ -181,8 +185,8 @@ git commit -m "feat(router): add feasible threshold math, Williams 8x8 schedule,
   - `CAP_USD = 3.50`, `L4_RATE_USD_PER_S = 0.000206`, `SHARD_TIMEOUT_SECONDS = 2400`, `OVERHEAD_BUFFER_SECONDS = 120`
   - `reserve_shard_batch(ledger_path: Path, *, domain_slug: str, shard_ids: Sequence[int], timeout_s: int = 2400, overhead_s: int = 120, cap_usd: float = 3.50) -> list[str]` (atomic write of `"status": "reserved"` entries BEFORE spawning; raises `RuntimeError` if `reconciled_usd + active_reserved_usd + batch_reserved_usd > cap_usd`)
   - `reconcile_shard_entry(ledger_path: Path, reservation_id: str, *, status: str, app_id: str, function_call_id: str, container_wall_s: float | None, local_wall_s: float | None) -> dict` (`status="completed"` charges `max(container_wall_s, local_wall_s)`; `status="timeout_or_cancelled"` charges full `reserved_seconds = timeout_s + overhead_s`)
-  - `merge_live_shards(shards: Sequence[dict], expected_qids: Sequence[str], *, expected_policy_sha256: str) -> dict` (validates exact query coverage, zero duplicates, identical `dataset`/`revision`/`policy_sha256`/`page_ids`, exact 8 arms per query, preserves per-shard `offline_seconds`, `arm_order`, and post-timer `100%` logits)
-  - Remote Modal function `execute_live_shard(slug: str, dataset: str, revision: str, expected_pages: int, policy_bytes: bytes, query_rows: list[list[str]], shard_index: int, total_shards: int, schedule_seed: int) -> bytes` (`gpu="L4", cpu=4, memory=16384, timeout=2400, retries=0`, `max_containers=3`, read-only volume `/jev`).
+  - `merge_live_shards(shards: Sequence[dict], expected_qids: Sequence[str], *, expected_policy_sha256: str, expected_allowed_page_ids_sha256: str) -> dict` (restores canonical manifest query order `manifest_index = 0..N-1`, validates exact query coverage, zero duplicates, identical `dataset`/`revision`/`policy_sha256`/`allowed_page_ids_sha256`/`page_ids`, exact 8 arms per query, preserves per-shard `offline_seconds`, exact `arm_order`, and post-timer `100%` logits)
+  - Remote Modal function `execute_live_shard(slug: str, dataset: str, revision: str, expected_pages: int, excluded_doc_ids: list[str], allowed_page_ids_sha256: str, policy_bytes: bytes, scheduled_queries: list[dict], shard_index: int, total_shards: int) -> bytes` (`gpu="L4", cpu=4, memory=16384, timeout=2400, retries=0`, `max_containers=3`, read-only volume `/jev`), where `scheduled_queries` carries pre-assigned `{"manifest_index": int, "query_id": str, "query": str, "arm_order": list[str]}` generated ONCE per domain in canonical manifest order before sharding!
   - Local entrypoint `modal run modal_live_router.py --slug <physics|energy> --policy <path> --manifest <path> --ledger <path> --out-cache <path> --calls-log <path> --summary-out <path> --shards 3`.
 
 - [ ] **Step 1: Write failing `TestModalLiveWorkerAndEscrow` tests in `evidence/test_router.py`**
@@ -191,7 +195,8 @@ git commit -m "feat(router): add feasible threshold math, Williams 8x8 schedule,
 class TestModalLiveWorkerAndEscrow(unittest.TestCase):
     def test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout(self): ...
     def test_modal_live_worker_imports_cleanly_at_isolated_root_and_in_venv(self): ...
-    def test_merge_live_shards_validates_8_arms_williams_order_and_rejects_mismatch(self): ...
+    def test_corpus_filter_enforces_excluded_doc_ids_and_allowed_page_ids_sha256(self): ...
+    def test_shard_dispatch_preserves_domain_level_williams_order_on_merge(self): ...
     def test_worker_rejects_forbidden_query_fields_and_missing_qrels_read_false(self): ...
 ```
 
@@ -204,8 +209,8 @@ Expected: FAIL (`ModuleNotFoundError: No module named 'modal_live_router'`).
 
 Key invariants:
 - Pure-stdlib + `modal` top-level imports ONLY (no `numpy`/`torch`/`pyarrow` or `router_math` imported at top level!). Wrap `modal.Image` construction in `if modal.is_local():` mounting `src/qpaf` to `/root/src/qpaf` and `router_math.py` to `/root/router_math.py`, and import `from router_math import ARMS, build_williams_8x8_schedule` inside `execute_live_shard`.
-- Inside `execute_live_shard`: load corpus from pinned HF revision (strict allow-list `["corpus_id", "doc_id", "markdown", "image"]`), build `BM25`, load `BGE-M3` (`5617a9f6`), `ColQwen2.5` (`dcbe8d9c`/`92908120`), `Qwen3-Reranker-4B` (`22e68366`), `LabGate` (`qpaf_sa`), encode page indexes, run warm-up (all recorded under `offline_seconds`).
-- For every query `q` in shard, iterate the 8 arms in Williams `8×8` order (`build_williams_8x8_schedule`), re-running the **entire online pipeline from raw query string** inside `torch.cuda.synchronize()` + `perf_counter()` for every single arm! Capture `stage1_top20_ids`, `stage1_top20_scores`, `qwen_top20_logits` ONLY on `static_100` and `qpaf_sa_100` strictly **after** `ms` is stopped! Return UTF-8 JSON `bytes` (`container_wall_seconds` measured from function entry to exit!).
+- Inside `execute_live_shard`: load corpus from pinned HF revision (strict allow-list `["corpus_id", "doc_id", "markdown", "image"]`), **filter out `doc_id in set(excluded_doc_ids)` BEFORE building any index**, sort pages by UTF-8 `corpus_id`, and assert BOTH `len(page_ids) == expected_pages` AND exact `sha256` match against `allowed_page_ids_sha256`! Build `BM25`, load `BGE-M3` (`5617a9f6`), `ColQwen2.5` (`dcbe8d9c`/`92908120`), `Qwen3-Reranker-4B` (`22e68366`), `LabGate` (`qpaf_sa`), encode page indexes, run warm-up (all recorded under `offline_seconds`).
+- In `local_entrypoint`: generate the Williams `8×8` schedule ONCE for the full domain manifest in canonical query order (`build_williams_8x8_schedule_stdlib(len(queries), seed=20261210)` pure-stdlib helper inside `modal_live_router.py`, verified bit-identical to `router_math.build_williams_8x8_schedule` by unit test!), attach `manifest_index` and `arm_order` to each query BEFORE slicing `scheduled_queries[s::shards]` into shards! Inside `execute_live_shard`, iterate each query's exact pre-assigned `arm_order`, re-running the **entire online pipeline from raw query string** inside `torch.cuda.synchronize()` + `perf_counter()` for every single arm! Capture `stage1_top20_ids`, `stage1_top20_scores`, `qwen_top20_logits` ONLY on `static_100` and `qpaf_sa_100` strictly **after** `ms` is stopped! Return UTF-8 JSON `bytes` (`container_wall_seconds` measured from function entry to exit!).
 - In `local_entrypoint`: call `reserve_shard_batch` BEFORE spawning ANY shard; write `calls.json` as each shard spawns; wrap `call.get(timeout=2700)` in `try/except` so ANY timeout/failure reconciles `"timeout_or_cancelled"` charging the full `2,520s` reservation!
 
 - [ ] **Step 4: Run full GREEN test suite (`test_router.py` + `test_multiseed.py` + `test_ablation.py` + `test_external*.py`) + `.venv` Modal import check, capture `evidence/test-suite-green.txt`**
@@ -216,7 +221,7 @@ Run:
 - `python -m unittest docs/reports/tasks/qpaf-controlled-ablation-20261209/evidence/test_ablation.py -v`
 - `python -m unittest discover -s tests -p "test_external*.py" -v`
 - `C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.venv/Scripts/python.exe -c "import sys; sys.path.insert(0, 'docs/reports/tasks/qpaf-router-live-20261210/evidence'); import modal_live_router; print('MODAL_VENV_IMPORTS_OK')"`
-Expected: `16 + 20 + 22 + 12 = 70/70` tests `OK` + `MODAL_VENV_IMPORTS_OK`.
+Expected: `18 + 20 + 22 + 12 = 72/72` tests `OK` + `MODAL_VENV_IMPORTS_OK`.
 
 - [ ] **Step 5: Commit Task 3**
 
@@ -268,12 +273,12 @@ Commit ONLY the 4 JSON receipts (`chore(router): record Phase-A overlap audit, o
 
 Run (with `$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"`):
 `modal run docs/reports/tasks/qpaf-router-live-20261210/evidence/modal_live_router.py --slug physics --policy docs/reports/tasks/qpaf-router-live-20261210/evidence/frozen-policy.json --manifest docs/reports/tasks/qpaf-router-live-20261210/evidence/live-queries-manifest.json --ledger docs/reports/tasks/qpaf-router-live-20261210/evidence/budget-ledger.json --out-cache C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/physics_predictions.json --calls-log docs/reports/tasks/qpaf-router-live-20261210/evidence/live-physics.calls.json --summary-out docs/reports/tasks/qpaf-router-live-20261210/evidence/live-physics-timing-summary.json --shards 3` (tee output to `evidence/live-physics.log`).
-Verify: `budget-ledger.json` reconciled all 3 `physics` shards cleanly, `reconciled_usd + 1.55736 <= 3.50`, `302 × 8 = 2,416` requests captured, zero `qrels` downloaded.
+Verify: `budget-ledger.json` reconciled all 3 `physics` shards cleanly, `reconciled_usd + 1.55736 <= 3.50`, exact `manifest["subsets"]["physics"]["query_count"] * 8` requests captured, exact `allowed_page_ids_sha256` matched, zero `qrels` downloaded.
 
 - [ ] **Step 2: Run live 8-arm Modal L4 benchmark on `energy` (`3` shards, `timeout=2400`, `qrels_read=false`)**
 
 Run the exact same command for `--slug energy`, writing `energy_predictions.json`, `live-energy.calls.json`, `live-energy.log`, and `evidence/live-energy-timing-summary.json`.
-Verify: `budget-ledger.json` total reconciled `billed_usd <= 3.50`, `active_reserved_usd == 0.0`, `308 × 8 = 2,464` requests captured, zero `qrels` on disk, zero `.parquet`/raw logits in git.
+Verify: `budget-ledger.json` total reconciled `billed_usd <= 3.50`, `active_reserved_usd == 0.0`, exact `manifest["subsets"]["energy"]["query_count"] * 8` requests captured, exact `allowed_page_ids_sha256` matched, zero `qrels` on disk, zero `.parquet`/raw logits in git.
 
 - [ ] **Step 3: Commit Phase-B live receipts & reconciled budget ledger**
 
@@ -281,25 +286,25 @@ Confirm `git status --short` shows ONLY the bounded receipts/logs/ledger (zero r
 
 ---
 
-### Task 6: Phase-C Execution (`$0.00` GPU) — Strict 2-Commit Pre-Seal Parity Verification & Single One-Time Confirmation Open
+### Task 6: Phase-C Execution (`$0.00` GPU) — Strict 2-Commit Pre-Seal Parity Gate & Single One-Time Confirmation Open
 
 **Files:**
-- Commit 1 Create: `docs/reports/tasks/qpaf-router-live-20261210/evidence/live-predictions.seal.json`
-- Commit 2 Create: `docs/reports/tasks/qpaf-router-live-20261210/evidence/live-results.json`
+- Commit 1 (Task 6A, reviewed BEFORE any `qrels` download) Create: `docs/reports/tasks/qpaf-router-live-20261210/evidence/live-predictions.seal.json`
+- Commit 2 (Task 6B, after Task 6A review passes) Create: `docs/reports/tasks/qpaf-router-live-20261210/evidence/live-results.json`
 
-- [ ] **Step 1: Run `router_engine.py seal` (includes mandatory Pre-Seal Live-vs-Replay Parity Check & Williams Balance Check) and COMMIT BEFORE ANY `qrels` DOWNLOAD**
+- [ ] **Step 1 (Task 6A): Run `router_engine.py seal` (includes mandatory Pre-Seal Live-vs-Replay Parity Check & domain-level Williams Balance Check) and COMMIT BEFORE ANY `qrels` DOWNLOAD**
 
 Run: `python docs/reports/tasks/qpaf-router-live-20261210/evidence/router_engine.py seal --physics-predictions C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/physics_predictions.json --energy-predictions C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/energy_predictions.json --policy docs/reports/tasks/qpaf-router-live-20261210/evidence/frozen-policy.json --manifest docs/reports/tasks/qpaf-router-live-20261210/evidence/live-queries-manifest.json --out-seal docs/reports/tasks/qpaf-router-live-20261210/evidence/live-predictions.seal.json`
-Verify: `qrels_read == false`, `same_logit_recompute_max_diff <= 1e-12`, `williams_balance_verified == true`, exact `routing_mismatches`, `top20_order_mismatches`, `replay_exact_policy_match`, and valid `predictions_sha256` per domain.
-**COMMIT 1 NOW** (`chore(router): seal live predictions and pre-seal parity check before single qrels open`).
+Verify: `qrels_read == false`, `same_logit_recompute_max_diff <= 1e-12`, `williams_balance_verified == true` (full 8-query blocks + recorded partial tail in restored manifest order), exact `routing_mismatches`, `top20_order_mismatches`, `replay_exact_policy_match`, and valid `predictions_sha256` per domain.
+**COMMIT 1 NOW** (`chore(router): seal live predictions and pre-seal parity check before single qrels open`) — **MANDATORY INDEPENDENT REVIEW GATE BEFORE STEP 2 (`qrels` download)!**
 
-- [ ] **Step 2: Download pinned `qrels/*.parquet` ONCE into gitignored `.cache/` and run create-once `router_engine.py open`**
+- [ ] **Step 2 (Task 6B, strictly AFTER Task 6A review approval): Run create-once `router_engine.py open` (verifies committed seal bytes & all SHA-256 hashes BEFORE downloading pinned `qrels` once)**
 
-Download ONLY `qrels/*.parquet` for `physics` (`a0de276f...`) and `energy` (`caec06d3...`) into `C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/_qrels_downloads/<slug>/`.
-Run: `python docs/reports/tasks/qpaf-router-live-20261210/evidence/router_engine.py open --physics-predictions C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/physics_predictions.json --energy-predictions C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/energy_predictions.json --seal docs/reports/tasks/qpaf-router-live-20261210/evidence/live-predictions.seal.json --policy docs/reports/tasks/qpaf-router-live-20261210/evidence/frozen-policy.json --manifest docs/reports/tasks/qpaf-router-live-20261210/evidence/live-queries-manifest.json --qrels-dir C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/_qrels_downloads --out docs/reports/tasks/qpaf-router-live-20261210/evidence/live-results.json`
-Verify: `sealed_utc < opened_utc`, zero `NaN`/`Inf`, zero forbidden keys, actual $K_{\text{physics}}$, $K_{\text{energy}}$, `queries_affected_by_doc_exclusion == 0`, `queries_without_positive`, exact two-tier `call_saving_verdict` & independent `live_latency_verdict`, per-domain matched-budget replay (`B_d = min(...)`) & random baseline (`live_latency_ms: None`), and `tau_25pct` shift vs `dev_rate_actual`.
+Run: `python docs/reports/tasks/qpaf-router-live-20261210/evidence/router_engine.py open --physics-predictions C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/physics_predictions.json --energy-predictions C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/energy_predictions.json --seal docs/reports/tasks/qpaf-router-live-20261210/evidence/live-predictions.seal.json --policy docs/reports/tasks/qpaf-router-live-20261210/evidence/frozen-policy.json --manifest docs/reports/tasks/qpaf-router-live-20261210/evidence/live-queries-manifest.json --qrels-cache-dir C:/Users/lanph/OneDrive/Desktop/Artificial_Intelligent_Project/.cache/qpaf-router-live-20261210/live/_qrels_downloads --out docs/reports/tasks/qpaf-router-live-20261210/evidence/live-results.json`
+*(Inside `open`, `verify_committed_seal_before_qrels` runs FIRST — confirming `live-predictions.seal.json` matches `git show HEAD:...` byte-for-byte and every input SHA-256 matches — and ONLY THEN downloads pinned `qrels/*.parquet` into `--qrels-cache-dir`!)*
+Verify: `sealed_utc < opened_utc`, zero `NaN`/`Inf`, zero forbidden keys, actual $K_{\text{physics}}$, $K_{\text{energy}}$, self-contained `bootstrap_inputs` present for fresh-clone CI recomputation without `.cache/`, `queries_affected_by_doc_exclusion == 0`, `queries_without_positive`, exact two-tier `call_saving_verdict` & independent `live_latency_verdict`, per-domain matched-budget replay (`B_d = min(...)`) & random baseline (`live_latency_ms: None`), and `tau_25pct` shift vs `dev_rate_actual`.
 
-- [ ] **Step 3: Run `test_router.py` and commit `evidence/live-results.json` (Commit 2)**
+- [ ] **Step 3 (Task 6B): Run `test_router.py` and commit `evidence/live-results.json` (Commit 2)**
 
 Confirm clean tree with ONLY `evidence/live-results.json` staged (zero `qrels` or `.parquet` in worktree) and commit (`chore(router): record single one-time live EN-FR open results`).
 
@@ -318,10 +323,10 @@ Confirm clean tree with ONLY `evidence/live-results.json` staged (zero `qrels` o
 **Interfaces:**
 - `verify_bundle.py` CLI: `--check-hashes`, `--require-local-cache` (default `False` for fresh-clone portability), `--check-branch-base` (default `False` for post-merge portability; checks `502df12..HEAD` when enabled), `--out <path>` (NEVER overwrites `verification.json` when `--check-hashes` runs without `--out`).
 - **8 Independent Checks in `verify_bundle.py`:**
-  1. `1_unit_tests`: runs `test_router.py` (`>= 19` tests), `test_multiseed.py` (`>= 20`), `test_ablation.py` (`>= 22`), `tests/test_external*.py` (`>= 12`) using anchored `(?m)^Ran\s+(\d+)\s+tests?\s+in\s+([0-9.]+)s` and `UNITTEST_OK_RE = re.compile(r"(?m)^OK(?:\s*\([^)]*\))?\s*$")`.
+  1. `1_unit_tests`: runs `test_router.py` (`>= 21` tests), `test_multiseed.py` (`>= 20`), `test_ablation.py` (`>= 22`), `tests/test_external*.py` (`>= 12`) using anchored `(?m)^Ran\s+(\d+)\s+tests?\s+in\s+([0-9.]+)s` and `UNITTEST_OK_RE = re.compile(r"(?m)^OK(?:\s*\([^)]*\))?\s*$")`.
   2. `2_seals_and_opening`: verifies `frozen-policy.json` (`qrels_live_read is False`), `live-predictions.seal.json` (`qrels_read is False`, `sealed_utc < opened_utc`, pre-seal parity receipt, Williams balance receipt, SHA-256 chain with `live-results.json`), plus local `.cache` predictions SHA-256 if present (required under `--require-local-cache`).
   3. `3_audit_and_schema_hygiene`: recursive scan of all committed evidence JSONs for zero `FORBIDDEN_FIELDS`, zero `NaN`/`Inf`, exact 2 pinned HF SHAs, and repo-relative `audit_scope` paths (zero user home directory leaks).
-  4. `4_results_and_verdict_recomputation`: independently recomputes `Live Pooled` & `Macro-2` means, `dev_rate_actual` shifts, per-domain matched quotas `B_d = min(...)`, exact random expectations, `10,000`-draw stratified cluster bootstrap `ci95` (`seed=20261209`, `max_bootstrap_ci_recompute_diff <= 1e-12`) via `router_math.stratified_cluster_bootstrap`, `K_d = 1` guards, 2-tier `call_saving_verdict`, independent `live_latency_verdict`, and confirms every replay row has `live_latency_ms is None`.
+  4. `4_results_and_verdict_recomputation`: works on a **fresh clone with ZERO `.cache/`** by reading ONLY `live-results.json["bootstrap_inputs"]` (normalized per-domain `clusters`, `per_query_live`, `per_query_replay`) to independently recompute `Live Pooled` & `Macro-2` means, `dev_rate_actual` shifts, per-domain matched quotas `B_d = min(...)`, exact random expectations, `10,000`-draw stratified cluster bootstrap `ci95` (`seed=20261209`, `max_bootstrap_ci_recompute_diff <= 1e-12`) via `router_math.stratified_cluster_bootstrap`, `K_d = 1` guards, 2-tier `call_saving_verdict`, independent `live_latency_verdict`, and confirms every replay row has `live_latency_ms is None`.
   5. `5_budget_ledger`: independently recomputes every shard reservation & reconciliation entry (`billed_usd <= 3.50`, `active_reserved_usd == 0.0`, zero un-reconciled shards) and confirms experiment cost is separated from per-arm warm `L4 USD / 1,000 queries`.
   6. `6_git_hygiene`: zero forbidden files (`.parquet`, `qrels*`, `*_predictions.json`, `*.pt`), zero edits outside task dir (`--check-branch-base` verifies `502df12..HEAD`), clean working tree.
   7. `7_markdown_links`: resolves all relative Markdown links and Modal app URLs (`live-*.calls.json`) in `README.md` and `evidence/workflow.md`, verifies zero hardcoded user home paths (`C:/Users/` or `C:\Users\`).
@@ -334,7 +339,7 @@ Test `UNITTEST_OK_RE` (`OK`, `OK (skipped=1)`, rejects `FAILED`), forbidden/fini
 - [ ] **Step 2: Implement `evidence/verify_bundle.py` and verify `TestVerifyBundleHelpers` passes (GREEN)**
 
 Run: `python -m unittest docs/reports/tasks/qpaf-router-live-20261210/evidence/test_router.py -v`
-Expected: `>= 19` tests `OK`.
+Expected: `>= 21` tests `OK`.
 
 - [ ] **Step 3: Write `README.md` & `evidence/workflow.md` with 100% programmatic `ROUND_HALF_UP` verification**
 
