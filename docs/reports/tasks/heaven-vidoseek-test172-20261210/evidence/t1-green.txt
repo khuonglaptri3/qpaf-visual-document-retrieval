@@ -1,0 +1,13 @@
+test_abba_schedule_172_is_86_86_balanced_and_rejects_skew (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_abba_schedule_172_is_86_86_balanced_and_rejects_skew) ... ok
+test_budget_ledger_escrow_cap_350_and_full_timeout_billing (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_budget_ledger_escrow_cap_350_and_full_timeout_billing) ... ok
+test_cluster_bootstrap_deterministic_and_zero_variance_when_k_equals_1 (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_cluster_bootstrap_deterministic_and_zero_variance_when_k_equals_1) ... ok
+test_expand_candidates_single_query_matches_m28_expansion_bit_exact (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_expand_candidates_single_query_matches_m28_expansion_bit_exact) ... ok
+test_forecast_full_run_escrow_includes_c1a_batch_and_blocks_over_350 (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_forecast_full_run_escrow_includes_c1a_batch_and_blocks_over_350) ... ok
+test_heaven_3eea5ca6_single_query_matches_batch_l2_norm_and_handles_empty_pos_splits (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_heaven_3eea5ca6_single_query_matches_batch_l2_norm_and_handles_empty_pos_splits) ... ok
+test_naive_concat_shim_fixes_nameerror_and_counts_invocations (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_naive_concat_shim_fixes_nameerror_and_counts_invocations) ... ok
+test_select_pilot_documents_deterministic_and_page_mapping_roundtrip (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestHeavenCommon.test_select_pilot_documents_deterministic_and_page_mapping_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.399s
+
+OK
