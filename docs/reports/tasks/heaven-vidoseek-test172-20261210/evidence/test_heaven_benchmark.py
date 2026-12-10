@@ -2362,6 +2362,15 @@ class TestModalWorkers(unittest.TestCase):
             fw_src.index("cpu_data = _load_m26_and_m28_cpu_artifacts"),
         )
 
+    def test_heaven_image_deps_compatible_with_colpali_and_dse_dtype(self) -> None:
+        hw_src = (EVIDENCE_DIR / "modal_heaven_worker.py").read_text(encoding="utf-8")
+        # Upstream HEAVEN/indexing/encode/dse_encoder.py passes `dtype=torch.bfloat16` (transformers >= 4.56),
+        # while colpali-engine 0.3.12 enforces `transformers<4.54.0`; 0.3.13 supports `<4.58.0`.
+        self.assertIn('"transformers==4.56.2"', hw_src)
+        self.assertIn('"colpali-engine==0.3.13"', hw_src)
+        self.assertNotIn('"colpali-engine==0.3.12"', hw_src)
+        self.assertIn("--no-deps opencv-python-headless==4.11.0.86", hw_src)
+
 
 if __name__ == "__main__":
     unittest.main()

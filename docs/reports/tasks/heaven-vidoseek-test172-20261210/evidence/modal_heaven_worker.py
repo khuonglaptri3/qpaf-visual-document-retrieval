@@ -231,7 +231,7 @@ def _build_heaven_image() -> modal.Image:
             "torch==2.7.1",
             "torchvision==0.22.1",
             "transformers==4.56.2",
-            "colpali-engine==0.3.12",
+            "colpali-engine==0.3.13",
             "doclayout-yolo==0.0.4",
             "qwen-vl-utils==0.0.11",
             "nltk==3.9.1",
@@ -245,7 +245,7 @@ def _build_heaven_image() -> modal.Image:
         )
         .run_commands(
             "pip uninstall -y opencv-python || true",
-            "pip install --no-cache-dir --force-reinstall opencv-python-headless==4.11.0.86",
+            "pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless==4.11.0.86",
             (
                 'python -c "import nltk; '
                 "[nltk.download(p, quiet=True) for p in ('averaged_perceptron_tagger_eng', "
