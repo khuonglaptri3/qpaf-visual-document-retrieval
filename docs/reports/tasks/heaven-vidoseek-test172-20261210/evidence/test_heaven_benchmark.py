@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import ast
 import csv
+import gzip
 import hashlib
 import json
 import math
+import subprocess
 import sys
 import tempfile
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -35,6 +40,7 @@ import external_test172  # noqa: E402
 from qpaf.m28.expansion import build_expanded_candidates, document_ids  # noqa: E402
 
 import heaven_common as hc  # noqa: E402
+import heaven_eval as he  # noqa: E402
 
 
 PAGE_HASHES_CSV = (
@@ -721,6 +727,843 @@ class TestHeavenCommon(unittest.TestCase):
         self.assertAlmostEqual(k1["mean"], expected_mean, places=12)
         self.assertEqual(k1["ci95_low"], k1["mean"])
         self.assertEqual(k1["ci95_high"], k1["mean"])
+
+
+def _write_jsonl_lf(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = "".join(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n" for row in rows)
+    path.write_bytes(text.encode("utf-8"))
+
+
+def _make_synthetic_eval_bundle(
+    root: Path,
+    *,
+    qids: list[str],
+    all_pages: list[str],
+    heaven_score_drift: float = 0.0,
+    heaven_rank_swap_q0: bool = False,
+    replay_include_latency: bool = False,
+    sidecar_rank_mismatch: bool = False,
+) -> tuple[dict[str, Path], dict[str, Path]]:
+    """Build consistent 6-ranking + 4-sidecar synthetic fixture for parity and seal tests."""
+    rankings_dir = root / "cache"
+    rankings_dir.mkdir(parents=True, exist_ok=True)
+    schedule = hc.build_abba_schedule(len(qids), seed=hc.ABBA_SEED)
+
+    heaven_batch_rows: list[dict] = []
+    heaven_online_rows: list[dict] = []
+    f9_live_rows: list[dict] = []
+    static_live_rows: list[dict] = []
+    heaven_batch_sc: list[dict] = []
+    heaven_online_sc: list[dict] = []
+    f9_live_sc: list[dict] = []
+    static_live_sc: list[dict] = []
+
+    for qi, qid in enumerate(qids):
+        top20 = all_pages[:20]
+        s1_200 = all_pages[: min(40, len(all_pages))]
+        s2_50 = all_pages[: min(25, len(all_pages))]
+
+        # HEAVEN batch scores strictly decreasing so order is top20.
+        batch_scores = {pid: 1.0 - 0.01 * idx for idx, pid in enumerate(top20)}
+        online_scores = dict(batch_scores)
+        if qi == 0 and heaven_score_drift != 0.0:
+            online_scores[top20[0]] += heaven_score_drift
+
+        online_top20 = list(top20)
+        if qi == 0 and heaven_rank_swap_q0:
+            online_top20[0], online_top20[1] = online_top20[1], online_top20[0]
+            online_scores[online_top20[0]], online_scores[online_top20[1]] = (
+                online_scores[online_top20[1]] + 0.005,
+                online_scores[online_top20[0]] - 0.005,
+            )
+
+        heaven_batch_rows.append({"query_id": qid, "page_ids": list(top20)})
+        heaven_batch_sc.append(
+            {
+                "query_id": qid,
+                "top20_scores": batch_scores,
+                "stage1_top200_page_ids": list(s1_200),
+                "stage2_top50_page_ids": list(s2_50),
+            }
+        )
+
+        heaven_online_rows.append(
+            {"query_id": qid, "page_ids": online_top20, "latency_ms": 120.0 + qi}
+        )
+        heaven_online_sc.append(
+            {
+                "query_id": qid,
+                "top20_scores": online_scores,
+                "stage1_top200_page_ids": list(s1_200),
+                "stage2_top50_page_ids": list(s2_50),
+            }
+        )
+
+        # F9 and static sidecars + live rankings (exact fuse_scores at lam=0.9 / lam=0.8).
+        s1_f9 = {pid: 0.95 - 0.02 * idx for idx, pid in enumerate(top20)}
+        qwen_f9 = {pid: -1.0 + 0.15 * ((idx * 7 + qi) % 20) for idx, pid in enumerate(top20)}
+        f9_ranked_rows, f9_scores_map = he.build_lam08_replay_rows(
+            [
+                {
+                    "query_id": qid,
+                    "stage1_top20_ids": list(top20),
+                    "stage1_top20_scores": s1_f9,
+                    "qwen_top20_logits": qwen_f9,
+                }
+            ],
+            lam=0.9,
+        )
+        f9_live_rows.append(
+            {
+                "query_id": qid,
+                "page_ids": f9_ranked_rows[0]["page_ids"],
+                "latency_ms": 340.0 + qi,
+            }
+        )
+        f9_sc_row = {
+            "query_id": qid,
+            "candidate_pool_page_ids": list(s1_200),
+            "stage1_top20_ids": list(top20),
+            "stage1_top20_scores": s1_f9,
+            "qwen_top20_logits": qwen_f9,
+            "final_top20_scores": f9_scores_map[qid],
+            "arm_order": schedule[qi],
+        }
+        if qi == 0 and sidecar_rank_mismatch:
+            # Tamper final_top20_scores order so sidecar != ranking.
+            p_a, p_b = f9_ranked_rows[0]["page_ids"][0], f9_ranked_rows[0]["page_ids"][1]
+            f9_sc_row["final_top20_scores"][p_b] = f9_sc_row["final_top20_scores"][p_a] + 1.0
+        f9_live_sc.append(f9_sc_row)
+
+        s1_st = {pid: 0.90 - 0.02 * idx for idx, pid in enumerate(top20)}
+        qwen_st = {pid: -0.5 + 0.12 * ((idx * 3 + qi) % 20) for idx, pid in enumerate(top20)}
+        st_ranked_rows, st_scores_map = he.build_lam08_replay_rows(
+            [
+                {
+                    "query_id": qid,
+                    "stage1_top20_ids": list(top20),
+                    "stage1_top20_scores": s1_st,
+                    "qwen_top20_logits": qwen_st,
+                }
+            ],
+            lam=0.8,
+        )
+        static_live_rows.append(
+            {
+                "query_id": qid,
+                "page_ids": st_ranked_rows[0]["page_ids"],
+                "latency_ms": 310.0 + qi,
+            }
+        )
+        static_live_sc.append(
+            {
+                "query_id": qid,
+                "candidate_pool_page_ids": list(s1_200),
+                "stage1_top20_ids": list(top20),
+                "stage1_top20_scores": s1_st,
+                "qwen_top20_logits": qwen_st,
+                "final_top20_scores": st_scores_map[qid],
+                "arm_order": schedule[qi],
+            }
+        )
+
+    f9_rep_rows, _ = he.build_lam08_replay_rows(f9_live_sc, lam=0.8)
+    st_rep_rows, _ = he.build_lam08_replay_rows(static_live_sc, lam=0.8)
+    if replay_include_latency:
+        st_rep_rows[0]["latency_ms"] = None
+
+    rankings_paths = {
+        "heaven-batch": rankings_dir / "heaven-batch-rankings.jsonl",
+        "heaven-online": rankings_dir / "heaven-online-rankings.jsonl",
+        "f9-live": rankings_dir / "f9-live-rankings.jsonl",
+        "static-qwen4b-live": rankings_dir / "static-qwen4b-live-rankings.jsonl",
+        "f9-replay-lam08": rankings_dir / "f9-replay-lam08-rankings.jsonl",
+        "static-qwen4b-replay-lam08": rankings_dir / "static-qwen4b-replay-lam08-rankings.jsonl",
+    }
+    sidecar_paths = {
+        "heaven-batch": rankings_dir / "heaven-batch-sidecar.jsonl",
+        "heaven-online": rankings_dir / "heaven-online-sidecar.jsonl",
+        "f9-live": rankings_dir / "f9-live-sidecar.jsonl",
+        "static-qwen4b-live": rankings_dir / "static-qwen4b-live-sidecar.jsonl",
+    }
+
+    _write_jsonl_lf(rankings_paths["heaven-batch"], heaven_batch_rows)
+    _write_jsonl_lf(rankings_paths["heaven-online"], heaven_online_rows)
+    _write_jsonl_lf(rankings_paths["f9-live"], f9_live_rows)
+    _write_jsonl_lf(rankings_paths["static-qwen4b-live"], static_live_rows)
+    _write_jsonl_lf(rankings_paths["f9-replay-lam08"], f9_rep_rows)
+    _write_jsonl_lf(rankings_paths["static-qwen4b-replay-lam08"], st_rep_rows)
+
+    _write_jsonl_lf(sidecar_paths["heaven-batch"], heaven_batch_sc)
+    _write_jsonl_lf(sidecar_paths["heaven-online"], heaven_online_sc)
+    _write_jsonl_lf(sidecar_paths["f9-live"], f9_live_sc)
+    _write_jsonl_lf(sidecar_paths["static-qwen4b-live"], static_live_sc)
+    return rankings_paths, sidecar_paths
+
+
+class TestHeavenEval(unittest.TestCase):
+    def test_build_lam08_replay_omits_latency_key_and_matches_live_static_within_1e12(self) -> None:
+        # Include constant-logit query and tie-break by ascending page_id.
+        pages = [f"doc_p_{i:02d}" for i in range(20)]
+        s1_q1 = {p: 0.9 - 0.03 * i for i, p in enumerate(pages)}
+        qwen_q1 = {p: -2.0 + 0.35 * ((i * 5) % 20) for i, p in enumerate(pages)}
+        s1_q2 = {p: 0.5 for p in pages}
+        qwen_q2 = {p: 1.25 for p in pages}
+
+        sidecar_rows = [
+            {
+                "query_id": "q1",
+                "stage1_top20_ids": list(pages),
+                "stage1_top20_scores": s1_q1,
+                "qwen_top20_logits": qwen_q1,
+            },
+            {
+                "query_id": "q2",
+                "stage1_top20_ids": list(reversed(pages)),
+                "stage1_top20_scores": s1_q2,
+                "qwen_top20_logits": qwen_q2,
+            },
+        ]
+
+        jsonl_rows, per_q_scores = he.build_lam08_replay_rows(sidecar_rows, lam=0.8)
+        self.assertEqual(len(jsonl_rows), 2)
+        for row in jsonl_rows:
+            self.assertEqual(set(row.keys()), {"query_id", "page_ids"})
+            self.assertNotIn("latency_ms", row)
+            self.assertNotIn("latency_ms", json.dumps(row))
+
+        # Verify exact fuse_scores formula on q1 within 1e-12.
+        s1_arr = np.array([s1_q1[p] for p in pages], dtype=np.float64)
+        qw_arr = np.array([qwen_q1[p] for p in pages], dtype=np.float64)
+        s1_mm = (s1_arr - s1_arr.min()) / (s1_arr.max() - s1_arr.min())
+        qw_mm = (qw_arr - qw_arr.min()) / (qw_arr.max() - qw_arr.min())
+        expected_q1 = 2.0 + 0.2 * s1_mm + 0.8 * qw_mm
+        expected_order_q1 = [
+            pages[i] for i in sorted(range(20), key=lambda idx: (-float(expected_q1[idx]), pages[idx]))
+        ]
+        self.assertEqual(jsonl_rows[0]["page_ids"], expected_order_q1)
+        for idx, pid in enumerate(pages):
+            self.assertLessEqual(abs(per_q_scores["q1"][pid] - float(expected_q1[idx])), 1e-12)
+
+        # Constant scores across all 20 candidates map to 2.0 and tie-break ascending by page_id.
+        self.assertEqual(jsonl_rows[1]["page_ids"], sorted(pages))
+        for pid in pages:
+            self.assertAlmostEqual(per_q_scores["q2"][pid], 2.0, places=12)
+
+        # Verify verify_f9_gate_parity on synthetic parquet + real frozen-policy qpaf_sa state_dict.
+        frozen_policy = (
+            REPO_ROOT
+            / "docs"
+            / "reports"
+            / "tasks"
+            / "qpaf-controlled-ablation-20261209"
+            / "evidence"
+            / "frozen-policy.json"
+        )
+        policy_data = json.loads(frozen_policy.read_bytes().decode("utf-8"))
+        sa_sd = policy_data["transfer"]["state_dicts"]["qpaf_sa"]
+        anchor = np.asarray(policy_data["transfer"]["anchor"], dtype=np.float64)
+        rng = np.random.default_rng(2026)
+        raw_mat = rng.normal(size=(6, 3))
+        sub_pages = pages[:6]
+        q_texts = {"q_syn": "Which page reports revenue growth?"}
+
+        expected_sa = he._score_labgate(raw_mat, q_texts["q_syn"], sub_pages, sa_sd)
+        norm_mat = (raw_mat - raw_mat.min(axis=0)) / (raw_mat.max(axis=0) - raw_mat.min(axis=0))
+        expected_st = norm_mat @ anchor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            pq_path = tmp_dir / "raw_scores.parquet"
+            pred_gz = tmp_dir / "test_predictions.csv.gz"
+            q_json = tmp_dir / "queries.json"
+            q_json.write_text(json.dumps(q_texts), encoding="utf-8")
+
+            table = pa.table(
+                {
+                    "query_id": ["q_syn"] * 6,
+                    "page_id": sub_pages,
+                    "bm25_score": raw_mat[:, 0],
+                    "dense_score": raw_mat[:, 1],
+                    "visual_score": raw_mat[:, 2],
+                }
+            )
+            pq.write_table(table, pq_path)
+
+            with gzip.open(pred_gz, "wt", encoding="utf-8", newline="") as gz:
+                writer = csv.writer(gz, lineterminator="\n")
+                writer.writerow(["query_id", "page_id", "static", "qarf", "qpaf", "f7_static_qwen4b", "f9_qpaf_qwen4b"])
+                for idx, pid in enumerate(sub_pages):
+                    writer.writerow(["q_syn", pid, repr(float(expected_st[idx])), "0.0", repr(float(expected_sa[idx])), "0.0", "0.0"])
+
+            parity = he.verify_f9_gate_parity(
+                pq_path, pred_gz, frozen_policy, ["q_syn"], tol=1e-12, queries_json=q_json
+            )
+            self.assertTrue(parity["passed"])
+            self.assertFalse(parity["qrels_read"])
+            self.assertLessEqual(parity["max_abs_diff"], 1e-12)
+
+            # Perturb by 1e-8 -> must reject.
+            with gzip.open(pred_gz, "wt", encoding="utf-8", newline="") as gz:
+                writer = csv.writer(gz, lineterminator="\n")
+                writer.writerow(["query_id", "page_id", "static", "qarf", "qpaf", "f7_static_qwen4b", "f9_qpaf_qwen4b"])
+                for idx, pid in enumerate(sub_pages):
+                    delta = 1e-8 if idx == 0 else 0.0
+                    writer.writerow(["q_syn", pid, repr(float(expected_st[idx])), "0.0", repr(float(expected_sa[idx] + delta)), "0.0", "0.0"])
+            with self.assertRaises(ValueError):
+                he.verify_f9_gate_parity(
+                    pq_path, pred_gz, frozen_policy, ["q_syn"], tol=1e-12, queries_json=q_json
+                )
+
+    def test_pre_seal_parity_detects_heaven_score_drift_and_sidecar_ranking_mismatch(self) -> None:
+        qids = ["q0", "q1", "q2", "q3"]
+        pages = [f"doc_page_{i:04d}" for i in range(40)]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            r_ok, s_ok = _make_synthetic_eval_bundle(root / "ok", qids=qids, all_pages=pages)
+            res = he.verify_pre_seal_parity(
+                rankings_paths=r_ok,
+                sidecar_paths=s_ok,
+                expected_query_count=4,
+            )
+            self.assertTrue(res["passed"])
+            self.assertFalse(res["qrels_read"])
+            self.assertEqual(set(res["sidecars_sha256"]), set(he.SIDECAR_SYSTEMS))
+            for sys_name, sc_path in s_ok.items():
+                self.assertEqual(
+                    res["sidecars_sha256"][sys_name]["sha256"],
+                    hashlib.sha256(sc_path.read_bytes()).hexdigest(),
+                )
+                self.assertEqual(res["sidecars_sha256"][sys_name]["row_count"], 4)
+
+            # HEAVEN score drift > 1e-4 must fail (strict=False -> passed=False; strict=True -> ValueError).
+            r_drift, s_drift = _make_synthetic_eval_bundle(
+                root / "drift", qids=qids, all_pages=pages, heaven_score_drift=5e-4
+            )
+            drift_res = he.verify_pre_seal_parity(
+                rankings_paths=r_drift,
+                sidecar_paths=s_drift,
+                expected_query_count=4,
+                strict=False,
+            )
+            self.assertFalse(drift_res["passed"])
+            self.assertGreater(drift_res["heaven_online_vs_batch"]["max_abs_top20_score_diff"], 1e-4)
+            with self.assertRaises(ValueError):
+                he.verify_pre_seal_parity(
+                    rankings_paths=r_drift,
+                    sidecar_paths=s_drift,
+                    expected_query_count=4,
+                    strict=True,
+                )
+
+            # Sidecar vs ranking JSONL mismatch must ALWAYS raise ValueError.
+            r_mis, s_mis = _make_synthetic_eval_bundle(
+                root / "mis", qids=qids, all_pages=pages, sidecar_rank_mismatch=True
+            )
+            with self.assertRaises(ValueError):
+                he.verify_pre_seal_parity(
+                    rankings_paths=r_mis,
+                    sidecar_paths=s_mis,
+                    expected_query_count=4,
+                    strict=False,
+                )
+
+            # Non-live replay containing `"latency_ms": null` must raise ValueError.
+            r_lat, s_lat = _make_synthetic_eval_bundle(
+                root / "lat", qids=qids, all_pages=pages, replay_include_latency=True
+            )
+            with self.assertRaises(ValueError):
+                he.verify_pre_seal_parity(
+                    rankings_paths=r_lat,
+                    sidecar_paths=s_lat,
+                    expected_query_count=4,
+                    strict=False,
+                )
+
+    def test_seal_all_sets_timing_null_on_replays_and_consistent_usd_per_1000_on_live(self) -> None:
+        script_path = REPO_ROOT / "scripts" / "external_test172.py"
+        bundle_dir = (
+            REPO_ROOT
+            / "results"
+            / "m2.8"
+            / "RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01"
+            / "bundle"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            cohort_path = tmp_dir / "cohort.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    "prepare",
+                    "--bundle",
+                    str(bundle_dir),
+                    "--page-manifest",
+                    str(PAGE_HASHES_CSV),
+                    "--out",
+                    str(cohort_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cohort = json.loads(cohort_path.read_bytes().decode("utf-8"))
+            qids = list(cohort["queries"].keys())
+            all_pages = [p["page_id"] for p in cohort["pages"]]
+
+            rankings_paths, _ = _make_synthetic_eval_bundle(tmp_dir, qids=qids, all_pages=all_pages)
+            seal_dir = tmp_dir / "seals"
+            seal_paths = he.seal_all_systems(
+                cohort_path,
+                rankings_paths,
+                seal_dir,
+                script_path=script_path,
+            )
+            self.assertEqual(set(seal_paths), set(he.SYSTEM_SPECS))
+
+            for sys_name, spec in he.SYSTEM_SPECS.items():
+                receipt = json.loads(seal_paths[sys_name].read_bytes().decode("utf-8"))
+                self.assertEqual(receipt["query_count"], 172)
+                self.assertEqual(receipt["ranking_scope"], "full_corpus")
+                if not spec["has_live_latency"]:
+                    self.assertIsNone(receipt["timing"])
+                else:
+                    timing = receipt["timing"]
+                    self.assertIsInstance(timing, dict)
+                    self.assertEqual(timing["device"], "NVIDIA L4")
+                    self.assertEqual(timing["scope"], "online_retrieval")
+                    expected_usd = timing["mean_ms"] * hc.L4_RATE_USD_PER_S
+                    self.assertLessEqual(
+                        abs(timing["estimated_gpu_usd_per_1000"] - expected_usd), 1e-12
+                    )
+
+    def test_score_all_refuses_uncommitted_seal_or_tampered_sidecar_before_opening_qrels(self) -> None:
+        qids = ["q0", "q1", "q2", "q3"]
+        pages = [f"doc_page_{i:04d}" for i in range(40)]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_dir = Path(tmp) / "repo"
+            repo_dir.mkdir()
+            subprocess.run(["git", "init"], cwd=repo_dir, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@example.com"],
+                cwd=repo_dir,
+                capture_output=True,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test User"],
+                cwd=repo_dir,
+                capture_output=True,
+                check=True,
+            )
+
+            cache_dir = Path(tmp) / "cache_root"
+            ev_dir = repo_dir / "evidence"
+            ev_dir.mkdir(parents=True, exist_ok=True)
+            rankings_paths, sidecar_paths = _make_synthetic_eval_bundle(
+                cache_dir.parent, qids=qids, all_pages=pages
+            )
+            # `_make_synthetic_eval_bundle(root)` places files under `root / "cache"`.
+            actual_cache = cache_dir.parent / "cache"
+
+            parity = he.verify_pre_seal_parity(
+                rankings_paths=rankings_paths,
+                sidecar_paths=sidecar_paths,
+                expected_query_count=4,
+            )
+            parity_path = ev_dir / "pre-seal-parity.json"
+            hc._atomic_write_json(parity_path, parity)
+
+            seal_paths: dict[str, Path] = {}
+            for sys_name, spec in he.SYSTEM_SPECS.items():
+                s_path = ev_dir / spec["seal_filename"]
+                seal_payload = {
+                    "method": spec["method"],
+                    "ranking_scope": "full_corpus",
+                    "cohort_sha256": "0" * 64,
+                    "rankings_sha256": hashlib.sha256(rankings_paths[sys_name].read_bytes()).hexdigest(),
+                    "query_count": 4,
+                    "timing": {"mean_ms": 100.0} if spec["has_live_latency"] else None,
+                    "sealed_at_utc": "2026-12-01T00:00:00+00:00",
+                }
+                hc._atomic_write_json(s_path, seal_payload)
+                seal_paths[sys_name] = s_path
+
+            # Commit parity + 5 seals, leaving `static-qwen4b-replay-lam08-seal.json` uncommitted.
+            commit_files = [str(parity_path.relative_to(repo_dir))] + [
+                str(p.relative_to(repo_dir))
+                for s, p in seal_paths.items()
+                if s != "static-qwen4b-replay-lam08"
+            ]
+            subprocess.run(["git", "add", *commit_files], cwd=repo_dir, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "partial seals"], cwd=repo_dir, check=True, capture_output=True)
+
+            # Non-existent sentinel qrels file + spy on open_sealed_qrels & subprocess.run.
+            sentinel_qrels = Path(tmp) / "DO_NOT_OPEN_qrels.json"
+            sentinel_manifest = Path(tmp) / "DO_NOT_OPEN_pages.csv"
+            with (
+                mock.patch.object(he, "open_sealed_qrels", side_effect=AssertionError("qrels opened early")) as mock_qrels,
+                mock.patch.object(he.subprocess, "run", wraps=he.subprocess.run) as spy_run,
+            ):
+                with self.assertRaises(ValueError):
+                    he.score_all_systems(
+                        repo_root=repo_dir,
+                        cache_dir=actual_cache,
+                        evidence_dir=ev_dir,
+                        qrels_path=sentinel_qrels,
+                        page_manifest_path=sentinel_manifest,
+                        script_path=REPO_ROOT / "scripts" / "external_test172.py",
+                        require_committed=True,
+                    )
+                mock_qrels.assert_not_called()
+                for call in spy_run.call_args_list:
+                    cmd = call.args[0]
+                    self.assertNotIn("score", cmd)
+
+            # Now commit the 6th seal, then tamper 1 byte in an untracked sidecar -> must STILL refuse BEFORE opening qrels!
+            subprocess.run(
+                ["git", "add", str(seal_paths["static-qwen4b-replay-lam08"].relative_to(repo_dir))],
+                cwd=repo_dir,
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(["git", "commit", "-m", "all seals"], cwd=repo_dir, check=True, capture_output=True)
+
+            orig_sidecar_bytes = sidecar_paths["f9-live"].read_bytes()
+            with sidecar_paths["f9-live"].open("ab") as fh:
+                fh.write(b" ")
+
+            with (
+                mock.patch.object(he, "open_sealed_qrels", side_effect=AssertionError("qrels opened early")) as mock_qrels,
+                mock.patch.object(he.subprocess, "run", wraps=he.subprocess.run) as spy_run,
+            ):
+                with self.assertRaises(ValueError):
+                    he.score_all_systems(
+                        repo_root=repo_dir,
+                        cache_dir=actual_cache,
+                        evidence_dir=ev_dir,
+                        qrels_path=sentinel_qrels,
+                        page_manifest_path=sentinel_manifest,
+                        script_path=REPO_ROOT / "scripts" / "external_test172.py",
+                        require_committed=True,
+                    )
+                mock_qrels.assert_not_called()
+                for call in spy_run.call_args_list:
+                    cmd = call.args[0]
+                    self.assertNotIn("score", cmd)
+
+            # Restore untampered sidecar and exercise full positive score_all_systems flow on synthetic qrels.
+            sidecar_paths["f9-live"].write_bytes(orig_sidecar_bytes)
+            cohort_obj = {
+                "dataset": "vidoseek",
+                "split": "TEST-172",
+                "queries": {qid: f"Question {qid}?" for qid in qids},
+                "pages": [
+                    {
+                        "page_id": pid,
+                        "document_id": "docA" if idx < 20 else "docB",
+                        "page_number": (idx % 20) + 1,
+                    }
+                    for idx, pid in enumerate(pages)
+                ],
+            }
+            cohort_path = actual_cache / "cohort.json"
+            cohort_bytes = (json.dumps(cohort_obj, indent=2) + "\n").encode("utf-8")
+            cohort_path.write_bytes(cohort_bytes)
+            cohort_sha = hashlib.sha256(cohort_bytes).hexdigest()
+
+            page_csv_text = "page_id,document_id,page_number\n" + "\n".join(
+                f"{p['page_id']},{p['document_id']},{p['page_number']}" for p in cohort_obj["pages"]
+            ) + "\n"
+            manifest_path = Path(tmp) / "page_hashes.csv"
+            manifest_bytes = page_csv_text.encode("utf-8")
+            manifest_path.write_bytes(manifest_bytes)
+            manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+
+            synth_qrels = {
+                "q0": {pages[0]: 1.0},
+                "q1": {pages[1]: 1.0},
+                "q2": {pages[2]: 1.0},
+                "q3": {pages[25]: 1.0},
+            }
+            qrels_file = Path(tmp) / "synth_qrels.json"
+            qrels_bytes = json.dumps(synth_qrels).encode("utf-8")
+            qrels_file.write_bytes(qrels_bytes)
+            qrels_sha = hashlib.sha256(qrels_bytes).hexdigest()
+
+            # Re-write committed seals with real cohort_sha + p50/p95 timing matching rankings, then commit.
+            for sys_name, spec in he.SYSTEM_SPECS.items():
+                r_rows = he._load_jsonl(rankings_paths[sys_name], sys_name)
+                timing_obj = None
+                if spec["has_live_latency"]:
+                    lats = np.array([r["latency_ms"] for r in r_rows], dtype=np.float64)
+                    m_ms = float(lats.mean())
+                    timing_obj = {
+                        "device": "NVIDIA L4",
+                        "scope": "online_retrieval",
+                        "mean_ms": m_ms,
+                        "p50_ms": float(np.median(lats)),
+                        "p95_ms": float(np.percentile(lats, 95.0)),
+                        "gpu_seconds": float(lats.sum() / 1000.0),
+                        "usd_per_gpu_second": hc.L4_RATE_USD_PER_S,
+                        "estimated_gpu_usd_per_1000": float(m_ms * hc.L4_RATE_USD_PER_S),
+                    }
+                seal_payload = {
+                    "method": spec["method"],
+                    "ranking_scope": "full_corpus",
+                    "cohort_sha256": cohort_sha,
+                    "rankings_sha256": hashlib.sha256(rankings_paths[sys_name].read_bytes()).hexdigest(),
+                    "query_count": 4,
+                    "timing": timing_obj,
+                    "sealed_at_utc": "2026-12-01T00:00:00+00:00",
+                }
+                hc._atomic_write_json(seal_paths[sys_name], seal_payload)
+            subprocess.run(["git", "add", "evidence"], cwd=repo_dir, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "sync seals for synth score"], cwd=repo_dir, check=True, capture_output=True)
+
+            fake_ext = Path(tmp) / "fake_ext.py"
+            fake_ext.write_text(
+                "\n".join(
+                    [
+                        "import argparse, json, sys",
+                        "from pathlib import Path",
+                        f"sys.path.insert(0, {str(REPO_ROOT / 'src')!r})",
+                        "from qpaf.jev.evaluation import _metrics",
+                        "p = argparse.ArgumentParser()",
+                        "sub = p.add_subparsers(dest='cmd', required=True)",
+                        "sc = sub.add_parser('score')",
+                        "for a in ('--cohort', '--rankings', '--seal', '--qrels', '--out'): sc.add_argument(a, required=True, type=Path)",
+                        "args = p.parse_args()",
+                        "seal = json.loads(args.seal.read_bytes())",
+                        "qrels = json.loads(args.qrels.read_bytes())",
+                        "rows = [json.loads(l) for l in args.rankings.read_text(encoding='utf-8').splitlines() if l.strip()]",
+                        "pq = {r['query_id']: {m: _metrics(r['page_ids'], qrels[r['query_id']], k)[m] for k, m in ((1,'recall@1'),(3,'recall@3'),(10,'ndcg@10'))} for r in rows}",
+                        "out = dict(seal); out.update(qrels_sha256=" + repr(qrels_sha) + ", mean={m: sum(pq[q][m] for q in pq)/len(pq) for m in next(iter(pq.values()))}, per_query=pq)",
+                        "args.out.write_text(json.dumps(out, indent=2) + '\\n', encoding='utf-8')",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            with (
+                mock.patch.dict(
+                    hc.FROZEN_INPUT_SHA256,
+                    {
+                        "cohort.json": cohort_sha,
+                        "page_hashes.csv": manifest_sha,
+                        "qrels_test_sealed.json": qrels_sha,
+                    },
+                ),
+                mock.patch.object(he, "open_sealed_qrels", return_value=synth_qrels),
+            ):
+                results = he.score_all_systems(
+                    repo_root=repo_dir,
+                    cache_dir=actual_cache,
+                    evidence_dir=ev_dir,
+                    qrels_path=qrels_file,
+                    page_manifest_path=manifest_path,
+                    script_path=fake_ext,
+                    require_committed=True,
+                )
+
+            self.assertTrue(results["post_hoc"])
+            self.assertEqual(results["qrels_sha256"], qrels_sha)
+            self.assertEqual(set(results["bootstrap_inputs"]["per_query_metrics"]), set(he.SYSTEM_SPECS))
+            self.assertEqual(set(results["bootstrap_inputs"]["per_query_live_ms"]), set(he.LIVE_SYSTEMS))
+            for non_live in he.NON_LIVE_SYSTEMS:
+                self.assertIsNone(results["systems"][non_live]["live_latency_ms"])
+                self.assertIsNone(results["systems"][non_live]["timing"])
+            self.assertEqual(
+                results["latency_contrasts"]["f9_live_minus_static_qwen4b_live"]["comparison_scope"],
+                "within_container_abba_86_86",
+            )
+            self.assertEqual(
+                results["latency_contrasts"]["f9_live_minus_heaven_online"]["comparison_scope"],
+                "cross_container_query_paired_same_sku_l4",
+            )
+            # Recompute bootstrap CI from self-contained bootstrap_inputs <= 1e-12.
+            bi = results["bootstrap_inputs"]
+            recomp = hc.paired_cluster_bootstrap(
+                {q: bi["per_query_metrics"]["f9-live"][q]["ndcg@10"] for q in qids},
+                {q: bi["per_query_metrics"]["heaven-online"][q]["ndcg@10"] for q in qids},
+                bi["clusters"],
+                draws=hc.BOOTSTRAP_DRAWS,
+                seed=hc.BOOTSTRAP_SEED,
+            )
+            stored = results["quality_contrasts"]["f9_live_minus_heaven_online"]["metrics"]["ndcg@10"]
+            self.assertLessEqual(abs(recomp["mean"] - stored["mean"]), 1e-12)
+            self.assertLessEqual(abs(recomp["ci95_low"] - stored["ci95_low"]), 1e-12)
+            self.assertLessEqual(abs(recomp["ci95_high"] - stored["ci95_high"]), 1e-12)
+
+            # Create-once refusal on re-run.
+            with self.assertRaises(FileExistsError):
+                he.score_all_systems(
+                    repo_root=repo_dir,
+                    cache_dir=actual_cache,
+                    evidence_dir=ev_dir,
+                    qrels_path=qrels_file,
+                    page_manifest_path=manifest_path,
+                    script_path=fake_ext,
+                    require_committed=True,
+                )
+
+    def test_supplementary_coverage_computes_recall20_and_m28_pool_recall_from_sidecars(self) -> None:
+        # Synthetic 2-query qrels checking Recall@20 and all 8 candidate pool recalls.
+        qrels = {
+            "q1": {"p1": 1.0, "p2": 1.0, "p25": 1.0, "p150": 1.0},  # 4 positives
+            "q2": {"p3": 1.0, "p20": 1.0},  # 2 positives
+        }
+        top20_a = [f"p{i}" for i in range(1, 21)]
+        rankings_by_sys = {
+            "heaven-online": {"q1": top20_a, "q2": top20_a},
+            "heaven-batch": {"q1": top20_a, "q2": top20_a},
+            "f9-live": {"q1": top20_a, "q2": top20_a},
+            "static-qwen4b-live": {"q1": top20_a, "q2": top20_a},
+            "f9-replay-lam08": {"q1": top20_a, "q2": top20_a},
+            "static-qwen4b-replay-lam08": {"q1": top20_a, "q2": top20_a},
+        }
+        sidecars_by_sys = {
+            "heaven-online": {
+                "q1": {
+                    "stage1_top200_page_ids": [f"p{i}" for i in range(1, 160)],
+                    "stage2_top50_page_ids": [f"p{i}" for i in range(1, 30)],
+                },
+                "q2": {
+                    "stage1_top200_page_ids": [f"p{i}" for i in range(1, 101)],
+                    "stage2_top50_page_ids": [f"p{i}" for i in range(1, 26)],
+                },
+            },
+            "heaven-batch": {
+                "q1": {
+                    "stage1_top200_page_ids": [f"p{i}" for i in range(1, 160)],
+                    "stage2_top50_page_ids": [f"p{i}" for i in range(1, 30)],
+                },
+                "q2": {
+                    "stage1_top200_page_ids": [f"p{i}" for i in range(1, 101)],
+                    "stage2_top50_page_ids": [f"p{i}" for i in range(1, 26)],
+                },
+            },
+            "f9-live": {
+                "q1": {
+                    "candidate_pool_page_ids": [f"p{i}" for i in range(1, 30)],  # has p1, p2, p25 -> 3/4
+                    "stage1_top20_ids": top20_a,  # 2/4
+                },
+                "q2": {
+                    "candidate_pool_page_ids": [f"p{i}" for i in range(1, 21)],  # 2/2
+                    "stage1_top20_ids": top20_a,  # 2/2
+                },
+            },
+            "static-qwen4b-live": {
+                "q1": {
+                    "candidate_pool_page_ids": [f"p{i}" for i in range(1, 155)],  # 4/4
+                    "stage1_top20_ids": [f"p{i}" for i in range(5, 25)],  # misses p1, p2, p25, p150 -> 0/4
+                },
+                "q2": {
+                    "candidate_pool_page_ids": [f"p{i}" for i in range(1, 50)],  # 2/2
+                    "stage1_top20_ids": top20_a,  # 2/2
+                },
+            },
+        }
+        cov = he.compute_supplementary_coverage(rankings_by_sys, sidecars_by_sys, qrels)
+        # q1 recall@20 = 2/4 = 0.5, q2 recall@20 = 2/2 = 1.0 -> mean 0.75
+        self.assertAlmostEqual(cov["recall@20"]["heaven-online"]["mean"], 0.75, places=12)
+        self.assertAlmostEqual(cov["candidate_pools"]["heaven_online_stage1_top200"]["mean_recall"], 1.0, places=12)
+        self.assertAlmostEqual(cov["candidate_pools"]["heaven_online_stage2_top50"]["mean_recall"], (0.75 + 1.0) / 2.0, places=12)
+        self.assertAlmostEqual(cov["candidate_pools"]["f9_m28_pool"]["mean_recall"], (0.75 + 1.0) / 2.0, places=12)
+        self.assertAlmostEqual(cov["candidate_pools"]["f9_m28_pool"]["mean_pool_size"], (29 + 20) / 2.0, places=12)
+        self.assertAlmostEqual(cov["candidate_pools"]["static_m28_pool"]["mean_recall"], 1.0, places=12)
+        self.assertAlmostEqual(cov["candidate_pools"]["static_stage1_top20"]["mean_recall"], 0.5, places=12)
+
+        # Verify build_pilot_report READY vs BLOCKED gate.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            pilot_heaven = tmp_dir / "pilot-heaven.json"
+            pilot_f9 = tmp_dir / "pilot-f9.json"
+            ledger_path = tmp_dir / "budget-ledger.json"
+            out_ready = tmp_dir / "pilot-ready.json"
+            out_blocked = tmp_dir / "pilot-blocked.json"
+
+            pilot_heaven.write_text(
+                json.dumps(
+                    {
+                        "qrels_read": False,
+                        "page_mapping": {
+                            "passed": True,
+                            "page_count": 5385,
+                            "document_count": 292,
+                            "collisions": 0,
+                            "roundtrip_errors": 0,
+                            "missing_images": 0,
+                            "extra_images": 0,
+                        },
+                        "naive_concat": {"verified": True, "name_errors": 0, "invocations": 1},
+                        "online_vs_batch": {
+                            "max_abs_top20_score_diff": 1e-6,
+                            "top20_exact_matches": 10,
+                            "query_count": 10,
+                        },
+                        "batch_probe_172x256": {"peak_vram_gb": 12.5},
+                        "peak_vram_gb": 14.2,
+                        "pilot_metrics": {
+                            "dla_pages_per_s": 25.0,
+                            "assemble_pages_per_s": 40.0,
+                            "vspage_dse_pages_per_s": 30.0,
+                            "vspage_chunk_ratio": 0.25,
+                            "dse_pages_per_s": 12.0,
+                            "colqwen_pages_per_s": 8.0,
+                            "batch_c1a_seconds_est": 220.0,
+                            "heaven_online_ms_per_query": 650.0,
+                            "index_overhead_seconds": 120.0,
+                            "online_load_seconds": 180.0,
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            pilot_f9.write_text(
+                json.dumps(
+                    {
+                        "qrels_read": False,
+                        "bm25_max_abs_diff": 0.0,
+                        "dense_max_abs_diff": 1e-5,
+                        "candidate_jaccard_min": 0.99,
+                        "static_top20_overlap_min": 1.0,
+                        "qpaf_top20_overlap_min": 1.0,
+                        "peak_vram_gb": 17.8,
+                        "pilot_metrics": {"f9_static_both_arms_ms_per_query": 1900.0},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            hc.load_or_init_ledger(ledger_path)
+            hc.reserve_job(ledger_path, job_id="pilot-h", phase="pilot", timeout_seconds=300)
+            hc.reconcile_job(ledger_path, job_id="pilot-h", status="completed", container_wall_seconds=100.0, local_wall_seconds=105.0)
+
+            ready = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_ready)
+            self.assertEqual(ready["overall_status"], "READY")
+            self.assertTrue(ready["overall_passed"])
+            self.assertFalse(ready["qrels_read"])
+            self.assertTrue(all(g["passed"] for g in ready["gates"].values()))
+
+            # Push reconciled spend close to $3.50 -> forecast gate exceeds cap -> BLOCKED.
+            hc.reserve_job(ledger_path, job_id="extra-burn", phase="pilot", timeout_seconds=15000)
+            hc.reconcile_job(
+                ledger_path,
+                job_id="extra-burn",
+                status="completed",
+                container_wall_seconds=15000.0,
+                local_wall_seconds=15000.0,
+            )
+            blocked = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_blocked)
+            self.assertEqual(blocked["overall_status"], "BLOCKED")
+            self.assertFalse(blocked["overall_passed"])
+            self.assertFalse(blocked["gates"]["4_escrow_forecast"]["passed"])
 
 
 if __name__ == "__main__":
