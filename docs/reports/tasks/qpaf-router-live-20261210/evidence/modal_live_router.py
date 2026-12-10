@@ -22,9 +22,9 @@ from typing import Any, Sequence
 import modal
 
 SCHEMA_VERSION: str = "1.0"
-CAP_USD: float = 3.50
+CAP_USD: float = 4.80
 L4_RATE_USD_PER_S: float = 0.000206
-SHARD_TIMEOUT_SECONDS: int = 2400
+SHARD_TIMEOUT_SECONDS: int = 3600
 OVERHEAD_BUFFER_SECONDS: int = 120
 DEFAULT_SHARDS: int = 3
 DEFAULT_WILLIAMS_SEED: int = 20261210

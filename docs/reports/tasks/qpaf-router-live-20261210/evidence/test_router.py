@@ -2080,18 +2080,18 @@ def _find_venv_python(start: Path) -> Path | None:
 class TestModalLiveWorkerAndEscrow(unittest.TestCase):
     """Task 3: Escrow budget ledger, pure-stdlib Modal import isolation, corpus filter & shard merge."""
 
-    def test_escrow_reserves_concurrent_shards_blocks_over_3p50_and_reconciles_timeout(self) -> None:
+    def test_escrow_reserves_concurrent_shards_blocks_over_4p80_and_reconciles_timeout(self) -> None:
         mod = _import_modal_live_router(is_local=False)
 
-        self.assertAlmostEqual(mod.CAP_USD, 3.50, places=12)
+        self.assertAlmostEqual(mod.CAP_USD, 4.80, places=12)
         self.assertAlmostEqual(mod.L4_RATE_USD_PER_S, 0.000206, places=12)
-        self.assertEqual(mod.SHARD_TIMEOUT_SECONDS, 2400)
+        self.assertEqual(mod.SHARD_TIMEOUT_SECONDS, 3600)
         self.assertEqual(mod.OVERHEAD_BUFFER_SECONDS, 120)
 
         with tempfile.TemporaryDirectory() as tmpdir:
             ledger_path = Path(tmpdir) / "budget-ledger.json"
 
-            # Reserve 3 physics shards: 3 * (2400 + 120) * 0.000206 = $1.55736 <= $3.50.
+            # Reserve 3 physics shards: 3 * (3600 + 120) * 0.000206 = $2.29896 <= $4.80.
             phys_res = mod.reserve_shard_batch(
                 ledger_path,
                 domain_slug="physics",
@@ -2101,12 +2101,14 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             ledger_1 = json.loads(ledger_path.read_text(encoding="utf-8"))
             _assert_no_forbidden_keys(ledger_1)
             self.assertIs(ledger_1["qrels_read"], False)
-            self.assertAlmostEqual(ledger_1["active_reserved_usd"], 1.55736, places=12)
+            self.assertAlmostEqual(ledger_1["entries"][0]["reserved_seconds"], 3720.0, places=12)
+            self.assertAlmostEqual(ledger_1["entries"][0]["reserved_usd"], 0.76632, places=12)
+            self.assertAlmostEqual(ledger_1["active_reserved_usd"], 2.29896, places=12)
             self.assertAlmostEqual(ledger_1["reconciled_usd"], 0.0, places=12)
             self.assertAlmostEqual(ledger_1["billed_usd"], 0.0, places=12)
             self.assertEqual([e["status"] for e in ledger_1["entries"]], ["reserved"] * 3)
 
-            # Attempting 4 more concurrent shards pushes worst-case to 7 * $0.51912 = $3.63384 > $3.50 -> BLOCK!
+            # Attempting 4 more concurrent shards pushes worst-case to 7 * $0.76632 = $5.36424 > $4.80 -> BLOCK!
             with self.assertRaises(RuntimeError):
                 mod.reserve_shard_batch(
                     ledger_path,
@@ -2115,9 +2117,9 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
                 )
             ledger_after_block = json.loads(ledger_path.read_text(encoding="utf-8"))
             self.assertEqual(len(ledger_after_block["entries"]), 3)
-            self.assertAlmostEqual(ledger_after_block["active_reserved_usd"], 1.55736, places=12)
+            self.assertAlmostEqual(ledger_after_block["active_reserved_usd"], 2.29896, places=12)
 
-            # Reserving 3 energy shards concurrently is allowed: 6 * $0.51912 = $3.11472 <= $3.50.
+            # Reserving 3 energy shards concurrently is allowed: 6 * $0.76632 = $4.59792 <= $4.80.
             ener_res = mod.reserve_shard_batch(
                 ledger_path,
                 domain_slug="energy",
@@ -2125,7 +2127,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             )
             self.assertEqual(len(ener_res), 3)
             ledger_2 = json.loads(ledger_path.read_text(encoding="utf-8"))
-            self.assertAlmostEqual(ledger_2["active_reserved_usd"], 3.11472, places=12)
+            self.assertAlmostEqual(ledger_2["active_reserved_usd"], 4.59792, places=12)
 
             # Reconcile completed physics shard 0: bills max(container_wall_s, local_wall_s) = 525.0s.
             mod.reconcile_shard_entry(
@@ -2147,7 +2149,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
                 container_wall_s=540.0,
                 local_wall_s=510.0,
             )
-            # Reconcile timeout/cancelled physics shard 2: MUST bill FULL reserved 2520.0s ($0.51912)!
+            # Reconcile timeout/cancelled physics shard 2: MUST bill FULL reserved 3720.0s ($0.76632)!
             mod.reconcile_shard_entry(
                 ledger_path,
                 phys_res[2],
@@ -2170,18 +2172,18 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
                 )
 
             final_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
-            expected_gpu_s = 525.0 + 540.0 + 2520.0 + 530.0 + 531.0 + 532.0
+            expected_gpu_s = 525.0 + 540.0 + 3720.0 + 530.0 + 531.0 + 532.0
             expected_usd = expected_gpu_s * 0.000206
             self.assertAlmostEqual(final_ledger["active_reserved_usd"], 0.0, places=12)
             self.assertAlmostEqual(final_ledger["reconciled_gpu_seconds"], expected_gpu_s, places=12)
             self.assertAlmostEqual(final_ledger["reconciled_usd"], expected_usd, places=12)
             self.assertAlmostEqual(final_ledger["billed_usd"], expected_usd, places=12)
-            self.assertLessEqual(final_ledger["billed_usd"], 3.50)
+            self.assertLessEqual(final_ledger["billed_usd"], 4.80)
 
             p2_entry = final_ledger["entries"][2]
             self.assertEqual(p2_entry["status"], "timeout_or_cancelled")
-            self.assertAlmostEqual(p2_entry["billed_gpu_seconds"], 2520.0, places=12)
-            self.assertAlmostEqual(p2_entry["billed_usd"], 0.51912, places=12)
+            self.assertAlmostEqual(p2_entry["billed_gpu_seconds"], 3720.0, places=12)
+            self.assertAlmostEqual(p2_entry["billed_usd"], 0.76632, places=12)
 
             # Invalid status, missing ID, double reconciliation, or missing wall_s on completed must fail.
             with self.assertRaises(ValueError):
@@ -2274,7 +2276,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             self.assertEqual(fn_cfg.get("gpu"), "L4")
             self.assertEqual(fn_cfg.get("cpu"), 4)
             self.assertEqual(fn_cfg.get("memory"), 16384)
-            self.assertEqual(fn_cfg.get("timeout"), 2400)
+            self.assertEqual(fn_cfg.get("timeout"), 3600)
             self.assertEqual(fn_cfg.get("retries"), 0)
             self.assertEqual(fn_cfg.get("max_containers"), 3)
             self.assertIn("/jev", fn_cfg.get("volumes", {}))
@@ -2296,7 +2298,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
                     "[{'query_id': f'q{i}', 'query': f'Question {i}?', 'language': 'english'} for i in range(8)], "
                     "shards=3, seed=20261210); "
                     "assert len(sched) == 3 and sum(len(s) for s in sched) == 8; "
-                    "assert m.CAP_USD == 3.50; "
+                    "assert m.CAP_USD == 4.80; "
                     "print('MODAL_VENV_IMPORTS_OK')"
                 ),
             ],
@@ -2558,7 +2560,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
                     self._payload = payload
                     self._err = err
 
-                def get(self, timeout: int = 2700) -> bytes:
+                def get(self, timeout: int = 3900) -> bytes:
                     if self._err is not None:
                         raise self._err
                     assert self._payload is not None
@@ -2623,7 +2625,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             timeout_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
             self.assertAlmostEqual(timeout_ledger["active_reserved_usd"], 0.0, places=12)
             self.assertEqual(timeout_ledger["entries"][1]["status"], "timeout_or_cancelled")
-            self.assertAlmostEqual(timeout_ledger["entries"][1]["billed_gpu_seconds"], 2520.0, places=12)
+            self.assertAlmostEqual(timeout_ledger["entries"][1]["billed_gpu_seconds"], 3720.0, places=12)
 
             # Happy path on fresh ledger: writes predictions, calls.json, summary-out, and reconciled ledger.
             ledger_ok_path = root / "budget-ok.json"
@@ -2689,7 +2691,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             self.assertIn("warm_arm_timings", summary_disk)
             ok_ledger = json.loads(ledger_ok_path.read_text(encoding="utf-8"))
             self.assertAlmostEqual(ok_ledger["active_reserved_usd"], 0.0, places=12)
-            self.assertLessEqual(ok_ledger["billed_usd"], 3.50)
+            self.assertLessEqual(ok_ledger["billed_usd"], 4.80)
 
     def test_concurrent_shard_wall_times_and_keyboard_interrupt_reconcile(self) -> None:
         import contextlib
@@ -2750,7 +2752,7 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
                     self._payload = payload
                     self._base_err = base_err
 
-                def get(self, timeout: int = 2700) -> bytes:
+                def get(self, timeout: int = 3900) -> bytes:
                     time.sleep(self._delay_s)
                     if self._base_err is not None:
                         raise self._base_err
@@ -2882,10 +2884,10 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             self.assertEqual(kb_entries[0]["function_call_id"], "fc-kb-0")
             self.assertEqual(kb_entries[1]["status"], "timeout_or_cancelled")
             self.assertEqual(kb_entries[1]["function_call_id"], "fc-kb-1")
-            self.assertAlmostEqual(kb_entries[1]["billed_gpu_seconds"], 2520.0, places=12)
+            self.assertAlmostEqual(kb_entries[1]["billed_gpu_seconds"], 3720.0, places=12)
             self.assertEqual(kb_entries[2]["status"], "timeout_or_cancelled")
             self.assertEqual(kb_entries[2]["function_call_id"], "fc-kb-2")
-            self.assertAlmostEqual(kb_entries[2]["billed_gpu_seconds"], 2520.0, places=12)
+            self.assertAlmostEqual(kb_entries[2]["billed_gpu_seconds"], 3720.0, places=12)
 
 
 if __name__ == "__main__":

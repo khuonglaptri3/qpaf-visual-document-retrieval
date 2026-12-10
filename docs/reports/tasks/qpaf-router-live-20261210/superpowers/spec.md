@@ -165,6 +165,10 @@ Trên mỗi tập live (`physics` và `energy`), worker L4 `modal_live_router.py
    - **Tách báo cáo hai loại chi phí GPU độc lập:**
      - *(a) Tổng chi phí GPU của cả thí nghiệm:* tổng `billed_gpu_seconds` và `billed_usd` của toàn bộ `6` container (bao gồm tải/lập chỉ mục, warm-up, khởi tạo/dọn container và mọi shard timeout/hủy nếu có) đối chiếu trực tiếp với trần cứng **`$3,50` USD** trong `evidence/budget-ledger.json`.
      - *(b) Chi phí vận hành L4 ước tính trên `1.000` câu theo từng nhánh (`L4 USD / 1.000 câu` & `GPU-giây / 1.000 câu`):* tính riêng từ độ trễ warm trung bình đo được của từng nhánh trong 8 nhánh live (`mean_ms × $0,000206`), trình bày tách biệt hoàn toàn với chi phí dựng chỉ mục offline (`offline_seconds`) và tổng chi phí chạy thí nghiệm.
+   - **Bản bổ sung vận hành (2026-12-10, được người dùng phê duyệt):**
+     - Với trần ban đầu `$3,50` USD và `shard_timeout_seconds = 2400`, miền `physics` (`3` shard) hoàn tất hợp lệ với chi phí `$0,8902` (`$0,890158`), trong khi lượt thử `energy` #1 (`ap-GReYxTakBUylrisxw9qTeo`, văn bản báo cáo tiếng Pháp dài gấp ~`4,7×`) đã chạy tới `query 80/103` trước khi chạm ngưỡng `2400s` (đối soát đầy đủ `$1,5574` [`$1,55736`] escrow cho `3` shard timeout; tổng tích lũy `$2,4475 / $3,50`).
+     - Người dùng đã phê duyệt nâng trần cứng lên **`CAP_USD = 4,80` USD** và **`SHARD_TIMEOUT_SECONDS = 3600` giây** (`reserved = 3720s = $0,76632`/shard, `3` shard = `$2,29896` escrow; tổng dự phóng xấu nhất `$2,4475 + $2,2990 = $4,7465 <= $4,80`) để chạy lại duy nhất miền `energy` (`--shards 3`) theo đúng giao thức `8` nhánh Williams `8×8`, giữ nguyên 100% `frozen-policy.json`, `live-queries-manifest.json` và `physics_predictions.json`.
+     - Toàn bộ biên nhận timeout của lượt thử #1 được bảo lưu nguyên vẹn tại `evidence/live-energy-attempt1-timeout.{calls.json,log}`, và toàn bộ `9` bản ghi container (`3` `physics` + `3` `energy` lượt #1 + `3` `energy` lượt #2) được giữ đầy đủ trong `evidence/budget-ledger.json` để kiểm toán xuyên suốt (nâng tổng số container trong phần (a) từ `6` lên `9` so với trần mới `$4,80` USD).
 
 ---
 
