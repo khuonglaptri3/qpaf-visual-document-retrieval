@@ -1,0 +1,178 @@
+{
+  "check_branch_base_enabled": true,
+  "check_hashes_enabled": false,
+  "checks": {
+    "1_unit_tests": {
+      "passed": true,
+      "suites": {
+        "baseline_external": {
+          "duration_seconds": 9.461,
+          "min_expected": 12,
+          "passed": true,
+          "ran_tests": 12,
+          "returncode": 0
+        },
+        "multiseed": {
+          "duration_seconds": 4.614,
+          "min_expected": 20,
+          "passed": true,
+          "ran_tests": 20,
+          "returncode": 0
+        },
+        "phase1_ablation": {
+          "duration_seconds": 13.402,
+          "min_expected": 22,
+          "passed": true,
+          "ran_tests": 22,
+          "returncode": 0
+        },
+        "router": {
+          "duration_seconds": 11.063,
+          "min_expected": 21,
+          "passed": true,
+          "ran_tests": 23,
+          "returncode": 0
+        }
+      }
+    },
+    "2_seals_and_opening": {
+      "invariants": {
+        "audit_qrels_read_false": true,
+        "local_cache_ok": true,
+        "manifest_qrels_read_false": true,
+        "offline_qrels_live_read_false": true,
+        "policy_inputs_sha256_matches": true,
+        "policy_qrels_live_read_false": true,
+        "qrels_sha256_valid_hex64": true,
+        "results_manifest_sha256_matches": true,
+        "results_policy_sha256_matches": true,
+        "results_predictions_sha256_matches": true,
+        "results_seal_exact_match": true,
+        "results_sealed_utc_matches": true,
+        "seal_manifest_sha256_matches": true,
+        "seal_policy_sha256_matches": true,
+        "seal_pre_seal_parity_no_abort": true,
+        "seal_qrels_read_false": true,
+        "seal_same_logit_diff_le_1e12": true,
+        "seal_williams_balance_verified": true,
+        "sealed_before_opened": true,
+        "timing_summaries_sha_chain_ok": true
+      },
+      "local_cache_details": {
+        "energy": {
+          "checked": true,
+          "found": true,
+          "sha256_matches": true,
+          "size_matches": true
+        },
+        "physics": {
+          "checked": true,
+          "found": true,
+          "sha256_matches": true,
+          "size_matches": true
+        }
+      },
+      "manifest_sha256": "c9a882f953f8038162faa8172288f12e4447a2479ad0b6aef88772b83b6f2f6b",
+      "opened_utc": "2026-12-10T11:25:29.116864+00:00",
+      "passed": true,
+      "policy_sha256": "2aee01f743923ce61c95e363038a32be6e665dc90ff4237361135ab5b0a9b2db",
+      "predictions_sha256": {
+        "energy": "72cfc497fa91585cd7433b1bdaeefdeace04256dc5e65091da0dabf8de800b38",
+        "physics": "f6e8036e28675d2f70d595861037d8784b6bb1e6679c68e11625887c732c61be"
+      },
+      "qrels_sha256": "314213b6b8fd478af48a8d26c26954adaaaa7b3412e6fb09d6507ef1335d15a0",
+      "qrels_sha256_by_domain": {
+        "energy": "344606156f4bfe018e54ef9c9410bfdd4a2b5ff2e4a0527e7046264dd2bc7eb6",
+        "physics": "3a54986b6e471f3a97e72f7904d6ed50bda4a1042fed842de56aeee0ca723d37"
+      },
+      "replay_exact_policy_match": true,
+      "require_local_cache": true,
+      "sealed_utc": "2026-12-10T11:17:45.896543+00:00"
+    },
+    "3_audit_and_schema_hygiene": {
+      "audit_scope_repo_relative_posix_ok": true,
+      "forbidden_field_hits": {},
+      "manifest_allow_list_schema_ok": true,
+      "nonfinite_values": {},
+      "passed": true,
+      "pinned_revs_and_counts_ok": true,
+      "raw_qrels_key_hits": {},
+      "unique_namespaced_query_count": 610,
+      "user_path_leaks_in_json": {},
+      "zero_collisions_and_exclusions_ok": true
+    },
+    "4_results_and_verdict_recomputation": {
+      "counts_and_clusters_ok": true,
+      "max_arms_and_random_exact_diff": 3.3306690738754696e-16,
+      "max_bootstrap_ci_recompute_diff": 0.0,
+      "max_dev_rate_shift_diff": 0.0,
+      "max_timing_ms_abs_diff": 1.8189894035458565e-12,
+      "max_timing_ms_rel_diff": 6.397266184863923e-16,
+      "nonfinite_values": {},
+      "passed": true,
+      "replay_no_live_latency_ok": true,
+      "replay_per_domain_quotas_ok": true,
+      "timing_summaries_match_live_arms": true,
+      "verdict_recomputation_ok": true,
+      "verdicts_summary": {
+        "call_saving_verdict": "CALL_SAVING_NOT_CONFIRMED",
+        "k1_guard_triggered": false,
+        "live_latency_verdict": "LIVE_LATENCY_FASTER_NOT_CONFIRMED",
+        "raw_latency_faster": false
+      }
+    },
+    "5_budget_ledger": {
+      "active_reserved_usd": 0.0,
+      "cap_usd": 4.8,
+      "completed_energy_usd": 1.7402534496388002,
+      "completed_physics_usd": 0.8901583631356005,
+      "energy_attempt1_timeout_usd": 1.55736,
+      "entry_count": 9,
+      "initial_cap_usd_before_addendum": 3.5,
+      "max_recompute_diff": 0.0,
+      "offline_and_warm_cost_separated_ok": true,
+      "passed": true,
+      "recomputed_total_gpu_seconds": 20328.989382400003,
+      "recomputed_total_usd": 4.1877718127744,
+      "remaining_usd": 0.6122281872255995,
+      "within_cap": true
+    },
+    "6_git_hygiene": {
+      "check_branch_base_enabled": true,
+      "forbidden_in_branch_or_status": [],
+      "forbidden_in_task": [],
+      "outside_task_branch_changes": [],
+      "outside_task_working_tree": [],
+      "passed": true,
+      "prior_or_src_touched": [],
+      "task_file_count": 31
+    },
+    "7_markdown_links": {
+      "files": {
+        "README.md": {
+          "broken_relative_links": [],
+          "hardcoded_user_path_leaks": [],
+          "modal_app_links_checked": 5,
+          "passed": true,
+          "relative_links_checked": 45,
+          "unknown_modal_app_links": []
+        },
+        "workflow.md": {
+          "broken_relative_links": [],
+          "hardcoded_user_path_leaks": [],
+          "modal_app_links_checked": 3,
+          "passed": true,
+          "relative_links_checked": 43,
+          "unknown_modal_app_links": []
+        }
+      },
+      "known_modal_app_count": 3,
+      "passed": true
+    }
+  },
+  "overall_passed": true,
+  "require_local_cache_enabled": true,
+  "schema_version": "1.0",
+  "task_dir": "docs/reports/tasks/qpaf-router-live-20261210",
+  "verified_utc": "2026-12-10T12:00:33+00:00"
+}

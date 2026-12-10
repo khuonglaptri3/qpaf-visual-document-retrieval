@@ -2890,5 +2890,455 @@ class TestModalLiveWorkerAndEscrow(unittest.TestCase):
             self.assertAlmostEqual(kb_entries[2]["billed_gpu_seconds"], 3720.0, places=12)
 
 
+class TestVerifyBundleHelpers(unittest.TestCase):
+    """Task 7: Fresh-clone bootstrap recompute, hygiene scanners, ledger, links, and hashes."""
+
+    def test_unittest_ok_regex_accepts_skipped_and_rejects_failed(self) -> None:
+        from verify_bundle import UNITTEST_OK_RE
+
+        self.assertIsNotNone(UNITTEST_OK_RE.search("Ran 23 tests in 1.23s\n\nOK\n"))
+        self.assertIsNotNone(UNITTEST_OK_RE.search("Ran 23 tests in 1.23s\n\nOK (skipped=1)\n"))
+        self.assertIsNone(UNITTEST_OK_RE.search("Ran 23 tests in 1.23s\n\nFAILED (failures=1)\n"))
+        self.assertIsNone(UNITTEST_OK_RE.search("Ran 23 tests in 1.23s\n\nFAILED (errors=1)\n"))
+
+    def test_forbidden_fields_finite_and_hardcoded_user_path_scanners(self) -> None:
+        from verify_bundle import (
+            _assert_all_finite,
+            _find_forbidden_keys,
+            _find_hardcoded_user_paths,
+        )
+
+        self.assertEqual(_find_forbidden_keys({"a": [{"b": 1}]}), [])
+        hits = _find_forbidden_keys(
+            {"nested": [{"gpt-4o-reasoning": "leak"}, {"bounding_boxes": []}, {"query_generator": "llm"}]}
+        )
+        self.assertEqual(len(hits), 3)
+
+        self.assertEqual(_assert_all_finite({"ok": [1.0, -2.5]}), [])
+        self.assertEqual(len(_assert_all_finite({"bad": float("nan")})), 1)
+        self.assertEqual(len(_assert_all_finite({"bad": float("inf")})), 1)
+
+        self.assertEqual(
+            _find_hardcoded_user_paths(
+                '$repoRoot = (git rev-parse --show-toplevel).Trim()\n'
+                '$dataRoot = $repoRoot\n'
+                '$tmp = "$dataRoot/.cache/qpaf-router-live-20261210/repro-check"\n'
+            ),
+            [],
+        )
+        self.assertEqual(
+            len(
+                _find_hardcoded_user_paths(
+                    r"bad C:/Users/alice/repo C:\Users\alice\x /Users/alice/y /home/alice/z"
+                )
+            ),
+            4,
+        )
+
+    def test_resolve_out_path_calls_parser_and_local_cache_portability(self) -> None:
+        from unittest.mock import patch
+        from verify_bundle import (
+            _collect_known_modal_app_ids,
+            check_seals_and_opening,
+            resolve_verification_out_path,
+        )
+
+        ev_dir = Path("/tmp/fake_ev")
+        self.assertEqual(
+            resolve_verification_out_path(ev_dir, check_hashes=False, out_path=None),
+            ev_dir / "verification.json",
+        )
+        self.assertIsNone(
+            resolve_verification_out_path(ev_dir, check_hashes=True, out_path=None)
+        )
+        custom_out = Path("/tmp/custom.json")
+        self.assertEqual(
+            resolve_verification_out_path(ev_dir, check_hashes=True, out_path=custom_out),
+            custom_out,
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            wk = tmp / "repo"
+            ev = wk / "ev"
+            p1_ev = wk / "docs" / "reports" / "tasks" / "qpaf-controlled-ablation-20261209" / "evidence"
+            ev.mkdir(parents=True)
+            p1_ev.mkdir(parents=True)
+
+            # Both single-JSON and JSONL .calls.json must yield app IDs.
+            (ev / "live-physics.calls.json").write_text(
+                json.dumps({"app_id": "ap-PhysSingle123", "calls": []}),
+                encoding="utf-8",
+            )
+            (ev / "live-energy.calls.json").write_text(
+                json.dumps({"app_id": "ap-EnerLine1"}) + "\n" + json.dumps({"app_id": "ap-EnerLine2"}) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                _collect_known_modal_app_ids(ev),
+                {"ap-PhysSingle123", "ap-EnerLine1", "ap-EnerLine2"},
+            )
+
+            audit_p = ev / "live-overlap-audit.json"
+            man_p = ev / "live-queries-manifest.json"
+            off_p = ev / "offline-router-analysis.json"
+            p1_pol_p = p1_ev / "frozen-policy.json"
+            audit_p.write_text(json.dumps({"qrels_read": False}), encoding="utf-8")
+            man_p.write_text(
+                json.dumps(
+                    {
+                        "qrels_read": False,
+                        "subsets": {
+                            "physics": {"allowed_page_ids_sha256": "1" * 64},
+                            "energy": {"allowed_page_ids_sha256": "2" * 64},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            off_p.write_text(json.dumps({"qrels_live_read": False}), encoding="utf-8")
+            p1_pol_p.write_text(json.dumps({"schema_version": "1.0"}), encoding="utf-8")
+
+            policy_p = ev / "frozen-policy.json"
+            policy_p.write_text(
+                json.dumps(
+                    {
+                        "qrels_live_read": False,
+                        "inputs_sha256": {
+                            "audit": hashlib.sha256(audit_p.read_bytes()).hexdigest(),
+                            "manifest": hashlib.sha256(man_p.read_bytes()).hexdigest(),
+                            "offline_analysis": hashlib.sha256(off_p.read_bytes()).hexdigest(),
+                            "phase1_policy": hashlib.sha256(p1_pol_p.read_bytes()).hexdigest(),
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            policy_sha = hashlib.sha256(policy_p.read_bytes()).hexdigest()
+            manifest_sha = hashlib.sha256(man_p.read_bytes()).hexdigest()
+
+            phys_bytes = b'{"queries": []}\n'
+            ener_bytes = b'{"queries": []}\n\n'
+            phys_sha = hashlib.sha256(phys_bytes).hexdigest()
+            ener_sha = hashlib.sha256(ener_bytes).hexdigest()
+
+            for slug, p_sha, p_bytes, allowed_sha in (
+                ("physics", phys_sha, phys_bytes, "1" * 64),
+                ("energy", ener_sha, ener_bytes, "2" * 64),
+            ):
+                (ev / f"live-{slug}-timing-summary.json").write_text(
+                    json.dumps(
+                        {
+                            "slug": slug,
+                            "qrels_read": False,
+                            "williams_balance_verified": True,
+                            "policy_sha256": policy_sha,
+                            "manifest_sha256": manifest_sha,
+                            "predictions_sha256": p_sha,
+                            "predictions_size_bytes": len(p_bytes),
+                            "allowed_page_ids_sha256": allowed_sha,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+
+            seal = {
+                "qrels_read": False,
+                "williams_balance_verified": True,
+                "policy_sha256": policy_sha,
+                "manifest_sha256": manifest_sha,
+                "predictions_sha256": {"physics": phys_sha, "energy": ener_sha},
+                "predictions_size_bytes": {"physics": len(phys_bytes), "energy": len(ener_bytes)},
+                "pre_seal_parity": {
+                    "systematic_abort": False,
+                    "same_logit_recompute_max_diff": 0.0,
+                    "same_logit_rank_mismatches": 0,
+                },
+                "williams_by_domain": {
+                    "physics": {"williams_balance_verified": True, "full_blocks_count": 37, "partial_tail_size": 6},
+                    "energy": {"williams_balance_verified": True, "full_blocks_count": 38, "partial_tail_size": 4},
+                },
+                "sealed_utc": "2026-12-10T11:17:45.896543+00:00",
+                "total_locked_queries": 610,
+            }
+            (ev / "live-predictions.seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            (ev / "live-results.json").write_text(
+                json.dumps(
+                    {
+                        "policy_sha256": policy_sha,
+                        "manifest_sha256": manifest_sha,
+                        "predictions_sha256": {"physics": phys_sha, "energy": ener_sha},
+                        "qrels_sha256": "a" * 64,
+                        "qrels_sha256_by_domain": {"physics": "b" * 64, "energy": "c" * 64},
+                        "seal": seal,
+                        "sealed_utc": seal["sealed_utc"],
+                        "opened_utc": "2026-12-10T11:25:29.116864+00:00",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            # Without local cache: passes when require_local_cache=False, fails when True.
+            with patch("verify_bundle.find_ancestor_path", return_value=None):
+                res_no_cache = check_seals_and_opening(wk, ev, require_local_cache=False)
+                self.assertTrue(res_no_cache["passed"], msg=res_no_cache)
+                res_req_cache = check_seals_and_opening(wk, ev, require_local_cache=True)
+                self.assertFalse(res_req_cache["passed"])
+
+            # With tampered local cache: fails even when require_local_cache=False.
+            c_phys = tmp / "physics_predictions.json"
+            c_ener = tmp / "energy_predictions.json"
+            c_phys.write_bytes(b"tampered!")
+            c_ener.write_bytes(ener_bytes)
+            with patch(
+                "verify_bundle.find_ancestor_path",
+                side_effect=lambda _root, rel: c_phys if "physics" in rel else c_ener,
+            ):
+                res_tampered = check_seals_and_opening(wk, ev, require_local_cache=False)
+                self.assertFalse(res_tampered["passed"])
+
+            # With valid local cache: passes under require_local_cache=True.
+            c_phys.write_bytes(phys_bytes)
+            with patch(
+                "verify_bundle.find_ancestor_path",
+                side_effect=lambda _root, rel: c_phys if "physics" in rel else c_ener,
+            ):
+                res_ok = check_seals_and_opening(wk, ev, require_local_cache=True)
+                self.assertTrue(res_ok["passed"], msg=res_ok)
+
+    def test_fresh_clone_bootstrap_recompute_budget_and_hashes_tamper_detection(self) -> None:
+        from verify_bundle import (
+            check_budget_ledger,
+            check_hashes_manifest,
+            check_results_and_verdict_recomputation,
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            fx_dir = tmp / "build_fx"
+            ev = tmp / "ev"
+            ev.mkdir(parents=True)
+
+            fx = _make_synthetic_live_fixture(
+                fx_dir,
+                physics_q_count=10,
+                energy_q_count=12,
+                tau_25_static=0.25,
+                tau_25_qpaf=0.25,
+                tau_tol_static=0.50,
+                tau_tol_qpaf=0.35,
+                dev_rate_25_static=241 / 965,
+                dev_rate_25_qpaf=241 / 965,
+            )
+            seal_path = ev / "live-predictions.seal.json"
+            seal_live_predictions(
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                out_seal_path=seal_path,
+                predictions_by_domain=fx["pred_paths"],
+            )
+            results_path = ev / "live-results.json"
+            res = open_live_results(
+                seal_path=seal_path,
+                policy_path=fx["policy_path"],
+                manifest_path=fx["manifest_path"],
+                predictions_by_domain=fx["pred_paths"],
+                qrels_cache_dir=fx_dir / "_qrels_dl",
+                out_path=results_path,
+                page_to_doc_by_domain=fx["page_to_doc_by_domain"],
+                require_committed_seal=False,
+                qrels_downloader=lambda specs, cache_dir: fx["qrels_parquet_paths"],
+                draws=120,
+                mc_draws=50,
+                seed=20261209,
+            )
+            # Delete source predictions & raw qrels cache completely to prove fresh-clone independence!
+            shutil.rmtree(fx_dir / "_qrels_dl", ignore_errors=True)
+            for p in fx["pred_paths"].values():
+                p.unlink()
+
+            (ev / "frozen-policy.json").write_text(fx["policy_path"].read_text(encoding="utf-8"), encoding="utf-8")
+
+            # Write matching timing summaries and a 9-entry ledger honoring $4.80 cap & separated costs.
+            phys_completed_s = [1584.8216395000018, 1374.3575777000005, 1361.9778853999996]
+            ener_completed_s = [2874.8673239000054, 2804.3745406000016, 2768.5904152999938]
+            timeout_s = 2520.0
+            rate = 0.000206
+
+            entries: list[dict[str, Any]] = []
+            for idx, l_s in enumerate(phys_completed_s):
+                entries.append(
+                    {
+                        "app_id": "ap-PhysApp",
+                        "domain_slug": "physics",
+                        "shard_index": idx,
+                        "status": "completed",
+                        "timeout_seconds": 2400,
+                        "overhead_buffer_seconds": 120,
+                        "reserved_seconds": 2520.0,
+                        "reserved_usd": 2520.0 * rate,
+                        "container_wall_seconds": l_s - 15.0,
+                        "local_wall_seconds": l_s,
+                        "billed_gpu_seconds": l_s,
+                        "rate_usd_per_s": rate,
+                        "billed_usd": l_s * rate,
+                    }
+                )
+            for idx in range(3):
+                entries.append(
+                    {
+                        "app_id": "ap-EnerTimeoutApp",
+                        "domain_slug": "energy",
+                        "shard_index": idx,
+                        "status": "timeout_or_cancelled",
+                        "timeout_seconds": 2400,
+                        "overhead_buffer_seconds": 120,
+                        "reserved_seconds": timeout_s,
+                        "reserved_usd": timeout_s * rate,
+                        "container_wall_seconds": None,
+                        "local_wall_seconds": 2410.0 + idx,
+                        "billed_gpu_seconds": timeout_s,
+                        "rate_usd_per_s": rate,
+                        "billed_usd": timeout_s * rate,
+                    }
+                )
+            for idx, l_s in enumerate(ener_completed_s):
+                entries.append(
+                    {
+                        "app_id": "ap-EnerApp",
+                        "domain_slug": "energy",
+                        "shard_index": idx,
+                        "status": "completed",
+                        "timeout_seconds": 3600,
+                        "overhead_buffer_seconds": 120,
+                        "reserved_seconds": 3720.0,
+                        "reserved_usd": 3720.0 * rate,
+                        "container_wall_seconds": l_s - 20.0,
+                        "local_wall_seconds": l_s,
+                        "billed_gpu_seconds": l_s,
+                        "rate_usd_per_s": rate,
+                        "billed_usd": l_s * rate,
+                    }
+                )
+
+            total_gpu_s = sum(e["billed_gpu_seconds"] for e in entries)
+            total_usd = sum(e["billed_usd"] for e in entries)
+            ledger_payload = {
+                "schema_version": "1.0",
+                "cap_usd": 4.80,
+                "rate_usd_per_s": rate,
+                "active_reserved_seconds": 0.0,
+                "active_reserved_usd": 0.0,
+                "reconciled_gpu_seconds": total_gpu_s,
+                "reconciled_usd": total_usd,
+                "billed_gpu_seconds": total_gpu_s,
+                "billed_usd": total_usd,
+                "remaining_usd": 4.80 - total_usd,
+                "entries": entries,
+            }
+            (ev / "budget-ledger.json").write_text(json.dumps(ledger_payload), encoding="utf-8")
+
+            for slug, vals_s in (("physics", phys_completed_s), ("energy", ener_completed_s)):
+                sum_s = sum(vals_s)
+                (ev / f"live-{slug}-timing-summary.json").write_text(
+                    json.dumps(
+                        {
+                            "slug": slug,
+                            "experiment_gpu_cost": {
+                                "rate_usd_per_s": rate,
+                                "shards": 3,
+                                "total_billed_gpu_seconds": sum_s,
+                                "total_billed_usd": sum_s * rate,
+                            },
+                            "offline_seconds": {
+                                "encode_page_index": 100.0,
+                                "load_corpus_and_bm25": 5.0,
+                                "load_models": 10.0,
+                                "warmup": 4.0,
+                            },
+                            "warm_arm_timings": {
+                                arm_k: {
+                                    "call_rate": arm_v["call_rate"],
+                                    "gpu_s_per_1000q": arm_v["gpu_s_per_1000q"],
+                                    "l4_usd_per_1000q": arm_v["l4_usd_per_1000q"],
+                                    "mean_ms": arm_v["mean_ms"],
+                                    "p50_ms": arm_v["p50_ms"],
+                                    "p95_ms": arm_v["p95_ms"],
+                                    "queries": arm_v["queries"],
+                                    "routed_count": arm_v["called_queries"],
+                                }
+                                for arm_k, arm_v in res["live_arms"]["per_domain"][slug].items()
+                            },
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+
+            c4_ok = check_results_and_verdict_recomputation(
+                ev, expected_counts={"physics": 10, "energy": 12}, expected_draws=120
+            )
+            self.assertTrue(c4_ok["passed"], msg=c4_ok)
+            self.assertLessEqual(c4_ok["max_bootstrap_ci_recompute_diff"], 1e-12)
+
+            c5_ok = check_budget_ledger(ev)
+            self.assertTrue(c5_ok["passed"], msg=c5_ok)
+
+            # Tamper Check 4a: perturb a replay contrast ci95 bound by 1e-5 -> MUST fail!
+            bad_ci = json.loads(json.dumps(res))
+            bad_ci["replay_matched_budget"]["tau_tol"]["contrast_qpaf_sa_minus_static"]["ndcg10"]["pooled"]["ci95"][0] += 1e-5
+            results_path.write_text(json.dumps(bad_ci), encoding="utf-8")
+            self.assertFalse(
+                check_results_and_verdict_recomputation(
+                    ev, expected_counts={"physics": 10, "energy": 12}, expected_draws=120
+                )["passed"]
+            )
+
+            # Tamper Check 4b: inject non-None live latency into a replay section -> MUST fail!
+            bad_lat = json.loads(json.dumps(res))
+            bad_lat["replay_matched_budget"]["tau_tol"]["live_latency_ms"] = 123.4
+            results_path.write_text(json.dumps(bad_lat), encoding="utf-8")
+            self.assertFalse(
+                check_results_and_verdict_recomputation(
+                    ev, expected_counts={"physics": 10, "energy": 12}, expected_draws=120
+                )["passed"]
+            )
+
+            # Tamper Check 5: leaving an active reserved shard or exceeding $4.80 -> MUST fail!
+            bad_ledger = json.loads(json.dumps(ledger_payload))
+            bad_ledger["entries"][0]["status"] = "reserved"
+            (ev / "budget-ledger.json").write_text(json.dumps(bad_ledger), encoding="utf-8")
+            self.assertFalse(check_budget_ledger(ev)["passed"])
+
+            # Check 8 hashes manifest tamper detection.
+            from unittest.mock import patch
+
+            dummy_repo = tmp / "git_wk"
+            dummy_ev = dummy_repo / "docs" / "reports" / "tasks" / "qpaf-router-live-20261210" / "evidence"
+            dummy_ev.mkdir(parents=True)
+            f_a = dummy_ev / "a.txt"
+            f_b = dummy_ev / "b.txt"
+            f_v = dummy_ev / "verification.json"
+            f_h = dummy_ev / "hashes.json"
+            f_a.write_text("alpha", encoding="utf-8")
+            f_b.write_text("beta", encoding="utf-8")
+            f_v.write_text(json.dumps({"overall_passed": True}), encoding="utf-8")
+            tracked = {
+                "docs/reports/tasks/qpaf-router-live-20261210/evidence/a.txt",
+                "docs/reports/tasks/qpaf-router-live-20261210/evidence/b.txt",
+                "docs/reports/tasks/qpaf-router-live-20261210/evidence/verification.json",
+                "docs/reports/tasks/qpaf-router-live-20261210/evidence/hashes.json",
+            }
+            valid_manifest = {
+                p: hashlib.sha256((dummy_repo / p).read_bytes()).hexdigest()
+                for p in sorted(tracked)
+                if not p.endswith("/hashes.json")
+            }
+            f_h.write_text(json.dumps(valid_manifest, indent=2), encoding="utf-8")
+            with patch("verify_bundle._list_task_files_git", return_value=tracked):
+                self.assertTrue(check_hashes_manifest(dummy_repo, dummy_ev)["passed"])
+                f_b.write_text("tampered!", encoding="utf-8")
+                self.assertFalse(check_hashes_manifest(dummy_repo, dummy_ev)["passed"])
+
+
 if __name__ == "__main__":
     unittest.main()
