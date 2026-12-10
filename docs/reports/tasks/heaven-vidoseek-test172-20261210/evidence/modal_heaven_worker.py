@@ -649,6 +649,80 @@ def _slice_sorted_cohort_pages(
     return sorted_pages[start:stop]
 
 
+def merge_b1_dla_shard_layouts(
+    shard_dicts: Sequence[dict[str, Any]],
+    expected_page_stems: Sequence[str],
+) -> dict[str, Any]:
+    """Merge ordered B1 DLA shard layouts and reject range, duplicate, missing, or empty entries."""
+    if not shard_dicts:
+        raise ValueError("shard_dicts must be non-empty")
+    exp_stems = [hc._require_nonempty_str(hc._heaven_clean_name(str(s)), "expected_page_stem") for s in expected_page_stems]
+    if not exp_stems or len(set(exp_stems)) != len(exp_stems):
+        raise ValueError("expected_page_stems must be non-empty and unique")
+
+    expected_ranges = plan_sharded_ranges(len(exp_stems), len(shard_dicts))
+    merged_layout: dict[str, Any] = {}
+    for shard_idx, (obj, (exp_start, exp_stop)) in enumerate(
+        zip(shard_dicts, expected_ranges, strict=True)
+    ):
+        if not isinstance(obj, dict):
+            raise RuntimeError(f"B1 DLA shard {shard_idx} must be a dict")
+        if ("start" in obj or "stop" in obj) and (
+            obj.get("start") != exp_start or obj.get("stop") != exp_stop
+        ):
+            raise RuntimeError(
+                f"B1 DLA shard {shard_idx} range mismatch: {obj.get('start')}..{obj.get('stop')} != {exp_start}..{exp_stop}"
+            )
+        expected_slice = exp_stems[exp_start:exp_stop]
+        if "filenames" in obj:
+            shard_stems = [hc._heaven_clean_name(str(f)) for f in list(obj.get("filenames", []))]
+            if shard_stems != expected_slice:
+                raise RuntimeError(f"B1 DLA shard {shard_idx} filenames mismatch")
+
+        shard_layout = obj.get("layout", {})
+        if not isinstance(shard_layout, dict):
+            raise RuntimeError(f"B1 DLA shard {shard_idx} layout must be a dict")
+        for raw_key, val in shard_layout.items():
+            clean_key = hc._heaven_clean_name(str(raw_key))
+            if clean_key in merged_layout:
+                raise RuntimeError(f"Duplicate layout key across B1 DLA shards: {clean_key!r}")
+            if not val:
+                raise RuntimeError(
+                    f"Empty layout entry in B1 DLA shard {shard_idx} for {clean_key!r}"
+                )
+
+        if set(shard_layout.keys()) != set(expected_slice):
+            missing = sorted(set(expected_slice) - set(shard_layout.keys()))
+            extra = sorted(set(shard_layout.keys()) - set(expected_slice))
+            raise RuntimeError(
+                f"B1 DLA shard {shard_idx} layout mismatch (missing={missing[:3]}, extra={extra[:3]})"
+            )
+        for stem in expected_slice:
+            merged_layout[stem] = shard_layout[stem]
+
+    if len(merged_layout) != len(exp_stems):
+        raise RuntimeError(f"Merged B1 DLA layout keys {len(merged_layout)} != {len(exp_stems)}")
+    return merged_layout
+
+
+def compute_pilot_cold_load_metrics(
+    *,
+    probe_elapsed: float,
+    warm_cuda_load_seconds: float,
+    hf_nvme_staging_seconds: float,
+) -> dict[str, float]:
+    """Combine warm CUDA load with cold NVMe HF staging time for symmetric C1a/C1b forecasts."""
+    warm_s = float(warm_cuda_load_seconds)
+    stage_s = float(hf_nvme_staging_seconds)
+    cold_load_s = float(warm_s + stage_s)
+    return {
+        "warm_cuda_load_seconds": warm_s,
+        "hf_nvme_staging_seconds": stage_s,
+        "online_load_seconds": cold_load_s,
+        "batch_c1a_seconds_est": float(2.0 * float(probe_elapsed) + cold_load_s),
+    }
+
+
 def _verify_colqwen_query_prefix_tokens(preprocessor: Any, q_ids_path: Path, context: str) -> list[str]:
     """Load `query_input_ids_colqwen25.pt` and assert token 0 starts with `'query'`."""
     import torch
@@ -1229,7 +1303,12 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
     online_mean_ms = sum(online_latencies) / len(online_latencies)
     n_vs = int(vs_emb.shape[0])
     # C1a executes unmodified `run_external_vidoseek.py heaven` + task-local sidecar capture sequentially.
-    batch_c1a_seconds_est = float(2.0 * probe_elapsed + float(online_res["load_seconds"]))
+    cold_load = compute_pilot_cold_load_metrics(
+        probe_elapsed=probe_elapsed,
+        warm_cuda_load_seconds=float(online_res["load_seconds"]),
+        hf_nvme_staging_seconds=float(hf_refs_verified["nvme_staging"]["elapsed_seconds"]),
+    )
+    batch_c1a_seconds_est = cold_load["batch_c1a_seconds_est"]
     pilot_metrics = {
         "dla_pages_per_s": float(n_p / dla_elapsed),
         "assemble_pages_per_s": float(n_p / assemble_elapsed),
@@ -1240,7 +1319,9 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "batch_c1a_seconds_est": batch_c1a_seconds_est,
         "heaven_online_ms_per_query": float(online_mean_ms),
         "index_overhead_seconds": float(max(prep_overhead_s, 120.0)),
-        "online_load_seconds": float(online_res["load_seconds"]),
+        "online_load_seconds": cold_load["online_load_seconds"],
+        "warm_cuda_load_seconds": cold_load["warm_cuda_load_seconds"],
+        "hf_nvme_staging_seconds": cold_load["hf_nvme_staging_seconds"],
     }
 
     container_wall = time.perf_counter() - started
@@ -1291,6 +1372,9 @@ def pilot_heaven_remote(payload: dict[str, Any]) -> dict[str, Any]:
         },
         "throughput": pilot_metrics,
         "pilot_metrics": pilot_metrics,
+        "online_load_seconds": cold_load["online_load_seconds"],
+        "warm_cuda_load_seconds": cold_load["warm_cuda_load_seconds"],
+        "hf_nvme_staging_seconds": cold_load["hf_nvme_staging_seconds"],
         "online_ms_per_query": float(online_mean_ms),
         "peak_vram_gb": float(peak_vram_gb),
         "container_wall_seconds": float(container_wall),
@@ -1503,40 +1587,19 @@ def index_b1_dla_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     if not page_mapping["passed"]:
         raise RuntimeError(f"5,385-page mapping check failed: {page_mapping}")
 
-    expected_ranges = plan_sharded_ranges(hc.PAGE_COUNT, num_shards)
     expected_files = sorted(f"{row['document_id']}_{row['page_number']}.png" for row in cohort_pages)
     if len(expected_files) != hc.PAGE_COUNT:
         raise RuntimeError(f"Expected {hc.PAGE_COUNT} files, got {len(expected_files)}")
 
     shard_dir = Path(JEV_BENCHMARK_BASE) / "shards" / "b1_dla"
-    merged_layout: dict[str, Any] = {}
-    seen_files: list[str] = []
-    for shard_idx, (exp_start, exp_stop) in enumerate(expected_ranges):
+    shard_dicts: list[dict[str, Any]] = []
+    for shard_idx in range(num_shards):
         shard_path = shard_dir / f"shard_{shard_idx:02d}.json"
         if not shard_path.is_file():
             raise FileNotFoundError(f"Missing B1 DLA shard: {shard_path}")
-        obj = json.loads(shard_path.read_bytes().decode("utf-8"))
-        if obj.get("start") != exp_start or obj.get("stop") != exp_stop:
-            raise RuntimeError(
-                f"B1 DLA shard {shard_idx} range mismatch: {obj.get('start')}..{obj.get('stop')} != {exp_start}..{exp_stop}"
-            )
-        shard_files = list(obj.get("filenames", []))
-        if shard_files != expected_files[exp_start:exp_stop]:
-            raise RuntimeError(f"B1 DLA shard {shard_idx} filenames mismatch")
-        shard_layout = obj.get("layout", {})
-        if not isinstance(shard_layout, dict) or len(shard_layout) != (exp_stop - exp_start):
-            raise RuntimeError(f"B1 DLA shard {shard_idx} layout count mismatch")
-        for fname in shard_files:
-            key = hc._heaven_clean_name(fname)
-            if key not in shard_layout or not shard_layout[key]:
-                raise RuntimeError(f"B1 DLA shard {shard_idx} missing or empty layout entry for {key!r}")
-            if key in merged_layout:
-                raise RuntimeError(f"Duplicate layout key across B1 DLA shards: {key!r}")
-            merged_layout[key] = shard_layout[key]
-        seen_files.extend(shard_files)
-
-    if seen_files != expected_files or len(merged_layout) != hc.PAGE_COUNT:
-        raise RuntimeError(f"Merged B1 DLA layout keys {len(merged_layout)} != {hc.PAGE_COUNT}")
+        shard_dicts.append(json.loads(shard_path.read_bytes().decode("utf-8")))
+    expected_stems = [hc._heaven_clean_name(f) for f in expected_files]
+    merged_layout = merge_b1_dla_shard_layouts(shard_dicts, expected_stems)
 
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     ds_durable.mkdir(parents=True, exist_ok=True)

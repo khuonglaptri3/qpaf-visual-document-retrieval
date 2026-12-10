@@ -716,13 +716,24 @@ class TestHeavenCommon(unittest.TestCase):
             f9_online_load_seconds=120.0,
         )
         b1_shards = res_base["shards"]["B1"]
-        self.assertGreater(b1_shards, 1)
-        self.assertLessEqual(b1_shards, 4)
-        b1_job_ids = [job["job_id"] for job in res_base["jobs"] if job["group"] == "B1"]
+        self.assertEqual(b1_shards, 4)
+        b1_jobs = [job for job in res_base["jobs"] if job["group"] == "B1"]
+        b1_job_ids = [job["job_id"] for job in b1_jobs]
         self.assertEqual(
             b1_job_ids,
             [*(f"b1-dla-shard-{i}" for i in range(b1_shards)), "b1-dla-merge"],
         )
+        for shard_job in b1_jobs[:-1]:
+            self.assertLessEqual(shard_job["timeout_seconds"], hc._SHARD_TIMEOUT_TARGET_S)
+
+        # Shard count must account for index_overhead_seconds + safety_multiplier (not raw encode time).
+        overhead_driven = hc.forecast_full_run_escrow(
+            dict(base_metrics, dla_pages_per_s=3.2, index_overhead_seconds=400.0),
+            ledger_reconciled_usd=0.81576,
+        )
+        self.assertEqual(overhead_driven["shards"]["B1"], 3)
+        for shard_job in [j for j in overhead_driven["jobs"] if j["group"] == "B1"][:-1]:
+            self.assertLessEqual(shard_job["timeout_seconds"], hc._SHARD_TIMEOUT_TARGET_S)
 
         # Fast DLA stays single-job without merge.
         fast_dla = hc.forecast_full_run_escrow(
@@ -1786,6 +1797,8 @@ class TestHeavenEval(unittest.TestCase):
                             "heaven_online_ms_per_query": 650.0,
                             "index_overhead_seconds": 120.0,
                             "online_load_seconds": 75.0,
+                            "warm_cuda_load_seconds": 45.0,
+                            "hf_nvme_staging_seconds": 30.0,
                         },
                     }
                 ),
@@ -1809,6 +1822,8 @@ class TestHeavenEval(unittest.TestCase):
 
             rep_a = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_a)
             self.assertAlmostEqual(rep_a["pilot_metrics"]["heaven_online_load_seconds"], 75.0, places=9)
+            self.assertAlmostEqual(rep_a["pilot_metrics"]["warm_cuda_load_seconds"], 45.0, places=9)
+            self.assertAlmostEqual(rep_a["pilot_metrics"]["hf_nvme_staging_seconds"], 30.0, places=9)
             self.assertAlmostEqual(rep_a["pilot_metrics"]["f9_online_load_seconds"], 340.0, places=9)
             jobs_a = {job["job_id"]: job for job in rep_a["forecast"]["jobs"]}
             self.assertAlmostEqual(jobs_a["c1a-heaven-batch"]["est_seconds"], 75.0 + 220.0, places=9)
@@ -2869,39 +2884,99 @@ class TestModalWorkers(unittest.TestCase):
             finally:
                 hw.app._running_app = None
 
-    def test_nvme_staging_and_query_prefix_wired_in_workers(self) -> None:
-        fw_src = (EVIDENCE_DIR / "modal_f9_online_worker.py").read_text(encoding="utf-8")
-        self.assertIn("_stage_f9_hf_repos_to_local_nvme", fw_src)
-        self.assertIn("LOCAL_HF_HUB", fw_src)
-        self.assertNotIn("cache_dir=JEV_HF_HUB", fw_src)
-        self.assertIn("_stage_f9_hf_repos_to_local_nvme()", fw_src)
-        # Ensure both F9 remote entrypoints invoke _stage_f9_hf_repos_to_local_nvme before _load_models_and_gate.
-        fw_tree = ast.parse(fw_src)
-        for fn_name in ("pilot_f9_online_remote", "run_f9_static_online_c2_remote"):
-            fn_node = next(
-                n for n in ast.walk(fw_tree) if isinstance(n, ast.FunctionDef) and n.name == fn_name
+    def test_slice_sorted_cohort_pages_and_merge_b1_dla_shard_layouts(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        pages = [
+            {"page_id": f"pid_{i:04d}", "document_id": f"doc{i % 27:02d}", "page_number": (i // 27) + 1}
+            for i in range(hc.PAGE_COUNT)
+        ]
+        shuffled = list(reversed(pages))
+        expected_files = sorted(f"{r['document_id']}_{r['page_number']}.png" for r in pages)
+        expected_stems = [hw.hc._heaven_clean_name(f) for f in expected_files]
+
+        ranges = hw.plan_sharded_ranges(hc.PAGE_COUNT, 4)
+        self.assertEqual([(0, 1347), (1347, 2693), (2693, 4039), (4039, 5385)], ranges)
+
+        shard_dicts: list[dict[str, Any]] = []
+        collected_files: list[str] = []
+        for idx, (start, stop) in enumerate(ranges):
+            sliced = hw._slice_sorted_cohort_pages(shuffled, start, stop)
+            s_files = [f"{r['document_id']}_{r['page_number']}.png" for r in sliced]
+            self.assertEqual(s_files, expected_files[start:stop])
+            collected_files.extend(s_files)
+            shard_layout = {
+                hw.hc._heaven_clean_name(f): {"orig_shape": [100, 100], "bbox": [{"cls": 1}]}
+                for f in s_files
+            }
+            shard_dicts.append(
+                {
+                    "shard_index": idx,
+                    "num_shards": 4,
+                    "start": start,
+                    "stop": stop,
+                    "filenames": s_files,
+                    "layout": shard_layout,
+                }
             )
-            stage_lines = [
-                n.lineno
-                for n in ast.walk(fn_node)
-                if isinstance(n, ast.Call)
-                and isinstance(n.func, ast.Name)
-                and n.func.id == "_stage_f9_hf_repos_to_local_nvme"
-            ]
-            load_lines = [
-                n.lineno
-                for n in ast.walk(fn_node)
-                if isinstance(n, ast.Call)
-                and isinstance(n.func, ast.Name)
-                and n.func.id == "_load_models_and_gate"
-            ]
-            self.assertTrue(stage_lines, f"{fn_name} missing _stage_f9_hf_repos_to_local_nvme() call")
-            self.assertTrue(load_lines, f"{fn_name} missing _load_models_and_gate() call")
-            self.assertLess(min(stage_lines), min(load_lines))
+        self.assertEqual(collected_files, expected_files)
+
+        with self.assertRaises(RuntimeError):
+            hw._slice_sorted_cohort_pages(shuffled[:-1], 0, 10)
+        with self.assertRaises(ValueError):
+            hw._slice_sorted_cohort_pages(shuffled, 10, 10)
+
+        merged = hw.merge_b1_dla_shard_layouts(shard_dicts, expected_stems)
+        self.assertEqual(len(merged), hc.PAGE_COUNT)
+        self.assertEqual(set(merged.keys()), set(expected_stems))
+
+        # Reject duplicate key across shards.
+        dup_shards = [dict(d, layout=dict(d["layout"])) for d in shard_dicts]
+        dup_key = next(iter(dup_shards[0]["layout"]))
+        victim_key = next(iter(dup_shards[1]["layout"]))
+        dup_shards[1]["layout"].pop(victim_key)
+        dup_shards[1]["layout"][dup_key] = {"orig_shape": [100, 100], "bbox": []}
+        with self.assertRaisesRegex(RuntimeError, "Duplicate"):
+            hw.merge_b1_dla_shard_layouts(dup_shards, expected_stems)
+
+        # Reject missing key in a shard.
+        miss_shards = [dict(d, layout=dict(d["layout"])) for d in shard_dicts]
+        miss_shards[2]["layout"].pop(next(iter(miss_shards[2]["layout"])))
+        with self.assertRaises(RuntimeError):
+            hw.merge_b1_dla_shard_layouts(miss_shards, expected_stems)
+
+        # Reject empty layout value.
+        empty_shards = [dict(d, layout=dict(d["layout"])) for d in shard_dicts]
+        empty_key = next(iter(empty_shards[3]["layout"]))
+        empty_shards[3]["layout"][empty_key] = {}
+        with self.assertRaisesRegex(RuntimeError, "empty|Empty"):
+            hw.merge_b1_dla_shard_layouts(empty_shards, expected_stems)
+
+    def test_nvme_staging_and_query_prefix_wired_in_workers(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        cold = hw.compute_pilot_cold_load_metrics(
+            probe_elapsed=12.5,
+            warm_cuda_load_seconds=40.0,
+            hf_nvme_staging_seconds=32.0,
+        )
+        self.assertAlmostEqual(cold["warm_cuda_load_seconds"], 40.0, places=9)
+        self.assertAlmostEqual(cold["hf_nvme_staging_seconds"], 32.0, places=9)
+        self.assertAlmostEqual(cold["online_load_seconds"], 72.0, places=9)
+        self.assertAlmostEqual(cold["batch_c1a_seconds_est"], 25.0 + 40.0 + 32.0, places=9)
+
+        # F9 worker must load safetensors repos directly from /jev FUSE without /tmp NVMe copy.
+        fw_src = (EVIDENCE_DIR / "modal_f9_online_worker.py").read_text(encoding="utf-8")
+        self.assertNotIn("_stage_f9_hf_repos_to_local_nvme", fw_src)
+        self.assertNotIn("LOCAL_HF_HUB", fw_src)
+        self.assertIn("cache_dir=JEV_HF_HUB", fw_src)
+        self.assertIn('"HF_HUB_CACHE": JEV_HF_HUB', fw_src)
+        self.assertIn('os.environ["HF_HUB_CACHE"] = JEV_HF_HUB', fw_src)
 
         hw_src = (EVIDENCE_DIR / "modal_heaven_worker.py").read_text(encoding="utf-8")
         self.assertIn("colqwen25_query_prefix", hw_src)
         self.assertIn("sample_cleaned_query_tokens", hw_src)
+        self.assertIn("warm_cuda_load_seconds", hw_src)
+        self.assertIn("hf_nvme_staging_seconds", hw_src)
+        self.assertIn("compute_pilot_cold_load_metrics", hw_src)
         hw_tree = ast.parse(hw_src)
         for fn_name in (
             "_run_heaven_online_eval",

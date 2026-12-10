@@ -37,8 +37,6 @@ M28_RAW_SCORES_PARQUET: str = (
 )
 JEV_HF_HOME: str = "/jev/.huggingface"
 JEV_HF_HUB: str = "/jev/.huggingface/hub"
-LOCAL_HF_HOME: str = "/tmp/hf_home"
-LOCAL_HF_HUB: str = "/tmp/hf_home/hub"
 
 BGE_MODEL_ID: str = "BAAI/bge-m3"
 COL_BASE_ID: str = "vidore/colqwen2.5-base"
@@ -49,12 +47,6 @@ BGE_REV: str = hc.PINNED_HF_REVISIONS[BGE_MODEL_ID]
 COL_BASE_REV: str = hc.PINNED_HF_REVISIONS[COL_BASE_ID]
 COL_ADAPTER_REV: str = hc.PINNED_HF_REVISIONS[COL_ADAPTER_ID]
 QWEN_REV: str = hc.PINNED_HF_REVISIONS[QWEN_MODEL_ID]
-F9_HF_REPOS: dict[str, str] = {
-    BGE_MODEL_ID: BGE_REV,
-    COL_BASE_ID: COL_BASE_REV,
-    COL_ADAPTER_ID: COL_ADAPTER_REV,
-    QWEN_MODEL_ID: QWEN_REV,
-}
 
 BM25_K1: float = 1.5
 BM25_B: float = 0.75
@@ -111,8 +103,8 @@ def _build_f9_image() -> modal.Image:
                 "OPENBLAS_NUM_THREADS": "1",
                 "TOKENIZERS_PARALLELISM": "false",
                 "HF_HUB_DISABLE_TELEMETRY": "1",
-                "HF_HOME": LOCAL_HF_HOME,
-                "HF_HUB_CACHE": LOCAL_HF_HUB,
+                "HF_HOME": JEV_HF_HOME,
+                "HF_HUB_CACHE": JEV_HF_HUB,
                 "HF_HUB_OFFLINE": "1",
                 "TRANSFORMERS_OFFLINE": "1",
             }
@@ -204,29 +196,11 @@ class _BM25Index:
 
 
 def _enforce_hf_offline_env() -> None:
-    os.environ["HF_HOME"] = LOCAL_HF_HOME
-    os.environ["HF_HUB_CACHE"] = LOCAL_HF_HUB
+    os.environ["HF_HOME"] = JEV_HF_HOME
+    os.environ["HF_HUB_CACHE"] = JEV_HF_HUB
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
-
-
-def _stage_f9_hf_repos_to_local_nvme() -> dict[str, Any]:
-    """Stage the 4 pinned F9 HF repos from `/jev` FUSE to container-local NVMe `/tmp/hf_home/hub`."""
-    _enforce_hf_offline_env()
-    src_hub = Path(JEV_HF_HUB)
-    dst_hub = Path(LOCAL_HF_HUB)
-    missing = [
-        (repo_id, src_hub / f"models--{repo_id.replace('/', '--')}" / "snapshots" / rev)
-        for repo_id, rev in F9_HF_REPOS.items()
-        if not (src_hub / f"models--{repo_id.replace('/', '--')}" / "snapshots" / rev).is_dir()
-    ]
-    if missing:
-        detail = ", ".join(f"{repo} ({path})" for repo, path in missing)
-        raise FileNotFoundError(
-            f"Missing required F9 HF snapshot(s) on /jev volume {src_hub}: {detail}"
-        )
-    return hc.stage_hf_repos_to_local_nvme(src_hub, dst_hub, F9_HF_REPOS, max_workers=8)
 
 
 def _load_m26_and_m28_cpu_artifacts(expected_page_ids: Sequence[str]) -> dict[str, Any]:
@@ -329,7 +303,7 @@ def _load_models_and_gate(
     if PROMPT_SHA256 != hc.QWEN_PROMPT_SHA256:
         raise RuntimeError(f"Prompt SHA mismatch: {PROMPT_SHA256} != {hc.QWEN_PROMPT_SHA256}")
 
-    bge_dir = snapshot_download(BGE_MODEL_ID, revision=BGE_REV, cache_dir=LOCAL_HF_HUB, local_files_only=True)
+    bge_dir = snapshot_download(BGE_MODEL_ID, revision=BGE_REV, cache_dir=JEV_HF_HUB, local_files_only=True)
     dense_model = SentenceTransformer(
         bge_dir,
         device="cuda",
@@ -342,10 +316,10 @@ def _load_models_and_gate(
     dense_model.requires_grad_(False)
 
     col_base_dir = snapshot_download(
-        COL_BASE_ID, revision=COL_BASE_REV, cache_dir=LOCAL_HF_HUB, local_files_only=True
+        COL_BASE_ID, revision=COL_BASE_REV, cache_dir=JEV_HF_HUB, local_files_only=True
     )
     col_adapter_dir = snapshot_download(
-        COL_ADAPTER_ID, revision=COL_ADAPTER_REV, cache_dir=LOCAL_HF_HUB, local_files_only=True
+        COL_ADAPTER_ID, revision=COL_ADAPTER_REV, cache_dir=JEV_HF_HUB, local_files_only=True
     )
     visual_processor = ColQwen2_5_Processor.from_pretrained(
         col_adapter_dir, local_files_only=True, use_fast=False
@@ -368,7 +342,7 @@ def _load_models_and_gate(
     visual_model.requires_grad_(False)
 
     qwen_dir = snapshot_download(
-        QWEN_MODEL_ID, revision=QWEN_REV, cache_dir=LOCAL_HF_HUB, local_files_only=True
+        QWEN_MODEL_ID, revision=QWEN_REV, cache_dir=JEV_HF_HUB, local_files_only=True
     )
     qwen_tokenizer = AutoTokenizer.from_pretrained(
         qwen_dir, padding_side="left", local_files_only=True
@@ -682,7 +656,6 @@ def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError("raw_scores.parquet SHA-256 mismatch on /m28")
 
     t_cpu0 = time.perf_counter()
-    hf_staging_stats = _stage_f9_hf_repos_to_local_nvme()
     cpu_data = _load_m26_and_m28_cpu_artifacts(expected_page_ids)
     cpu_load_seconds = time.perf_counter() - t_cpu0
     pid_to_idx = cpu_data["page_id_to_idx"]
@@ -925,7 +898,6 @@ def pilot_f9_online_remote(payload: dict[str, Any]) -> dict[str, Any]:
             "f9_static_both_arms_ms_per_query": selected["online_both_arms_ms_per_query"],
             "online_load_seconds": selected["online_load_seconds"],
         },
-        "hf_nvme_staging": hf_staging_stats,
         "container_wall_seconds": float(time.perf_counter() - started),
     }
 
@@ -968,7 +940,6 @@ def run_f9_static_online_c2_remote(payload: dict[str, Any]) -> dict[str, Any]:
     static_lam = float(payload["static_lambda"])
 
     t_off0 = time.perf_counter()
-    hf_staging_stats = _stage_f9_hf_repos_to_local_nvme()
     t_cpu0 = time.perf_counter()
     cpu_data = _load_m26_and_m28_cpu_artifacts(expected_page_ids)
     cpu_load_seconds = time.perf_counter() - t_cpu0
@@ -1051,7 +1022,6 @@ def run_f9_static_online_c2_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "query_count": len(queries),
         "abba_balance": balance,
         "offline_load_seconds": float(offline_load_seconds),
-        "hf_nvme_staging": hf_staging_stats,
         "warmup_seconds": float(warmup_seconds),
         "peak_vram_gb": float(peak_vram_gb),
         "f9_mean_ms": float(sum(f9_lats) / len(f9_lats)),

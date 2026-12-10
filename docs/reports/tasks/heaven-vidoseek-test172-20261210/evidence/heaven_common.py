@@ -1194,19 +1194,19 @@ def reconcile_job(
     return updated
 
 
-def _plan_shard_count(total_encode_s: float, overhead_s: float, safety_multiplier: float) -> int:
-    for n_shards in (1, 2, 3):
+def _plan_shard_count(
+    total_encode_s: float,
+    overhead_s: float,
+    safety_multiplier: float,
+    *,
+    max_shards: int = 3,
+) -> int:
+    limit = _require_non_bool_int(max_shards, "max_shards", minimum=1)
+    for n_shards in range(1, limit + 1):
         timeout_s = max(_MIN_JOB_TIMEOUT_S, math.ceil(safety_multiplier * (overhead_s + total_encode_s / n_shards)))
         if timeout_s <= _SHARD_TIMEOUT_TARGET_S:
             return n_shards
-    return 3
-
-
-def _choose_shards(est_s: float, *, max_shards: int = 4, target_s: float = 1200.0) -> int:
-    for n_shards in range(1, max_shards + 1):
-        if est_s / n_shards <= target_s:
-            return n_shards
-    return max_shards
+    return limit
 
 
 def forecast_full_run_escrow(
@@ -1277,7 +1277,7 @@ def forecast_full_run_escrow(
         )
 
     b1_total = PAGE_COUNT / metrics["dla_pages_per_s"]
-    b1_shards = _choose_shards(b1_total, max_shards=4, target_s=1200.0)
+    b1_shards = _plan_shard_count(b1_total, index_overhead, mult, max_shards=4)
     if b1_shards == 1:
         _add_job("b1-dla", "B1", index_overhead + b1_total)
     else:

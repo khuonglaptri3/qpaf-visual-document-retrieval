@@ -727,7 +727,12 @@ def build_pilot_report(
     ):
         pilot_metrics[key] = h_metrics_src[key]
     pilot_metrics["f9_static_both_arms_ms_per_query"] = f9_metrics_src["f9_static_both_arms_ms_per_query"]
-    for opt_key in ("index_overhead_seconds", "online_load_seconds"):
+    for opt_key in (
+        "index_overhead_seconds",
+        "online_load_seconds",
+        "warm_cuda_load_seconds",
+        "hf_nvme_staging_seconds",
+    ):
         if opt_key in h_metrics_src:
             pilot_metrics[opt_key] = h_metrics_src[opt_key]
         elif opt_key in f9_metrics_src:
