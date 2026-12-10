@@ -3,7 +3,7 @@
   "active_reserved_seconds": 0.0,
   "active_reserved_usd": 0.0,
   "cap_usd": 3.5,
-  "completed_jobs": 1,
+  "completed_jobs": 2,
   "default_overhead_buffer_seconds": 120,
   "entries": [
     {
@@ -131,14 +131,32 @@
       "reserved_utc": "2026-12-10T19:22:37.695379+00:00",
       "status": "timeout_or_cancelled",
       "timeout_seconds": 600
+    },
+    {
+      "billed_gpu_seconds": 247.5513590000046,
+      "billed_usd": 0.05099557995400095,
+      "container_wall_seconds": 224.855346235,
+      "error": null,
+      "job_id": "pilot-f9-a544ce90",
+      "local_wall_seconds": 247.5513590000046,
+      "notes": "Gate 3 online F9 + static pilot vs raw_scores.parquet",
+      "overhead_buffer_seconds": 120,
+      "phase": "pilot",
+      "rate_usd_per_s": 0.000206,
+      "reconciled_utc": "2026-12-10T19:39:18.369639+00:00",
+      "reserved_seconds": 720.0,
+      "reserved_usd": 0.14832,
+      "reserved_utc": "2026-12-10T19:35:10.791638+00:00",
+      "status": "completed",
+      "timeout_seconds": 600
     }
   ],
   "qrels_read": false,
   "rate_usd_per_s": 0.000206,
-  "reconciled_gpu_seconds": 6492.398023600006,
-  "reconciled_usd": 1.3374339928616013,
-  "remaining_usd": 2.1625660071383987,
+  "reconciled_gpu_seconds": 6739.949382600011,
+  "reconciled_usd": 1.3884295728156022,
+  "remaining_usd": 2.1115704271843976,
   "schema_version": "1.0",
   "timeout_or_cancelled_jobs": 6,
-  "worst_case_committed_usd": 1.3374339928616013
+  "worst_case_committed_usd": 1.3884295728156022
 }

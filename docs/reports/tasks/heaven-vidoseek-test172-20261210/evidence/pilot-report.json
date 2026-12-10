@@ -1,0 +1,342 @@
+{
+  "forecast": {
+    "cap_usd": 3.5,
+    "estimated_remaining_usd": 3.458103926231237,
+    "estimated_vspage_chunks": 444,
+    "f9_online_load_seconds": 119.981387406,
+    "groups": {
+      "B1": {
+        "est_seconds": 1382.9017520701764,
+        "estimated_usd": 0.28487776092645634,
+        "job_count": 3,
+        "timeout_seconds": 2322,
+        "worst_case_escrow_usd": 0.552492
+      },
+      "B2": {
+        "est_seconds": 1619.137999176,
+        "estimated_usd": 0.333542427830256,
+        "job_count": 1,
+        "timeout_seconds": 2591,
+        "worst_case_escrow_usd": 0.558466
+      },
+      "B3": {
+        "est_seconds": 9118.237728123353,
+        "estimated_usd": 1.8783569719934108,
+        "job_count": 9,
+        "timeout_seconds": 14700,
+        "worst_case_escrow_usd": 3.25068
+      },
+      "B4": {
+        "est_seconds": 3658.4877373177046,
+        "estimated_usd": 0.753648473887447,
+        "job_count": 5,
+        "timeout_seconds": 5964,
+        "worst_case_escrow_usd": 1.3521839999999998
+      },
+      "C1a": {
+        "est_seconds": 35.964088598000075,
+        "estimated_usd": 0.007408602251188015,
+        "job_count": 1,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      "C1b": {
+        "est_seconds": 62.77919120360109,
+        "estimated_usd": 0.012932513387941824,
+        "job_count": 1,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      "C2": {
+        "est_seconds": 909.4037667695978,
+        "estimated_usd": 0.18733717595453714,
+        "job_count": 1,
+        "timeout_seconds": 1456,
+        "worst_case_escrow_usd": 0.324656
+      }
+    },
+    "heaven_online_load_seconds": 16.422070814000037,
+    "jobs": [
+      {
+        "est_seconds": 631.4508760350882,
+        "estimated_usd": 0.13007888046322816,
+        "group": "B1",
+        "job_id": "b1-dla-shard-0",
+        "reserved_seconds": 1131,
+        "timeout_seconds": 1011,
+        "worst_case_escrow_usd": 0.232986
+      },
+      {
+        "est_seconds": 631.4508760350882,
+        "estimated_usd": 0.13007888046322816,
+        "group": "B1",
+        "job_id": "b1-dla-shard-1",
+        "reserved_seconds": 1131,
+        "timeout_seconds": 1011,
+        "worst_case_escrow_usd": 0.232986
+      },
+      {
+        "est_seconds": 120.0,
+        "estimated_usd": 0.02472,
+        "group": "B1",
+        "job_id": "b1-dla-merge",
+        "reserved_seconds": 420,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      {
+        "est_seconds": 1619.137999176,
+        "estimated_usd": 0.333542427830256,
+        "group": "B2",
+        "job_id": "b2-assemble-vspage",
+        "reserved_seconds": 2711,
+        "timeout_seconds": 2591,
+        "worst_case_escrow_usd": 0.558466
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-0",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-1",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-2",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-3",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-4",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-5",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-6",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 1124.7797160154191,
+        "estimated_usd": 0.23170462149917634,
+        "group": "B3",
+        "job_id": "b3-dse-shard-7",
+        "reserved_seconds": 1920,
+        "timeout_seconds": 1800,
+        "worst_case_escrow_usd": 0.39552
+      },
+      {
+        "est_seconds": 120.0,
+        "estimated_usd": 0.02472,
+        "group": "B3",
+        "job_id": "b3-dse-merge",
+        "reserved_seconds": 420,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      {
+        "est_seconds": 884.6219343294262,
+        "estimated_usd": 0.18223211847186177,
+        "group": "B4",
+        "job_id": "b4-colqwen-shard-0",
+        "reserved_seconds": 1536,
+        "timeout_seconds": 1416,
+        "worst_case_escrow_usd": 0.316416
+      },
+      {
+        "est_seconds": 884.6219343294262,
+        "estimated_usd": 0.18223211847186177,
+        "group": "B4",
+        "job_id": "b4-colqwen-shard-1",
+        "reserved_seconds": 1536,
+        "timeout_seconds": 1416,
+        "worst_case_escrow_usd": 0.316416
+      },
+      {
+        "est_seconds": 884.6219343294262,
+        "estimated_usd": 0.18223211847186177,
+        "group": "B4",
+        "job_id": "b4-colqwen-shard-2",
+        "reserved_seconds": 1536,
+        "timeout_seconds": 1416,
+        "worst_case_escrow_usd": 0.316416
+      },
+      {
+        "est_seconds": 884.6219343294262,
+        "estimated_usd": 0.18223211847186177,
+        "group": "B4",
+        "job_id": "b4-colqwen-shard-3",
+        "reserved_seconds": 1536,
+        "timeout_seconds": 1416,
+        "worst_case_escrow_usd": 0.316416
+      },
+      {
+        "est_seconds": 120.0,
+        "estimated_usd": 0.02472,
+        "group": "B4",
+        "job_id": "b4-colqwen-merge",
+        "reserved_seconds": 420,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      {
+        "est_seconds": 35.964088598000075,
+        "estimated_usd": 0.007408602251188015,
+        "group": "C1a",
+        "job_id": "c1a-heaven-batch",
+        "reserved_seconds": 420,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      {
+        "est_seconds": 62.77919120360109,
+        "estimated_usd": 0.012932513387941824,
+        "group": "C1b",
+        "job_id": "c1b-heaven-online",
+        "reserved_seconds": 420,
+        "timeout_seconds": 300,
+        "worst_case_escrow_usd": 0.08652
+      },
+      {
+        "est_seconds": 909.4037667695978,
+        "estimated_usd": 0.18733717595453714,
+        "group": "C2",
+        "job_id": "c2-f9-static-online",
+        "reserved_seconds": 1576,
+        "timeout_seconds": 1456,
+        "worst_case_escrow_usd": 0.324656
+      }
+    ],
+    "ledger_reconciled_usd": 1.3884295728156022,
+    "overhead_buffer_seconds": 120,
+    "projected_total_escrow_usd": 7.599947572815602,
+    "rate_usd_per_s": 0.000206,
+    "remaining_after_escrow_usd": -4.099947572815602,
+    "safety_multiplier": 1.6,
+    "shards": {
+      "B1": 2,
+      "B3": 8,
+      "B4": 4
+    },
+    "status": "BLOCKED",
+    "within_cap": false,
+    "worst_case_escrow_remaining_usd": 6.211518
+  },
+  "gates": {
+    "1_page_mapping": {
+      "details": {
+        "collisions": 0,
+        "document_count": 292,
+        "extra_images": 0,
+        "missing_images": 0,
+        "page_count": 5385,
+        "passed": true,
+        "roundtrip_errors": 0
+      },
+      "passed": true
+    },
+    "2_heaven_pilot": {
+      "batch_probe_peak_vram_gb": 5.519932270050049,
+      "max_abs_top20_score_diff": 5.960464477539063e-08,
+      "naive_concat_invocations": 1,
+      "naive_concat_name_errors": 0,
+      "naive_concat_verified": true,
+      "passed": true,
+      "peak_vram_gb": 11.545549869537354,
+      "query_count": 10,
+      "top20_exact_matches": 10
+    },
+    "3_f9_pilot": {
+      "bm25_max_abs_diff": 7.105427357601002e-15,
+      "candidate_jaccard_min": 0.9818548387096774,
+      "dense_max_abs_diff": 2.980232238769531e-07,
+      "locked_colqwen_precision": "bfloat16",
+      "passed": true,
+      "peak_vram_gb": 17.66253089904785,
+      "qpaf_top20_overlap_min": 1.0,
+      "static_top20_overlap_min": 0.95
+    },
+    "4_escrow_forecast": {
+      "cap_usd": 3.5,
+      "passed": false,
+      "projected_total_escrow_usd": 7.599947572815602,
+      "within_cap": false
+    }
+  },
+  "generated_utc": "2026-12-10T19:39:48.801503+00:00",
+  "ledger_summary": {
+    "active_jobs": 0,
+    "active_reserved_usd": 0.0,
+    "completed_jobs": 2,
+    "reconciled_usd": 1.3884295728156022,
+    "remaining_usd": 2.1115704271843976,
+    "timeout_or_cancelled_jobs": 6,
+    "worst_case_committed_usd": 1.3884295728156022
+  },
+  "overall_passed": false,
+  "overall_status": "BLOCKED",
+  "pilot_metrics": {
+    "assemble_pages_per_s": 7.471946528849075,
+    "batch_c1a_seconds_est": 19.542017784000038,
+    "colqwen_pages_per_s": 1.7606740528319553,
+    "dla_pages_per_s": 5.264435210030378,
+    "dse_pages_per_s": 0.6699229585061314,
+    "f9_online_load_seconds": 119.981387406,
+    "f9_static_both_arms_ms_per_query": 4589.664996299987,
+    "heaven_online_load_seconds": 16.422070814000037,
+    "heaven_online_ms_per_query": 269.5181418000061,
+    "hf_nvme_staging_seconds": 6.607139796,
+    "index_overhead_seconds": 120.0,
+    "online_load_seconds": 16.422070814000037,
+    "vspage_chunk_ratio": 0.08235294117647059,
+    "vspage_dse_pages_per_s": 6.917661401486182,
+    "warm_cuda_load_seconds": 9.814931018000038
+  },
+  "qrels_read": false,
+  "receipts_sha256": {
+    "budget_ledger": "f52ce2dddc6e3bd03ded28fb9a7b63fa641d995312acd915d5b4527bfbef7bc3",
+    "pilot_f9": "8201db8dad76364ac18dc8ee2fc9048ed879dec3715c429068a66fb0eb2859f7",
+    "pilot_heaven": "51cb84b785a8f2155ebc8605c9dbfe9f99d8c062608d8f867a08c428e0de854d"
+  },
+  "schema_version": "1.0"
+}
