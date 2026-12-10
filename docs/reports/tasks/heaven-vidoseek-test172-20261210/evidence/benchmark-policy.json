@@ -1,0 +1,938 @@
+{
+  "abba_balance": {
+    "balanced": true,
+    "complete_blocks": 86,
+    "first_position_counts": {
+      "f9_live": 86,
+      "static_qwen4b_live": 86
+    },
+    "partial_tail_count": 0,
+    "total_queries": 172
+  },
+  "abba_schedule": [
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ],
+    [
+      "f9_live",
+      "static_qwen4b_live"
+    ],
+    [
+      "static_qwen4b_live",
+      "f9_live"
+    ]
+  ],
+  "abba_seed": 20261210,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 20261209,
+  "cap_usd": 3.5,
+  "common_replay_lambda": 0.8,
+  "created_utc": "2026-12-10T15:26:06.876171+00:00",
+  "dataset": "vidoseek",
+  "f9_gate_parity": {
+    "anchor": [
+      0.0,
+      0.1,
+      0.9
+    ],
+    "checked_queries": 172,
+    "checked_rows": 83119,
+    "max_abs_diff": 1.1657341758564144e-15,
+    "passed": true,
+    "qpaf_max_abs_diff": 1.1657341758564144e-15,
+    "qrels_read": false,
+    "static_max_abs_diff": 1.1102230246251565e-16,
+    "tol": 1e-12
+  },
+  "f9_lambda": 0.9,
+  "frozen_inputs_sha256": {
+    "cohort.json": "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698",
+    "heaven-queries.json": "65bd31a13bc259b015ef1290fb7e1f5eed71dd167a737d008f0aca235e96885a",
+    "page_hashes.csv": "f09d8d5509b44291df6a4c3e7ff41a7e64241eeafff04ae514d96d867ab94d67",
+    "phase1_frozen_policy": "9114991a0a5a7ebd9e606cb8d57d339f3780b5c2d5eaac586e55209dc3c7c7a0",
+    "queries.json": "e7994373c9fd5157cde0fb0c5a1440c37c275b85fa19b2b0b566f61d584c4ab4",
+    "raw_scores.parquet": "56d0c82efda9264c117611ddd7135fe2384b68a3ec60fbdfd80fb964c386622b",
+    "resolved_pages.json": "d3a6b633b70fcd0e63a0bf94122e876ed5e7677e000d7320f71243e3a0a3eb8c",
+    "test_ids.txt": "d34210f901759a4f174da0c6c2e9b810616dcb33a71a0bd128a25d5d8d12e6f6",
+    "test_predictions.csv.gz": "3678f4a20bf4c495c27f3de6c7835a22bfaf435423bb5df20aa61361093bca50"
+  },
+  "heaven_commit": "3eea5ca61f492d3fa18594d455ee10024932f851",
+  "overhead_buffer_seconds": 120,
+  "page_count": 5385,
+  "page_mapping_check": {
+    "collisions": 0,
+    "document_count": 292,
+    "extra_images": 0,
+    "missing_images": 0,
+    "page_count": 5385,
+    "passed": true,
+    "roundtrip_errors": 0
+  },
+  "pilot": {
+    "documents": {
+      "buckets": {
+        "10_20": [
+          "0003504fb992941d93dee794e4d017b76bc5e5f8",
+          "0004b995666f8846b92ffc3d741a930bba0638e3"
+        ],
+        "21_23": [
+          "00136f54532dfe44863f718dea07afadc9d9b1bd"
+        ],
+        "24_25": [
+          "000787f166f057643ae6a2c248fe104742fade2b"
+        ],
+        "4_9": [
+          "01056efdbb585d355a073b6aba9a906611fc1cc4"
+        ]
+      },
+      "document_ids": [
+        "01056efdbb585d355a073b6aba9a906611fc1cc4",
+        "0003504fb992941d93dee794e4d017b76bc5e5f8",
+        "0004b995666f8846b92ffc3d741a930bba0638e3",
+        "00136f54532dfe44863f718dea07afadc9d9b1bd",
+        "000787f166f057643ae6a2c248fe104742fade2b"
+      ],
+      "page_counts": {
+        "0003504fb992941d93dee794e4d017b76bc5e5f8": 15,
+        "0004b995666f8846b92ffc3d741a930bba0638e3": 17,
+        "000787f166f057643ae6a2c248fe104742fade2b": 24,
+        "00136f54532dfe44863f718dea07afadc9d9b1bd": 22,
+        "01056efdbb585d355a073b6aba9a906611fc1cc4": 7
+      },
+      "total_pages": 85
+    },
+    "queries": [
+      {
+        "query": "What type of energy meter can be integrated in the input of the Eniscope Energy Management & Control Platform?",
+        "query_id": "0003504fb992941d93dee794e4d017b76bc5e5f8_1"
+      },
+      {
+        "query": "How much onboard storage is available for the Eniscope hardware in the Energy Savings Plus document?",
+        "query_id": "0003504fb992941d93dee794e4d017b76bc5e5f8_3"
+      },
+      {
+        "query": "What needs to be Become Familiar in the Learning Objectives of the \"Designing and Planning an Effective Collaborative School and Community Partnership\" section?",
+        "query_id": "0004b995666f8846b92ffc3d741a930bba0638e3_1"
+      },
+      {
+        "query": "What does the color yellow signify in the \"MAKING THE IMPLICIT EXPLICIT\" slide regarding assumptions about our partner?",
+        "query_id": "0004b995666f8846b92ffc3d741a930bba0638e3_3"
+      },
+      {
+        "query": "What are the three main benefits of Vehicle-to-Grid technology as highlighted in the V2G Liberty project?",
+        "query_id": "001d373f0f9c22ae1a7a3a086f7859aa74c140a8_0"
+      },
+      {
+        "query": "What is the number of nodes in the synthetic distribution grid model sDG1 as mentioned in the Analysis of the Converter-Driven Stability of Q(V)-Characteristic Control in Distribution Grids by Sebastian Krahmer?",
+        "query_id": "00222bf4bff30ff446c45fee544767a33532ee56_3"
+      },
+      {
+        "query": "What does the student Building Independence concept mean in the context of the \"Being a Reader\" framework?",
+        "query_id": "00291389a275d8392d91e1e9f5b462afa26f3732_1"
+      },
+      {
+        "query": "What percentage of participants are Government according to the Attendees - Type of Organisation chart from the RIPE 73 Closing Plenary by Hans Petter Holen?",
+        "query_id": "00362e0c00ff5aaff038a11f970f2c0c35addd1e_3"
+      },
+      {
+        "query": "What type of samples were used for the WGS and ddPCR testing in the AACR Annual Meeting 2023 presentation on cell-free DNA fragmentation profiling for monitoring therapeutic response in metastatic colorectal cancer?",
+        "query_id": "0039d8dff6883e560db3de8ce33e756124864c72_0"
+      },
+      {
+        "query": "What are the classes scheduled for Monday in the Autumn 1 - Year 4's timetable at Greenlands Community Primary School?",
+        "query_id": "0046a62271522f82bccb449a6da2a2c3b3438d6f_0"
+      }
+    ],
+    "query_ids": [
+      "0003504fb992941d93dee794e4d017b76bc5e5f8_1",
+      "0003504fb992941d93dee794e4d017b76bc5e5f8_3",
+      "0004b995666f8846b92ffc3d741a930bba0638e3_1",
+      "0004b995666f8846b92ffc3d741a930bba0638e3_3",
+      "001d373f0f9c22ae1a7a3a086f7859aa74c140a8_0",
+      "00222bf4bff30ff446c45fee544767a33532ee56_3",
+      "00291389a275d8392d91e1e9f5b462afa26f3732_1",
+      "00362e0c00ff5aaff038a11f970f2c0c35addd1e_3",
+      "0039d8dff6883e560db3de8ce33e756124864c72_0",
+      "0046a62271522f82bccb449a6da2a2c3b3438d6f_0"
+    ]
+  },
+  "pinned_hf_revisions": {
+    "BAAI/bge-m3": "5617a9f61b028005a4858fdac845db406aefb181",
+    "MrLight/dse-qwen2-2b-mrl-v1": "3fde4464ea72da2a863ed8fa51f0f1b8045f0426",
+    "Qwen/Qwen2.5-VL-3B-Instruct": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "Qwen/Qwen3-Reranker-4B": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+    "juliozhao/DocLayout-YOLO-DocStructBench": "8c3299a30b8ff29a1503c4431b035b93220f7b11",
+    "vidore/colqwen2.5-base": "92908120384b7a2110c5beda3ab29cbdb2c08e49",
+    "vidore/colqwen2.5-v0.2": "dcbe8d9cede518bce830488364ba0e40c873645b"
+  },
+  "qrels_read": false,
+  "query_count": 172,
+  "qwen_max_length": 1024,
+  "qwen_prompt_sha256": "8011f489671bc8d9b2f41df788c3f1635754dddcc6a7fc31a26168406fb5c70c",
+  "rate_usd_per_s": 0.000206,
+  "schema_version": "1.0",
+  "split": "TEST-172",
+  "static_anchor": [
+    0.0,
+    0.1,
+    0.9
+  ],
+  "static_lambda": 0.8,
+  "systems": {
+    "f9-live": {
+      "has_live_latency": true,
+      "lam": 0.9,
+      "method": "f9-live",
+      "ranking_scope": "full_corpus",
+      "rankings_filename": "f9-live-rankings.jsonl",
+      "score_filename": "f9-live-score.json",
+      "seal_filename": "f9-live-seal.json",
+      "sidecar_filename": "f9-live-sidecar.jsonl",
+      "source_sidecar_system": "f9-live",
+      "timing_label": "online_retrieval",
+      "timing_scope": "online_retrieval"
+    },
+    "f9-replay-lam08": {
+      "has_live_latency": false,
+      "lam": 0.8,
+      "method": "f9-replay-lam08",
+      "ranking_scope": "full_corpus",
+      "rankings_filename": "f9-replay-lam08-rankings.jsonl",
+      "score_filename": "f9-replay-lam08-score.json",
+      "seal_filename": "f9-replay-lam08-seal.json",
+      "sidecar_filename": null,
+      "source_sidecar_system": "f9-live",
+      "timing_label": "Không áp dụng (replay)",
+      "timing_scope": null
+    },
+    "heaven-batch": {
+      "has_live_latency": false,
+      "lam": null,
+      "method": "heaven-batch",
+      "ranking_scope": "full_corpus",
+      "rankings_filename": "heaven-batch-rankings.jsonl",
+      "score_filename": "heaven-batch-score.json",
+      "seal_filename": "heaven-batch-seal.json",
+      "sidecar_filename": "heaven-batch-sidecar.jsonl",
+      "source_sidecar_system": "heaven-batch",
+      "timing_label": "Không áp dụng (replay)",
+      "timing_scope": null
+    },
+    "heaven-online": {
+      "has_live_latency": true,
+      "lam": null,
+      "method": "heaven-online",
+      "ranking_scope": "full_corpus",
+      "rankings_filename": "heaven-online-rankings.jsonl",
+      "score_filename": "heaven-online-score.json",
+      "seal_filename": "heaven-online-seal.json",
+      "sidecar_filename": "heaven-online-sidecar.jsonl",
+      "source_sidecar_system": "heaven-online",
+      "timing_label": "online_retrieval",
+      "timing_scope": "online_retrieval"
+    },
+    "static-qwen4b-live": {
+      "has_live_latency": true,
+      "lam": 0.8,
+      "method": "static-qwen4b-live",
+      "ranking_scope": "full_corpus",
+      "rankings_filename": "static-qwen4b-live-rankings.jsonl",
+      "score_filename": "static-qwen4b-live-score.json",
+      "seal_filename": "static-qwen4b-live-seal.json",
+      "sidecar_filename": "static-qwen4b-live-sidecar.jsonl",
+      "source_sidecar_system": "static-qwen4b-live",
+      "timing_label": "online_retrieval",
+      "timing_scope": "online_retrieval"
+    },
+    "static-qwen4b-replay-lam08": {
+      "has_live_latency": false,
+      "lam": 0.8,
+      "method": "static-qwen4b-replay-lam08",
+      "ranking_scope": "full_corpus",
+      "rankings_filename": "static-qwen4b-replay-lam08-rankings.jsonl",
+      "score_filename": "static-qwen4b-replay-lam08-score.json",
+      "seal_filename": "static-qwen4b-replay-lam08-seal.json",
+      "sidecar_filename": null,
+      "source_sidecar_system": "static-qwen4b-live",
+      "timing_label": "Không áp dụng (replay)",
+      "timing_scope": null
+    }
+  }
+}

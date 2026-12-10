@@ -1,0 +1,165 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-Y4IwzzT00bRl9hCZk8tDQC
+✓ Created objects.
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\modal_heaven_worker.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\run_external_vidoseek.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\external_test172.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\heaven_common.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\src\qpaf
+├── 🔨 Created function pilot_heaven_remote.
+├── 🔨 Created function index_b1_dla_remote.
+├── 🔨 Created function index_b2_assemble_vspage_remote.
+├── 🔨 Created function index_b3_dse_shard_remote.
+├── 🔨 Created function index_b3_dse_merge_remote.
+├── 🔨 Created function index_b4_colqwen_shard_remote.
+├── 🔨 Created function index_b4_colqwen_merge_remote.
+├── 🔨 Created function run_heaven_batch_c1a_remote.
+└── 🔨 Created function run_heaven_online_c1b_remote.
+
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]
+Fetching 3 files: 100%|██████████| 3/3 [00:00<00:00, 41665.27it/s]
+
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 95996.39it/s]
+
+Fetching 14 files:   0%|          | 0/14 [00:00<?, ?it/s]Fetching 14 files: 100%|██████████| 14/14 [00:00<00:00, 8808.92it/s]
+
+Fetching 24 files:   0%|          | 0/24 [00:00<?, ?it/s]
+Fetching 24 files: 100%|██████████| 24/24 [00:00<00:00, 8101.67it/s]
+
+Fetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]
+Fetching 16 files: 100%|██████████| 16/16 [00:00<00:00, 15056.96it/s]
+DLA model loaded on device: 0
+Processing ViDoSeek
+
+  0%|          | 0/85 [00:00<?, ?it/s]
+100%|██████████| 85/85 [00:55<00:00,  1.85it/s]100%|██████████| 85/85 [00:55<00:00,  1.54it/s]
+Error count: 0
+Saved layout to /data/HEAVEN/benchmark/ViDoSeek/layout.json
+Initialized Assemble for ViDoSeek
+  Pages: 85
+  Documents: 5
+Processing vs-page creation...
+  Target classes: [0] ['title']
+  Results will be saved in /data/HEAVEN/benchmark/ViDoSeek/vs-page
+
+  0%|          | 0/5 [00:00<?, ?it/s]
+100%|██████████| 5/5 [00:11<00:00,  1.92s/it]
+100%|██████████| 5/5 [00:11<00:00,  2.38s/it]
+
+Processing complete:
+  Total bboxes: 771
+  Chunks created: 7
+  Pages not in layout: 0
+  Average pages per chunk: 12.14
+  Saved chunk mappings to /data/HEAVEN/benchmark/ViDoSeek/layout_chunk_mapping.json
+Post-processing chunk mappings...
+  Documents: 5, VS-page chunks: 7
+
+Post-processing complete:
+  Unique pages: 85 == Unique pages from VS-page chunks: 85
+  Saved to /data/HEAVEN/benchmark/ViDoSeek/layout_chunk_mapping_postprocessed.json
+Initialized Assemble for ViDoSeekNaiveFixture
+  Pages: 2
+  Documents: 1
+Processing vs-page creation...
+  Target classes: [0] ['title']
+  Results will be saved in /data/HEAVEN/benchmark/ViDoSeekNaiveFixture/vs-page
+
+  0%|          | 0/1 [00:00<?, ?it/s]
+100%|██████████| 1/1 [00:03<00:00,  3.01s/it]100%|██████████| 1/1 [00:03<00:00,  3.01s/it]
+
+Processing complete:
+  Total bboxes: 2
+  Chunks created: 1
+  Pages not in layout: 0
+  Average pages per chunk: 2.00
+  Saved chunk mappings to /data/HEAVEN/benchmark/ViDoSeekNaiveFixture/layout_chunk_mapping.json
+Post-processing chunk mappings...
+  Documents: 1, VS-page chunks: 1
+
+Post-processing complete:
+  Unique pages: 2 == Unique pages from VS-page chunks: 2
+  Saved to /data/HEAVEN/benchmark/ViDoSeekNaiveFixture/layout_chunk_mapping_postprocessed.json
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+processor loaded!
+Task's current input(s) ["in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0"] cancelled because: Task's current input in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0 hit its timeout of 1200s
+[modal-client] 2026-12-10T16:19:41+0000 Received a cancellation signal while processing input ('in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0',)
+WARNING:modal-client:Received a cancellation signal while processing input ('in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0',)
+Stopping app - uncaught exception raised locally: FunctionTimeoutError("Task's current input in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0 hit its timeout of 1200s").
+[modal-client] 2026-12-10T16:19:43+0000 Successfully canceled input ('in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0',)
+WARNING:modal-client:Successfully canceled input ('in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0',)
+┌───────────────────── Traceback (most recent call last) ─────────────────────┐
+│ <REPO_ROOT>\.worktrees\h │
+│ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
+│ 20261210/evidence/modal_heaven_worker.py:2223 in main                       │
+│                                                                             │
+│   2222 │   try:                                                             │
+│ > 2223 │   │   summary = run_heaven_mode(                                   │
+│   2224 │   │   │   mode=mode,                                               │
+│                                                                             │
+│ <REPO_ROOT>\.worktrees\h │
+│ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
+│ 20261210/evidence/modal_heaven_worker.py:2077 in run_heaven_mode            │
+│                                                                             │
+│   2076 │   if mode == "pilot":                                              │
+│ > 2077 │   │   res = _run_guarded_modal_call(                               │
+│   2078 │   │   │   ledger_path=ledger_path,                                 │
+│                                                                             │
+│ <REPO_ROOT>\.worktrees\h │
+│ eaven-vidoseek-test172-20261210\docs/reports/tasks/heaven-vidoseek-test172- │
+│ 20261210/evidence/modal_heaven_worker.py:2014 in _run_guarded_modal_call    │
+│                                                                             │
+│   2013 │   │   with output_ctx, app_ctx:                                    │
+│ > 2014 │   │   │   result = remote_fn.with_options(timeout=timeout_s).remot │
+│   2015 │   │   local_wall_s = time.perf_counter() - local_started           │
+│                                                                             │
+│ <REPO_ROOT>\.venv\Lib\si │
+│ te-packages\modal\_object.py:46 in wrapped                                  │
+│                                                                             │
+│    45 │   │   await self.hydrate()                                          │
+│ >  46 │   │   return await method(self, *args, **kwargs)                    │
+│    47                                                                       │
+│                                                                             │
+│ <REPO_ROOT>\.venv\Lib\si │
+│ te-packages\modal\_functions.py:1893 in remote                              │
+│                                                                             │
+│   1892 │   │                                                                │
+│ > 1893 │   │   return await self._call_function(args, kwargs)               │
+│   1894                                                                      │
+│                                                                             │
+│ <REPO_ROOT>\.venv\Lib\si │
+│ te-packages\modal\_functions.py:1830 in _call_function                      │
+│                                                                             │
+│   1829 │   │                                                                │
+│ > 1830 │   │   return await invocation.run_function()                       │
+│   1831                                                                      │
+│                                                                             │
+│ <REPO_ROOT>\.venv\Lib\si │
+│ te-packages\modal\_functions.py:503 in run_function                         │
+│                                                                             │
+│    502 │   │   │   # No more retries left.                                  │
+│ >  503 │   │   │   return await _process_result(                            │
+│    504 │   │   │   │   await_response.output.result, await_response.output. │
+│                                                                             │
+│ <REPO_ROOT>\.venv\Lib\si │
+│ te-packages\modal\_utils\function_utils.py:534 in _process_result           │
+│                                                                             │
+│   533 │   if result.status == api_pb2.GenericResult.GENERIC_STATUS_TIMEOUT: │
+│ > 534 │   │   raise FunctionTimeoutError(result.exception)                  │
+│   535 │   elif result.status == api_pb2.GenericResult.GENERIC_STATUS_INTERN │
+└─────────────────────────────────────────────────────────────────────────────┘
+FunctionTimeoutError: Task's current input 
+in-01M9GASM414ZACGPAQCA2ZC6MN:1796918268035-0 hit its timeout of 1200s
