@@ -764,6 +764,104 @@ class TestHeavenCommon(unittest.TestCase):
             places=9,
         )
 
+    def test_forecast_full_run_escrow_shards_slow_dse_within_1800s(self) -> None:
+        # Attempt 3 measured DSEEncoder at 0.68 pages/s (~7,919s for 5,385 pages)
+        # and ColQwen25Encoder at 1.70 pages/s (~3,168s for 5,385 pages).
+        attempt3_metrics = {
+            "dla_pages_per_s": 5.40,
+            "assemble_pages_per_s": 7.40,
+            "vspage_dse_pages_per_s": 6.50,
+            "vspage_chunk_ratio": 7.0 / 85.0,
+            "dse_pages_per_s": 0.68,
+            "colqwen_pages_per_s": 1.70,
+            "batch_c1a_seconds_est": 220.0,
+            "heaven_online_ms_per_query": 650.0,
+            "f9_static_both_arms_ms_per_query": 1900.0,
+            "index_overhead_seconds": 120.0,
+            "online_load_seconds": 180.0,
+        }
+        forecast = hc.forecast_full_run_escrow(attempt3_metrics, ledger_reconciled_usd=1.11240)
+        self.assertEqual(forecast["shards"]["B3"], 8)
+        self.assertEqual(forecast["shards"]["B4"], 4)
+        b3_jobs = [job for job in forecast["jobs"] if job["group"] == "B3"]
+        b4_jobs = [job for job in forecast["jobs"] if job["group"] == "B4"]
+        self.assertEqual(
+            [job["job_id"] for job in b3_jobs],
+            [*(f"b3-dse-shard-{i}" for i in range(8)), "b3-dse-merge"],
+        )
+        self.assertEqual(
+            [job["job_id"] for job in b4_jobs],
+            [*(f"b4-colqwen-shard-{i}" for i in range(4)), "b4-colqwen-merge"],
+        )
+        for shard_job in b3_jobs[:-1]:
+            self.assertLessEqual(shard_job["timeout_seconds"], hc._SHARD_TIMEOUT_TARGET_S)
+        for shard_job in b4_jobs[:-1]:
+            self.assertLessEqual(shard_job["timeout_seconds"], hc._SHARD_TIMEOUT_TARGET_S)
+
+        # Slower ColQwen2.5 (0.90 pages/s) should also shard up to 6 within 1800s.
+        slow_colqwen = hc.forecast_full_run_escrow(
+            dict(attempt3_metrics, colqwen_pages_per_s=0.90),
+            ledger_reconciled_usd=1.11240,
+        )
+        self.assertEqual(slow_colqwen["shards"]["B4"], 6)
+        for shard_job in [j for j in slow_colqwen["jobs"] if j["group"] == "B4"][:-1]:
+            self.assertLessEqual(shard_job["timeout_seconds"], hc._SHARD_TIMEOUT_TARGET_S)
+
+        # Verify worker shard decorators allow 4+ containers and run_heaven_mode supports 8/6 shards.
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=True)
+        self.assertGreaterEqual(hw.app.functions["index_b3_dse_shard_remote"]["max_containers"], 4)
+        self.assertGreaterEqual(hw.app.functions["index_b4_colqwen_shard_remote"]["max_containers"], 4)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            cache_dir = tmp_dir / "cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cohort_obj = {
+                "queries": {"q0": "hello"},
+                "pages": [
+                    {"page_id": f"doc0_page_{i:04d}", "document_id": "doc0", "page_number": i}
+                    for i in range(1, 10)
+                ],
+            }
+            cohort_bytes = json.dumps(cohort_obj).encode("utf-8")
+            (cache_dir / "cohort.json").write_bytes(cohort_bytes)
+            (cache_dir / "heaven-queries.json").write_text(
+                json.dumps([{"id": "q0", "query": "hello", "doc_ids": []}]), encoding="utf-8"
+            )
+            policy_path = tmp_dir / "policy.json"
+            policy_path.write_text(
+                json.dumps({"qrels_read": False, "pilot": {"documents": {"document_ids": ["doc0"]}, "queries": []}}),
+                encoding="utf-8",
+            )
+            ledger_path = tmp_dir / "budget-ledger.json"
+
+            hw.app._running_app = object()
+            hw.app.remote_handler = lambda name, opts, payload: {"container_wall_seconds": 1.0}
+            try:
+                with mock.patch.dict(hw.hc.FROZEN_INPUT_SHA256, {"cohort.json": hashlib.sha256(cohort_bytes).hexdigest()}):
+                    for mode_name, n_shards, shard_fn, merge_fn in (
+                        ("index-b3", 8, "index_b3_dse_shard_remote", "index_b3_dse_merge_remote"),
+                        ("index-b4", 6, "index_b4_colqwen_shard_remote", "index_b4_colqwen_merge_remote"),
+                    ):
+                        hw.app.remote_calls.clear()
+                        hw.run_heaven_mode(
+                            mode=mode_name,
+                            policy_path=policy_path,
+                            ledger_path=ledger_path,
+                            cache_dir=cache_dir,
+                            out_path=tmp_dir / f"{mode_name}_{n_shards}.json",
+                            num_shards=n_shards,
+                            timeout_s=1800,
+                        )
+                        self.assertEqual(
+                            [c[0] for c in hw.app.remote_calls],
+                            [shard_fn] * n_shards + [merge_fn],
+                        )
+                        self.assertEqual(hw.app.remote_calls[n_shards - 1][2][0]["shard_index"], n_shards - 1)
+                        self.assertEqual(hw.app.remote_calls[n_shards - 1][2][0]["num_shards"], n_shards)
+            finally:
+                hw.app._running_app = None
+
     def test_cluster_bootstrap_deterministic_and_zero_variance_when_k_equals_1(self) -> None:
         qids = ["q1", "q2", "q3", "q4", "q5"]
         page_to_doc = {
@@ -3123,6 +3221,520 @@ class TestModalWorkers(unittest.TestCase):
                 "index_b3_dse_shard_remote",
                 "index_b3_dse_merge_remote",
             },
+        )
+
+    def test_run_heaven_online_eval_end_to_end_and_no_undefined_names_in_workers(self) -> None:
+        import builtins
+        import collections
+        import pickle
+
+        # 1. End-to-end execution of _run_heaven_online_eval with NumPy-backed fake torch.
+        _ReturnPair = collections.namedtuple("_ReturnPair", ["values", "indices"])
+
+        def _unwrap(val: Any) -> Any:
+            if isinstance(val, _FakeTensor):
+                return val.arr
+            if isinstance(val, tuple):
+                return tuple(_unwrap(x) for x in val)
+            return val
+
+        class _FakeTensor:
+            def __init__(self, arr: Any) -> None:
+                self.arr = np.asarray(arr)
+
+            @property
+            def shape(self) -> tuple[int, ...]:
+                return self.arr.shape
+
+            @property
+            def ndim(self) -> int:
+                return self.arr.ndim
+
+            @property
+            def T(self) -> "_FakeTensor":
+                return _FakeTensor(self.arr.T)
+
+            def float(self) -> "_FakeTensor":
+                return _FakeTensor(self.arr.astype(np.float32))
+
+            def to(self, device: Any) -> "_FakeTensor":
+                return self
+
+            def detach(self) -> "_FakeTensor":
+                return self
+
+            def cpu(self) -> "_FakeTensor":
+                return self
+
+            def tolist(self) -> Any:
+                return self.arr.tolist()
+
+            def squeeze(self, dim: int | None = None) -> "_FakeTensor":
+                return _FakeTensor(np.squeeze(self.arr, axis=dim))
+
+            def unsqueeze(self, dim: int) -> "_FakeTensor":
+                return _FakeTensor(np.expand_dims(self.arr, axis=dim))
+
+            def __getitem__(self, idx: Any) -> "_FakeTensor":
+                return _FakeTensor(self.arr[_unwrap(idx)])
+
+            def __setitem__(self, idx: Any, val: Any) -> None:
+                self.arr[_unwrap(idx)] = _unwrap(val)
+
+            def __invert__(self) -> "_FakeTensor":
+                return _FakeTensor(~self.arr)
+
+            def __matmul__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(self.arr @ _unwrap(other))
+
+            def __mul__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(self.arr * _unwrap(other))
+
+            def __rmul__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(_unwrap(other) * self.arr)
+
+            def __add__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(self.arr + _unwrap(other))
+
+            def __radd__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(_unwrap(other) + self.arr)
+
+            def __sub__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(self.arr - _unwrap(other))
+
+            def __rsub__(self, other: Any) -> "_FakeTensor":
+                return _FakeTensor(_unwrap(other) - self.arr)
+
+            def __neg__(self) -> "_FakeTensor":
+                return _FakeTensor(-self.arr)
+
+            def masked_fill(self, mask: Any, value: float) -> "_FakeTensor":
+                out = self.arr.copy()
+                out[_unwrap(mask)] = value
+                return _FakeTensor(out)
+
+            def max(self, dim: int | None = None) -> Any:
+                if dim is None:
+                    return _FakeTensor(self.arr.max())
+                return _ReturnPair(
+                    _FakeTensor(self.arr.max(axis=dim)),
+                    _FakeTensor(self.arr.argmax(axis=dim).astype(np.int64)),
+                )
+
+            def sum(self, dim: int | None = None) -> "_FakeTensor":
+                return _FakeTensor(self.arr.sum(axis=dim))
+
+            def topk(self, k: int, dim: int = -1) -> _ReturnPair:
+                ax = dim if dim >= 0 else self.arr.ndim + dim
+                moved = np.moveaxis(self.arr, ax, -1)
+                orig_prefix = moved.shape[:-1]
+                flat = moved.reshape(-1, moved.shape[-1])
+                idx_rows = np.empty((flat.shape[0], k), dtype=np.int64)
+                val_rows = np.empty((flat.shape[0], k), dtype=flat.dtype)
+                for r_i in range(flat.shape[0]):
+                    row = flat[r_i]
+                    order = sorted(range(row.shape[0]), key=lambda c: (-float(row[c]), c))[:k]
+                    idx_rows[r_i] = order
+                    val_rows[r_i] = row[order] if k > 0 else np.empty(0, dtype=flat.dtype)
+                vals_out = np.moveaxis(val_rows.reshape(*orig_prefix, k), -1, ax)
+                idxs_out = np.moveaxis(idx_rows.reshape(*orig_prefix, k), -1, ax)
+                return _ReturnPair(_FakeTensor(vals_out), _FakeTensor(idxs_out))
+
+            def scatter_(self, dim: int, index: "_FakeTensor", src: Any) -> "_FakeTensor":
+                idx_arr = _unwrap(index)
+                src_arr = np.broadcast_to(np.asarray(_unwrap(src), dtype=self.arr.dtype), idx_arr.shape)
+                np.put_along_axis(self.arr, idx_arr, src_arr, axis=dim)
+                return self
+
+        fake_torch = types.ModuleType("torch")
+        fake_torch.float32 = np.float32
+        fake_torch.long = np.int64
+        fake_torch.bool = np.bool_
+        fake_torch.inf = float("inf")
+
+        def _fake_zeros(*size: Any, dtype: Any = np.float32, device: Any = None) -> _FakeTensor:
+            shape = size[0] if len(size) == 1 and isinstance(size[0], tuple) else size
+            return _FakeTensor(np.zeros(shape, dtype=dtype))
+
+        fake_torch.zeros = _fake_zeros
+        fake_torch.zeros_like = lambda t, dtype=None: _FakeTensor(
+            np.zeros_like(_unwrap(t), dtype=dtype or _unwrap(t).dtype)
+        )
+        fake_torch.tensor = lambda data, dtype=None, device=None: _FakeTensor(np.array(data, dtype=dtype))
+        fake_torch.where = lambda cond, x, y: _FakeTensor(np.where(_unwrap(cond), _unwrap(x), _unwrap(y)))
+        fake_torch.einsum = lambda eq, a, b: _FakeTensor(np.einsum(eq, _unwrap(a), _unwrap(b)))
+        fake_torch.cat = lambda seq, dim=0: _FakeTensor(np.concatenate([_unwrap(t) for t in seq], axis=dim))
+        fake_torch.topk = lambda t, k, dim=0: t.topk(k=k, dim=dim)
+        fake_torch.load = lambda path, map_location=None, weights_only=False, mmap=None: _FakeTensor(
+            pickle.loads(Path(path).read_bytes())
+        )
+        fake_torch.inference_mode = contextlib.nullcontext
+        fake_torch.cuda = types.SimpleNamespace(synchronize=lambda: None, empty_cache=lambda: None)
+
+        fake_nn = types.ModuleType("torch.nn")
+        fake_f = types.ModuleType("torch.nn.functional")
+
+        def _fake_normalize(t: _FakeTensor, p: float = 2, dim: int = -1, eps: float = 1e-12) -> _FakeTensor:
+            arr = _unwrap(t)
+            norms = np.maximum(np.linalg.norm(arr, ord=p, axis=dim, keepdims=True), eps)
+            return _FakeTensor(arr / norms)
+
+        fake_f.normalize = _fake_normalize
+        fake_nn.functional = fake_f
+        fake_torch.nn = fake_nn
+
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+
+        rng = np.random.default_rng(4242)
+        n_pages = 12
+        d_dse = 10
+        d_col = 8
+        s_patches = 6
+        page_names = [f"doc_{i // 3:02d}_{i % 3 + 1}.png" for i in range(n_pages)]
+        page_ids = [f"doc_{i // 3:02d}_page_{i % 3 + 1:04d}" for i in range(n_pages)]
+        page_aliases = dict(zip(page_names, page_ids, strict=True))
+
+        page_emb = _l2_norm_rows(rng.standard_normal((n_pages, d_dse))).astype(np.float32)
+        image_emb = _l2_norm_rows(rng.standard_normal((n_pages, s_patches, d_col))).astype(np.float32)
+
+        query_specs = [
+            {"id": "q_normal", "query": "revenue growth summary", "key_idx": [1, 3], "non_key_idx": [2, 4, 5]},
+            {"id": "q_empty_key", "query": "where is it", "key_idx": [], "non_key_idx": [1, 2, 3]},
+            {"id": "q_empty_nonkey", "query": "revenue profit", "key_idx": [1, 2], "non_key_idx": []},
+        ]
+        q_dse_by_text = {
+            q["query"]: _l2_norm_rows(rng.standard_normal((1, d_dse))).astype(np.float32)
+            for q in query_specs
+        }
+        q_col_by_text = {
+            q["query"]: _l2_norm_rows(rng.standard_normal((1, 6, d_col))).astype(np.float32)
+            for q in query_specs
+        }
+
+        cleanup_calls: list[str] = []
+
+        class _FakeDSEEncoder:
+            def __init__(self, device: str = "0") -> None:
+                self.device = device
+
+            def _process_single_query(self, query_text: str) -> tuple[_FakeTensor, None]:
+                return _FakeTensor(q_dse_by_text[query_text].copy()), None
+
+            def cleanup(self) -> None:
+                cleanup_calls.append("dse")
+
+        class _FakeColEncoder:
+            def __init__(self, device: str = "0") -> None:
+                self.device = device
+                self.processor = types.SimpleNamespace(query_prefix="")
+
+            def _process_single_query(self, query_text: str) -> tuple[_FakeTensor, _FakeTensor]:
+                assert self.processor.query_prefix == "Query: "
+                idx = next(i for i, q in enumerate(query_specs) if q["query"] == query_text)
+                return _FakeTensor(q_col_by_text[query_text].copy()), _FakeTensor(np.array([[idx]]))
+
+            def cleanup(self) -> None:
+                cleanup_calls.append("col")
+
+        class _FakeQueryPreprocessor:
+            def __init__(self, model: str = "colqwen25") -> None:
+                self.model = model
+
+            def decode_query(self, ids_1d: list[int]) -> int:
+                return int(ids_1d[0])
+
+            def clean_tokens(self, q_idx: int) -> tuple[list[int], int]:
+                return [1], int(q_idx)
+
+            def get_pos_tags(self, q_idx: int, mask: list[int]) -> dict[str, list[int]]:
+                spec = query_specs[q_idx]
+                return {"key": list(spec["key_idx"]), "non_key": list(spec["non_key_idx"])}
+
+        fake_ret_utils = types.ModuleType("utils")
+        fake_ret_utils.split_query = lambda pos_tags: (pos_tags["key"], pos_tags["non_key"])
+
+        fake_dse_mod = types.SimpleNamespace(DSEEncoder=_FakeDSEEncoder)
+        fake_col_mod = types.SimpleNamespace(ColQwen25Encoder=_FakeColEncoder)
+        fake_prep_mod = types.SimpleNamespace(QueryPreprocessor=_FakeQueryPreprocessor)
+
+        def _fake_import_heaven(subdir: str, module_names: list[str] | tuple[str, ...]) -> tuple[Any, ...]:
+            mapping_mods = {
+                ("indexing/encode", "dse_encoder"): fake_dse_mod,
+                ("indexing/encode", "colqwen25_encoder"): fake_col_mod,
+                ("retrieval/heaven", "preprocess"): fake_prep_mod,
+                ("retrieval/heaven", "utils"): fake_ret_utils,
+            }
+            return tuple(mapping_mods[(subdir, m)] for m in module_names)
+
+        # Exercise both multi-chunk mode (max_chunks > 1) and single-chunk mode (max_chunks == 1).
+        for multi_chunk in (True, False):
+            cleanup_calls.clear()
+            n_chunks = 7 if multi_chunk else n_pages
+            page_to_chunks = (
+                [[i % n_chunks, (i + 3) % n_chunks] if i % 3 == 0 else [i % n_chunks] for i in range(n_pages)]
+                if multi_chunk
+                else [[i] for i in range(n_pages)]
+            )
+            chunk_to_pages: dict[str, list[str]] = {f"chunk_{c}": [] for c in range(n_chunks)}
+            for p_i, clist in enumerate(page_to_chunks):
+                for c_i in clist:
+                    chunk_to_pages[f"chunk_{c_i}"].append(page_names[p_i])
+            vs_page_emb = _l2_norm_rows(rng.standard_normal((n_chunks, d_dse))).astype(np.float32)
+
+            with tempfile.TemporaryDirectory() as tmp:
+                ds_dir = Path(tmp) / "ViDoSeek"
+                ds_dir.mkdir(parents=True, exist_ok=True)
+                (ds_dir / "embeddings_mapping.json").write_text(
+                    json.dumps({name: i for i, name in enumerate(page_names)}), encoding="utf-8"
+                )
+                (ds_dir / "vs-page_embeddings_mapping.json").write_text(
+                    json.dumps({f"chunk_{c}": c for c in range(n_chunks)}), encoding="utf-8"
+                )
+                (ds_dir / "layout_chunk_mapping_postprocessed.json").write_text(
+                    json.dumps(chunk_to_pages), encoding="utf-8"
+                )
+                (ds_dir / "vs-page_embeddings_dse.pt").write_bytes(pickle.dumps(vs_page_emb))
+                (ds_dir / "embeddings_dse.pt").write_bytes(pickle.dumps(page_emb))
+                (ds_dir / "embeddings_colqwen25.pt").write_bytes(pickle.dumps(image_emb))
+
+                with (
+                    mock.patch.dict(
+                        sys.modules,
+                        {
+                            "torch": fake_torch,
+                            "torch.nn": fake_nn,
+                            "torch.nn.functional": fake_f,
+                            "utils": fake_ret_utils,
+                        },
+                    ),
+                    mock.patch.object(hw, "_configure_hf_env", lambda **kw: None),
+                    mock.patch.object(hw, "_ensure_transformers_cache_symlink", lambda *a, **kw: None),
+                    mock.patch.object(hw, "_import_heaven_modules", side_effect=_fake_import_heaven),
+                ):
+                    online_res = hw._run_heaven_online_eval(
+                        dataset_dir=ds_dir,
+                        query_rows=[{"id": q["id"], "query": q["query"]} for q in query_specs],
+                        page_aliases=page_aliases,
+                        k_stage1=8,
+                        warmup_queries=2,
+                        alpha=0.1,
+                        filter_ratio_stage1=0.5,
+                        filter_ratio_stage2=0.25,
+                        beta=0.3,
+                        batch_size=5,
+                    )
+
+                self.assertEqual(cleanup_calls, ["dse", "col"])
+                self.assertEqual(len(online_res["results"]), len(query_specs))
+                self.assertGreaterEqual(online_res["load_seconds"], 0.0)
+                self.assertGreaterEqual(online_res["warmup_seconds"], 0.0)
+
+                for q_spec, res_row in zip(query_specs, online_res["results"], strict=True):
+                    qtext = q_spec["query"]
+                    self.assertEqual(res_row["query_id"], q_spec["id"])
+                    self.assertGreaterEqual(res_row["latency_ms"], 0.0)
+                    q_col = q_col_by_text[qtext][0]
+                    k_idx = q_spec["key_idx"]
+                    nk_idx = q_spec["non_key_idx"]
+                    q_key_arr = q_col[k_idx] if k_idx else np.zeros((0, d_col), dtype=np.float32)
+                    q_nk_arr = q_col[nk_idx] if nk_idx else np.zeros((0, d_col), dtype=np.float32)
+                    ref = hc.score_heaven_3eea5ca6_single_query(
+                        q_dse_by_text[qtext][0],
+                        vs_page_emb,
+                        page_emb,
+                        page_to_chunks,
+                        q_key_arr,
+                        q_nk_arr,
+                        image_emb,
+                        page_ids,
+                        alpha=0.1,
+                        filter_ratio_stage1=0.5,
+                        k=8,
+                        filter_ratio_stage2=0.25,
+                        beta=0.3,
+                        top_k_out=20,
+                    )
+                    self.assertEqual(res_row["top20_ids"], ref["top20_page_ids"])
+                    self.assertEqual(res_row["stage1_top200_page_ids"], ref["stage1_top200_page_ids"])
+                    self.assertEqual(res_row["stage2_top50_page_ids"], ref["stage2_top50_page_ids"])
+                    for pid in ref["top20_page_ids"]:
+                        self.assertLessEqual(
+                            abs(res_row["top20_scores"][pid] - ref["top20_scores"][pid]),
+                            1e-6,
+                        )
+
+        # 2. Static Python lexical scope audit across ALL scopes in both Modal workers.
+        builtin_names = set(dir(builtins)) | {"__file__", "__name__", "__doc__", "__package__", "__spec__"}
+
+        def _collect_bindings(stmts: list[ast.stmt]) -> tuple[set[str], set[str], set[str]]:
+            bound: set[str] = set()
+            globs: set[str] = set()
+            nonlocs: set[str] = set()
+
+            class _BindVisitor(ast.NodeVisitor):
+                def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+                    bound.add(node.name)
+
+                def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+                    bound.add(node.name)
+
+                def visit_ClassDef(self, node: ast.ClassDef) -> None:
+                    bound.add(node.name)
+
+                def visit_Lambda(self, node: ast.Lambda) -> None:
+                    return
+
+                def visit_Global(self, node: ast.Global) -> None:
+                    globs.update(node.names)
+
+                def visit_Nonlocal(self, node: ast.Nonlocal) -> None:
+                    nonlocs.update(node.names)
+
+                def visit_Import(self, node: ast.Import) -> None:
+                    for alias in node.names:
+                        bound.add(alias.asname or alias.name.split(".")[0])
+
+                def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+                    for alias in node.names:
+                        if alias.name != "*":
+                            bound.add(alias.asname or alias.name)
+
+                def visit_Name(self, node: ast.Name) -> None:
+                    if isinstance(node.ctx, (ast.Store, ast.Del)):
+                        bound.add(node.id)
+
+                def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
+                    if node.name:
+                        bound.add(node.name)
+                    if node.type is not None:
+                        self.visit(node.type)
+                    for body_stmt in node.body:
+                        self.visit(body_stmt)
+
+                def visit_MatchAs(self, node: ast.MatchAs) -> None:
+                    if node.name:
+                        bound.add(node.name)
+                    if node.pattern is not None:
+                        self.visit(node.pattern)
+
+                def visit_MatchStar(self, node: ast.MatchStar) -> None:
+                    if node.name:
+                        bound.add(node.name)
+
+                def visit_MatchMapping(self, node: ast.MatchMapping) -> None:
+                    if node.rest:
+                        bound.add(node.rest)
+                    for k_pat, v_pat in zip(node.keys, node.patterns):
+                        self.visit(k_pat)
+                        self.visit(v_pat)
+
+                def visit_ListComp(self, node: ast.ListComp) -> None:
+                    self.visit(node.generators[0].iter)
+                    for inner in ast.walk(node):
+                        if isinstance(inner, ast.NamedExpr):
+                            bound.add(inner.target.id)
+
+                visit_SetComp = visit_ListComp
+                visit_DictComp = visit_ListComp
+                visit_GeneratorExp = visit_ListComp
+
+            visitor = _BindVisitor()
+            for s in stmts:
+                visitor.visit(s)
+            return (bound - globs - nonlocs), globs, nonlocs
+
+        def _param_names(args_node: ast.arguments) -> set[str]:
+            names = {a.arg for a in args_node.posonlyargs + args_node.args + args_node.kwonlyargs}
+            if args_node.vararg is not None:
+                names.add(args_node.vararg.arg)
+            if args_node.kwarg is not None:
+                names.add(args_node.kwarg.arg)
+            return names
+
+        undefined_hits: list[tuple[str, int, str, str]] = []
+        for fname in self.WORKER_FILES:
+            src_path = EVIDENCE_DIR / fname
+            tree = ast.parse(src_path.read_text(encoding="utf-8"), filename=str(src_path))
+            mod_bound, _, _ = _collect_bindings(tree.body)
+
+            def _walk_scope(node: ast.AST, stack: list[tuple[str, set[str]]], mod_names: set[str]) -> None:
+                if isinstance(node, ast.Name):
+                    if isinstance(node.ctx, ast.Load) and node.id not in builtin_names:
+                        if not any(node.id in names for _, names in reversed(stack)):
+                            undefined_hits.append((fname, node.lineno, stack[-1][0], node.id))
+                    return
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    for dec in node.decorator_list:
+                        _walk_scope(dec, stack, mod_names)
+                    for d in node.args.defaults:
+                        _walk_scope(d, stack, mod_names)
+                    for kd in node.args.kw_defaults:
+                        if kd is not None:
+                            _walk_scope(kd, stack, mod_names)
+                    local_b, glob_s, nonloc_s = _collect_bindings(node.body)
+                    for g in glob_s:
+                        if g not in mod_names and g not in builtin_names:
+                            undefined_hits.append((fname, node.lineno, node.name, f"global:{g}"))
+                    for nl in nonloc_s:
+                        if not any(nl in names for kind, names in stack if kind.startswith("fn:")):
+                            undefined_hits.append((fname, node.lineno, node.name, f"nonlocal:{nl}"))
+                    fn_stack = [*stack, (f"fn:{node.name}", _param_names(node.args) | local_b)]
+                    for stmt in node.body:
+                        _walk_scope(stmt, fn_stack, mod_names)
+                    return
+                if isinstance(node, ast.ClassDef):
+                    for dec in node.decorator_list:
+                        _walk_scope(dec, stack, mod_names)
+                    for base in node.bases:
+                        _walk_scope(base, stack, mod_names)
+                    for kw in node.keywords:
+                        _walk_scope(kw.value, stack, mod_names)
+                    cls_b, _, _ = _collect_bindings(node.body)
+                    cls_stack = [*stack, (f"cls:{node.name}", cls_b)]
+                    for stmt in node.body:
+                        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            _walk_scope(stmt, stack, mod_names)
+                        else:
+                            _walk_scope(stmt, cls_stack, mod_names)
+                    return
+                if isinstance(node, ast.Lambda):
+                    for d in node.args.defaults:
+                        _walk_scope(d, stack, mod_names)
+                    for kd in node.args.kw_defaults:
+                        if kd is not None:
+                            _walk_scope(kd, stack, mod_names)
+                    lam_stack = [*stack, ("fn:<lambda>", _param_names(node.args))]
+                    _walk_scope(node.body, lam_stack, mod_names)
+                    return
+                if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+                    _walk_scope(node.generators[0].iter, stack, mod_names)
+                    comp_b: set[str] = set()
+                    comp_stack = [*stack, ("comp", comp_b)]
+                    for idx_g, gen in enumerate(node.generators):
+                        if idx_g > 0:
+                            _walk_scope(gen.iter, comp_stack, mod_names)
+                        for sub in ast.walk(gen.target):
+                            if isinstance(sub, ast.Name):
+                                comp_b.add(sub.id)
+                        for cond in gen.ifs:
+                            _walk_scope(cond, comp_stack, mod_names)
+                    if isinstance(node, ast.DictComp):
+                        _walk_scope(node.key, comp_stack, mod_names)
+                        _walk_scope(node.value, comp_stack, mod_names)
+                    else:
+                        _walk_scope(node.elt, comp_stack, mod_names)
+                    return
+                for child in ast.iter_child_nodes(node):
+                    _walk_scope(child, stack, mod_names)
+
+            init_stack = [("mod", mod_bound)]
+            for top_stmt in tree.body:
+                _walk_scope(top_stmt, init_stack, mod_bound)
+
+        self.assertEqual(
+            undefined_hits,
+            [],
+            f"Found undefined closure/local/global variables in worker modules: {undefined_hits}",
         )
 
 

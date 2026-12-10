@@ -853,7 +853,7 @@ def _run_heaven_online_eval(
     k_eff = min(int(k_stage1), n_pages)
     k_refine = min(int(int(k_stage1) * filter_ratio_stage2), k_eff)
 
-    def _score_subset_full_norm(token_indices: Sequence[int]) -> Any:
+    def _score_subset_full_norm(q_col: Any, token_indices: Sequence[int]) -> Any:
         if not token_indices:
             return torch.zeros((1, n_pages), dtype=torch.float32, device="cuda")
         q_sub = q_col[:, token_indices, :]
@@ -909,7 +909,7 @@ def _run_heaven_online_eval(
             key_mask.scatter_(1, topk_l1_idx, True)
 
             t0 = time.perf_counter()
-            score_key_norm = _score_subset_full_norm(key_idx)
+            score_key_norm = _score_subset_full_norm(q_col, key_idx)
             score_key_masked = score_key_norm * key_mask.float()
             torch.cuda.synchronize()
             stage2_key_ms = (time.perf_counter() - t0) * 1000.0
@@ -920,7 +920,7 @@ def _run_heaven_online_eval(
             non_key_mask.scatter_(1, topk_l2_idx, True)
 
             t0 = time.perf_counter()
-            score_non_key_norm = _score_subset_full_norm(non_key_idx)
+            score_non_key_norm = _score_subset_full_norm(q_col, non_key_idx)
             score_non_key_masked = score_non_key_norm * non_key_mask.float()
             torch.cuda.synchronize()
             stage2_non_key_ms = (time.perf_counter() - t0) * 1000.0
@@ -1737,7 +1737,7 @@ def index_b2_assemble_vspage_remote(payload: dict[str, Any]) -> dict[str, Any]:
     memory=32768,
     timeout=2400,
     retries=0,
-    max_containers=3,
+    max_containers=4,
     volumes=_HEAVEN_VOLUMES,
 )
 def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
@@ -1914,7 +1914,7 @@ def index_b3_dse_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
     memory=32768,
     timeout=2400,
     retries=0,
-    max_containers=3,
+    max_containers=4,
     volumes=_HEAVEN_VOLUMES,
 )
 def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
@@ -2525,6 +2525,7 @@ def run_heaven_mode(
         return res
 
     if mode == "index-b3":
+        num_shards = hc._require_non_bool_int(num_shards, "num_shards", minimum=1)
         ranges = plan_sharded_ranges(hc.PAGE_COUNT, num_shards)
         shard_results = [
             _run_guarded_modal_call(
@@ -2552,6 +2553,7 @@ def run_heaven_mode(
         return combined
 
     if mode == "index-b4":
+        num_shards = hc._require_non_bool_int(num_shards, "num_shards", minimum=1)
         ranges = plan_sharded_ranges(hc.PAGE_COUNT, num_shards)
         shard_results = [
             _run_guarded_modal_call(

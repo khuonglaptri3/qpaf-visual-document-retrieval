@@ -1291,13 +1291,13 @@ def forecast_full_run_escrow(
     )
 
     b3_total = PAGE_COUNT / metrics["dse_pages_per_s"]
-    b3_shards = _plan_shard_count(b3_total, index_overhead, mult)
+    b3_shards = _plan_shard_count(b3_total, index_overhead, mult, max_shards=8)
     for shard_idx in range(b3_shards):
         _add_job(f"b3-dse-shard-{shard_idx}", "B3", index_overhead + b3_total / b3_shards)
     _add_job("b3-dse-merge", "B3", index_overhead)
 
     b4_total = PAGE_COUNT / metrics["colqwen_pages_per_s"]
-    b4_shards = _plan_shard_count(b4_total, index_overhead, mult)
+    b4_shards = _plan_shard_count(b4_total, index_overhead, mult, max_shards=6)
     for shard_idx in range(b4_shards):
         _add_job(f"b4-colqwen-shard-{shard_idx}", "B4", index_overhead + b4_total / b4_shards)
     _add_job("b4-colqwen-merge", "B4", index_overhead)
