@@ -7,7 +7,7 @@ ImportError: Failed to import test module: test_heaven_benchmark
 Traceback (most recent call last):
   File "C:\ProgramData\anaconda3\Lib\unittest\loader.py", line 137, in loadTestsFromName
     module = __import__(module_name)
-  File "C:\Users\lanph\OneDrive\Desktop\Artificial_Intelligent_Project\.worktrees\heaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-20261210\evidence\test_heaven_benchmark.py", line 37, in <module>
+  File "<WORKTREE_ROOT>\docs\reports\tasks\heaven-vidoseek-test172-20261210\evidence\test_heaven_benchmark.py", line 37, in <module>
     import heaven_common as hc  # noqa: E402
     ^^^^^^^^^^^^^^^^^^^^^^^^^^
 ModuleNotFoundError: No module named 'heaven_common'

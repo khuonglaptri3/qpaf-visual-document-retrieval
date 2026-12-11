@@ -4537,5 +4537,319 @@ class TestModalWorkers(unittest.TestCase):
                         )
 
 
+class TestVerifyBundleHelpers(unittest.TestCase):
+    def test_verify_bundle_detects_non_null_replay_latency_and_round_half_up_drift(self) -> None:
+        from verify_bundle import (
+            check_non_live_latency_isolation,
+            check_readme_round_half_up_consistency,
+            fmt_round_half_up,
+        )
+
+        # Build minimal non-live isolation fixture using real non-live system keys.
+        non_live = ("heaven-batch", "f9-replay-lam08", "static-qwen4b-replay-lam08")
+        results_fx: dict[str, object] = {
+            "systems": {
+                s: {
+                    "has_live_latency": False,
+                    "live_latency_ms": None,
+                    "timing": None,
+                    "timing_label": "Không áp dụng (replay)",
+                }
+                for s in non_live
+            },
+            "bootstrap_inputs": {
+                "per_query_live_ms": {
+                    "heaven-online": {"q0": 185.0},
+                    "f9-live": {"q0": 2300.0},
+                    "static-qwen4b-live": {"q0": 2200.0},
+                }
+            },
+        }
+        seals_fx = {s: {"timing": None} for s in non_live}
+        scores_fx = {s: {"timing": None} for s in non_live}
+        self.assertEqual(check_non_live_latency_isolation(results_fx, seals_fx, scores_fx), [])
+
+        # Injecting non-null live_latency_ms or timing on any replay/batch arm MUST fail.
+        bad_results = copy.deepcopy(results_fx)
+        bad_results["systems"]["f9-replay-lam08"]["live_latency_ms"] = {"mean_ms": 12.3}  # type: ignore[index]
+        self.assertTrue(check_non_live_latency_isolation(bad_results, seals_fx, scores_fx))
+
+        bad_seals = copy.deepcopy(seals_fx)
+        bad_seals["heaven-batch"]["timing"] = {"mean_ms": 185.0}
+        self.assertTrue(check_non_live_latency_isolation(results_fx, bad_seals, scores_fx))
+
+        bad_scores = copy.deepcopy(scores_fx)
+        bad_scores["static-qwen4b-replay-lam08"]["timing"] = {"mean_ms": 2200.0}
+        self.assertTrue(check_non_live_latency_isolation(results_fx, seals_fx, bad_scores))
+
+        bad_boot = copy.deepcopy(results_fx)
+        bad_boot["bootstrap_inputs"]["per_query_live_ms"]["f9-replay-lam08"] = {"q0": 100.0}  # type: ignore[index]
+        self.assertTrue(check_non_live_latency_isolation(bad_boot, seals_fx, scores_fx))
+
+        # Verify ROUND_HALF_UP table audit on real evidence JSONs + synthetic README text.
+        real_res = json.loads(
+            (EVIDENCE_DIR / "test172-comparison-results.json").read_text(encoding="utf-8")
+        )
+        real_ledger = json.loads((EVIDENCE_DIR / "budget-ledger.json").read_text(encoding="utf-8"))
+        real_idx = json.loads(
+            (EVIDENCE_DIR / "heaven-index-report.json").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(fmt_round_half_up(0.8927852933835945, 4), "0,8928")
+        self.assertEqual(fmt_round_half_up(2319.8598009825587, 2), "2.319,86")
+        self.assertEqual(fmt_round_half_up(4.422653421684411, 4), "4,4227")
+
+        # Synthesize exact README tokens from real JSONs via ROUND_HALF_UP.
+        lines = [
+            "post-hoc",
+            "AB/BA",
+            "Không áp dụng (replay)",
+            "3eea5ca6",
+            "TÁCH BIỆT TUYỆT ĐỐI",
+            "within_container_abba_86_86",
+            "cross_container_query_paired_same_sku_l4",
+        ]
+        for sys_name, sys_d in real_res["systems"].items():
+            ci = sys_d["ci95"]
+            lines.append(
+                " ".join(
+                    [
+                        sys_name,
+                        fmt_round_half_up(sys_d["mean"]["ndcg@10"], 4),
+                        fmt_round_half_up(ci["ndcg@10"]["ci95_low"], 4),
+                        fmt_round_half_up(ci["ndcg@10"]["ci95_high"], 4),
+                        fmt_round_half_up(sys_d["mean"]["recall@1"] * 100.0, 2),
+                        fmt_round_half_up(ci["recall@1"]["ci95_low"] * 100.0, 2),
+                        fmt_round_half_up(ci["recall@1"]["ci95_high"] * 100.0, 2),
+                        fmt_round_half_up(sys_d["mean"]["recall@3"] * 100.0, 2),
+                        fmt_round_half_up(ci["recall@3"]["ci95_low"] * 100.0, 2),
+                        fmt_round_half_up(ci["recall@3"]["ci95_high"] * 100.0, 2),
+                        fmt_round_half_up(sys_d["mean"]["recall@20"] * 100.0, 2),
+                        fmt_round_half_up(ci["recall@20"]["ci95_low"] * 100.0, 2),
+                        fmt_round_half_up(ci["recall@20"]["ci95_high"] * 100.0, 2),
+                    ]
+                )
+            )
+            lat = sys_d.get("live_latency_ms")
+            if lat is not None:
+                lines.append(
+                    " ".join(
+                        [
+                            fmt_round_half_up(lat["mean_ms"], 2),
+                            fmt_round_half_up(lat["p50_ms"], 2),
+                            fmt_round_half_up(lat["p95_ms"], 2),
+                            fmt_round_half_up(lat["l4_usd_per_1000"], 4),
+                        ]
+                    )
+                )
+        for cdata in real_res["quality_contrasts"].values():
+            for metric in ("ndcg@10", "recall@1", "recall@3", "recall@20"):
+                scale = 100.0 if metric != "ndcg@10" else 1.0
+                dp = 2 if metric != "ndcg@10" else 4
+                md = cdata["metrics"][metric]
+                lines.append(
+                    " ".join(
+                        [
+                            fmt_round_half_up(md["mean"] * scale, dp, signed=True),
+                            fmt_round_half_up(md["ci95_low"] * scale, dp, signed=True),
+                            fmt_round_half_up(md["ci95_high"] * scale, dp, signed=True),
+                        ]
+                    )
+                )
+        for cdata in real_res["latency_contrasts"].values():
+            dm = cdata["delta_ms"]
+            lines.append(
+                " ".join(
+                    [
+                        fmt_round_half_up(dm["mean"], 2, signed=True),
+                        fmt_round_half_up(dm["ci95_low"], 2, signed=True),
+                        fmt_round_half_up(dm["ci95_high"], 2, signed=True),
+                        fmt_round_half_up(cdata["speed_ratio_a_over_b"], 2),
+                    ]
+                )
+            )
+        pilot_u = sum(e["billed_usd"] for e in real_ledger["entries"] if e["phase"] == "pilot")
+        phase_c_u = sum(
+            e["billed_usd"] for e in real_ledger["entries"] if e["phase"] in ("C1a", "C1b", "C2")
+        )
+        lines.extend(
+            [
+                fmt_round_half_up(real_ledger["reconciled_usd"], 4),
+                fmt_round_half_up(real_ledger["reconciled_usd"], 5),
+                fmt_round_half_up(pilot_u, 4),
+                fmt_round_half_up(pilot_u, 5),
+                fmt_round_half_up(real_idx["total_offline_index_usd"], 4),
+                fmt_round_half_up(real_idx["total_offline_index_usd"], 5),
+                fmt_round_half_up(phase_c_u, 4),
+                fmt_round_half_up(phase_c_u, 5),
+            ]
+        )
+        good_md = "\n".join(lines)
+        ok_res = check_readme_round_half_up_consistency(good_md, real_res, real_ledger, real_idx)
+        self.assertTrue(ok_res["passed"], msg=ok_res)
+
+        perturbed_md = good_md.replace("0,8928", "0,8929", 1)
+        bad_res = check_readme_round_half_up_consistency(
+            perturbed_md, real_res, real_ledger, real_idx
+        )
+        self.assertFalse(bad_res["passed"])
+        self.assertIn("0,8928", bad_res["missing_tokens"])
+
+    def test_verify_bundle_recomputes_bootstrap_from_self_contained_inputs_without_cache(
+        self,
+    ) -> None:
+        from verify_bundle import check_metrics_and_bootstrap_recomputation
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_ev = Path(tmpdir) / "evidence"
+            tmp_ev.mkdir(parents=True, exist_ok=True)
+            needed = [
+                "test172-comparison-results.json",
+                *(f"{s}-seal.json" for s in he.SYSTEM_SPECS),
+                *(f"{s}-score.json" for s in he.SYSTEM_SPECS),
+            ]
+            for fname in needed:
+                shutil.copy2(EVIDENCE_DIR / fname, tmp_ev / fname)
+
+            ok = check_metrics_and_bootstrap_recomputation(tmp_ev)
+            self.assertTrue(ok["passed"], msg=ok)
+            self.assertLessEqual(ok["max_recompute_diff"], 1e-12)
+
+            tampered = json.loads(
+                (tmp_ev / "test172-comparison-results.json").read_text(encoding="utf-8")
+            )
+            tampered["quality_contrasts"]["f9_live_minus_heaven_online"]["metrics"]["ndcg@10"][
+                "ci95_low"
+            ] += 1e-6
+            (tmp_ev / "test172-comparison-results.json").write_text(
+                json.dumps(tampered), encoding="utf-8"
+            )
+            bad = check_metrics_and_bootstrap_recomputation(tmp_ev)
+            self.assertFalse(bad["passed"])
+            self.assertGreater(bad["max_recompute_diff"], 1e-7)
+
+    def test_verify_bundle_check_hashes_does_not_mutate_verification_json(self) -> None:
+        import verify_bundle as vb
+
+        ev_fake = Path("/tmp/fake_ev")
+        self.assertEqual(
+            vb.resolve_verification_out_path(ev_fake, check_hashes=False, out_path=None),
+            ev_fake / "verification.json",
+        )
+        self.assertIsNone(
+            vb.resolve_verification_out_path(ev_fake, check_hashes=True, out_path=None)
+        )
+        custom_out = Path("/tmp/custom_verif.json")
+        self.assertEqual(
+            vb.resolve_verification_out_path(ev_fake, check_hashes=True, out_path=custom_out),
+            custom_out,
+        )
+
+        # Mutually exclusive flags check.
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            vb.main(["--write-hashes", "--check-hashes"])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            task_dir = root / vb.TASK_REL
+            ev_dir = task_dir / "evidence"
+            (task_dir / "superpowers").mkdir(parents=True, exist_ok=True)
+            ev_dir.mkdir(parents=True, exist_ok=True)
+            (task_dir / "superpowers" / "spec.md").write_text("# spec\n", encoding="utf-8")
+            (task_dir / "README.md").write_text("# report\n", encoding="utf-8")
+            verif_path = ev_dir / "verification.json"
+            verif_bytes = (
+                json.dumps({"overall_passed": True, "schema_version": "1.0"}, indent=2) + "\n"
+            ).encode("utf-8")
+            verif_path.write_bytes(verif_bytes)
+            before_mtime_ns = verif_path.stat().st_mtime_ns
+
+            tracked = {
+                f"{vb.TASK_REL}/README.md",
+                f"{vb.TASK_REL}/evidence/hashes.json",
+                f"{vb.TASK_REL}/evidence/verification.json",
+                f"{vb.TASK_REL}/superpowers/spec.md",
+            }
+            hashes_payload = {
+                rel: hashlib.sha256((root / rel).read_bytes()).hexdigest()
+                for rel in sorted(tracked)
+                if not rel.endswith("/hashes.json")
+            }
+            (ev_dir / "hashes.json").write_text(
+                json.dumps(hashes_payload, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+
+            pass_stub = lambda *args, **kwargs: {"passed": True}
+            with (
+                mock.patch.object(vb, "find_worktree_root", return_value=root),
+                mock.patch.object(vb, "EVIDENCE_DIR", ev_dir),
+                mock.patch.object(vb, "_list_task_files_git", return_value=tracked),
+                mock.patch.object(vb, "check_unit_tests", side_effect=pass_stub),
+                mock.patch.object(vb, "check_seals_and_parity", side_effect=pass_stub),
+                mock.patch.object(vb, "check_schema_pins_and_hygiene", side_effect=pass_stub),
+                mock.patch.object(
+                    vb, "check_metrics_and_bootstrap_recomputation", side_effect=pass_stub
+                ),
+                mock.patch.object(vb, "check_budget_ledger", side_effect=pass_stub),
+                mock.patch.object(vb, "check_git_hygiene", side_effect=pass_stub),
+                mock.patch.object(vb, "check_markdown_links_and_tables", side_effect=pass_stub),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                rc = vb.main(["--check-hashes"])
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(verif_path.read_bytes(), verif_bytes)
+            self.assertEqual(verif_path.stat().st_mtime_ns, before_mtime_ns)
+
+    def test_verify_bundle_detects_user_path_leaks_and_ledger_mismatch(self) -> None:
+        from verify_bundle import check_budget_ledger, scan_user_path_leaks
+
+        self.assertEqual(scan_user_path_leaks("<WORKTREE_ROOT>/docs/reports/README.md"), [])
+        self.assertEqual(scan_user_path_leaks("<CACHE_DIR>/cohort.json"), [])
+
+        alice_posix = "C:/" + "Users/" + "alice/foo"
+        alice_win = "C:\\" + "Users\\" + "alice\\bar"
+        home_lin = "/home/" + "alice/baz"
+        user_tok = "dir_" + "lan" + "ph_test"
+        self.assertTrue(scan_user_path_leaks(alice_posix))
+        self.assertTrue(scan_user_path_leaks(alice_win))
+        self.assertTrue(scan_user_path_leaks(home_lin))
+        self.assertTrue(scan_user_path_leaks(user_tok))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ev_dir = Path(tmpdir)
+            for fname in ("budget-ledger.json", "heaven-index-report.json"):
+                shutil.copy2(EVIDENCE_DIR / fname, ev_dir / fname)
+
+            ok = check_budget_ledger(ev_dir)
+            self.assertTrue(ok["passed"], msg=ok)
+
+            # 1. Perturb entry billed_usd != billed_gpu_seconds * 0.000206 -> MUST fail.
+            bad_rate = json.loads((ev_dir / "budget-ledger.json").read_text(encoding="utf-8"))
+            bad_rate["entries"][0]["billed_usd"] += 1e-5
+            (ev_dir / "budget-ledger.json").write_text(json.dumps(bad_rate), encoding="utf-8")
+            self.assertFalse(check_budget_ledger(ev_dir)["passed"])
+
+            # 2. Non-zero active_reserved_usd -> MUST fail.
+            bad_res = json.loads((EVIDENCE_DIR / "budget-ledger.json").read_text(encoding="utf-8"))
+            shutil.copy2(EVIDENCE_DIR / "budget-ledger.json", ev_dir / "budget-ledger.json")
+            bad_res = json.loads((ev_dir / "budget-ledger.json").read_text(encoding="utf-8"))
+            bad_res["active_reserved_usd"] = 0.25
+            (ev_dir / "budget-ledger.json").write_text(json.dumps(bad_res), encoding="utf-8")
+            self.assertFalse(check_budget_ledger(ev_dir)["passed"])
+
+            # 3. Offline index report total mismatch -> MUST fail.
+            shutil.copy2(EVIDENCE_DIR / "budget-ledger.json", ev_dir / "budget-ledger.json")
+            bad_idx = json.loads(
+                (ev_dir / "heaven-index-report.json").read_text(encoding="utf-8")
+            )
+            bad_idx["total_offline_index_usd"] += 0.05
+            (ev_dir / "heaven-index-report.json").write_text(
+                json.dumps(bad_idx), encoding="utf-8"
+            )
+            self.assertFalse(check_budget_ledger(ev_dir)["passed"])
+
+
 if __name__ == "__main__":
     unittest.main()

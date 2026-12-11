@@ -1,0 +1,210 @@
+{
+  "check_branch_base_enabled": true,
+  "check_hashes_enabled": false,
+  "checks": {
+    "1_unit_tests": {
+      "passed": true,
+      "suites": {
+        "baseline_external": {
+          "duration_seconds": 4.686,
+          "min_expected": 12,
+          "passed": true,
+          "ran_tests": 12,
+          "returncode": 0
+        },
+        "heaven": {
+          "duration_seconds": 17.103,
+          "min_expected": 40,
+          "passed": true,
+          "ran_tests": 40,
+          "returncode": 0
+        },
+        "multiseed": {
+          "duration_seconds": 2.021,
+          "min_expected": 20,
+          "passed": true,
+          "ran_tests": 20,
+          "returncode": 0
+        },
+        "phase1_ablation": {
+          "duration_seconds": 6.189,
+          "min_expected": 22,
+          "passed": true,
+          "ran_tests": 22,
+          "returncode": 0
+        },
+        "router": {
+          "duration_seconds": 5.383,
+          "min_expected": 21,
+          "passed": true,
+          "ran_tests": 23,
+          "returncode": 0
+        }
+      }
+    },
+    "2_seals_and_parity": {
+      "invariants": {
+        "abba_86_86_balanced": true,
+        "all_6_seals_valid": true,
+        "all_seals_strictly_before_opened": true,
+        "heaven_online_vs_batch_passed": true,
+        "local_cache_ok": true,
+        "parity_f9_replay_lam08_consistent": true,
+        "parity_non_live_latency_keys_omitted": true,
+        "parity_passed": true,
+        "parity_qrels_read_false": true,
+        "parity_sidecar_alignment_100pct": true,
+        "results_parity_sha256_matches": true,
+        "results_scores_sha256_matches": true,
+        "results_seals_sha256_matches": true,
+        "results_sidecars_sha256_matches": true,
+        "sidecars_sha256_valid_172": true,
+        "static_replay_vs_live_passed": true
+      },
+      "local_cache_details": {
+        "cohort.json": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "f9-live-rankings.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "f9-live-sidecar.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "f9-replay-lam08-rankings.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "heaven-batch-rankings.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "heaven-batch-sidecar.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "heaven-online-rankings.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "heaven-online-sidecar.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "static-qwen4b-live-rankings.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "static-qwen4b-live-sidecar.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        },
+        "static-qwen4b-replay-lam08-rankings.jsonl": {
+          "found": true,
+          "sha256_matches": true
+        }
+      },
+      "passed": true,
+      "require_local_cache": true
+    },
+    "3_schema_pins_and_hygiene": {
+      "embeddings_mapping_match_ok": true,
+      "heaven_commit_pinned_ok": true,
+      "hf_pins_exact_7_ok": true,
+      "json_files_checked": 20,
+      "nonfinite_or_missing_json": {},
+      "passed": true,
+      "post_hoc_and_qrels_sha_ok": true,
+      "pre_open_7_json_qrels_read_false": true,
+      "raw_qrels_hits_in_pre_open": {},
+      "scanned_files_for_leaks": 46,
+      "user_path_leaks": {}
+    },
+    "4_metrics_and_bootstrap_recomputation": {
+      "counts_and_clusters_ok": true,
+      "integer_and_key_parity_ok": true,
+      "latency_scopes_explicit_ok": true,
+      "max_recompute_diff": 1.1102230246251565e-16,
+      "non_live_isolation_errors": [],
+      "passed": true,
+      "score_receipts_ok": true
+    },
+    "5_budget_ledger": {
+      "cap_usd": 8.0,
+      "completed_jobs": 23,
+      "entry_count": 29,
+      "initial_cap_usd": 3.5,
+      "max_recompute_diff": 0.0,
+      "offline_b1_b4_gpu_seconds": 13662.685427600038,
+      "offline_b1_b4_usd": 2.814513198085608,
+      "passed": true,
+      "phase_usd": {
+        "B1": 0.22602098688020064,
+        "B2": 0.28560455719579875,
+        "B3": 1.6895172550380055,
+        "B4": 0.6133703989716031,
+        "C1a": 0.01732911034940064,
+        "C1b": 0.01906277305980143,
+        "C2": 0.18331876737399896,
+        "pilot": 1.3884295728156022
+      },
+      "recomputed_total_gpu_seconds": 21469.191367400053,
+      "recomputed_total_usd": 4.422653421684411,
+      "remaining_usd": 3.5773465783155887,
+      "timeout_or_cancelled_jobs": 6
+    },
+    "6_git_hygiene": {
+      "check_branch_base_enabled": true,
+      "forbidden_in_branch_or_status": [],
+      "forbidden_in_task": [],
+      "outside_task_branch_changes": [],
+      "outside_task_working_tree": [],
+      "passed": true,
+      "task_file_count": 48
+    },
+    "7_markdown_links_and_tables": {
+      "files": {
+        "README.md": {
+          "broken_relative_links": [],
+          "modal_app_ids_checked": 6,
+          "passed": true,
+          "relative_links_checked": 80,
+          "unknown_modal_app_ids": [],
+          "user_path_leaks": []
+        },
+        "workflow.md": {
+          "broken_relative_links": [],
+          "modal_app_ids_checked": 13,
+          "passed": true,
+          "relative_links_checked": 42,
+          "unknown_modal_app_ids": [],
+          "user_path_leaks": []
+        }
+      },
+      "known_modal_app_count": 13,
+      "passed": true,
+      "readme_round_half_up_audit": {
+        "checked_token_count": 106,
+        "disclosures": {
+          "abba_disclosed": true,
+          "cross_container_scope_disclosed": true,
+          "heaven_commit_disclosed": true,
+          "paper_table_separated": true,
+          "post_hoc_disclosed": true,
+          "replay_label_disclosed": true,
+          "within_container_scope_disclosed": true
+        },
+        "missing_tokens": [],
+        "passed": true
+      }
+    }
+  },
+  "overall_passed": true,
+  "require_local_cache_enabled": true,
+  "schema_version": "1.0",
+  "task_dir": "docs/reports/tasks/heaven-vidoseek-test172-20261210",
+  "verified_utc": "2026-12-11T03:36:45+00:00"
+}
