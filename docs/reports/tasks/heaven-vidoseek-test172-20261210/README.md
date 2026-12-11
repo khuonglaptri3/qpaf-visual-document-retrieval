@@ -60,7 +60,7 @@ Mọi số liệu dưới đây dùng chung bộ chấm mức trang `scripts/ext
 | `static-qwen4b-live` | `gate_ms` (`minmax @ [0,0; 0,1; 0,9]` chọn `top-20`) | `0,12` | `0,11` | `0,01%` |
 | `static-qwen4b-live` | **`qwen_ms`** (`Qwen/Qwen3-Reranker-4B` `bf16` trên `20` trang OCR) | **`2.062,75`** | **`1.834,79`** | **`93,55%`** |
 
-*(Khác biệt ~`0,45 ms` ở `heaven-online` và ~`0,02–0,04 ms` ở `f9-live`/`static-qwen4b-live` giữa tổng các chặng con và `mean_ms` tổng là chi phí điều phối Python ngoài timer con bên trong cùng khung đo đồng hồ chính.)*
+*(Khác biệt ~`0,45 ms` ở `heaven-online` và ~`0,02 ms` ở `f9-live`/`static-qwen4b-live` giữa tổng các chặng con và `mean_ms` tổng là chi phí điều phối Python ngoài timer con bên trong cùng khung đo đồng hồ chính.)*
 
 ---
 
@@ -193,7 +193,7 @@ Tuân thủ nguyên tắc minh bạch tài chính, chi phí GPU trong [budget-le
 ## 8. Kiểm chứng độc lập 8 hạng mục & Hướng dẫn tái lập
 
 Toàn bộ kết quả trên git có thể được kiểm chứng độc lập trên **fresh clone không cần `.cache/` hay `.venv/`** bằng [verify_bundle.py](evidence/verify_bundle.py) với 8 hạng mục:
-1. Chạy lại toàn bộ **`117` unit test** qua 5 suite (`40` `heaven` + `23` `router` + `20` `multiseed` + `22` `phase1_ablation` + `12` `baseline_external`) với cờ **`-W error`**.
+1. Chạy lại toàn bộ **`118` unit test** qua 5 suite (`41` `heaven` + `23` `router` + `20` `multiseed` + `22` `phase1_ablation` + `12` `baseline_external`) với cờ **`-W error`**.
 2. Kiểm tra chuỗi niêm phong (`pre-seal-parity.json`, 6 `*-seal.json`, `sealed_at_utc < opened_utc`, cân bằng `AB/BA 86/86`, `HEAVEN online vs batch <= 1e-4`, `static replay <= 1e-12`, 4 sidecar SHA-256; tùy chọn `--require-local-cache` kiểm đĩa `.cache/`).
 3. Kiểm tra 20 tệp JSON không chứa `NaN`/`Inf`, đúng 7 SHA HF + commit `3eea5ca6`, `embeddings_mapping_match = true`, `post_hoc = true`, `qrels_read = false` ở toàn bộ 7 tệp tiền mở nhãn, và `0` rò rỉ đường dẫn người dùng.
 4. Tái tính độc lập `100%` điểm 6 hệ thống, `10.000`-draw bootstrap `CI95` chất lượng & độ trễ (`<= 1e-12`), độ trễ `mean`/`p50`/`p95`/`USD/1000q`, khớp `*-score.json` (`<= 1e-12`), và cưỡng chế `live_latency_ms = null` / `timing = null` trên cả 3 hàng không live **chỉ từ `bootstrap_inputs`**.

@@ -4586,7 +4586,7 @@ class TestVerifyBundleHelpers(unittest.TestCase):
         bad_boot["bootstrap_inputs"]["per_query_live_ms"]["f9-replay-lam08"] = {"q0": 100.0}  # type: ignore[index]
         self.assertTrue(check_non_live_latency_isolation(bad_boot, seals_fx, scores_fx))
 
-        # Verify ROUND_HALF_UP table audit on real evidence JSONs + synthetic README text.
+        # Verify ROUND_HALF_UP table-cell audit on real evidence JSONs + real README.md.
         real_res = json.loads(
             (EVIDENCE_DIR / "test172-comparison-results.json").read_text(encoding="utf-8")
         )
@@ -4594,106 +4594,79 @@ class TestVerifyBundleHelpers(unittest.TestCase):
         real_idx = json.loads(
             (EVIDENCE_DIR / "heaven-index-report.json").read_text(encoding="utf-8")
         )
+        real_readme = (EVIDENCE_DIR.parent / "README.md").read_text(encoding="utf-8")
 
         self.assertEqual(fmt_round_half_up(0.8927852933835945, 4), "0,8928")
         self.assertEqual(fmt_round_half_up(2319.8598009825587, 2), "2.319,86")
         self.assertEqual(fmt_round_half_up(4.422653421684411, 4), "4,4227")
 
-        # Synthesize exact README tokens from real JSONs via ROUND_HALF_UP.
-        lines = [
-            "post-hoc",
-            "AB/BA",
-            "Không áp dụng (replay)",
-            "3eea5ca6",
-            "TÁCH BIỆT TUYỆT ĐỐI",
-            "within_container_abba_86_86",
-            "cross_container_query_paired_same_sku_l4",
-        ]
-        for sys_name, sys_d in real_res["systems"].items():
-            ci = sys_d["ci95"]
-            lines.append(
-                " ".join(
-                    [
-                        sys_name,
-                        fmt_round_half_up(sys_d["mean"]["ndcg@10"], 4),
-                        fmt_round_half_up(ci["ndcg@10"]["ci95_low"], 4),
-                        fmt_round_half_up(ci["ndcg@10"]["ci95_high"], 4),
-                        fmt_round_half_up(sys_d["mean"]["recall@1"] * 100.0, 2),
-                        fmt_round_half_up(ci["recall@1"]["ci95_low"] * 100.0, 2),
-                        fmt_round_half_up(ci["recall@1"]["ci95_high"] * 100.0, 2),
-                        fmt_round_half_up(sys_d["mean"]["recall@3"] * 100.0, 2),
-                        fmt_round_half_up(ci["recall@3"]["ci95_low"] * 100.0, 2),
-                        fmt_round_half_up(ci["recall@3"]["ci95_high"] * 100.0, 2),
-                        fmt_round_half_up(sys_d["mean"]["recall@20"] * 100.0, 2),
-                        fmt_round_half_up(ci["recall@20"]["ci95_low"] * 100.0, 2),
-                        fmt_round_half_up(ci["recall@20"]["ci95_high"] * 100.0, 2),
-                    ]
-                )
-            )
-            lat = sys_d.get("live_latency_ms")
-            if lat is not None:
-                lines.append(
-                    " ".join(
-                        [
-                            fmt_round_half_up(lat["mean_ms"], 2),
-                            fmt_round_half_up(lat["p50_ms"], 2),
-                            fmt_round_half_up(lat["p95_ms"], 2),
-                            fmt_round_half_up(lat["l4_usd_per_1000"], 4),
-                        ]
-                    )
-                )
-        for cdata in real_res["quality_contrasts"].values():
-            for metric in ("ndcg@10", "recall@1", "recall@3", "recall@20"):
-                scale = 100.0 if metric != "ndcg@10" else 1.0
-                dp = 2 if metric != "ndcg@10" else 4
-                md = cdata["metrics"][metric]
-                lines.append(
-                    " ".join(
-                        [
-                            fmt_round_half_up(md["mean"] * scale, dp, signed=True),
-                            fmt_round_half_up(md["ci95_low"] * scale, dp, signed=True),
-                            fmt_round_half_up(md["ci95_high"] * scale, dp, signed=True),
-                        ]
-                    )
-                )
-        for cdata in real_res["latency_contrasts"].values():
-            dm = cdata["delta_ms"]
-            lines.append(
-                " ".join(
-                    [
-                        fmt_round_half_up(dm["mean"], 2, signed=True),
-                        fmt_round_half_up(dm["ci95_low"], 2, signed=True),
-                        fmt_round_half_up(dm["ci95_high"], 2, signed=True),
-                        fmt_round_half_up(cdata["speed_ratio_a_over_b"], 2),
-                    ]
-                )
-            )
-        pilot_u = sum(e["billed_usd"] for e in real_ledger["entries"] if e["phase"] == "pilot")
-        phase_c_u = sum(
-            e["billed_usd"] for e in real_ledger["entries"] if e["phase"] in ("C1a", "C1b", "C2")
+        ok_res = check_readme_round_half_up_consistency(
+            real_readme, real_res, real_ledger, real_idx
         )
-        lines.extend(
-            [
-                fmt_round_half_up(real_ledger["reconciled_usd"], 4),
-                fmt_round_half_up(real_ledger["reconciled_usd"], 5),
-                fmt_round_half_up(pilot_u, 4),
-                fmt_round_half_up(pilot_u, 5),
-                fmt_round_half_up(real_idx["total_offline_index_usd"], 4),
-                fmt_round_half_up(real_idx["total_offline_index_usd"], 5),
-                fmt_round_half_up(phase_c_u, 4),
-                fmt_round_half_up(phase_c_u, 5),
-            ]
-        )
-        good_md = "\n".join(lines)
-        ok_res = check_readme_round_half_up_consistency(good_md, real_res, real_ledger, real_idx)
         self.assertTrue(ok_res["passed"], msg=ok_res)
+        self.assertGreaterEqual(ok_res["checked_cell_count"], 80)
 
-        perturbed_md = good_md.replace("0,8928", "0,8929", 1)
+        # 1. Single-digit ROUND_HALF_UP drift MUST fail.
+        perturbed_md = real_readme.replace("0,8928", "0,8929")
         bad_res = check_readme_round_half_up_consistency(
             perturbed_md, real_res, real_ledger, real_idx
         )
         self.assertFalse(bad_res["passed"])
-        self.assertIn("0,8928", bad_res["missing_tokens"])
+
+        # 2. Row-swap between heaven-online and f9-live keeping every number in README MUST fail.
+        row_swap_md = real_readme
+        h_prefix = "| **`heaven-online`** (`3eea5ca6`) |"
+        f_prefix = "| **`f9-live`** (`QPAF+Qwen4B`, $\\lambda=0,9$) |"
+        h_line = next(ln for ln in row_swap_md.splitlines() if ln.startswith(h_prefix))
+        f_line = next(ln for ln in row_swap_md.splitlines() if ln.startswith(f_prefix))
+        h_rest = h_line.split("|", 2)[2]
+        f_rest = f_line.split("|", 2)[2]
+        swapped_md = row_swap_md.replace(h_line, f"{h_prefix}{f_rest}", 1).replace(
+            f_line, f"{f_prefix}{h_rest}", 1
+        )
+        swap_res = check_readme_round_half_up_consistency(
+            swapped_md, real_res, real_ledger, real_idx
+        )
+        self.assertFalse(swap_res["passed"], msg="Row swap must be detected by table-cell audit")
+
+        # 3. Replacing "Không áp dụng (replay)" on ONE non-live row MUST fail.
+        non_live_line = next(
+            ln for ln in real_readme.splitlines() if ln.startswith("| `f9-replay-lam08`")
+        )
+        tampered_non_live = non_live_line.replace("Không áp dụng (replay)", "2.205,02", 1)
+        replay_tamper_md = real_readme.replace(non_live_line, tampered_non_live, 1)
+        replay_res = check_readme_round_half_up_consistency(
+            replay_tamper_md, real_res, real_ledger, real_idx
+        )
+        self.assertFalse(
+            replay_res["passed"], msg="Single non-live replay row leak must be detected"
+        )
+
+        # 4. Perturbing a W/T/L count (Table 2A/2B) or Table 3 pool recall MUST fail.
+        wtl_tamper_md = real_readme.replace("(`41/114/17`)", "(`42/113/17`)", 1)
+        self.assertFalse(
+            check_readme_round_half_up_consistency(
+                wtl_tamper_md, real_res, real_ledger, real_idx
+            )["passed"]
+        )
+        pool_tamper_md = real_readme.replace(
+            "| `heaven_online_stage1_top200` | `heaven-online` (`Stage-1` sau VS-Page + DSE) | `200,00` `[200; 200]` | **`98,84%`** |",
+            "| `heaven_online_stage1_top200` | `heaven-online` (`Stage-1` sau VS-Page + DSE) | `200,00` `[200; 200]` | **`98,85%`** |",
+            1,
+        )
+        self.assertFalse(
+            check_readme_round_half_up_consistency(
+                pool_tamper_md, real_res, real_ledger, real_idx
+            )["passed"]
+        )
+
+        # 5. Layer 1/2 cost table cell drift MUST fail.
+        cost_tamper_md = real_readme.replace("`$1,38843`", "`$1,38844`", 1)
+        self.assertFalse(
+            check_readme_round_half_up_consistency(
+                cost_tamper_md, real_res, real_ledger, real_idx
+            )["passed"]
+        )
 
     def test_verify_bundle_recomputes_bootstrap_from_self_contained_inputs_without_cache(
         self,
@@ -4727,6 +4700,29 @@ class TestVerifyBundleHelpers(unittest.TestCase):
             bad = check_metrics_and_bootstrap_recomputation(tmp_ev)
             self.assertFalse(bad["passed"])
             self.assertGreater(bad["max_recompute_diff"], 1e-7)
+
+            # Check 4 metadata completeness: tampered seal_rankings_sha256 or score scope MUST fail.
+            shutil.copy2(
+                EVIDENCE_DIR / "test172-comparison-results.json",
+                tmp_ev / "test172-comparison-results.json",
+            )
+            bad_seal_sha = json.loads(
+                (tmp_ev / "test172-comparison-results.json").read_text(encoding="utf-8")
+            )
+            bad_seal_sha["systems"]["f9-live"]["seal_rankings_sha256"] = "0" * 64
+            (tmp_ev / "test172-comparison-results.json").write_text(
+                json.dumps(bad_seal_sha), encoding="utf-8"
+            )
+            self.assertFalse(check_metrics_and_bootstrap_recomputation(tmp_ev)["passed"])
+
+            shutil.copy2(
+                EVIDENCE_DIR / "test172-comparison-results.json",
+                tmp_ev / "test172-comparison-results.json",
+            )
+            bad_score = json.loads((tmp_ev / "f9-live-score.json").read_text(encoding="utf-8"))
+            bad_score["ranking_scope"] = "pool_only"
+            (tmp_ev / "f9-live-score.json").write_text(json.dumps(bad_score), encoding="utf-8")
+            self.assertFalse(check_metrics_and_bootstrap_recomputation(tmp_ev)["passed"])
 
     def test_verify_bundle_check_hashes_does_not_mutate_verification_json(self) -> None:
         import verify_bundle as vb
@@ -4802,6 +4798,32 @@ class TestVerifyBundleHelpers(unittest.TestCase):
             self.assertEqual(verif_path.read_bytes(), verif_bytes)
             self.assertEqual(verif_path.stat().st_mtime_ns, before_mtime_ns)
 
+            # Clean failure handling on --write-hashes when post-write strict_links fails:
+            # neither passing verification.json nor hashes.json may remain on disk.
+            with (
+                mock.patch.object(vb, "find_worktree_root", return_value=root),
+                mock.patch.object(vb, "EVIDENCE_DIR", ev_dir),
+                mock.patch.object(vb, "_list_task_files_git", return_value=tracked),
+                mock.patch.object(vb, "check_unit_tests", side_effect=pass_stub),
+                mock.patch.object(vb, "check_seals_and_parity", side_effect=pass_stub),
+                mock.patch.object(vb, "check_schema_pins_and_hygiene", side_effect=pass_stub),
+                mock.patch.object(
+                    vb, "check_metrics_and_bootstrap_recomputation", side_effect=pass_stub
+                ),
+                mock.patch.object(vb, "check_budget_ledger", side_effect=pass_stub),
+                mock.patch.object(vb, "check_git_hygiene", side_effect=pass_stub),
+                mock.patch.object(
+                    vb,
+                    "check_markdown_links_and_tables",
+                    side_effect=[{"passed": True}, {"passed": False, "broken": ["verification.json"]}],
+                ),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                fail_rc = vb.main(["--write-hashes"])
+            self.assertEqual(fail_rc, 1)
+            self.assertFalse(verif_path.exists())
+            self.assertFalse((ev_dir / "hashes.json").exists())
+
     def test_verify_bundle_detects_user_path_leaks_and_ledger_mismatch(self) -> None:
         from verify_bundle import check_budget_ledger, scan_user_path_leaks
 
@@ -4849,6 +4871,73 @@ class TestVerifyBundleHelpers(unittest.TestCase):
                 json.dumps(bad_idx), encoding="utf-8"
             )
             self.assertFalse(check_budget_ledger(ev_dir)["passed"])
+
+    def test_verify_bundle_check_unit_tests_skip_guard(self) -> None:
+        import verify_bundle as vb
+
+        def _fake_proc(out: str, rc: int = 0) -> subprocess.CompletedProcess[str]:
+            return subprocess.CompletedProcess(["python"], rc, stdout=out, stderr="")
+
+        # Fresh clone (neither .venv nor gitignored Phase-1 raw inputs present):
+        # heaven(1), router(1), phase1_ablation(1) allowed; multiseed/baseline_external require 0.
+        with (
+            mock.patch.object(vb, "find_ancestor_path", return_value=None),
+            mock.patch.object(
+                vb,
+                "_run_cmd",
+                side_effect=[
+                    _fake_proc("Ran 41 tests in 1.0s\n\nOK (skipped=1)\n"),
+                    _fake_proc("Ran 23 tests in 1.0s\n\nOK (skipped=1)\n"),
+                    _fake_proc("Ran 20 tests in 1.0s\n\nOK\n"),
+                    _fake_proc("Ran 22 tests in 1.0s\n\nOK (skipped=1)\n"),
+                    _fake_proc("Ran 12 tests in 1.0s\n\nOK\n"),
+                ],
+            ),
+        ):
+            fresh_res = vb.check_unit_tests(REPO_ROOT)
+        self.assertTrue(fresh_res["passed"], msg=fresh_res)
+        self.assertEqual(fresh_res["suites"]["heaven"]["skipped_tests"], 1)
+        self.assertEqual(fresh_res["suites"]["router"]["skipped_tests"], 1)
+        self.assertEqual(fresh_res["suites"]["phase1_ablation"]["skipped_tests"], 1)
+
+        # When .venv and Phase-1 inputs ARE present, even 1 skip in heaven/router/phase1 MUST fail.
+        with (
+            mock.patch.object(vb, "find_ancestor_path", return_value=Path("/fake/path")),
+            mock.patch.object(
+                vb,
+                "_run_cmd",
+                side_effect=[
+                    _fake_proc("Ran 41 tests in 1.0s\n\nOK (skipped=1)\n"),
+                    _fake_proc("Ran 23 tests in 1.0s\n\nOK\n"),
+                    _fake_proc("Ran 20 tests in 1.0s\n\nOK\n"),
+                    _fake_proc("Ran 22 tests in 1.0s\n\nOK (skipped=1)\n"),
+                    _fake_proc("Ran 12 tests in 1.0s\n\nOK\n"),
+                ],
+            ),
+        ):
+            present_skip_res = vb.check_unit_tests(REPO_ROOT)
+        self.assertFalse(present_skip_res["passed"])
+        self.assertFalse(present_skip_res["suites"]["heaven"]["passed"])
+        self.assertFalse(present_skip_res["suites"]["phase1_ablation"]["passed"])
+
+        # Any skip on multiseed MUST fail even in a fresh clone without .venv/raw inputs.
+        with (
+            mock.patch.object(vb, "find_ancestor_path", return_value=None),
+            mock.patch.object(
+                vb,
+                "_run_cmd",
+                side_effect=[
+                    _fake_proc("Ran 41 tests in 1.0s\n\nOK\n"),
+                    _fake_proc("Ran 23 tests in 1.0s\n\nOK\n"),
+                    _fake_proc("Ran 20 tests in 1.0s\n\nOK (skipped=1)\n"),
+                    _fake_proc("Ran 22 tests in 1.0s\n\nOK\n"),
+                    _fake_proc("Ran 12 tests in 1.0s\n\nOK\n"),
+                ],
+            ),
+        ):
+            ms_skip_res = vb.check_unit_tests(REPO_ROOT)
+        self.assertFalse(ms_skip_res["passed"])
+        self.assertFalse(ms_skip_res["suites"]["multiseed"]["passed"])
 
 
 if __name__ == "__main__":

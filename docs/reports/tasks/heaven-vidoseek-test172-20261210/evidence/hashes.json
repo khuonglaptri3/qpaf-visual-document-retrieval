@@ -1,5 +1,5 @@
 {
-  "docs/reports/tasks/heaven-vidoseek-test172-20261210/README.md": "6e2f4c21995705c6c51ff1eb23a77241d436b004b92cc319886208fb720477b9",
+  "docs/reports/tasks/heaven-vidoseek-test172-20261210/README.md": "4a3b0260baa32a374e4106a86df07716ced03ad0099e5b0b048bc39ad87118cf",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/benchmark-policy.json": "c62b6f6d66766914a3e9751cb342c0010056bc2e4c6685efd739141fe777b861",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/budget-ledger.json": "b3ad73113b65b4f121437f9a8de8e3e28b03f48f87b0ae3356fb31fcd96f4813",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/f9-live-score.json": "6b8c382feb23965a2fa790b611d8948d4ce213047abdde0d928ba0ca6943cf7d",
@@ -40,12 +40,12 @@
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/t1-red.txt": "50e5365cb764fa9714be3a5898e308d789fef7f3251adf50db7f4aeb013d2069",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/t3-green.txt": "cf6d57a660671c2ce5d12c31e164451f7a3da1301eaf3fe422fbf5e3c2aed972",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/t3-red.txt": "b77d1af5ef05c31c5280877f64f89de0fc4b165382bed2e79be526e1eae049f3",
-  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test-suite-green.txt": "23c5fa093aaeffc68f190f2a910e14cf12b128de7e6fdd134ed79e039562f10a",
+  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test-suite-green.txt": "83a19cd69a97e575b2d30070d9ac8bb6b88b33f8823e44f4f594af0c6e810388",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test172-comparison-results.json": "e6466ad9359584fe108d9c90f9a63f96c88c80e7eb9be56ed500c30d8be760f0",
-  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test_heaven_benchmark.py": "edfc18e117cc48a7e4c61af72d85ae8dd1e0f8328c5e32184941205e95534c8f",
-  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/verification.json": "b9268ddf418774906cf48e1a3d9c27f7a8b2563a79c1748e4b0631bcb67e9ac8",
-  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/verify_bundle.py": "318cb2467e8af1dde95765a3bf8c84c3eefa780e93b95a231d1e5998f89a96fb",
-  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/workflow.md": "1af4cb5bec0d78b656554e181d8d15bb1289e1a3172640ba56d99cfdb7b2f665",
+  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test_heaven_benchmark.py": "368c8afaad8ded53c904adbe12911eac5a10d69cf57e00addc60e90b2108e742",
+  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/verification.json": "f4f07a981b46119a6cc6c13f9edf61ed01decb5cd9de2d2e611e484836feb439",
+  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/verify_bundle.py": "337fba7cf49d3c6b7ad4c26256219967708b9eacaba74ff0de840df48de8c444",
+  "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/workflow.md": "59146bea40b91557b4c6d7a77d9b311c4ad0c7dbfa22dbe7b215e8d21e8f7f90",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/superpowers/plan.md": "8c3732cf2a712031f9934dd36852f705b518196f9efd88ef6311b26d993f87f6",
   "docs/reports/tasks/heaven-vidoseek-test172-20261210/superpowers/spec.md": "c54ac1d4c80d7a0b873a4826e498ab1192dc90e61fe0d055740374fa6b569bbe"
 }

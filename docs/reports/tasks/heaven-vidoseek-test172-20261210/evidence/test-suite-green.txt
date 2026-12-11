@@ -35,11 +35,12 @@ test_stage_pages_to_local_nvme_and_sharded_b1_mode (docs.reports.tasks.heaven-vi
 test_verify_hf_refs_main_pinned_rejects_mismatched_sha (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_verify_hf_refs_main_pinned_rejects_mismatched_sha) ... ok
 test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestModalWorkers.test_worker_source_files_contain_no_qrels_paths_and_use_retries_zero) ... ok
 test_verify_bundle_check_hashes_does_not_mutate_verification_json (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestVerifyBundleHelpers.test_verify_bundle_check_hashes_does_not_mutate_verification_json) ... ok
+test_verify_bundle_check_unit_tests_skip_guard (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestVerifyBundleHelpers.test_verify_bundle_check_unit_tests_skip_guard) ... ok
 test_verify_bundle_detects_non_null_replay_latency_and_round_half_up_drift (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestVerifyBundleHelpers.test_verify_bundle_detects_non_null_replay_latency_and_round_half_up_drift) ... ok
 test_verify_bundle_detects_user_path_leaks_and_ledger_mismatch (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestVerifyBundleHelpers.test_verify_bundle_detects_user_path_leaks_and_ledger_mismatch) ... ok
 test_verify_bundle_recomputes_bootstrap_from_self_contained_inputs_without_cache (docs.reports.tasks.heaven-vidoseek-test172-20261210.evidence.test_heaven_benchmark.TestVerifyBundleHelpers.test_verify_bundle_recomputes_bootstrap_from_self_contained_inputs_without_cache) ... ok
 
 ----------------------------------------------------------------------
-Ran 40 tests in 17.471s
+Ran 41 tests in 19.146s
 
 OK

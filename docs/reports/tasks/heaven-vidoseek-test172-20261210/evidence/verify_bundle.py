@@ -122,7 +122,7 @@ EVIDENCE_JSON_FILES: tuple[str, ...] = (
 )
 
 RAW_QRELS_KEYS: frozenset[str] = frozenset({"qrels", "qrels_by_domain", "qrels_by_subset"})
-UNITTEST_OK_RE = re.compile(r"(?m)^OK(?:\s*\([^)]*\))?\s*$")
+UNITTEST_OK_RE = re.compile(r"(?m)^OK(?:\s*\(([^)]*)\))?\s*$")
 HARDCODED_USER_PATH_RE = re.compile(
     r"(?:[A-Za-z]:[/\\]Users[/\\]|[/]Users[/]|[/]home[/])[^\s`'\"<>)]+",
     re.IGNORECASE,
@@ -329,7 +329,7 @@ def check_non_live_latency_isolation(
 def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
     """Check 1: run all 5 unit-test suites under `python -W error`."""
     suites = (
-        ("heaven", [sys.executable, "-W", "error", "-m", "unittest", f"{TASK_REL}/evidence/test_heaven_benchmark.py", "-v"], 40),
+        ("heaven", [sys.executable, "-W", "error", "-m", "unittest", f"{TASK_REL}/evidence/test_heaven_benchmark.py", "-v"], 41),
         ("router", [sys.executable, "-W", "error", "-m", "unittest", f"{ROUTER_TASK_REL}/evidence/test_router.py", "-v"], 21),
         ("multiseed", [sys.executable, "-W", "error", "-m", "unittest", f"{MULTISEED_TASK_REL}/evidence/test_multiseed.py", "-v"], 20),
         ("phase1_ablation", [sys.executable, "-W", "error", "-m", "unittest", f"{PHASE1_TASK_REL}/evidence/test_ablation.py", "-v"], 22),
@@ -348,6 +348,19 @@ def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
             12,
         ),
     )
+    venv_present = (
+        find_ancestor_path(EVIDENCE_DIR, ".venv/Scripts/python.exe")
+        or find_ancestor_path(EVIDENCE_DIR, ".venv/bin/python")
+    ) is not None
+    phase1_raw_inputs = (
+        ".cache/m52-inputs/raw_scores.parquet",
+        "results/m2.6/RUN-QPAF-M2_6-FULL-OCR-001-20261019T135838Z-A01/output/resolved_pages.json",
+        "data/raw/vidoseek-e91a92b/vidoseek.json",
+        "results/m2.8/RUN-QPAF-M2_8-EXPANSION-001-20261021T042029Z-A01/bundle",
+    )
+    phase1_raw_inputs_present = all(
+        find_ancestor_path(worktree_root, rel) is not None for rel in phase1_raw_inputs
+    )
     results: dict[str, Any] = {}
     all_ok = True
     for name, cmd, min_expected in suites:
@@ -355,10 +368,29 @@ def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
         combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
         match = re.search(r"(?m)^Ran\s+(\d+)\s+tests?\s+in\s+([0-9.]+)s", combined)
         ran_count = int(match.group(1)) if match else 0
+        ok_match = UNITTEST_OK_RE.search(combined)
+        skipped_count = 0
+        extra_ok_flags_bad = False
+        if ok_match and ok_match.group(1):
+            for part in ok_match.group(1).split(","):
+                token = part.strip()
+                m_skip = re.fullmatch(r"skipped\s*=\s*(\d+)", token)
+                if m_skip:
+                    skipped_count = int(m_skip.group(1))
+                elif token:
+                    extra_ok_flags_bad = True
+        if name in ("heaven", "router"):
+            max_skipped = 0 if venv_present else 1
+        elif name == "phase1_ablation":
+            max_skipped = 0 if phase1_raw_inputs_present else 1
+        else:
+            max_skipped = 0
         ok_status = (
             proc.returncode == 0
             and ran_count >= min_expected
-            and UNITTEST_OK_RE.search(combined) is not None
+            and ok_match is not None
+            and not extra_ok_flags_bad
+            and skipped_count <= max_skipped
         )
         if not ok_status:
             all_ok = False
@@ -367,9 +399,16 @@ def check_unit_tests(worktree_root: Path) -> dict[str, Any]:
             "returncode": proc.returncode,
             "ran_tests": ran_count,
             "min_expected": min_expected,
+            "skipped_tests": skipped_count,
+            "max_allowed_skipped": max_skipped,
             "duration_seconds": float(match.group(2)) if match else None,
         }
-    return {"passed": all_ok, "suites": results}
+    return {
+        "passed": all_ok,
+        "venv_present": venv_present,
+        "phase1_raw_inputs_present": phase1_raw_inputs_present,
+        "suites": results,
+    }
 
 
 def check_seals_and_parity(
@@ -677,7 +716,11 @@ def check_metrics_and_bootstrap_recomputation(ev_dir: Path) -> dict[str, Any]:
         sc = scores[sys_name]
         sl = seals[sys_name]
         if (
-            sc.get("qrels_sha256") != EXPECTED_QRELS_SHA
+            sys_sum.get("seal_rankings_sha256") != sl.get("rankings_sha256")
+            or sc.get("method") != sys_name
+            or sc.get("cohort_sha256") != EXPECTED_COHORT_SHA
+            or sc.get("ranking_scope") != "full_corpus"
+            or sc.get("qrels_sha256") != EXPECTED_QRELS_SHA
             or sc.get("rankings_sha256") != sl.get("rankings_sha256")
             or sc.get("timing") != sl.get("timing")
         ):
@@ -986,98 +1029,382 @@ def _collect_known_modal_app_ids_from_logs(ev_dir: Path) -> set[str]:
     return app_ids
 
 
+def _strip_cell_md(cell: str) -> str:
+    """Strip Markdown bold/italic/backtick markers from a table cell and normalize spacing."""
+    cleaned = re.sub(r"\*{1,2}", "", cell).replace("`", "")
+    return " ".join(cleaned.split())
+
+
+def _split_md_table_row(line: str) -> list[str]:
+    stripped = line.strip()
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    return [_strip_cell_md(part) for part in stripped.split("|")]
+
+
+def _parse_markdown_tables(text: str) -> list[dict[str, Any]]:
+    """Extract GFM pipe tables outside fenced code blocks as normalized header/row lists."""
+    text_no_code = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    lines = text_no_code.splitlines()
+    sep_re = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+\s*")
+    tables: list[dict[str, Any]] = []
+    idx = 0
+    while idx + 1 < len(lines):
+        hdr_line = lines[idx].strip()
+        sep_line = lines[idx + 1].strip()
+        if hdr_line.startswith("|") and sep_re.fullmatch(sep_line):
+            headers = _split_md_table_row(hdr_line)
+            sep_cols = _split_md_table_row(sep_line)
+            if len(headers) >= 2 and len(sep_cols) == len(headers):
+                rows: list[list[str]] = []
+                row_idx = idx + 2
+                while row_idx < len(lines):
+                    row_line = lines[row_idx].strip()
+                    if not row_line.startswith("|") or "|" not in row_line[1:]:
+                        break
+                    cells = _split_md_table_row(row_line)
+                    if len(cells) != len(headers):
+                        break
+                    rows.append(cells)
+                    row_idx += 1
+                tables.append({"headers": headers, "rows": rows})
+                idx = row_idx
+                continue
+        idx += 1
+    return tables
+
+
+def _find_single_table(
+    tables: list[dict[str, Any]],
+    predicate: Any,
+    label: str,
+    errors: list[str],
+) -> dict[str, Any] | None:
+    matches = [tbl for tbl in tables if predicate(tbl["headers"])]
+    if len(matches) != 1:
+        errors.append(f"{label}: expected 1 table, found {len(matches)}")
+        return None
+    return matches[0]
+
+
+def _find_single_row(
+    rows: list[list[str]],
+    predicate: Any,
+    label: str,
+    errors: list[str],
+) -> list[str] | None:
+    matches = [row for row in rows if predicate(row)]
+    if len(matches) != 1:
+        errors.append(f"{label}: expected 1 row, found {len(matches)}")
+        return None
+    return matches[0]
+
+
+def _check_cell_eq(actual: str, expected: str, label: str, errors: list[str]) -> int:
+    if actual != expected:
+        errors.append(f"{label}: expected {expected!r}, got {actual!r}")
+    return 1
+
+
 def check_readme_round_half_up_consistency(
     readme_text: str,
     results_obj: dict[str, Any],
     ledger_obj: dict[str, Any],
     index_report_obj: dict[str, Any],
 ) -> dict[str, Any]:
-    """Audit `README.md` against exact `ROUND_HALF_UP` metrics, contrasts, costs, and disclosures."""
-    required_tokens: list[str] = []
+    """Audit `README.md` tables cell-by-cell with `ROUND_HALF_UP` metrics, CIs, W/T/L, pools, and costs."""
+    tables = _parse_markdown_tables(readme_text)
+    errors: list[str] = []
+    checked_cells = 0
 
-    for sys_name in ALL_SYSTEMS:
-        sys_d = results_obj["systems"][sys_name]
-        ci = sys_d["ci95"]
-        required_tokens.extend(
-            [
-                fmt_round_half_up(sys_d["mean"]["ndcg@10"], 4),
-                fmt_round_half_up(ci["ndcg@10"]["ci95_low"], 4),
-                fmt_round_half_up(ci["ndcg@10"]["ci95_high"], 4),
-                fmt_round_half_up(sys_d["mean"]["recall@1"] * 100.0, 2),
-                fmt_round_half_up(ci["recall@1"]["ci95_low"] * 100.0, 2),
-                fmt_round_half_up(ci["recall@1"]["ci95_high"] * 100.0, 2),
-                fmt_round_half_up(sys_d["mean"]["recall@3"] * 100.0, 2),
-                fmt_round_half_up(ci["recall@3"]["ci95_low"] * 100.0, 2),
-                fmt_round_half_up(ci["recall@3"]["ci95_high"] * 100.0, 2),
-                fmt_round_half_up(sys_d["mean"]["recall@20"] * 100.0, 2),
-                fmt_round_half_up(ci["recall@20"]["ci95_low"] * 100.0, 2),
-                fmt_round_half_up(ci["recall@20"]["ci95_high"] * 100.0, 2),
-            ]
-        )
-        lat = sys_d.get("live_latency_ms")
-        if lat is not None:
-            required_tokens.extend(
-                [
-                    fmt_round_half_up(lat["mean_ms"], 2),
-                    fmt_round_half_up(lat["p50_ms"], 2),
-                    fmt_round_half_up(lat["p95_ms"], 2),
-                    fmt_round_half_up(lat["l4_usd_per_1000"], 4),
-                ]
+    # Table 1: 6 systems (quality metrics, CIs, live latency/GPU-s/USD or strict replay label).
+    tbl1 = _find_single_table(
+        tables,
+        lambda h: len(h) == 9
+        and "nDCG@10" in h[2]
+        and "Recall@1" in h[3]
+        and "Recall@3" in h[4]
+        and "Recall@20" in h[5]
+        and "Mean / p50 / p95" in h[6]
+        and "GPU-s" in h[7]
+        and "USD / 1.000" in h[8],
+        "table1",
+        errors,
+    )
+    if tbl1 is not None:
+        for sys_name in ALL_SYSTEMS:
+            pat = re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(sys_name)}(?![A-Za-z0-9_-])")
+            row = _find_single_row(tbl1["rows"], lambda r, p=pat: bool(p.search(r[0])), f"table1.{sys_name}", errors)
+            if row is None:
+                continue
+            sys_d = results_obj["systems"][sys_name]
+            ci = sys_d["ci95"]
+            checked_cells += _check_cell_eq(
+                row[2],
+                f"{fmt_round_half_up(sys_d['mean']['ndcg@10'], 4)} "
+                f"[{fmt_round_half_up(ci['ndcg@10']['ci95_low'], 4)}; "
+                f"{fmt_round_half_up(ci['ndcg@10']['ci95_high'], 4)}]",
+                f"table1.{sys_name}.ndcg@10",
+                errors,
+            )
+            for col_idx, metric in ((3, "recall@1"), (4, "recall@3"), (5, "recall@20")):
+                checked_cells += _check_cell_eq(
+                    row[col_idx],
+                    f"{fmt_round_half_up(sys_d['mean'][metric] * 100.0, 2)}% "
+                    f"[{fmt_round_half_up(ci[metric]['ci95_low'] * 100.0, 2)}; "
+                    f"{fmt_round_half_up(ci[metric]['ci95_high'] * 100.0, 2)}]",
+                    f"table1.{sys_name}.{metric}",
+                    errors,
+                )
+            if sys_name in LIVE_SYSTEMS:
+                lat = sys_d["live_latency_ms"]
+                checked_cells += _check_cell_eq(
+                    row[6],
+                    f"{fmt_round_half_up(lat['mean_ms'], 2)} / "
+                    f"{fmt_round_half_up(lat['p50_ms'], 2)} / "
+                    f"{fmt_round_half_up(lat['p95_ms'], 2)}",
+                    f"table1.{sys_name}.latency_ms",
+                    errors,
+                )
+                checked_cells += _check_cell_eq(
+                    row[7],
+                    fmt_round_half_up(lat["gpu_seconds"], 2),
+                    f"table1.{sys_name}.gpu_seconds",
+                    errors,
+                )
+                checked_cells += _check_cell_eq(
+                    row[8],
+                    f"${fmt_round_half_up(lat['l4_usd_per_1000'], 4)}",
+                    f"table1.{sys_name}.l4_usd_per_1000",
+                    errors,
+                )
+            else:
+                for col_idx, col_lbl in ((6, "latency_ms"), (7, "gpu_seconds"), (8, "l4_usd_per_1000")):
+                    checked_cells += _check_cell_eq(
+                        row[col_idx],
+                        "Không áp dụng (replay)",
+                        f"table1.{sys_name}.{col_lbl}",
+                        errors,
+                    )
+
+    # Table 2A: 5 quality contrasts (delta, CI95, W/T/L inside every row/metric cell).
+    tbl2a = _find_single_table(
+        tables,
+        lambda h: len(h) == 5
+        and "Phép đối chứng" in h[0]
+        and "ΔnDCG@10" in h[1]
+        and "ΔRecall@1" in h[2]
+        and "ΔRecall@3" in h[3]
+        and "ΔRecall@20" in h[4],
+        "table2a",
+        errors,
+    )
+    if tbl2a is not None:
+        for cname, arm_a, arm_b in QUALITY_CONTRAST_SPECS:
+            label = f"{arm_a} − {arm_b}"
+            row = _find_single_row(tbl2a["rows"], lambda r, lbl=label: r[0] == lbl, f"table2a.{cname}", errors)
+            if row is None:
+                continue
+            metrics = results_obj["quality_contrasts"][cname]["metrics"]
+            for col_idx, metric in ((1, "ndcg@10"), (2, "recall@1"), (3, "recall@3"), (4, "recall@20")):
+                scale = 100.0 if metric != "ndcg@10" else 1.0
+                dp = 2 if metric != "ndcg@10" else 4
+                md = metrics[metric]
+                wtl = f"({int(md['wins_a'])}/{int(md['ties'])}/{int(md['losses_a'])})"
+                exp_cell = (
+                    f"{fmt_round_half_up(md['mean'] * scale, dp, signed=True)} "
+                    f"[{fmt_round_half_up(md['ci95_low'] * scale, dp, signed=True)}; "
+                    f"{fmt_round_half_up(md['ci95_high'] * scale, dp, signed=True)}] "
+                    f"{wtl}"
+                )
+                checked_cells += _check_cell_eq(row[col_idx], exp_cell, f"table2a.{cname}.{metric}", errors)
+
+    # Table 2B: 3 live latency contrasts (scope, delta_ms, speed ratio, W/T/L per row).
+    tbl2b = _find_single_table(
+        tables,
+        lambda h: len(h) == 5
+        and "độ trễ" in h[0]
+        and "comparison_scope" in h[1]
+        and "ΔMean" in h[2]
+        and "Tỷ số tốc độ" in h[3]
+        and "W/T/L" in h[4],
+        "table2b",
+        errors,
+    )
+    if tbl2b is not None:
+        for cname, arm_a, arm_b, exp_scope in LATENCY_CONTRAST_SPECS:
+            label = f"{arm_a} − {arm_b}"
+            row = _find_single_row(tbl2b["rows"], lambda r, lbl=label: r[0] == lbl, f"table2b.{cname}", errors)
+            if row is None:
+                continue
+            lc = results_obj["latency_contrasts"][cname]
+            dm = lc["delta_ms"]
+            checked_cells += 1
+            if exp_scope not in row[1] or lc["comparison_scope"] not in row[1]:
+                errors.append(f"table2b.{cname}.scope: expected {exp_scope!r} in {row[1]!r}")
+            elif exp_scope == "within_container_abba_86_86" and "AB/BA" not in row[1]:
+                errors.append(f"table2b.{cname}.scope: expected AB/BA mention in {row[1]!r}")
+            checked_cells += _check_cell_eq(
+                row[2],
+                f"{fmt_round_half_up(dm['mean'], 2, signed=True)} "
+                f"[{fmt_round_half_up(dm['ci95_low'], 2, signed=True)}; "
+                f"{fmt_round_half_up(dm['ci95_high'], 2, signed=True)}]",
+                f"table2b.{cname}.delta_ms",
+                errors,
+            )
+            checked_cells += _check_cell_eq(
+                row[3],
+                f"{fmt_round_half_up(lc['speed_ratio_a_over_b'], 2)}×",
+                f"table2b.{cname}.speed_ratio",
+                errors,
+            )
+            checked_cells += _check_cell_eq(
+                row[4],
+                f"{int(dm['wins_a'])}/{int(dm['ties'])}/{int(dm['losses_a'])}",
+                f"table2b.{cname}.wtl",
+                errors,
             )
 
-    for cname in (
-        "f9_live_minus_heaven_online",
-        "static_qwen4b_live_minus_heaven_online",
-        "f9_live_minus_static_qwen4b_live",
-        "f9_replay_lam08_minus_static_qwen4b_replay_lam08",
-        "heaven_online_minus_heaven_batch",
-    ):
-        metrics = results_obj["quality_contrasts"][cname]["metrics"]
-        for metric in QUALITY_METRICS:
-            scale = 100.0 if metric != "ndcg@10" else 1.0
-            dp = 2 if metric != "ndcg@10" else 4
-            md = metrics[metric]
-            required_tokens.extend(
-                [
-                    fmt_round_half_up(md["mean"] * scale, dp, signed=True),
-                    fmt_round_half_up(md["ci95_low"] * scale, dp, signed=True),
-                    fmt_round_half_up(md["ci95_high"] * scale, dp, signed=True),
-                ]
+    # Table 3: 8 candidate pools (mean pool size [min; max] and recall % per row).
+    tbl3 = _find_single_table(
+        tables,
+        lambda h: len(h) == 4
+        and "candidate_pools" in h[0]
+        and "Kích thước trung bình" in h[2]
+        and "Recall" in h[3],
+        "table3",
+        errors,
+    )
+    pools = results_obj.get("supplementary_coverage", {}).get("candidate_pools", {})
+    if len(pools) != 8:
+        errors.append(f"table3: expected 8 pools in results JSON, got {len(pools)}")
+    elif tbl3 is not None:
+        for pool_name, pool_d in sorted(pools.items()):
+            row = _find_single_row(tbl3["rows"], lambda r, pn=pool_name: r[0] == pn, f"table3.{pool_name}", errors)
+            if row is None:
+                continue
+            checked_cells += _check_cell_eq(
+                row[2],
+                f"{fmt_round_half_up(pool_d['mean_pool_size'], 2)} "
+                f"[{int(pool_d['min_pool_size'])}; {int(pool_d['max_pool_size'])}]",
+                f"table3.{pool_name}.pool_size",
+                errors,
+            )
+            checked_cells += _check_cell_eq(
+                row[3],
+                f"{fmt_round_half_up(float(pool_d['mean_recall']) * 100.0, 2)}%",
+                f"table3.{pool_name}.mean_recall",
+                errors,
             )
 
-    for cname in (
-        "f9_live_minus_static_qwen4b_live",
-        "f9_live_minus_heaven_online",
-        "static_qwen4b_live_minus_heaven_online",
-    ):
-        lc = results_obj["latency_contrasts"][cname]
-        dm = lc["delta_ms"]
-        required_tokens.extend(
-            [
-                fmt_round_half_up(dm["mean"], 2, signed=True),
-                fmt_round_half_up(dm["ci95_low"], 2, signed=True),
-                fmt_round_half_up(dm["ci95_high"], 2, signed=True),
-                fmt_round_half_up(lc["speed_ratio_a_over_b"], 2),
-            ]
+    # Section 6 Layer 1 table (filtering strictly on status in {"completed", "timeout_or_cancelled"}).
+    valid_statuses = {"completed", "timeout_or_cancelled"}
+    valid_entries = [e for e in ledger_obj["entries"] if e.get("status") in valid_statuses]
+    recomp_total_gpu_s = sum(float(e["billed_gpu_seconds"]) for e in valid_entries)
+    recomp_total_usd = sum(float(e["billed_usd"]) for e in valid_entries)
+    if abs(recomp_total_usd - float(ledger_obj["reconciled_usd"])) > FLOAT_TOL:
+        errors.append(
+            f"layer1.reconciled_usd mismatch: {recomp_total_usd!r} vs {ledger_obj['reconciled_usd']!r}"
+        )
+    if abs(recomp_total_gpu_s - float(ledger_obj["reconciled_gpu_seconds"])) > FLOAT_TOL:
+        errors.append(
+            f"layer1.reconciled_gpu_seconds mismatch: {recomp_total_gpu_s!r} vs {ledger_obj['reconciled_gpu_seconds']!r}"
         )
 
-    pilot_usd = sum(
-        float(e["billed_usd"]) for e in ledger_obj["entries"] if e.get("phase") == "pilot"
+    tbl_l1 = _find_single_table(
+        tables,
+        lambda h: len(h) == 6
+        and "Giai đoạn" in h[0]
+        and "Số job" in h[1]
+        and "L4-giây" in h[2]
+        and "5 chữ số" in h[3]
+        and "4 chữ số" in h[4],
+        "layer1_cost_table",
+        errors,
     )
-    phase_c_usd = sum(
-        float(e["billed_usd"])
-        for e in ledger_obj["entries"]
-        if e.get("phase") in ("C1a", "C1b", "C2")
+    if tbl_l1 is not None:
+        l1_specs = (
+            ("pilot", lambda r: "pilot" in r[0], lambda e: e.get("phase") == "pilot"),
+            ("b1_b4", lambda r: "B1–B4" in r[0], lambda e: e.get("phase") in {"B1", "B2", "B3", "B4"}),
+            (
+                "phase_c",
+                lambda r: "C1a" in r[0] and "C1b" in r[0] and "C2" in r[0],
+                lambda e: e.get("phase") in {"C1a", "C1b", "C2"},
+            ),
+            ("total", lambda r: "Tổng sổ cái" in r[0], lambda e: True),
+        )
+        for grp_name, row_pred, ent_pred in l1_specs:
+            row = _find_single_row(tbl_l1["rows"], row_pred, f"layer1.{grp_name}", errors)
+            if row is None:
+                continue
+            grp_entries = [e for e in valid_entries if ent_pred(e)]
+            grp_gpu_s = sum(float(e["billed_gpu_seconds"]) for e in grp_entries)
+            grp_usd = sum(float(e["billed_usd"]) for e in grp_entries)
+            checked_cells += 1
+            if f"{len(grp_entries)} job" not in row[1]:
+                errors.append(f"layer1.{grp_name}.jobs: expected '{len(grp_entries)} job' in {row[1]!r}")
+            checked_cells += _check_cell_eq(
+                row[2], fmt_round_half_up(grp_gpu_s, 2), f"layer1.{grp_name}.gpu_seconds", errors
+            )
+            checked_cells += _check_cell_eq(
+                row[3], f"${fmt_round_half_up(grp_usd, 5)}", f"layer1.{grp_name}.usd_5dp", errors
+            )
+            checked_cells += _check_cell_eq(
+                row[4], f"${fmt_round_half_up(grp_usd, 4)}", f"layer1.{grp_name}.usd_4dp", errors
+            )
+
+    # Section 6 Layer 2 table (offline B1-B4 from heaven-index-report.json).
+    tbl_l2 = _find_single_table(
+        tables,
+        lambda h: len(h) == 6
+        and "Bước dựng chỉ mục" in h[0]
+        and "Số job" in h[2]
+        and "L4-giây" in h[3]
+        and "Chi phí" in h[4],
+        "layer2_cost_table",
+        errors,
     )
-    offline_usd = float(index_report_obj["total_offline_index_usd"])
-    total_usd = float(ledger_obj["reconciled_usd"])
-
-    for cost_val in (total_usd, pilot_usd, offline_usd, phase_c_usd):
-        required_tokens.append(fmt_round_half_up(cost_val, 4))
-        required_tokens.append(fmt_round_half_up(cost_val, 5))
-
-    dedup_tokens = list(dict.fromkeys(required_tokens))
-    missing_tokens = [tok for tok in dedup_tokens if tok not in readme_text]
+    if tbl_l2 is not None:
+        steps_obj = index_report_obj.get("steps", {})
+        for phase in ("B1", "B2", "B3", "B4"):
+            row = _find_single_row(
+                tbl_l2["rows"],
+                lambda r, ph=phase: r[0].startswith(f"{ph}:"),
+                f"layer2.{phase}",
+                errors,
+            )
+            if row is None:
+                continue
+            step = steps_obj[phase]
+            checked_cells += _check_cell_eq(
+                row[3], fmt_round_half_up(step["gpu_seconds"], 2), f"layer2.{phase}.gpu_seconds", errors
+            )
+            checked_cells += _check_cell_eq(
+                row[4],
+                f"${fmt_round_half_up(step['usd'], 5)} (${fmt_round_half_up(step['usd'], 4)})",
+                f"layer2.{phase}.usd",
+                errors,
+            )
+        tot_row = _find_single_row(
+            tbl_l2["rows"],
+            lambda r: "Tổng dựng chỉ mục" in r[0],
+            "layer2.total",
+            errors,
+        )
+        if tot_row is not None:
+            tot_gpu_s = float(index_report_obj["total_offline_index_gpu_seconds"])
+            tot_usd = float(index_report_obj["total_offline_index_usd"])
+            checked_cells += _check_cell_eq(
+                tot_row[3], fmt_round_half_up(tot_gpu_s, 2), "layer2.total.gpu_seconds", errors
+            )
+            checked_cells += _check_cell_eq(
+                tot_row[4],
+                f"${fmt_round_half_up(tot_usd, 5)} (${fmt_round_half_up(tot_usd, 4)})",
+                "layer2.total.usd",
+                errors,
+            )
 
     disclosures = {
         "post_hoc_disclosed": "post-hoc" in readme_text.lower(),
@@ -1090,11 +1417,11 @@ def check_readme_round_half_up_consistency(
             re.search(r"TÁCH BIỆT|tham chiếu số liệu đã công bố", readme_text, re.IGNORECASE)
         ),
     }
-    passed = not missing_tokens and all(disclosures.values())
+    passed = not errors and all(disclosures.values())
     return {
         "passed": passed,
-        "checked_token_count": len(dedup_tokens),
-        "missing_tokens": missing_tokens,
+        "checked_cell_count": checked_cells,
+        "table_errors": errors,
         "disclosures": disclosures,
     }
 
@@ -1241,16 +1568,21 @@ def check_hashes_manifest(worktree_root: Path, ev_dir: Path) -> dict[str, Any]:
     }
 
 
+def _write_json_lf(path: Path, obj: Any) -> None:
+    """Serialize JSON deterministically with LF line endings and strict finite check."""
+    path.write_bytes(
+        (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode(
+            "utf-8"
+        )
+    )
+
+
 def _write_hashes_manifest(worktree_root: Path, ev_dir: Path) -> Path:
     hashes_rel = f"{TASK_REL}/evidence/hashes.json"
     files = sorted(_list_task_files_git(worktree_root) - {hashes_rel})
     manifest = {rel: sha256_file(worktree_root / rel) for rel in files}
     hashes_path = ev_dir / "hashes.json"
-    hashes_path.write_bytes(
-        (json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode(
-            "utf-8"
-        )
-    )
+    _write_json_lf(hashes_path, manifest)
     return hashes_path
 
 
@@ -1311,16 +1643,20 @@ def run_verification(
         check_hashes=check_hashes,
         out_path=out_path,
     )
-    if target_out is not None:
-        target_out.write_bytes(
-            (json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode(
-                "utf-8"
-            )
-        )
+    hashes_path = ev_dir / "hashes.json"
+    verif_default = ev_dir / "verification.json"
 
     if write_hashes:
         if not overall_passed:
+            hashes_path.unlink(missing_ok=True)
+            if out_path is None:
+                verif_default.unlink(missing_ok=True)
+            elif target_out is not None:
+                _write_json_lf(target_out, payload)
             return payload, 1
+
+        if target_out is not None:
+            _write_json_lf(target_out, payload)
         _write_hashes_manifest(worktree_root, ev_dir)
         strict_links = check_markdown_links_and_tables(
             worktree_root,
@@ -1331,7 +1667,16 @@ def run_verification(
         if not strict_links["passed"]:
             checks["7_markdown_links_and_tables"] = strict_links
             payload["overall_passed"] = False
+            hashes_path.unlink(missing_ok=True)
+            if out_path is None:
+                verif_default.unlink(missing_ok=True)
+            elif target_out is not None:
+                _write_json_lf(target_out, payload)
             return payload, 1
+        return payload, 0
+
+    if target_out is not None:
+        _write_json_lf(target_out, payload)
 
     return payload, (0 if overall_passed else 1)
 

@@ -4,43 +4,55 @@
   "checks": {
     "1_unit_tests": {
       "passed": true,
+      "phase1_raw_inputs_present": true,
       "suites": {
         "baseline_external": {
-          "duration_seconds": 4.686,
+          "duration_seconds": 4.57,
+          "max_allowed_skipped": 0,
           "min_expected": 12,
           "passed": true,
           "ran_tests": 12,
-          "returncode": 0
+          "returncode": 0,
+          "skipped_tests": 0
         },
         "heaven": {
-          "duration_seconds": 17.103,
-          "min_expected": 40,
+          "duration_seconds": 18.458,
+          "max_allowed_skipped": 0,
+          "min_expected": 41,
           "passed": true,
-          "ran_tests": 40,
-          "returncode": 0
+          "ran_tests": 41,
+          "returncode": 0,
+          "skipped_tests": 0
         },
         "multiseed": {
-          "duration_seconds": 2.021,
+          "duration_seconds": 2.051,
+          "max_allowed_skipped": 0,
           "min_expected": 20,
           "passed": true,
           "ran_tests": 20,
-          "returncode": 0
+          "returncode": 0,
+          "skipped_tests": 0
         },
         "phase1_ablation": {
-          "duration_seconds": 6.189,
+          "duration_seconds": 6.019,
+          "max_allowed_skipped": 0,
           "min_expected": 22,
           "passed": true,
           "ran_tests": 22,
-          "returncode": 0
+          "returncode": 0,
+          "skipped_tests": 0
         },
         "router": {
-          "duration_seconds": 5.383,
+          "duration_seconds": 5.294,
+          "max_allowed_skipped": 0,
           "min_expected": 21,
           "passed": true,
           "ran_tests": 23,
-          "returncode": 0
+          "returncode": 0,
+          "skipped_tests": 0
         }
-      }
+      },
+      "venv_present": true
     },
     "2_seals_and_parity": {
       "invariants": {
@@ -120,7 +132,7 @@
       "post_hoc_and_qrels_sha_ok": true,
       "pre_open_7_json_qrels_read_false": true,
       "raw_qrels_hits_in_pre_open": {},
-      "scanned_files_for_leaks": 46,
+      "scanned_files_for_leaks": 48,
       "user_path_leaks": {}
     },
     "4_metrics_and_bootstrap_recomputation": {
@@ -163,7 +175,7 @@
       "outside_task_branch_changes": [],
       "outside_task_working_tree": [],
       "passed": true,
-      "task_file_count": 48
+      "task_file_count": 50
     },
     "7_markdown_links_and_tables": {
       "files": {
@@ -187,7 +199,7 @@
       "known_modal_app_count": 13,
       "passed": true,
       "readme_round_half_up_audit": {
-        "checked_token_count": 106,
+        "checked_cell_count": 116,
         "disclosures": {
           "abba_disclosed": true,
           "cross_container_scope_disclosed": true,
@@ -197,8 +209,8 @@
           "replay_label_disclosed": true,
           "within_container_scope_disclosed": true
         },
-        "missing_tokens": [],
-        "passed": true
+        "passed": true,
+        "table_errors": []
       }
     }
   },
@@ -206,5 +218,5 @@
   "require_local_cache_enabled": true,
   "schema_version": "1.0",
   "task_dir": "docs/reports/tasks/heaven-vidoseek-test172-20261210",
-  "verified_utc": "2026-12-11T03:36:45+00:00"
+  "verified_utc": "2026-12-11T04:01:07+00:00"
 }

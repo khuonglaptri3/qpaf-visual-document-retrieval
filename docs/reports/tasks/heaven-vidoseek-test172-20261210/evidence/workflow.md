@@ -23,7 +23,7 @@
   - Task 1 ([heaven_common.py](heaven_common.py)): chạy đỏ [t1-red.txt](t1-red.txt) (`ModuleNotFoundError: No module named 'heaven_common'`), chạy xanh `8/8` [t1-green.txt](t1-green.txt) (commit `1a65113`).
   - Task 2 ([heaven_eval.py](heaven_eval.py)): bổ sung `5` test `TestHeavenEval` (`13/13` xanh, commit `a0488a7`).
   - Task 3 ([modal_heaven_worker.py](modal_heaven_worker.py), [modal_f9_online_worker.py](modal_f9_online_worker.py)): chạy đỏ [t3-red.txt](t3-red.txt) (`1` fail, `4` error), chạy xanh `20/20` [t3-green.txt](t3-green.txt) (commit `0f77eea`).
-  - Task 8 ([verify_bundle.py](verify_bundle.py)): bổ sung `4` test `TestVerifyBundleHelpers` vào [test_heaven_benchmark.py](test_heaven_benchmark.py), xác nhận đỏ `4` lỗi `ModuleNotFoundError: No module named 'verify_bundle'` trước khi cài đặt `verify_bundle.py`, rồi chạy xanh `40/40` (`test_heaven_benchmark.py`) và tổng **`117` unit test (`40 + 23 + 20 + 22 + 12`) dưới `-W error`** trong [test-suite-green.txt](test-suite-green.txt).
+  - Task 8 ([verify_bundle.py](verify_bundle.py)): bổ sung `5` test `TestVerifyBundleHelpers` vào [test_heaven_benchmark.py](test_heaven_benchmark.py), xác nhận đỏ `4` lỗi `ModuleNotFoundError: No module named 'verify_bundle'` trước khi cài đặt `verify_bundle.py`, kiểm định bản vá Check 7 theo từng ô bảng Markdown, rồi chạy xanh `41/41` (`test_heaven_benchmark.py`) và tổng **`118` unit test (`41 + 23 + 20 + 22 + 12`) dưới `-W error`** trong [test-suite-green.txt](test-suite-green.txt).
 - **Lệnh kiểm chứng độc lập & tái lập tham số hóa (PowerShell):**
 
 ```powershell
