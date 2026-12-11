@@ -1,0 +1,25 @@
+{
+  "baseline_commit": "4105c3d9b665380954ecfdc3bdfb093dc7a977ea",
+  "bge_qwen_paired_counts_checked": true,
+  "heaven_quality_and_latency_contrasts_checked": true,
+  "heaven_report_rows_recalculated": 3,
+  "heaven_source_commit": "008e0ddd207df701c34b493156b2abb0d3ad46f4",
+  "layout_passed": true,
+  "links_verified": 32,
+  "overall_passed": true,
+  "source_values_checked": {
+    "historical": 16,
+    "matched_ablation": 11,
+    "multiseed": 20,
+    "router": 21
+  },
+  "word_anchors_checked": [
+    "4.12 Comparison with published ViDoSeek results",
+    "Table 4.17 QPAF F9 and published ViDoSeek retrieval results",
+    "5.1 Conclusions",
+    "5.2 Practical outcomes",
+    "5.3 Future work"
+  ],
+  "word_name": "Group01_QPAF_Report_POAI.docx",
+  "word_sha256": "017667f2e25c7f72dcc06df5b3b3ea9dc73c5d54d00e35daebb4c3d7e16249f4"
+}
