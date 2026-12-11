@@ -1,0 +1,446 @@
+{
+  "colqwen25_query_prefix": "Query: ",
+  "dataset": "vidoseek",
+  "durable_volume_path": "/jev/external-heaven-test172-20261210/benchmark/ViDoSeek",
+  "embeddings_mapping_match": true,
+  "embeddings_mapping_sha256_b3": "02f8b61f6c44a956cfa1b22fbf79880b19cbed9864a6c96bb69c8b3c563b05c8",
+  "embeddings_mapping_sha256_b4": "02f8b61f6c44a956cfa1b22fbf79880b19cbed9864a6c96bb69c8b3c563b05c8",
+  "generated_utc": "2026-12-11T02:33:47.541246+00:00",
+  "gpu": "NVIDIA L4",
+  "heaven_commit": "3eea5ca61f492d3fa18594d455ee10024932f851",
+  "ledger_summary": {
+    "active_jobs": 0,
+    "active_reserved_usd": 0.0,
+    "cap_usd": 8.0,
+    "completed_jobs": 20,
+    "phase_c_remaining_forecast": {
+      "C1a_estimated_usd": 0.007408602251188015,
+      "C1a_worst_case_escrow_usd": 0.08652,
+      "C1b_estimated_usd": 0.012932513387941824,
+      "C1b_worst_case_escrow_usd": 0.08652,
+      "C2_estimated_usd": 0.18733717595453714,
+      "C2_worst_case_escrow_usd": 0.324656,
+      "projected_post_phase_c_worst_case_usd": 4.70063877090121,
+      "remaining_headroom_after_phase_c_escrow_usd": 3.29936122909879,
+      "total_phase_c_estimated_usd": 0.20767829159366696,
+      "total_phase_c_worst_case_escrow_usd": 0.497696,
+      "within_cap": true
+    },
+    "rate_usd_per_s": 0.000206,
+    "reconciled_gpu_seconds": 20402.63481020005,
+    "reconciled_usd": 4.20294277090121,
+    "remaining_usd": 3.7970572290987903,
+    "timeout_or_cancelled_jobs": 6,
+    "worst_case_committed_usd": 4.20294277090121
+  },
+  "naive_concat_invocations": 0,
+  "overall_status": "COMPLETED",
+  "page_count": 5385,
+  "qrels_read": false,
+  "query_count": 172,
+  "receipts_sha256": {
+    "budget_ledger": "7d0b6a49f9965a834756d40a6548da3616ad420391f23347f3af7ae813904d03",
+    "index_b1_dla_log": "dd15e50006d07bdac586fd33f623100a7eb34319ac8faa7b623843961a273137",
+    "index_b1_json": "5f3e5708b99b3fa975cffa4c6f527cb00091b0790610cbd050bfc0f891d9fe25",
+    "index_b2_assemble_log": "c1ebfe602d670ffee3ac5bb9e8bbc62db32c1217035b8fd11e12ca814a43de1f",
+    "index_b2_json": "9d34cd3cd5cb308bfd0a0c0622361ad817d40596ac854cd17093113b4b04cdbe",
+    "index_b3_dse_log": "0116c423406bfedf134f543fa104dcdabc6becea73eff479d15efc4540b60888",
+    "index_b3_json": "b7112fb232af79477648cecd276f107d051c65d925ed61ec2e40ffb741881c4f",
+    "index_b4_colqwen_log": "e88ce0a955ee2dca1ae5d8c1d59ef82576ad467bc8f953f4ba9fcddb9119062b",
+    "index_b4_json": "8691657d2cbb8f09b519494a38263101c40d6238f3376dc7cc87057437cb55df"
+  },
+  "sample_cleaned_query_tokens": [
+    "Query",
+    ":",
+    "What",
+    "type",
+    "of"
+  ],
+  "schema_version": "1.0",
+  "steps": {
+    "B1": {
+      "end_to_end_wall_seconds": 561.317662,
+      "error_cnt": 0,
+      "gpu_seconds": 1097.1892567000032,
+      "layout_keys": 5385,
+      "layout_sha256": "af4e023b8cb0938d8096553cdfd7136212f998ac9fc01b52e699767a14c4dea1",
+      "merge": {
+        "billed_gpu_seconds": 9.54909860000771,
+        "billed_usd": 0.001967114311601588,
+        "container_wall_seconds": 4.112814812,
+        "error_cnt": 0,
+        "layout_keys": 5385,
+        "layout_sha256": "af4e023b8cb0938d8096553cdfd7136212f998ac9fc01b52e699767a14c4dea1",
+        "local_wall_seconds": 9.54909860000771,
+        "page_count": 5385
+      },
+      "merge_timeout_s": 420,
+      "num_shards": 2,
+      "page_count": 5385,
+      "shards": [
+        {
+          "billed_gpu_seconds": 551.6875972999987,
+          "billed_usd": 0.11364764504379973,
+          "container_wall_seconds": 534.06185326,
+          "dla_pages_per_s": 6.184056323205075,
+          "dla_seconds": 435.474688336,
+          "error_cnt": 0,
+          "layout_keys": 2693,
+          "local_wall_seconds": 551.6875972999987,
+          "page_count": 2693,
+          "peak_vram_gb": 0.2556476593017578,
+          "resumed_from_volume": false,
+          "shard_index": 0,
+          "start": 0,
+          "stop": 2693
+        },
+        {
+          "billed_gpu_seconds": 535.9525607999967,
+          "billed_usd": 0.11040622752479932,
+          "container_wall_seconds": 514.501247625,
+          "dla_pages_per_s": 6.253621865262643,
+          "dla_seconds": 430.470542991,
+          "error_cnt": 0,
+          "layout_keys": 2692,
+          "local_wall_seconds": 535.9525607999967,
+          "page_count": 2692,
+          "peak_vram_gb": 0.25189685821533203,
+          "resumed_from_volume": false,
+          "shard_index": 1,
+          "start": 2693,
+          "stop": 5385
+        }
+      ],
+      "stage": "B1_DLA",
+      "timeout_s": 1020,
+      "usd": 0.22602098688020064
+    },
+    "B2": {
+      "assemble_seconds": 697.894168657,
+      "container_wall_seconds": 1372.4300318379999,
+      "covered_unique_pages": 5385,
+      "end_to_end_wall_seconds": 1386.460486,
+      "gpu_seconds": 1386.429889299994,
+      "local_wall_seconds": 1386.429889299994,
+      "naive_concat_invocations": 0,
+      "peak_vram_gb": 5.114993572235107,
+      "stage": "B2_ASSEMBLE_VSPAGE",
+      "timeout_s": 2600,
+      "usd": 0.28560455719579875,
+      "vs_page_chunks": 410,
+      "vs_page_embeddings_shape": [
+        410,
+        1536
+      ],
+      "vspage_dse_seconds": 615.5438476259999
+    },
+    "B3": {
+      "embeddings_mapping_sha256_b3": "02f8b61f6c44a956cfa1b22fbf79880b19cbed9864a6c96bb69c8b3c563b05c8",
+      "end_to_end_wall_seconds": 2158.540021,
+      "gpu_seconds": 8201.540073000026,
+      "max_parallel_workers": 4,
+      "merge": {
+        "billed_gpu_seconds": 76.98962799999572,
+        "billed_usd": 0.01585986336799912,
+        "container_wall_seconds": 46.736766426,
+        "embeddings_mapping_sha256": "02f8b61f6c44a956cfa1b22fbf79880b19cbed9864a6c96bb69c8b3c563b05c8",
+        "local_wall_seconds": 76.98962799999572,
+        "page_embeddings_shape": [
+          5385,
+          1536
+        ],
+        "peak_vram_gb": 4.179751873016357,
+        "query_embeddings_shape": [
+          172,
+          1536
+        ]
+      },
+      "merge_timeout_s": 420,
+      "num_shards": 8,
+      "page_embeddings_shape": [
+        5385,
+        1536
+      ],
+      "query_embeddings_shape": [
+        172,
+        1536
+      ],
+      "shards": [
+        {
+          "billed_gpu_seconds": 1008.0375989000022,
+          "billed_usd": 0.20765574537340045,
+          "container_wall_seconds": 993.314987014,
+          "encode_seconds": 961.2085159869999,
+          "local_wall_seconds": 1008.0375989000022,
+          "page_count": 674,
+          "peak_vram_gb": 5.103824138641357,
+          "resumed_from_volume": false,
+          "shape": [
+            674,
+            1536
+          ],
+          "shard_index": 0,
+          "start": 0,
+          "stop": 674
+        },
+        {
+          "billed_gpu_seconds": 1039.3871673000103,
+          "billed_usd": 0.21411375646380212,
+          "container_wall_seconds": 1024.121593808,
+          "encode_seconds": 990.239451131,
+          "local_wall_seconds": 1039.3871673000103,
+          "page_count": 673,
+          "peak_vram_gb": 5.102625370025635,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 1,
+          "start": 674,
+          "stop": 1347
+        },
+        {
+          "billed_gpu_seconds": 1065.142973599999,
+          "billed_usd": 0.2194194525615998,
+          "container_wall_seconds": 1051.983047972,
+          "encode_seconds": 1019.610955576,
+          "local_wall_seconds": 1065.142973599999,
+          "page_count": 673,
+          "peak_vram_gb": 5.112758159637451,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 2,
+          "start": 1347,
+          "stop": 2020
+        },
+        {
+          "billed_gpu_seconds": 1048.6370129999996,
+          "billed_usd": 0.21601922467799992,
+          "container_wall_seconds": 1038.448026903,
+          "encode_seconds": 1005.0016112339999,
+          "local_wall_seconds": 1048.6370129999996,
+          "page_count": 673,
+          "peak_vram_gb": 5.112758159637451,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 3,
+          "start": 2020,
+          "stop": 2693
+        },
+        {
+          "billed_gpu_seconds": 963.2730660000088,
+          "billed_usd": 0.1984342515960018,
+          "container_wall_seconds": 962.588352929,
+          "encode_seconds": 947.925148145,
+          "local_wall_seconds": 963.2730660000088,
+          "page_count": 673,
+          "peak_vram_gb": 5.102243900299072,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 4,
+          "start": 2693,
+          "stop": 3366
+        },
+        {
+          "billed_gpu_seconds": 991.9169489000051,
+          "billed_usd": 0.20433489147340103,
+          "container_wall_seconds": 991.2851729640001,
+          "encode_seconds": 982.531339338,
+          "local_wall_seconds": 991.9169489000051,
+          "page_count": 673,
+          "peak_vram_gb": 5.11176061630249,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 5,
+          "start": 3366,
+          "stop": 4039
+        },
+        {
+          "billed_gpu_seconds": 991.9224447000015,
+          "billed_usd": 0.2043360236082003,
+          "container_wall_seconds": 991.283517326,
+          "encode_seconds": 975.8929339850001,
+          "local_wall_seconds": 991.9224447000015,
+          "page_count": 673,
+          "peak_vram_gb": 5.111211776733398,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 6,
+          "start": 4039,
+          "stop": 4712
+        },
+        {
+          "billed_gpu_seconds": 1016.2332326000032,
+          "billed_usd": 0.20934404591560066,
+          "container_wall_seconds": 1015.6012177919999,
+          "encode_seconds": 1000.8287124589997,
+          "local_wall_seconds": 1016.2332326000032,
+          "page_count": 673,
+          "peak_vram_gb": 5.11176061630249,
+          "resumed_from_volume": false,
+          "shape": [
+            673,
+            1536
+          ],
+          "shard_index": 7,
+          "start": 4712,
+          "stop": 5385
+        }
+      ],
+      "stage": "B3_DSE",
+      "timeout_s": 1800,
+      "usd": 1.6895172550380055
+    },
+    "B4": {
+      "colqwen25_query_prefix": "Query: ",
+      "embeddings_mapping_match": true,
+      "embeddings_mapping_sha256_b4": "02f8b61f6c44a956cfa1b22fbf79880b19cbed9864a6c96bb69c8b3c563b05c8",
+      "end_to_end_wall_seconds": 848.318067,
+      "gpu_seconds": 2977.526208600015,
+      "max_parallel_workers": 4,
+      "merge": {
+        "billed_gpu_seconds": 74.90434550000646,
+        "billed_usd": 0.01543029517300133,
+        "colqwen25_query_prefix": "Query: ",
+        "container_wall_seconds": 59.601491462,
+        "embeddings_mapping_sha256": "02f8b61f6c44a956cfa1b22fbf79880b19cbed9864a6c96bb69c8b3c563b05c8",
+        "local_wall_seconds": 74.90434550000646,
+        "page_embeddings_shape": [
+          5385,
+          779,
+          128
+        ],
+        "page_input_ids_shape": [
+          5385,
+          779
+        ],
+        "peak_vram_gb": 7.329135894775391,
+        "query_embeddings_shape": [
+          172,
+          71,
+          128
+        ],
+        "query_input_ids_shape": [
+          172,
+          71
+        ],
+        "sample_cleaned_query_tokens": [
+          "Query",
+          ":",
+          "What",
+          "type",
+          "of"
+        ],
+        "tokenized_query_count": 172
+      },
+      "merge_timeout_s": 420,
+      "num_shards": 4,
+      "page_embeddings_shape": [
+        5385,
+        779,
+        128
+      ],
+      "page_input_ids_shape": [
+        5385,
+        779
+      ],
+      "query_embeddings_shape": [
+        172,
+        71,
+        128
+      ],
+      "query_input_ids_shape": [
+        172,
+        71
+      ],
+      "sample_cleaned_query_tokens": [
+        "Query",
+        ":",
+        "What",
+        "type",
+        "of"
+      ],
+      "shards": [
+        {
+          "billed_gpu_seconds": 623.6146678000077,
+          "billed_usd": 0.12846462156680158,
+          "container_wall_seconds": 616.9651086890001,
+          "encode_seconds": 575.5457223760001,
+          "local_wall_seconds": 623.6146678000077,
+          "max_tokens": 779,
+          "page_count": 1347,
+          "peak_vram_gb": 7.329135894775391,
+          "resumed_from_volume": false,
+          "shard_index": 0,
+          "start": 0,
+          "stop": 1347
+        },
+        {
+          "billed_gpu_seconds": 773.3263136000023,
+          "billed_usd": 0.15930522060160046,
+          "container_wall_seconds": 760.692103265,
+          "encode_seconds": 723.201155471,
+          "local_wall_seconds": 773.3263136000023,
+          "max_tokens": 779,
+          "page_count": 1346,
+          "peak_vram_gb": 7.329135894775391,
+          "resumed_from_volume": false,
+          "shard_index": 1,
+          "start": 1347,
+          "stop": 2693
+        },
+        {
+          "billed_gpu_seconds": 756.3284266999981,
+          "billed_usd": 0.1558036559001996,
+          "container_wall_seconds": 741.766402561,
+          "encode_seconds": 702.535751614,
+          "local_wall_seconds": 756.3284266999981,
+          "max_tokens": 779,
+          "page_count": 1346,
+          "peak_vram_gb": 7.329135894775391,
+          "resumed_from_volume": false,
+          "shard_index": 2,
+          "start": 2693,
+          "stop": 4039
+        },
+        {
+          "billed_gpu_seconds": 749.3524550000002,
+          "billed_usd": 0.15436660573000002,
+          "container_wall_seconds": 736.290008565,
+          "encode_seconds": 700.520699132,
+          "local_wall_seconds": 749.3524550000002,
+          "max_tokens": 779,
+          "page_count": 1346,
+          "peak_vram_gb": 7.329135894775391,
+          "resumed_from_volume": false,
+          "shard_index": 3,
+          "start": 4039,
+          "stop": 5385
+        }
+      ],
+      "stage": "B4_COLQWEN",
+      "timeout_s": 1440,
+      "tokenized_query_count": 172,
+      "usd": 0.6133703989716031
+    }
+  },
+  "total_offline_index_gpu_seconds": 13662.685427600038,
+  "total_offline_index_usd": 2.814513198085608,
+  "vs_page_chunks": 410
+}

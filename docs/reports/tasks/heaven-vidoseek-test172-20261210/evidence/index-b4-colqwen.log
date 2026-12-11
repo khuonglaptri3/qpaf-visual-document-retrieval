@@ -1,0 +1,207 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-3duJkzdml0hBoLDSIV48r9
+✓ Created objects.
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\modal_heaven_worker.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\external_test172.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\run_external_vidoseek.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\heaven_common.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\src\qpaf
+├── 🔨 Created function pilot_heaven_remote.
+├── 🔨 Created function index_b1_dla_remote.
+├── 🔨 Created function index_b1_dla_shard_remote.
+├── 🔨 Created function index_b1_dla_merge_remote.
+├── 🔨 Created function index_b2_assemble_vspage_remote.
+├── 🔨 Created function index_b3_dse_shard_remote.
+├── 🔨 Created function index_b3_dse_merge_remote.
+├── 🔨 Created function index_b4_colqwen_shard_remote.
+├── 🔨 Created function index_b4_colqwen_merge_remote.
+├── 🔨 Created function run_heaven_batch_c1a_remote.
+└── 🔨 Created function run_heaven_online_c1b_remote.
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]`torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.94s/it]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.93s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.44s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.51s/it]
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.33s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.42s/it]
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Model loaded on 0
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.31it/s]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.88it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.76it/s]
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Model loaded on 0
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+
+Model loaded on 0
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.46s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.10it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.01it/s]
+Model loaded on 0
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+Unclosed connection: Channel('input-plane.us-east.modal.com', 443, ..., path=None)
+Unclosed connection: Channel('input-plane.us-east.modal.com', 443, ..., path=None)
+Unclosed connection: Channel('input-plane.us-east.modal.com', 443, ..., path=None)
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.78s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.29s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.36s/it]
+Model loaded on 0
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+
+[1AProcessing queries:   0%|                                                   | 0/172 [00:00<?, ?it/s]
+[1AProcessing queries:   1%|▎                                          | 1/172 [00:00<02:13,  1.28it/s]
+[1AProcessing queries:   2%|▊                                          | 3/172 [00:00<00:45,  3.71it/s]
+[1AProcessing queries:   3%|█▎                                         | 5/172 [00:01<00:29,  5.66it/s]
+[1AProcessing queries:   4%|█▊                                         | 7/172 [00:01<00:23,  6.98it/s]
+[1AProcessing queries:   5%|██                                         | 8/172 [00:01<00:21,  7.49it/s]
+[1AProcessing queries:   6%|██▍                                       | 10/172 [00:01<00:18,  8.62it/s]
+[1AProcessing queries:   7%|██▉                                       | 12/172 [00:01<00:17,  9.38it/s]
+[1AProcessing queries:   8%|███▍                                      | 14/172 [00:01<00:16,  9.84it/s]
+[1AProcessing queries:   9%|███▉                                      | 16/172 [00:02<00:15, 10.17it/s]
+[1AProcessing queries:  10%|████▍                                     | 18/172 [00:02<00:14, 10.34it/s]
+[1AProcessing queries:  12%|████▉                                     | 20/172 [00:02<00:14, 10.34it/s]
+[1AProcessing queries:  13%|█████▎                                    | 22/172 [00:02<00:14, 10.38it/s]
+[1AProcessing queries:  14%|█████▊                                    | 24/172 [00:02<00:13, 10.59it/s]
+[1AProcessing queries:  15%|██████▎                                   | 26/172 [00:03<00:13, 10.70it/s]
+[1AProcessing queries:  16%|██████▊                                   | 28/172 [00:03<00:13, 10.79it/s]
+[1AProcessing queries:  17%|███████▎                                  | 30/172 [00:03<00:13, 10.86it/s]
+[1AProcessing queries:  19%|███████▊                                  | 32/172 [00:03<00:12, 10.93it/s]
+[1AProcessing queries:  20%|████████▎                                 | 34/172 [00:03<00:12, 10.98it/s]
+[1AProcessing queries:  21%|████████▊                                 | 36/172 [00:04<00:12, 10.97it/s]
+[1AProcessing queries:  22%|█████████▎                                | 38/172 [00:04<00:12, 11.01it/s]
+[1AProcessing queries:  23%|█████████▊                                | 40/172 [00:04<00:11, 11.06it/s]
+[1AProcessing queries:  24%|██████████▎                               | 42/172 [00:04<00:11, 11.02it/s]
+[1AProcessing queries:  26%|██████████▋                               | 44/172 [00:04<00:11, 11.01it/s]
+[1AProcessing queries:  27%|███████████▏                              | 46/172 [00:04<00:11, 10.99it/s]
+[1AProcessing queries:  28%|███████████▋                              | 48/172 [00:05<00:11, 11.02it/s]
+[1AProcessing queries:  29%|████████████▏                             | 50/172 [00:05<00:11, 10.99it/s]
+[1AProcessing queries:  30%|████████████▋                             | 52/172 [00:05<00:10, 10.91it/s]
+[1AProcessing queries:  31%|█████████████▏                            | 54/172 [00:05<00:10, 10.83it/s]
+[1AProcessing queries:  33%|█████████████▋                            | 56/172 [00:05<00:10, 10.79it/s]
+[1AProcessing queries:  34%|██████████████▏                           | 58/172 [00:06<00:10, 10.77it/s]
+[1AProcessing queries:  35%|██████████████▋                           | 60/172 [00:06<00:10, 10.80it/s]
+[1AProcessing queries:  36%|███████████████▏                          | 62/172 [00:06<00:10, 10.80it/s]
+[1AProcessing queries:  37%|███████████████▋                          | 64/172 [00:06<00:10, 10.76it/s]
+[1AProcessing queries:  38%|████████████████                          | 66/172 [00:06<00:09, 10.73it/s]
+[1AProcessing queries:  40%|████████████████▌                         | 68/172 [00:06<00:09, 10.75it/s]
+[1AProcessing queries:  41%|█████████████████                         | 70/172 [00:07<00:09, 10.76it/s]
+[1AProcessing queries:  42%|█████████████████▌                        | 72/172 [00:07<00:09, 10.81it/s]
+[1AProcessing queries:  43%|██████████████████                        | 74/172 [00:07<00:09, 10.84it/s]
+[1AProcessing queries:  44%|██████████████████▌                       | 76/172 [00:07<00:08, 10.83it/s]
+[1AProcessing queries:  45%|███████████████████                       | 78/172 [00:07<00:08, 10.83it/s]
+[1AProcessing queries:  47%|███████████████████▌                      | 80/172 [00:08<00:08, 10.84it/s]
+[1AProcessing queries:  48%|████████████████████                      | 82/172 [00:08<00:08, 10.79it/s]
+[1AProcessing queries:  49%|████████████████████▌                     | 84/172 [00:08<00:08, 10.82it/s]
+[1AProcessing queries:  50%|█████████████████████                     | 86/172 [00:08<00:07, 10.85it/s]
+[1AProcessing queries:  51%|█████████████████████▍                    | 88/172 [00:08<00:07, 10.83it/s]
+[1AProcessing queries:  52%|█████████████████████▉                    | 90/172 [00:09<00:07, 10.46it/s]
+[1AProcessing queries:  53%|██████████████████████▍                   | 92/172 [00:09<00:07, 10.46it/s]
+[1AProcessing queries:  55%|██████████████████████▉                   | 94/172 [00:09<00:07, 10.52it/s]
+[1AProcessing queries:  56%|███████████████████████▍                  | 96/172 [00:09<00:07, 10.60it/s]
+[1AProcessing queries:  57%|███████████████████████▉                  | 98/172 [00:09<00:06, 10.66it/s]
+[1AProcessing queries:  58%|███████████████████████▊                 | 100/172 [00:09<00:06, 10.61it/s]
+[1AProcessing queries:  59%|████████████████████████▎                | 102/172 [00:10<00:06, 10.51it/s]
+[1AProcessing queries:  60%|████████████████████████▊                | 104/172 [00:10<00:06, 10.62it/s]
+[1AProcessing queries:  62%|█████████████████████████▎               | 106/172 [00:10<00:06, 10.69it/s]
+[1AProcessing queries:  63%|█████████████████████████▋               | 108/172 [00:10<00:05, 10.70it/s]
+[1AProcessing queries:  64%|██████████████████████████▏              | 110/172 [00:10<00:05, 10.75it/s]
+[1AProcessing queries:  65%|██████████████████████████▋              | 112/172 [00:11<00:05, 10.74it/s]
+[1AProcessing queries:  66%|███████████████████████████▏             | 114/172 [00:11<00:05, 10.51it/s]
+[1AProcessing queries:  67%|███████████████████████████▋             | 116/172 [00:11<00:05, 10.42it/s]
+[1AProcessing queries:  69%|████████████████████████████▏            | 118/172 [00:11<00:05, 10.59it/s]
+[1AProcessing queries:  70%|████████████████████████████▌            | 120/172 [00:11<00:04, 10.64it/s]
+[1AProcessing queries:  71%|█████████████████████████████            | 122/172 [00:12<00:04, 10.73it/s]
+[1AProcessing queries:  72%|█████████████████████████████▌           | 124/172 [00:12<00:04, 10.80it/s]
+[1AProcessing queries:  73%|██████████████████████████████           | 126/172 [00:12<00:04, 10.86it/s]
+[1AProcessing queries:  74%|██████████████████████████████▌          | 128/172 [00:12<00:04, 10.91it/s]
+[1AProcessing queries:  76%|██████████████████████████████▉          | 130/172 [00:12<00:03, 10.95it/s]
+[1AProcessing queries:  77%|███████████████████████████████▍         | 132/172 [00:12<00:03, 10.97it/s]
+[1AProcessing queries:  78%|███████████████████████████████▉         | 134/172 [00:13<00:03, 10.99it/s]
+[1AProcessing queries:  79%|████████████████████████████████▍        | 136/172 [00:13<00:03, 11.00it/s]
+[1AProcessing queries:  80%|████████████████████████████████▉        | 138/172 [00:13<00:03, 11.00it/s]
+[1AProcessing queries:  81%|█████████████████████████████████▎       | 140/172 [00:13<00:02, 10.97it/s]
+[1AProcessing queries:  83%|█████████████████████████████████▊       | 142/172 [00:13<00:02, 10.96it/s]
+[1AProcessing queries:  84%|██████████████████████████████████▎      | 144/172 [00:14<00:02, 10.95it/s]
+[1AProcessing queries:  85%|██████████████████████████████████▊      | 146/172 [00:14<00:02, 10.97it/s]
+[1AProcessing queries:  86%|███████████████████████████████████▎     | 148/172 [00:14<00:02, 11.01it/s]
+[1AProcessing queries:  87%|███████████████████████████████████▊     | 150/172 [00:14<00:01, 11.03it/s]
+[1AProcessing queries:  88%|████████████████████████████████████▏    | 152/172 [00:14<00:01, 11.03it/s]
+[1AProcessing queries:  90%|████████████████████████████████████▋    | 154/172 [00:14<00:01, 11.00it/s]
+[1AProcessing queries:  91%|█████████████████████████████████████▏   | 156/172 [00:15<00:01, 10.95it/s]
+[1AProcessing queries:  92%|█████████████████████████████████████▋   | 158/172 [00:15<00:01, 10.94it/s]
+[1AProcessing queries:  93%|██████████████████████████████████████▏  | 160/172 [00:15<00:01, 10.94it/s]
+[1AProcessing queries:  94%|██████████████████████████████████████▌  | 162/172 [00:15<00:00, 10.88it/s]
+[1AProcessing queries:  95%|███████████████████████████████████████  | 164/172 [00:15<00:00, 10.89it/s]
+[1AProcessing queries:  97%|███████████████████████████████████████▌ | 166/172 [00:16<00:00, 10.89it/s]
+[1AProcessing queries:  98%|████████████████████████████████████████ | 168/172 [00:16<00:00, 10.90it/s]
+[1AProcessing queries:  99%|████████████████████████████████████████▌| 170/172 [00:16<00:00, 10.86it/s]
+[1AProcessing queries: 100%|█████████████████████████████████████████| 172/172 [00:16<00:00, 10.89it/s]Processing queries: 100%|█████████████████████████████████████████| 172/172 [00:16<00:00, 10.38it/s]
+Saved query embeddings torch.Size([172, 71, 128]) to /mnt/HEAVEN/benchmark/ViDoSeek/query_embeddings_colqwen25.pt
+Saved query input_ids torch.Size([172, 71]) to /mnt/HEAVEN/benchmark/ViDoSeek/query_input_ids_colqwen25.pt
+Loading tokenizer: Qwen/Qwen2.5-VL-3B-Instruct
+Tokenizer loaded for model: colqwen25
+
+============================================================
+Preprocessing Dataset: ViDoSeek
+============================================================
+
+
+Tokenizing 172 queries for ViDoSeek...
+Loaded query input IDs from /data/HEAVEN/benchmark/ViDoSeek/query_input_ids_colqwen25.pt
+
+[1ADecoding:   0%|          | 0/172 [00:00<?, ?it/s]
+[1ADecoding:  60%|█████▉    | 103/172 [00:00<00:00, 1025.43it/s]Decoding: 100%|██████████| 172/172 [00:00<00:00, 1029.99it/s]
+Tokenized data saved to /data/HEAVEN/benchmark/ViDoSeek/test_tokenized.json
+
+Adding POS tags for 172 queries in ViDoSeek...
+
+[1APOS Tagging:   0%|          | 0/172 [00:00<?, ?it/s]
+[1APOS Tagging:   1%|          | 1/172 [00:00<00:28,  6.07it/s]
+[1APOS Tagging:  60%|██████    | 104/172 [00:00<00:00, 481.44it/s]
+[1APOS Tagging: 100%|██████████| 172/172 [00:00<00:00, 517.57it/s]
+POS tags saved to /data/HEAVEN/benchmark/ViDoSeek/test_tokenized.json
+
+============================================================
+Preprocessing Complete for ViDoSeek
+============================================================
+
+{
+  "mode": "index-b4",
+  "out_path": "..\\..\\.cache\\heaven-vidoseek-test172-20261210\\index-b4.json",
+  "qrels_read": false,
+  "status": "ok"
+}
+Stopping app - local entrypoint completed.
+Runner terminated.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-3duJkzdml0hBoLDSIV48r9

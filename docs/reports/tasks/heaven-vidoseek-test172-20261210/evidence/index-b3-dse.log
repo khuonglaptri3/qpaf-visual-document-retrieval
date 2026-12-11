@@ -1,0 +1,161 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-lU35A9EIwWNLqkzAMjo3wW
+✓ Created objects.
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\modal_heaven_worker.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\run_external_vidoseek.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\external_test172.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\heaven_common.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\src\qpaf
+├── 🔨 Created function pilot_heaven_remote.
+├── 🔨 Created function index_b1_dla_remote.
+├── 🔨 Created function index_b1_dla_shard_remote.
+├── 🔨 Created function index_b1_dla_merge_remote.
+├── 🔨 Created function index_b2_assemble_vspage_remote.
+├── 🔨 Created function index_b3_dse_shard_remote.
+├── 🔨 Created function index_b3_dse_merge_remote.
+├── 🔨 Created function index_b4_colqwen_shard_remote.
+├── 🔨 Created function index_b4_colqwen_merge_remote.
+├── 🔨 Created function run_heaven_batch_c1a_remote.
+└── 🔨 Created function run_heaven_online_c1b_remote.
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+processor loaded!
+model loaded!
+processor loaded!
+processor loaded!
+model loaded!
+model loaded!
+processor loaded!
+model loaded!
+Unclosed connection: Channel('input-plane.us-east.modal.com', 443, ..., path=None)
+processor loaded!
+model loaded!
+processor loaded!
+model loaded!
+Unclosed connection: Channel('input-plane.us-east.modal.com', 443, ..., path=None)
+processor loaded!
+model loaded!
+Unclosed connection: Channel('input-plane.us-east.modal.com', 443, ..., path=None)
+processor loaded!
+model loaded!
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+processor loaded!
+model loaded!
+
+[1AProcessing queries:   0%|                                                   | 0/172 [00:00<?, ?it/s]
+[1AProcessing queries:   1%|▎                                          | 1/172 [00:04<13:28,  4.73s/it]
+[1AProcessing queries:   2%|▊                                          | 3/172 [00:04<03:37,  1.29s/it]
+[1AProcessing queries:   3%|█▎                                         | 5/172 [00:05<01:51,  1.50it/s]
+[1AProcessing queries:   4%|█▊                                         | 7/172 [00:05<01:08,  2.40it/s]
+[1AProcessing queries:   5%|██▎                                        | 9/172 [00:05<00:46,  3.47it/s]
+[1AProcessing queries:   6%|██▋                                       | 11/172 [00:05<00:34,  4.62it/s]
+[1AProcessing queries:   8%|███▏                                      | 13/172 [00:05<00:27,  5.76it/s]
+[1AProcessing queries:   9%|███▋                                      | 15/172 [00:05<00:22,  6.97it/s]
+[1AProcessing queries:  10%|████▏                                     | 17/172 [00:06<00:18,  8.22it/s]
+[1AProcessing queries:  11%|████▋                                     | 19/172 [00:06<00:16,  9.35it/s]
+[1AProcessing queries:  12%|█████▏                                    | 21/172 [00:06<00:14, 10.38it/s]
+[1AProcessing queries:  13%|█████▌                                    | 23/172 [00:06<00:13, 11.20it/s]
+[1AProcessing queries:  15%|██████                                    | 25/172 [00:06<00:12, 11.88it/s]
+[1AProcessing queries:  16%|██████▌                                   | 27/172 [00:06<00:11, 12.28it/s]
+[1AProcessing queries:  17%|███████                                   | 29/172 [00:06<00:11, 12.18it/s]
+[1AProcessing queries:  18%|███████▌                                  | 31/172 [00:07<00:11, 12.22it/s]
+[1AProcessing queries:  19%|████████                                  | 33/172 [00:07<00:11, 12.32it/s]
+[1AProcessing queries:  20%|████████▌                                 | 35/172 [00:07<00:10, 12.64it/s]
+[1AProcessing queries:  22%|█████████                                 | 37/172 [00:07<00:10, 12.84it/s]
+[1AProcessing queries:  23%|█████████▌                                | 39/172 [00:07<00:10, 13.02it/s]
+[1AProcessing queries:  24%|██████████                                | 41/172 [00:07<00:09, 13.15it/s]
+[1AProcessing queries:  25%|██████████▌                               | 43/172 [00:07<00:09, 13.31it/s]
+[1AProcessing queries:  26%|██████████▉                               | 45/172 [00:08<00:09, 13.43it/s]
+[1AProcessing queries:  27%|███████████▍                              | 47/172 [00:08<00:09, 13.52it/s]
+[1AProcessing queries:  28%|███████████▉                              | 49/172 [00:08<00:09, 13.48it/s]
+[1AProcessing queries:  30%|████████████▍                             | 51/172 [00:08<00:09, 13.03it/s]
+[1AProcessing queries:  31%|████████████▉                             | 53/172 [00:08<00:09, 13.20it/s]
+[1AProcessing queries:  32%|█████████████▍                            | 55/172 [00:08<00:08, 13.16it/s]
+[1AProcessing queries:  33%|█████████████▉                            | 57/172 [00:09<00:08, 13.21it/s]
+[1AProcessing queries:  34%|██████████████▍                           | 59/172 [00:09<00:08, 12.94it/s]
+[1AProcessing queries:  35%|██████████████▉                           | 61/172 [00:09<00:08, 13.10it/s]
+[1AProcessing queries:  37%|███████████████▍                          | 63/172 [00:09<00:08, 13.25it/s]
+[1AProcessing queries:  38%|███████████████▊                          | 65/172 [00:09<00:08, 13.36it/s]
+[1AProcessing queries:  39%|████████████████▎                         | 67/172 [00:09<00:07, 13.43it/s]
+[1AProcessing queries:  40%|████████████████▊                         | 69/172 [00:09<00:07, 13.52it/s]
+[1AProcessing queries:  41%|█████████████████▎                        | 71/172 [00:10<00:07, 13.45it/s]
+[1AProcessing queries:  42%|█████████████████▊                        | 73/172 [00:10<00:07, 13.30it/s]
+[1AProcessing queries:  44%|██████████████████▎                       | 75/172 [00:10<00:07, 13.24it/s]
+[1AProcessing queries:  45%|██████████████████▊                       | 77/172 [00:10<00:07, 13.19it/s]
+[1AProcessing queries:  46%|███████████████████▎                      | 79/172 [00:10<00:07, 13.25it/s]
+[1AProcessing queries:  47%|███████████████████▊                      | 81/172 [00:10<00:06, 13.36it/s]
+[1AProcessing queries:  48%|████████████████████▎                     | 83/172 [00:10<00:06, 13.42it/s]
+[1AProcessing queries:  49%|████████████████████▊                     | 85/172 [00:11<00:06, 13.36it/s]
+[1AProcessing queries:  51%|█████████████████████▏                    | 87/172 [00:11<00:06, 13.34it/s]
+[1AProcessing queries:  52%|█████████████████████▋                    | 89/172 [00:11<00:06, 13.33it/s]
+[1AProcessing queries:  53%|██████████████████████▏                   | 91/172 [00:11<00:06, 13.33it/s]
+[1AProcessing queries:  54%|██████████████████████▋                   | 93/172 [00:11<00:05, 13.30it/s]
+[1AProcessing queries:  55%|███████████████████████▏                  | 95/172 [00:11<00:05, 13.26it/s]
+[1AProcessing queries:  56%|███████████████████████▋                  | 97/172 [00:12<00:05, 13.23it/s]
+[1AProcessing queries:  58%|████████████████████████▏                 | 99/172 [00:12<00:05, 13.25it/s]
+[1AProcessing queries:  59%|████████████████████████                 | 101/172 [00:12<00:05, 13.11it/s]
+[1AProcessing queries:  60%|████████████████████████▌                | 103/172 [00:12<00:05, 13.19it/s]
+[1AProcessing queries:  61%|█████████████████████████                | 105/172 [00:12<00:05, 13.34it/s]
+[1AProcessing queries:  62%|█████████████████████████▌               | 107/172 [00:12<00:04, 13.44it/s]
+[1AProcessing queries:  63%|█████████████████████████▉               | 109/172 [00:12<00:04, 13.42it/s]
+[1AProcessing queries:  65%|██████████████████████████▍              | 111/172 [00:13<00:04, 13.43it/s]
+[1AProcessing queries:  66%|██████████████████████████▉              | 113/172 [00:13<00:04, 13.45it/s]
+[1AProcessing queries:  67%|███████████████████████████▍             | 115/172 [00:13<00:04, 13.49it/s]
+[1AProcessing queries:  68%|███████████████████████████▉             | 117/172 [00:13<00:04, 13.46it/s]
+[1AProcessing queries:  69%|████████████████████████████▎            | 119/172 [00:13<00:04, 13.09it/s]
+[1AProcessing queries:  70%|████████████████████████████▊            | 121/172 [00:13<00:03, 13.08it/s]
+[1AProcessing queries:  72%|█████████████████████████████▎           | 123/172 [00:13<00:03, 13.04it/s]
+[1AProcessing queries:  73%|█████████████████████████████▊           | 125/172 [00:14<00:03, 13.06it/s]
+[1AProcessing queries:  74%|██████████████████████████████▎          | 127/172 [00:14<00:03, 13.06it/s]
+[1AProcessing queries:  75%|██████████████████████████████▊          | 129/172 [00:14<00:03, 13.07it/s]
+[1AProcessing queries:  76%|███████████████████████████████▏         | 131/172 [00:14<00:03, 13.07it/s]
+[1AProcessing queries:  77%|███████████████████████████████▋         | 133/172 [00:14<00:02, 13.09it/s]
+[1AProcessing queries:  78%|████████████████████████████████▏        | 135/172 [00:14<00:02, 13.00it/s]
+[1AProcessing queries:  80%|████████████████████████████████▋        | 137/172 [00:15<00:02, 12.93it/s]
+[1AProcessing queries:  81%|█████████████████████████████████▏       | 139/172 [00:15<00:02, 12.92it/s]
+[1AProcessing queries:  82%|█████████████████████████████████▌       | 141/172 [00:15<00:02, 12.90it/s]
+[1AProcessing queries:  83%|██████████████████████████████████       | 143/172 [00:15<00:02, 12.92it/s]
+[1AProcessing queries:  84%|██████████████████████████████████▌      | 145/172 [00:15<00:02, 12.94it/s]
+[1AProcessing queries:  85%|███████████████████████████████████      | 147/172 [00:15<00:01, 12.97it/s]
+[1AProcessing queries:  87%|███████████████████████████████████▌     | 149/172 [00:15<00:01, 13.01it/s]
+[1AProcessing queries:  88%|███████████████████████████████████▉     | 151/172 [00:16<00:01, 13.06it/s]
+[1AProcessing queries:  89%|████████████████████████████████████▍    | 153/172 [00:16<00:01, 13.08it/s]
+[1AProcessing queries:  90%|████████████████████████████████████▉    | 155/172 [00:16<00:01, 13.17it/s]
+[1AProcessing queries:  91%|█████████████████████████████████████▍   | 157/172 [00:16<00:01, 13.26it/s]
+[1AProcessing queries:  92%|█████████████████████████████████████▉   | 159/172 [00:16<00:00, 13.30it/s]
+[1AProcessing queries:  94%|██████████████████████████████████████▍  | 161/172 [00:16<00:00, 13.07it/s]
+[1AProcessing queries:  95%|██████████████████████████████████████▊  | 163/172 [00:17<00:00, 12.89it/s]
+[1AProcessing queries:  96%|███████████████████████████████████████▎ | 165/172 [00:17<00:00, 13.04it/s]
+[1AProcessing queries:  97%|███████████████████████████████████████▊ | 167/172 [00:17<00:00, 13.16it/s]
+[1AProcessing queries:  98%|████████████████████████████████████████▎| 169/172 [00:17<00:00, 13.16it/s]
+[1AProcessing queries:  99%|████████████████████████████████████████▊| 171/172 [00:17<00:00, 13.16it/s]
+[1AProcessing queries: 100%|█████████████████████████████████████████| 172/172 [00:17<00:00,  9.69it/s]
+Saved query embeddings torch.Size([172, 1536]) to /mnt/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt
+{
+  "mode": "index-b3",
+  "out_path": "..\\..\\.cache\\heaven-vidoseek-test172-20261210\\index-b3.json",
+  "qrels_read": false,
+  "status": "ok"
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-lU35A9EIwWNLqkzAMjo3wW
