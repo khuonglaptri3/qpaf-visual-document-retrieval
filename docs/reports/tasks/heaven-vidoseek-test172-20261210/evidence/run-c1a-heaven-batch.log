@@ -1,0 +1,128 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-HBLtntVaKWyV5ypGQMpEb7
+✓ Created objects.
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\modal_heaven_worker.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\run_external_vidoseek.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\scripts\external_test172.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\heaven_common.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\src\qpaf
+├── 🔨 Created function pilot_heaven_remote.
+├── 🔨 Created function index_b1_dla_remote.
+├── 🔨 Created function index_b1_dla_shard_remote.
+├── 🔨 Created function index_b1_dla_merge_remote.
+├── 🔨 Created function index_b2_assemble_vspage_remote.
+├── 🔨 Created function index_b3_dse_shard_remote.
+├── 🔨 Created function index_b3_dse_merge_remote.
+├── 🔨 Created function index_b4_colqwen_shard_remote.
+├── 🔨 Created function index_b4_colqwen_merge_remote.
+├── 🔨 Created function run_heaven_batch_c1a_remote.
+└── 🔨 Created function run_heaven_online_c1b_remote.
+
+============================================================
+Initializing HEAVEN Retrieval
+============================================================
+Dataset: ViDoSeek
+Stage 1 Model: dse
+Stage 2 Model: colqwen25
+Device: cuda:0
+
+Stage 1 Parameters:
+  Reduction Factor: 15
+  Alpha: 0.1
+  Filter Ratio: 0.5
+
+Stage 2 Parameters:
+  K: 200
+  Filter Ratio: 0.25 (K Refine: 50)
+  Beta: 0.3
+  Batch Size: 256
+============================================================
+
+
+Loaded 172 samples from ViDoSeek
+[1APreparing dataset:   0%|          | 0/172 [00:00<?, ?it/s]Preparing dataset: 100%|██████████| 172/172 [00:00<00:00, 1194404.45it/s]
+Documents: 5385 Pages: 5385
+Documents: 410  Pages: 410
+/data/HEAVEN/benchmark/ViDoSeek/vs-page_embeddings_dse.pt:      torch.Size([410, 1536])
+/data/HEAVEN/benchmark/ViDoSeek/embeddings_dse.pt:      torch.Size([5385, 1536])
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt:        torch.Size([172, 1536])
+VS-Page embeddings: torch.Size([410, 1536])
+Page embeddings: torch.Size([5385, 1536])
+Query embeddings: torch.Size([172, 1536])
+
+[1APreparing dataset:   0%|          | 0/172 [00:00<?, ?it/s]Preparing dataset: 100%|██████████| 172/172 [00:00<00:00, 247655.44it/s]
+Loaded 172 samples from ViDoSeek
+Documents: 5385 Pages: 5385
+/data/HEAVEN/benchmark/ViDoSeek/embeddings_colqwen25.pt:        torch.Size([5385, 779, 128])
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_colqwen25.pt:  torch.Size([172, 71, 128])
+Image embeddings: torch.Size([5385, 779, 128])
+Query embeddings: torch.Size([172, 71, 128])
+Decomposing query embeddings by POS tags...
+Query key tokens (nouns): torch.Size([172, 27, 128])
+Query non-key tokens (others): torch.Size([172, 44, 128])
+Token numbers saved: [27, 44]
+Computing stage 1 scores...
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt:        torch.Size([172, 1536])
+/data/HEAVEN/benchmark/ViDoSeek/embeddings_dse.pt:      torch.Size([5385, 1536])
+Stage 1 scores saved to score_cache/stage1_ViDoSeek_dse.pt
+Computing key token (noun) scores...
+
+[1AScoring:   0%|          | 0/1 [00:00<?, ?it/s]
+[1AScoring: 100%|██████████| 1/1 [00:00<00:00,  1.04it/s]Scoring: 100%|██████████| 1/1 [00:00<00:00,  1.04it/s]
+Key token scores saved to score_cache/stage2_score_key_ViDoSeek_colqwen25.pt
+Computing non-key token (other) scores...
+
+[1AScoring:   0%|          | 0/1 [00:00<?, ?it/s]
+[1AScoring: 100%|██████████| 1/1 [00:01<00:00,  1.46s/it]
+[1AScoring: 100%|██████████| 1/1 [00:01<00:00,  1.46s/it]
+Non-key token scores saved to score_cache/score_non_key_ViDoSeek_colqwen25.pt
+VS-Page scores: torch.Size([172, 410])
+Page scores: torch.Size([172, 5385])
+Filtering to top 2692 pages (ratio: 0.5)
+Created mask for top-2692 documents
+Masked: 463024 / 926220 = 49.99%
+Decomposing query embeddings by POS tags...
+Query key tokens (nouns): torch.Size([172, 27, 128])
+Query non-key tokens (others): torch.Size([172, 44, 128])
+Token numbers saved: [27, 44]
+score_cache/stage1_ViDoSeek_dse_rf15_alpha0.1_filter0.5.pt:     torch.Size([172, 5385])
+/data/HEAVEN/benchmark/ViDoSeek/query_embeddings_dse.pt:        torch.Size([172, 1536])
+Loaded stage 1 scores from score_cache/stage1_ViDoSeek_dse_rf15_alpha0.1_filter0.5.pt
+score_cache/stage2_score_key_ViDoSeek_colqwen25.pt:     torch.Size([172, 5385])
+Loaded key token scores from score_cache/stage2_score_key_ViDoSeek_colqwen25.pt
+score_cache/score_non_key_ViDoSeek_colqwen25.pt:        torch.Size([172, 5385])
+Loaded non-key token scores from score_cache/score_non_key_ViDoSeek_colqwen25.pt
+
+============================================================
+Applying Hierarchical Filtering
+============================================================
+Step 1: Filtering top-200 using stage 1 scores
+  Kept 200 out of 5385 pages
+  Mask ratio: 3.71%
+Step 2: Refining to top-50 from 200 using key token scores (filter_ratio=0.25)
+  Kept 50 out of 200 pages
+  Mask ratio: 0.93%
+============================================================
+
+{
+  "mode": "run-c1a",
+  "out_path": "..\\..\\.cache\\heaven-vidoseek-test172-20261210\\run-c1a-summary.json",
+  "qrels_read": false,
+  "status": "ok"
+}
+Stopping app - local entrypoint completed.
+[modal-client] 2026-12-11T09:41:01+0700 Timed out waiting for final app logs.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-HBLtntVaKWyV5ypGQMpEb7

@@ -1,0 +1,28 @@
+{
+  "abba_balance": {
+    "balanced": true,
+    "complete_blocks": 86,
+    "first_position_counts": {
+      "f9_live": 86,
+      "static_qwen4b_live": 86
+    },
+    "partial_tail_count": 0,
+    "total_queries": 172
+  },
+  "container_wall_seconds": 873.780301014,
+  "f9_mean_ms": 2319.8598009825587,
+  "gpu": "NVIDIA L4",
+  "offline_load_seconds": 75.330632294,
+  "peak_vram_gb": 17.66253089904785,
+  "precision_locked": "colqwen_bf16_bge_fp32",
+  "qrels_read": false,
+  "query_count": 172,
+  "runtimes": {
+    "cuda": "12.6",
+    "torch": "2.7.1+cu126"
+  },
+  "schema_version": "1.0",
+  "stage": "C2_F9_STATIC_ONLINE",
+  "static_mean_ms": 2205.0236331918586,
+  "warmup_seconds": 19.027759183
+}

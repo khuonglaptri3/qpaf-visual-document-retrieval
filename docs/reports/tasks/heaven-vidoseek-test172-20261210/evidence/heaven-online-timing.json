@@ -1,0 +1,17 @@
+{
+  "container_wall_seconds": 72.719668239,
+  "gpu": "NVIDIA L4",
+  "heaven_commit": "3eea5ca61f492d3fa18594d455ee10024932f851",
+  "load_seconds": 23.96066838,
+  "mean_ms": 185.78899805813998,
+  "peak_vram_gb": 13.50102186203003,
+  "qrels_read": false,
+  "query_count": 172,
+  "runtimes": {
+    "cuda": "12.6",
+    "torch": "2.7.1+cu126"
+  },
+  "schema_version": "1.0",
+  "stage": "C1b_HEAVEN_ONLINE",
+  "warmup_seconds": 3.5800281289999987
+}

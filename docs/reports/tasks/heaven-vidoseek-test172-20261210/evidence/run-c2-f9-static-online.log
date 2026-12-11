@@ -1,0 +1,35 @@
+✓ Initialized. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-L2rxsrmZKgXnnhNbLr2NW5
+✓ Created objects.
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\modal_f9_online_worker.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\docs\reports\tasks\heaven-vidoseek-test172-
+│   20261210\evidence\heaven_common.py
+├── 🔨 Created mount 
+│   <REPO_ROOT>\.worktrees\h
+│   eaven-vidoseek-test172-20261210\src\qpaf
+├── 🔨 Created function pilot_f9_online_remote.
+└── 🔨 Created function run_f9_static_online_c2_remote.
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.67s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:07<00:00,  3.32s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:07<00:00,  3.53s/it]
+
+[1ALoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[1ALoading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.87s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.60s/it]
+[1ALoading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.49s/it]
+You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+{
+  "mode": "run-c2",
+  "out_path": "docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/f9-static-online-timing.json",
+  "qrels_read": false,
+  "status": "ok"
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/tlcn-group1/main/ap-L2rxsrmZKgXnnhNbLr2NW5
