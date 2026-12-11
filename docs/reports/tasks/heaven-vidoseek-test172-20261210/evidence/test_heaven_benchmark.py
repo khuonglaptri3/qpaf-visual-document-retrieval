@@ -4346,15 +4346,16 @@ class TestModalWorkers(unittest.TestCase):
                 mode_shards = [c for c in hw.app.remote_calls if c[0] == shard_fn]
                 self.assertEqual(len(mode_shards), n_sh)
 
-            # 3. If a shard fails, merge MUST NOT run and all started shards reconcile cleanly (active_jobs == 0).
+            # 3. If shard 2 fails fast while shard 0 sleeps longer, queued wave-2 shards MUST be cancelled
+            #    immediately, merge MUST NOT run, and all started shards reconcile cleanly (active_jobs == 0).
             fail_ledger = tmp_dir / "fail-ledger.json"
 
             def _failing_shard_handler(fn_name: str, opts: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
                 if fn_name == "index_b3_dse_merge_remote":
                     raise AssertionError("Merge must not execute after shard failure")
-                if int(payload["shard_index"]) == 1:
+                if int(payload["shard_index"]) == 2:
                     raise RuntimeError("simulated_shard_failure")
-                time.sleep(0.03)
+                time.sleep(0.15)
                 return {"shard_index": payload["shard_index"], "container_wall_seconds": 1.0}
 
             hw.app.remote_calls.clear()
@@ -4367,13 +4368,25 @@ class TestModalWorkers(unittest.TestCase):
                         ledger_path=fail_ledger,
                         cache_dir=cache_dir,
                         out_path=tmp_dir / "b3-fail.json",
-                        num_shards=6,
+                        num_shards=8,
                         timeout_s=1800,
                     )
             self.assertEqual([c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"], [])
+            wave2_calls = [
+                c
+                for c in hw.app.remote_calls
+                if c[0] == "index_b3_dse_shard_remote" and int(c[2][0]["shard_index"]) >= 4
+            ]
+            self.assertEqual(wave2_calls, [], f"Queued wave-2 shards should be cancelled: {wave2_calls}")
             fail_summary = hc.load_or_init_ledger(fail_ledger)
             self.assertEqual(fail_summary["active_jobs"], 0)
             self.assertGreaterEqual(fail_summary["timeout_or_cancelled_jobs"], 1)
+            self.assertFalse(
+                any(
+                    any(f"-shard-{idx}-" in e["job_id"] for idx in range(4, 8))
+                    for e in fail_summary["entries"]
+                )
+            )
 
     def test_shard_remote_idempotent_resume_skips_reencoding_for_b1_b3_b4(self) -> None:
         hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)

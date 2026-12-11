@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import gc
@@ -2648,22 +2648,30 @@ def _run_sharded_index_stage(
     ranges = plan_sharded_ranges(hc.PAGE_COUNT, shards_i)
     effective_merge_timeout = _resolve_merge_timeout_s(timeout_s, merge_timeout_s)
 
+    abort_event = threading.Event()
+
     def _run_one_shard(idx: int, start: int, stop: int) -> dict[str, Any]:
-        return _run_guarded_modal_call(
-            ledger_path=ledger_path,
-            job_id=f"{job_prefix}-shard-{idx}-{run_suffix}",
-            phase=phase,
-            timeout_s=timeout_s,
-            notes=f"{label} shard {idx}/{shards_i} [{start}:{stop})",
-            remote_fn=shard_remote_fn,
-            payload={
-                "pages": pages,
-                "shard_index": idx,
-                "num_shards": shards_i,
-                "start": start,
-                "stop": stop,
-            },
-        )
+        if abort_event.is_set():
+            raise CancelledError()
+        try:
+            return _run_guarded_modal_call(
+                ledger_path=ledger_path,
+                job_id=f"{job_prefix}-shard-{idx}-{run_suffix}",
+                phase=phase,
+                timeout_s=timeout_s,
+                notes=f"{label} shard {idx}/{shards_i} [{start}:{stop})",
+                remote_fn=shard_remote_fn,
+                payload={
+                    "pages": pages,
+                    "shard_index": idx,
+                    "num_shards": shards_i,
+                    "start": start,
+                    "stop": stop,
+                },
+            )
+        except BaseException:
+            abort_event.set()
+            raise
 
     already_running = _is_app_running(app)
     output_ctx = nullcontext() if already_running else modal.enable_output()
@@ -2672,20 +2680,24 @@ def _run_sharded_index_stage(
         ordered_results: list[dict[str, Any] | None] = [None] * len(ranges)
         first_exc: BaseException | None = None
         with ThreadPoolExecutor(max_workers=min(4, len(ranges))) as pool:
-            futures = [
-                pool.submit(_run_one_shard, idx, s, e)
+            future_to_idx = {
+                pool.submit(_run_one_shard, idx, s, e): idx
                 for idx, (s, e) in enumerate(ranges)
-            ]
-            for idx, fut in enumerate(futures):
+            }
+            for fut in as_completed(future_to_idx):
+                idx = future_to_idx[fut]
                 try:
                     ordered_results[idx] = fut.result()
                 except BaseException as exc:
-                    if first_exc is None:
+                    abort_event.set()
+                    if first_exc is None and not isinstance(exc, CancelledError):
                         first_exc = exc
-                    for pending in futures:
+                    for pending in future_to_idx:
                         pending.cancel()
         if first_exc is not None:
             raise first_exc
+        if abort_event.is_set():
+            raise CancelledError("Sharded stage aborted")
 
         shard_results = [res for res in ordered_results if res is not None]
         merge_payload: dict[str, Any] = {"pages": pages, "num_shards": shards_i}
