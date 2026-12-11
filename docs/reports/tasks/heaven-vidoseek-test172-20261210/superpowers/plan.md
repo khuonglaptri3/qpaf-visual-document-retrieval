@@ -434,3 +434,8 @@ Then commit Task 8, create a temporary `git clone` outside the repo, run `python
 git add docs/reports/tasks/heaven-vidoseek-test172-20261210/README.md docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/workflow.md docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/verify_bundle.py docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/verification.json docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/hashes.json docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test_heaven_benchmark.py docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test-suite-green.txt
 git commit -m "docs(heaven): add Mục 5 TEST-172 report, runbook, 8-check verifier, and hashes"
 ```
+
+### Rà soát báo cáo trước khi push
+
+- [x] Sửa cách diễn giải Recall@20, chênh lệch trước HEAVEN và replay cùng λ trong README. Sửa số lượng test trong chú thích lệnh của workflow.
+- [x] Kiểm tra diff thuộc phạm vi hồ sơ. Cập nhật SHA-256 và chạy bộ kiểm chứng với `--check-hashes --require-local-cache --check-branch-base` trước khi commit. Sau khi push, đối chiếu SHA nhánh trên origin.

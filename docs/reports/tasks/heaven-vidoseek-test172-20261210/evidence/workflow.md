@@ -36,7 +36,7 @@ $tmp = "$cacheDir/repro-check"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 
-# 1. Xác minh toàn bộ 117 unit test (-W error) & 8 hạng mục kiểm chứng + SHA-256 manifest
+# 1. Xác minh toàn bộ 118 unit test (-W error) & 8 hạng mục kiểm chứng + SHA-256 manifest
 #    (Chạy mặc định an toàn trên fresh clone không có .cache/; thêm `--require-local-cache --check-branch-base` tại worktree)
 python -W error -m unittest "$task/evidence/test_heaven_benchmark.py" -v
 python "$task/evidence/verify_bundle.py" --check-hashes
@@ -55,3 +55,7 @@ python "$task/evidence/heaven_eval.py" build-replays `
 ```
 
 - **Tài liệu liên quan:** [Báo cáo đầy đủ](../README.md) · [Biên nhận kiểm chứng](verification.json) · [Danh mục SHA-256](hashes.json) · [Sổ cái ngân sách](budget-ledger.json)
+
+## Rà soát trước công bố GitHub
+
+Superpowers 7.0.1 được đọc theo phạm vi công bố gồm using-superpowers, writing-plans, finishing-a-development-branch và verification-before-completion. [Đặc tả](../superpowers/spec.md) và [kế hoạch](../superpowers/plan.md) ghi phạm vi trước lúc sửa báo cáo. Các lượt đo và dữ liệu chấm lấy từ nhánh Mục 5 tại `6c4820c`. Đối chiếu theo [biên nhận kiểm chứng](verification.json) và [manifest SHA-256](hashes.json).

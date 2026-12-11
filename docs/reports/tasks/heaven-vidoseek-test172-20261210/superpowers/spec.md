@@ -206,3 +206,7 @@ Toàn bộ mã mới đặt gọn trong `docs/reports/tasks/heaven-vidoseek-test
 - Pilot check hoàn tất trước lượt chạy đầy đủ; tổng chi phí đối soát trong `evidence/budget-ledger.json` `<= $3,50` USD với `active_reserved_usd == 0,0`.
 - Báo cáo tiếng Việt `README.md` và `evidence/workflow.md` đạt 0 sai lệch `ROUND_HALF_UP`, phân tách rõ số đo cùng giao thức vs số bài báo và ghi nhận rõ tính chất post-hoc.
 - `verify_bundle.py --check-hashes` đạt `8/8` cả trên worktree lẫn trên một bản `git clone` sạch.
+
+### Rà soát trước công bố GitHub
+
+Theo yêu cầu công bố các kết quả đã hoàn tất, chuẩn hóa kết luận về Qwen theo phạm vi đối chứng toàn hệ thống trên TEST-172 và đồng bộ số lượng 118 test trong hướng dẫn. Lưu số đo, niêm phong và biên nhận thí nghiệm gốc. Xác minh lại bộ bằng chứng rồi công bố nhánh nghiên cứu riêng.
