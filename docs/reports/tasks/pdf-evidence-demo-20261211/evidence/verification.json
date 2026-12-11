@@ -1,0 +1,30 @@
+{
+  "archive_queries": 172,
+  "baseline_external_tests": 12,
+  "documents": 292,
+  "edge_browser": {
+    "all_replay_queries_accessible": true,
+    "contribution_source_scope": true,
+    "exact_source_pdf_page": true,
+    "external_asset_requests": 0,
+    "f7_f9_rankings": true,
+    "free_query": true,
+    "mobile_390px": true,
+    "no_results": true,
+    "stale_results_cleared_on_failure": true
+  },
+  "final_external_tests": 12,
+  "full_suite_observed": {
+    "environment": "Missing pandas, pyarrow, pytest; PyTorch WinError 126 also reproduced on the base worktree.",
+    "errors": 114,
+    "failures": 3,
+    "skips": 18,
+    "tests_run": 777
+  },
+  "launcher_starts_with_worktree_data_root": true,
+  "live_local_url": "http://127.0.0.1:8765/",
+  "new_demo_unit_tests": 4,
+  "pages": 5385,
+  "pinned_replay_source": "008e0ddd207df701c34b493156b2abb0d3ad46f4",
+  "top1_archive_differences": 4
+}
