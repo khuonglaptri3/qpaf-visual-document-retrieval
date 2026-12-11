@@ -1,0 +1,118 @@
+{
+  "abba_balance": {
+    "balanced": true,
+    "complete_blocks": 86,
+    "first_position_counts": {
+      "f9_live": 86,
+      "static_qwen4b_live": 86
+    },
+    "partial_tail_count": 0,
+    "total_queries": 172
+  },
+  "checked_utc": "2026-12-11T03:08:10.688451+00:00",
+  "expected_query_count": 172,
+  "f9_replay_lam08_consistent": true,
+  "heaven_online_vs_batch": {
+    "max_abs_top20_score_diff": 9.685754776000977e-08,
+    "max_allowed_score_diff": 0.0001,
+    "max_allowed_top20_mismatches": 1,
+    "passed": true,
+    "top10_exact": 172,
+    "top1_exact": 172,
+    "top20_exact": 172,
+    "top20_mismatches": 0,
+    "top3_exact": 172
+  },
+  "historical_diagnostic": {
+    "f9-live": {
+      "historical_column": "f9_qpaf_qwen4b",
+      "queries_compared": 172,
+      "top1_exact": 170,
+      "top20_exact": 31,
+      "top3_exact": 155
+    },
+    "static-qwen4b-live": {
+      "historical_column": "f7_static_qwen4b",
+      "queries_compared": 172,
+      "top1_exact": 170,
+      "top20_exact": 36,
+      "top3_exact": 161
+    }
+  },
+  "non_live_latency_keys_omitted": true,
+  "passed": true,
+  "qrels_read": false,
+  "rankings_sha256": {
+    "f9-live": {
+      "filename": "f9-live-rankings.jsonl",
+      "row_count": 172,
+      "sha256": "e286ba36f142350bae45652914f76d833060071f68e11c3db8261613b0e7a5b1",
+      "size_bytes": 204093
+    },
+    "f9-replay-lam08": {
+      "filename": "f9-replay-lam08-rankings.jsonl",
+      "row_count": 172,
+      "sha256": "e0d82ae30b77a6eb906097e8fca21efca32274f77796599c36dc08a50e8ec4b5",
+      "size_bytes": 198316
+    },
+    "heaven-batch": {
+      "filename": "heaven-batch-rankings.jsonl",
+      "row_count": 172,
+      "sha256": "0622f0dc6c6e963e73c271bf528de932ecdc46873bdba12b8fb3de5c929cf955",
+      "size_bytes": 198316
+    },
+    "heaven-online": {
+      "filename": "heaven-online-rankings.jsonl",
+      "row_count": 172,
+      "sha256": "a3f4736a8ab81fa23756e5c4325c6ae1285d1f734121e62c5ba68034e18bb42e",
+      "size_bytes": 204113
+    },
+    "static-qwen4b-live": {
+      "filename": "static-qwen4b-live-rankings.jsonl",
+      "row_count": 172,
+      "sha256": "754d1e42a9bc443edbceaa10cc750869188839f81293baea9169a7ae68502b6d",
+      "size_bytes": 204108
+    },
+    "static-qwen4b-replay-lam08": {
+      "filename": "static-qwen4b-replay-lam08-rankings.jsonl",
+      "row_count": 172,
+      "sha256": "841b816ece7f47ca7d8da4e9359a158ef50e554a3b9ff01ebc7a6e9b512dc98f",
+      "size_bytes": 198316
+    }
+  },
+  "schema_version": "1.0",
+  "sidecar_ranking_alignment": "100%",
+  "sidecars_sha256": {
+    "f9-live": {
+      "filename": "f9-live-sidecar.jsonl",
+      "row_count": 172,
+      "sha256": "39a74cfad0da286ee7696ca945b83c0e98a0af42e51791e2b5648767686e9650",
+      "size_bytes": 5101989
+    },
+    "heaven-batch": {
+      "filename": "heaven-batch-sidecar.jsonl",
+      "row_count": 172,
+      "sha256": "b478b7fe60fd63403e21f45aa72497730b8f6c9b75719b8b462f4293c99d4269",
+      "size_bytes": 2603430
+    },
+    "heaven-online": {
+      "filename": "heaven-online-sidecar.jsonl",
+      "row_count": 172,
+      "sha256": "3c5ed4dac6de76ea84da8957f31199b04bce68837cde48badca268fda000169a",
+      "size_bytes": 2641799
+    },
+    "static-qwen4b-live": {
+      "filename": "static-qwen4b-live-sidecar.jsonl",
+      "row_count": 172,
+      "sha256": "5b619e2250fcf13b39ed9d547d0e27e6ada17af310de57dfe9120da71827ec0b",
+      "size_bytes": 5101563
+    }
+  },
+  "static_replay_lam08_vs_live": {
+    "jsonl_matches_recomputed": true,
+    "max_abs_score_diff": 0.0,
+    "max_allowed_score_diff": 1e-12,
+    "passed": true,
+    "rank_diffs": 0
+  }
+}

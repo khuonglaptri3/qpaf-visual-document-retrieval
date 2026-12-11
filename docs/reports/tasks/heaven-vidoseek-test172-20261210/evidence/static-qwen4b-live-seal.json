@@ -1,0 +1,18 @@
+{
+  "method": "static-qwen4b-live",
+  "ranking_scope": "full_corpus",
+  "cohort_sha256": "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698",
+  "rankings_sha256": "754d1e42a9bc443edbceaa10cc750869188839f81293baea9169a7ae68502b6d",
+  "query_count": 172,
+  "timing": {
+    "device": "NVIDIA L4",
+    "scope": "online_retrieval",
+    "mean_ms": 2205.0236331918586,
+    "p50_ms": 1975.5728474999614,
+    "p95_ms": 3741.5582424499944,
+    "gpu_seconds": 379.2640649089997,
+    "usd_per_gpu_second": 0.000206,
+    "estimated_gpu_usd_per_1000": 0.454234868437523
+  },
+  "sealed_at_utc": "2026-12-11T03:08:37.036540+00:00"
+}

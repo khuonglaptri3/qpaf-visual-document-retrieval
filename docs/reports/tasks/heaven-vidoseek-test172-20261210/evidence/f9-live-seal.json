@@ -1,0 +1,18 @@
+{
+  "method": "f9-live",
+  "ranking_scope": "full_corpus",
+  "cohort_sha256": "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698",
+  "rankings_sha256": "e286ba36f142350bae45652914f76d833060071f68e11c3db8261613b0e7a5b1",
+  "query_count": 172,
+  "timing": {
+    "device": "NVIDIA L4",
+    "scope": "online_retrieval",
+    "mean_ms": 2319.8598009825587,
+    "p50_ms": 2183.068917,
+    "p95_ms": 3720.9546615999916,
+    "gpu_seconds": 399.0158857690001,
+    "usd_per_gpu_second": 0.000206,
+    "estimated_gpu_usd_per_1000": 0.47789111900240705
+  },
+  "sealed_at_utc": "2026-12-11T03:08:36.773992+00:00"
+}

@@ -1,0 +1,18 @@
+{
+  "method": "heaven-online",
+  "ranking_scope": "full_corpus",
+  "cohort_sha256": "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698",
+  "rankings_sha256": "a3f4736a8ab81fa23756e5c4325c6ae1285d1f734121e62c5ba68034e18bb42e",
+  "query_count": 172,
+  "timing": {
+    "device": "NVIDIA L4",
+    "scope": "online_retrieval",
+    "mean_ms": 185.78899805813992,
+    "p50_ms": 183.59631999999948,
+    "p95_ms": 200.29875245000105,
+    "gpu_seconds": 31.955707666000066,
+    "usd_per_gpu_second": 0.000206,
+    "estimated_gpu_usd_per_1000": 0.03827253359997682
+  },
+  "sealed_at_utc": "2026-12-11T03:08:36.533368+00:00"
+}
