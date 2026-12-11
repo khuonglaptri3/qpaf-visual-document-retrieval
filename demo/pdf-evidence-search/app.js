@@ -107,6 +107,11 @@ async function search() {
   if (mode !== "search") return;
   const query = queryInput.value.trim();
   if (!query) {
+    serial++;
+    byId("search-submit").disabled = false;
+    resultList.replaceChildren();
+    showPreview(null);
+    status.textContent = "";
     showMessage("Nhập câu hỏi hoặc từ khóa để tìm trang.");
     return;
   }
@@ -134,7 +139,7 @@ function renderReplay() {
   if (mode !== "replay" || !replayRecord) return;
   const data = replayRecord.arms[method];
   const name = method === "f9" ? "F9 (λ = 0,9)" : "F7 (λ = 0,8)";
-  status.textContent = name + " · Đã lưu · " + number.format(data.latency_ms) + " ms trên L4";
+  status.textContent = "Kết quả đã lưu · TEST-172 hậu nghiệm · " + name + " · " + number.format(data.latency_ms) + " ms trên L4";
   const sharedFirst = replayRecord.arms.f9.hits[0].page_id === replayRecord.arms.f7.hits[0].page_id;
   byId("replay-compare").textContent = (sharedFirst ? "Hai cấu hình cùng trang hạng 1."
     : "Hai cấu hình chọn trang hạng 1 khác nhau.") + archiveSummary;
@@ -201,8 +206,8 @@ async function initialize() {
     const config = await jsonFrom("/api/config");
     byId("page-count").textContent = number.format(config.pages);
     byId("document-count").textContent = number.format(config.documents);
-    archiveSummary = " TEST-172 hậu nghiệm · " + config.top1_differences + "/"
-      + config.archive_queries + " câu khác trang đầu.";
+    archiveSummary = " " + config.top1_differences + "/"
+      + config.archive_queries + " câu TEST-172 khác trang đầu.";
     const examples = document.createElement("optgroup");
     examples.label = "Câu mẫu";
     const others = document.createElement("optgroup");

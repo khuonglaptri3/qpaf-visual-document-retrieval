@@ -89,29 +89,29 @@
         <div>
           <h2 id="contributions-title">Đóng góp của nhóm</h2>
         </div>
-        <p>Nhóm đề xuất QPAF để gán trọng số theo từng cặp câu hỏi–trang, rồi đo riêng hiệu quả chọn ứng viên, rerank và chi phí truy xuất.</p>
+        <p>Nhóm đề xuất trọng số theo từng cặp câu hỏi–trang và dùng đối chứng để đo riêng tác động của cơ chế chọn ứng viên, rerank và chi phí.</p>
       </div>
       <div class="evidence-grid">
-        <article class="evidence-card">
-          <h3>Qwen nâng hạng</h3>
-          <div class="measure"><strong>+0,0815</strong><span>nDCG@10</span></div>
-          <p>Thêm Qwen4B vào trọng số cố định với cùng 20 ứng viên trên 965 câu ViDoRe V3.</p>
-          <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/2295b34b48a0ff4d81a4520fa77c59fcd8237f02/docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md" target="_blank" rel="noopener">Phép thử cùng shortlist <span aria-hidden="true">↗</span></a>
-        </article>
         <article class="evidence-card accent-card">
           <h3>QPAF-SA tăng độ phủ</h3>
           <div class="measure"><strong>+1,26</strong><span>điểm % Recall@20</span></div>
-          <p>Trên 965 câu ViDoRe V3, đổi từ shortlist static sang QPAF-SA nâng Recall@20 từ 68,11% lên 69,37%.</p>
+          <p>ViDoRe V3, 965 câu. Đổi shortlist từ static sang QPAF-SA và giữ cách chấm cuối nâng Recall@20 từ 68,11% lên 69,37%.</p>
           <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/2295b34b48a0ff4d81a4520fa77c59fcd8237f02/docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md" target="_blank" rel="noopener">Phép thử đổi shortlist <span aria-hidden="true">↗</span></a>
         </article>
         <article class="evidence-card">
-          <h3>Chất lượng và độ trễ</h3>
+          <h3>Qwen nâng hạng</h3>
+          <div class="measure"><strong>+0,0815</strong><span>nDCG@10</span></div>
+          <p>ViDoRe V3, 965 câu giữ chung 20 ứng viên: thêm Qwen4B vào trọng số cố định tăng +0,0815 nDCG@10.</p>
+          <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/2295b34b48a0ff4d81a4520fa77c59fcd8237f02/docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md" target="_blank" rel="noopener">Phép thử cùng shortlist <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="evidence-card">
+          <h3>Đánh đổi so với bài báo</h3>
           <div class="measure"><strong>+0,0705</strong><span>nDCG@10</span></div>
-          <p>F9 so với HEAVEN trên TEST-172 hậu nghiệm. Độ trễ warm của F9 gấp 12,49 lần trên NVIDIA L4.</p>
+          <p>Trên cùng 172 câu TEST-172 hậu nghiệm và kho 5.385 trang, toàn hệ thống F9 hơn HEAVEN +0,0705 nDCG@10 và +13,95 điểm % Recall@1, với độ trễ warm gấp 12,49 lần trên NVIDIA L4.</p>
           <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/008e0ddd207df701c34b493156b2abb0d3ad46f4/docs/reports/tasks/heaven-vidoseek-test172-20261210/README.md" target="_blank" rel="noopener">Đối chứng HEAVEN <span aria-hidden="true">↗</span></a>
         </article>
       </div>
-      <p class="scope"><strong>Trên ViDoRe V3, khi giữ cùng Qwen và cùng 20 trang.</strong> Thay QPAF-SA bằng trọng số cố định giảm 0,001470 nDCG@10 và vẫn trong dung sai đã định. Lợi ích ổn định trước static ở tầng 1 và tiết kiệm trong dung sai khi đổi miền chưa được xác nhận. <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/8cefb4730cbbdd87b1e59a505d515c159b45cfd4/docs/reports/tasks/qpaf-word-handoff-20261211/README.md" target="_blank" rel="noopener">Hồ sơ bảo vệ <span aria-hidden="true">↗</span></a></p>
+      <p class="scope"><strong>Phạm vi kết luận.</strong> Trên ViDoRe V3 khi giữ cùng Qwen và 20 ứng viên, thay QPAF-SA bằng static giảm 0,001470 nDCG@10 (trong dung sai đã định). Đối chứng nhiều seed chưa xác nhận ưu thế tầng 1 ổn định trước static; router khi chuyển miền chưa xác nhận tiết kiệm trong dung sai. Một câu mẫu đổi thứ hạng chỉ cho thấy hai đường ống chọn khác nhau ở câu đó, còn kết luận tổng hợp lấy từ đối chứng cả tập. <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/8cefb4730cbbdd87b1e59a505d515c159b45cfd4/docs/reports/tasks/qpaf-word-handoff-20261211/README.md" target="_blank" rel="noopener">Hồ sơ bảo vệ <span aria-hidden="true">↗</span></a></p>
     </section>
   </main>
   <footer class="footer frame">Demo truy xuất trang · ViDoSeek TEST-172</footer>

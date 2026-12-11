@@ -3,6 +3,7 @@
   "baseline_external_tests": 12,
   "documents": 292,
   "edge_browser": {
+    "ahlstrom_f9_page4_f7_page16": true,
     "all_replay_queries_accessible": true,
     "contribution_source_scope": true,
     "exact_source_pdf_page": true,
@@ -11,7 +12,11 @@
     "free_query": true,
     "mobile_390px": true,
     "no_results": true,
-    "stale_results_cleared_on_failure": true
+    "plan_section3_numbers_verified": true,
+    "replay_status_label_exact": true,
+    "stale_results_cleared_on_failure": true,
+    "vietnamese_heading_font_fixed": true,
+    "whitespace_query_clears_stale_results": true
   },
   "final_external_tests": 12,
   "full_suite_observed": {

@@ -53,6 +53,18 @@ async function main() {
     await query.press("Enter");
     await page.getByText("Không tìm thấy trang phù hợp", { exact: true }).waitFor();
     assert.equal(await resultLinks.count(), 0);
+
+    // Whitespace-only submission after valid results must also clear stale results, preview, and PDF link.
+    await query.fill("annual revenue financial performance");
+    await query.press("Enter");
+    await page.waitForFunction(() => document.querySelectorAll("[data-page-result]").length === 3);
+    await query.fill("   ");
+    await query.press("Enter");
+    await page.getByText("Nhập câu hỏi hoặc từ khóa để tìm trang.", { exact: true }).waitFor();
+    assert.equal(await resultLinks.count(), 0, "A whitespace query clears previous PDF cards");
+    assert.equal(await source.isVisible(), false, "A whitespace query hides the previous PDF source link");
+    assert.equal(await page.locator("#page-preview").isVisible(), false, "A whitespace query clears the previous preview");
+
     await page.getByRole("button", { name: "Đối chứng F9 / F7" }).click();
     const alternate = config.samples[1];
     await page.waitForFunction(() => document.querySelectorAll("[data-page-result]").length === 3);
@@ -66,17 +78,29 @@ async function main() {
     assert.equal(await page.locator("#archive-question option").count(), 172, "All TEST-172 queries are selectable");
     await page.locator("#archive-question").selectOption(question.id);
     const record = await (await page.request.get("/api/replay?id=" + encodeURIComponent(question.id))).json();
-    for (const [method, heading] of [["f9", "F9 · QPAF"], ["f7", "F7 · Static"]]) {
+    assert.equal(record.arms.f9.hits[0].page, 4, "Ahlstrom sample ranks page 4 first under F9");
+    assert.equal(record.arms.f7.hits[0].page, 16, "Ahlstrom sample ranks page 16 first under F7");
+    for (const [method, heading, expectedPage] of [["f9", "F9 · QPAF", 4], ["f7", "F7 · Static", 16]]) {
       await page.getByRole("button", { name: heading }).click();
       await page.waitForFunction((ids) => [...document.querySelectorAll("[data-page-result]")]
         .map(item => item.dataset.pageResult).join(",") === ids.join(","),
       record.arms[method].hits.map(hit => hit.page_id));
-      assert.match(await page.locator("#result-status").textContent(), /đã lưu/i);
+      const statusText = await page.locator("#result-status").textContent();
+      assert.match(statusText, /Kết quả đã lưu · TEST-172 hậu nghiệm/);
+      assert.match(await source.getAttribute("href"), new RegExp(`#page=${expectedPage}$`));
     }
     await page.getByRole("link", { name: "Đóng góp của nhóm" }).click();
     await page.getByText("+0,0815", { exact: true }).waitFor();
     await page.getByText("+1,26", { exact: true }).waitFor();
+    const contribText = await page.locator("#contributions").textContent();
+    assert.match(await page.locator(".evidence-card").first().textContent(), /QPAF-SA/);
     assert.match(await page.locator(".accent-card").textContent(), /ViDoRe V3/);
+    assert.match(contribText, /\+13,95/);
+    assert.match(contribText, /5\.385/);
+    assert.match(contribText, /0,001470/);
+    assert.match(contribText, /12,49/);
+    const h1Font = await page.evaluate(() => getComputedStyle(document.querySelector("h1")).fontFamily);
+    assert.equal(/^"?Georgia/i.test(h1Font.trim()), false, "Heading font avoids Georgia which breaks Vietnamese ằ on Windows");
     if (process.env.DEMO_SCREENSHOTS) {
       await page.screenshot({ path: path.join(process.env.DEMO_SCREENSHOTS, "comparison.png"), fullPage: true });
     }
@@ -84,6 +108,9 @@ async function main() {
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
       "The mobile layout has no horizontal scroll");
+    if (process.env.DEMO_SCREENSHOTS) {
+      await page.screenshot({ path: path.join(process.env.DEMO_SCREENSHOTS, "mobile-390.png") });
+    }
     assert.deepEqual(remoteRequests, [], "The demo works without fetching external assets");
     assert.deepEqual(pageErrors, []);
     console.log("Browser checks passed: free query, no results, original PDF, both sealed rankings, evidence, mobile, offline.");

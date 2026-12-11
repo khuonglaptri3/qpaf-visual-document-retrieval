@@ -1,14 +1,14 @@
 {
-  "demo/pdf-evidence-search/app.js": "aec907ab4674f08cd848c70b66eca71d2ec7d27c78003e324eb876a761d6f655",
-  "demo/pdf-evidence-search/index.html": "f794b989728bda869c9137e0a7b522a25548b6401e17949681e478dc215422c2",
+  "demo/pdf-evidence-search/app.js": "4dd06a07d0a5255777674e0ae93bd373fc9bfb463df5eb33a054be1ce3481caa",
+  "demo/pdf-evidence-search/index.html": "28f6ed5d69355057d5aae7b5b7548951b7217b25357bbf785760d5756e5d3647",
   "demo/pdf-evidence-search/run.ps1": "3be9d2d97ac15c3f588d448f38bb2d53eef5a3279deee31bd95bf8bf58bc49a4",
-  "demo/pdf-evidence-search/style.css": "aaafa4471e1865b8ec5f5cffbb1292e51fc0a7ab246f49869eeabac3192fe107",
+  "demo/pdf-evidence-search/style.css": "08142ad09ed6f7ed3c360c617476afef99cbcc0f51aca410ebe14f4aa87a6abb",
   "docs/reports/tasks/pdf-evidence-demo-20261211/README.md": "b5f221b1bd202c6889bcf76f56d22ab07a13d4d3bc8853ff8f15c1e73e28ffc7",
-  "docs/reports/tasks/pdf-evidence-demo-20261211/evidence/verification.json": "4e41d1767d19294be93d2f1eed317cad7fe0655eb6e56e54118e9a93fa52508a",
-  "docs/reports/tasks/pdf-evidence-demo-20261211/evidence/workflow.md": "ce56e04ce700fe849350ec0bc07e77315f265c6c34e0dfba9b31683fdd3e1d65",
+  "docs/reports/tasks/pdf-evidence-demo-20261211/evidence/verification.json": "29d6149a8d485f6c30e2509c4acbca16f32bd095dc4e2840ee0c1a01a8b03710",
+  "docs/reports/tasks/pdf-evidence-demo-20261211/evidence/workflow.md": "6ad7758012ac198e458bdd731f005f615aa0b75419051e49d14d0b896038c38b",
   "docs/reports/tasks/pdf-evidence-demo-20261211/superpowers/plan.md": "dd41349a74a9fb5987053a9e4e8e13372f936f778aab8f0bdf3d12283c02bcc6",
   "docs/reports/tasks/pdf-evidence-demo-20261211/superpowers/spec.md": "977b717a8730b5f52be7a197ba11b49786e1ea6bf821ac87d28f0744172af159",
   "src/qpaf/pdf_evidence_demo.py": "aef473bfec8d90514e56a61ae89aaacbea533481709df9249dbb06e52d61beea",
-  "tests/browser/pdf_evidence_demo.cjs": "6e8738ccc605ae3ad96f4defd0b0e53fcb8339edb153c08bf0252e55c63e18ee",
+  "tests/browser/pdf_evidence_demo.cjs": "878b5fb0d0dbb9d4fa990dc7036564380f871bdce1ffabec44ec8075d44f620f",
   "tests/test_pdf_evidence_demo.py": "e6a4a8b98e1591016e4af06e0f8b445828d7b46937da14b76e3572bdfa9ff270"
 }
