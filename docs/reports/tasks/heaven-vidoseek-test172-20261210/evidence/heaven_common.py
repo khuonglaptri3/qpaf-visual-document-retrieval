@@ -17,7 +17,8 @@ from typing import Any, Callable, Sequence
 import uuid
 
 
-CAP_USD: float = 3.50
+INITIAL_CAP_USD: float = 3.50
+CAP_USD: float = 8.00
 L4_RATE_USD_PER_S: float = 0.000206
 OVERHEAD_BUFFER_SECONDS: int = 120
 HEAVEN_COMMIT: str = "3eea5ca61f492d3fa18594d455ee10024932f851"
@@ -1023,7 +1024,7 @@ def summarize_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
         entries.append(entry)
 
     worst_case_committed = reconciled_usd + active_reserved_usd
-    return {
+    summary: dict[str, Any] = {
         "schema_version": "1.0",
         "qrels_read": False,
         "cap_usd": cap,
@@ -1040,6 +1041,58 @@ def summarize_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
         "active_jobs": active_jobs,
         "entries": entries,
     }
+    if ledger.get("initial_cap_usd") is not None:
+        summary["initial_cap_usd"] = _require_finite_real(
+            ledger["initial_cap_usd"], "initial_cap_usd", allow_negative=False, allow_zero=False
+        )
+    if ledger.get("cap_adjustment_note") is not None:
+        summary["cap_adjustment_note"] = _require_nonempty_str(
+            ledger["cap_adjustment_note"], "cap_adjustment_note"
+        )
+    return summary
+
+
+def _summarize_with_preserved_metadata(
+    current: dict[str, Any], entries: list[dict[str, Any]]
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "cap_usd": current["cap_usd"],
+        "rate_usd_per_s": current["rate_usd_per_s"],
+        "entries": entries,
+    }
+    for opt_key in ("initial_cap_usd", "cap_adjustment_note"):
+        if current.get(opt_key) is not None:
+            payload[opt_key] = current[opt_key]
+    return summarize_ledger(payload)
+
+
+def update_ledger_cap(path: Path, *, new_cap_usd: float, note: str) -> dict[str, Any]:
+    """Adjust persisted ledger `cap_usd`, preserving all `entries` verbatim and recording audit metadata."""
+    new_cap = _require_finite_real(new_cap_usd, "new_cap_usd", allow_negative=False, allow_zero=False)
+    adj_note = _require_nonempty_str(note, "note")
+    target = Path(path)
+    if not target.exists():
+        raise FileNotFoundError(f"Escrow ledger does not exist: {target}")
+
+    raw = json.loads(target.read_bytes().decode("utf-8"))
+    current = summarize_ledger(raw)
+    if new_cap < current["worst_case_committed_usd"]:
+        raise BudgetExceededError(
+            f"New cap ${new_cap:.2f} is below worst-case committed spend "
+            f"${current['worst_case_committed_usd']:.5f}"
+        )
+    initial_cap = current.get("initial_cap_usd", current["cap_usd"])
+    updated = summarize_ledger(
+        {
+            "cap_usd": new_cap,
+            "rate_usd_per_s": current["rate_usd_per_s"],
+            "initial_cap_usd": initial_cap,
+            "cap_adjustment_note": adj_note,
+            "entries": raw["entries"],
+        }
+    )
+    _atomic_write_json(target, updated)
+    return updated
 
 
 def _read_ledger_dict(path: Path, *, cap_usd: float = CAP_USD) -> dict[str, Any]:
@@ -1111,13 +1164,7 @@ def reserve_job(
         "reserved_utc": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
         "reconciled_utc": None,
     }
-    updated = summarize_ledger(
-        {
-            "cap_usd": current["cap_usd"],
-            "rate_usd_per_s": current["rate_usd_per_s"],
-            "entries": [*current["entries"], new_entry],
-        }
-    )
+    updated = _summarize_with_preserved_metadata(current, [*current["entries"], new_entry])
     _atomic_write_json(target, updated)
     return updated
 
@@ -1179,13 +1226,7 @@ def reconcile_job(
     matched["error"] = error
     matched["reconciled_utc"] = datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
-    updated = summarize_ledger(
-        {
-            "cap_usd": current["cap_usd"],
-            "rate_usd_per_s": current["rate_usd_per_s"],
-            "entries": entries,
-        }
-    )
+    updated = _summarize_with_preserved_metadata(current, entries)
     _atomic_write_json(target, updated)
     if updated["reconciled_usd"] > updated["cap_usd"]:
         raise BudgetExceededError(

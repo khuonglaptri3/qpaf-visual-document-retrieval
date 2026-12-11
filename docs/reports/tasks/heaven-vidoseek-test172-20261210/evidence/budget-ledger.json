@@ -2,7 +2,8 @@
   "active_jobs": 0,
   "active_reserved_seconds": 0.0,
   "active_reserved_usd": 0.0,
-  "cap_usd": 3.5,
+  "cap_adjustment_note": "User approved Option 1 post-pilot cap raise from $3.50 to $8.00 USD after Gates 1-3 passed (projected escrow $7.59995 <= $8.00)",
+  "cap_usd": 8.0,
   "completed_jobs": 2,
   "default_overhead_buffer_seconds": 120,
   "entries": [
@@ -151,11 +152,12 @@
       "timeout_seconds": 600
     }
   ],
+  "initial_cap_usd": 3.5,
   "qrels_read": false,
   "rate_usd_per_s": 0.000206,
   "reconciled_gpu_seconds": 6739.949382600011,
   "reconciled_usd": 1.3884295728156022,
-  "remaining_usd": 2.1115704271843976,
+  "remaining_usd": 6.611570427184398,
   "schema_version": "1.0",
   "timeout_or_cancelled_jobs": 6,
   "worst_case_committed_usd": 1.3884295728156022

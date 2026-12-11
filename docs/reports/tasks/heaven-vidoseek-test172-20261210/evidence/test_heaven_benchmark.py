@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import copy
 import csv
 import gzip
 import hashlib
@@ -17,6 +18,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import types
 import unittest
 from pathlib import Path
@@ -582,13 +585,19 @@ class TestHeavenCommon(unittest.TestCase):
             hc.verify_abba_balance([["f9_live", "f9_live"]])
 
     def test_budget_ledger_escrow_cap_350_and_full_timeout_billing(self) -> None:
-        self.assertAlmostEqual(hc.CAP_USD, 3.50, places=12)
+        self.assertAlmostEqual(hc.INITIAL_CAP_USD, 3.50, places=12)
+        self.assertAlmostEqual(hc.CAP_USD, 8.00, places=12)
         self.assertAlmostEqual(hc.L4_RATE_USD_PER_S, 0.000206, places=12)
         self.assertEqual(hc.OVERHEAD_BUFFER_SECONDS, 120)
 
         with tempfile.TemporaryDirectory() as tmp:
+            default_ledger_path = Path(tmp) / "default-ledger.json"
+            default_summary = hc.load_or_init_ledger(default_ledger_path)
+            self.assertAlmostEqual(default_summary["cap_usd"], 8.00, places=12)
+            self.assertAlmostEqual(default_summary["remaining_usd"], 8.00, places=12)
+
             ledger_path = Path(tmp) / "budget-ledger.json"
-            init_summary = hc.load_or_init_ledger(ledger_path)
+            init_summary = hc.load_or_init_ledger(ledger_path, cap_usd=3.50)
             self.assertAlmostEqual(init_summary["cap_usd"], 3.50, places=12)
             self.assertAlmostEqual(init_summary["remaining_usd"], 3.50, places=12)
             self.assertEqual(init_summary["active_jobs"], 0)
@@ -663,7 +672,7 @@ class TestHeavenCommon(unittest.TestCase):
             "index_overhead_seconds": 120.0,
             "online_load_seconds": 180.0,
         }
-        ready = hc.forecast_full_run_escrow(pilot_metrics, ledger_reconciled_usd=0.25)
+        ready = hc.forecast_full_run_escrow(pilot_metrics, ledger_reconciled_usd=0.25, cap_usd=3.50)
         self.assertEqual(ready["status"], "READY")
         self.assertTrue(ready["within_cap"])
         self.assertEqual(
@@ -682,17 +691,23 @@ class TestHeavenCommon(unittest.TestCase):
 
         # Increasing batch_c1a_seconds_est must increase worst-case escrow (C1a is accounted for).
         slower_c1a = dict(pilot_metrics, batch_c1a_seconds_est=800.0)
-        ready_slower = hc.forecast_full_run_escrow(slower_c1a, ledger_reconciled_usd=0.25)
+        ready_slower = hc.forecast_full_run_escrow(slower_c1a, ledger_reconciled_usd=0.25, cap_usd=3.50)
         self.assertGreater(
             ready_slower["worst_case_escrow_remaining_usd"],
             ready["worst_case_escrow_remaining_usd"],
         )
 
         # Exceeding $3.50 cap must block cleanly.
-        blocked = hc.forecast_full_run_escrow(pilot_metrics, ledger_reconciled_usd=3.10)
+        blocked = hc.forecast_full_run_escrow(pilot_metrics, ledger_reconciled_usd=3.10, cap_usd=3.50)
         self.assertFalse(blocked["within_cap"])
         self.assertEqual(blocked["status"], "BLOCKED")
-        self.assertGreater(blocked["projected_total_escrow_usd"], hc.CAP_USD)
+        self.assertGreater(blocked["projected_total_escrow_usd"], 3.50)
+
+        # Exceeding default $8.00 cap must also block cleanly.
+        blocked_8 = hc.forecast_full_run_escrow(pilot_metrics, ledger_reconciled_usd=7.50)
+        self.assertFalse(blocked_8["within_cap"])
+        self.assertEqual(blocked_8["status"], "BLOCKED")
+        self.assertGreater(blocked_8["projected_total_escrow_usd"], hc.CAP_USD)
 
     def test_forecast_full_run_escrow_shards_slow_dla_and_uses_separate_f9_online_load_seconds(
         self,
@@ -857,8 +872,14 @@ class TestHeavenCommon(unittest.TestCase):
                             [c[0] for c in hw.app.remote_calls],
                             [shard_fn] * n_shards + [merge_fn],
                         )
-                        self.assertEqual(hw.app.remote_calls[n_shards - 1][2][0]["shard_index"], n_shards - 1)
-                        self.assertEqual(hw.app.remote_calls[n_shards - 1][2][0]["num_shards"], n_shards)
+                        shard_calls = hw.app.remote_calls[:n_shards]
+                        self.assertEqual(
+                            {c[2][0]["shard_index"] for c in shard_calls},
+                            set(range(n_shards)),
+                        )
+                        self.assertTrue(
+                            all(c[2][0]["num_shards"] == n_shards for c in shard_calls)
+                        )
             finally:
                 hw.app._running_app = None
 
@@ -1829,11 +1850,11 @@ class TestHeavenEval(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            hc.load_or_init_ledger(ledger_path)
+            hc.load_or_init_ledger(ledger_path, cap_usd=3.50)
             hc.reserve_job(ledger_path, job_id="pilot-h", phase="pilot", timeout_seconds=300)
             hc.reconcile_job(ledger_path, job_id="pilot-h", status="completed", container_wall_seconds=100.0, local_wall_seconds=105.0)
 
-            ready = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_ready)
+            ready = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_ready, cap_usd=3.50)
             self.assertEqual(ready["overall_status"], "READY")
             self.assertTrue(ready["overall_passed"])
             self.assertFalse(ready["qrels_read"])
@@ -1848,7 +1869,7 @@ class TestHeavenEval(unittest.TestCase):
                 container_wall_seconds=15000.0,
                 local_wall_seconds=15000.0,
             )
-            blocked = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_blocked)
+            blocked = he.build_pilot_report(pilot_heaven, pilot_f9, ledger_path, out_blocked, cap_usd=3.50)
             self.assertEqual(blocked["overall_status"], "BLOCKED")
             self.assertFalse(blocked["overall_passed"])
             self.assertFalse(blocked["gates"]["4_escrow_forecast"]["passed"])
@@ -2471,7 +2492,8 @@ class TestModalWorkers(unittest.TestCase):
                 places=6,
             )
 
-            # 4. End-to-end `run_heaven_mode` forwards exact `timeout_s` to merge jobs (no silent clamps).
+            # 4. End-to-end `run_heaven_mode` forwards `timeout_s` to shards and defaults merge timeout <= 600s (420s),
+            # while honoring an explicit `merge_timeout_s` override.
             cache_dir = tmp_dir / "cache"
             cache_dir.mkdir(parents=True, exist_ok=True)
             cohort_obj = {
@@ -2502,11 +2524,29 @@ class TestModalWorkers(unittest.TestCase):
                         num_shards=2,
                         timeout_s=2400,
                     )
+                    shard_calls = [c for c in hw.app.remote_calls if c[0] == "index_b3_dse_shard_remote"]
+                    merge_calls = [c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"]
+                    self.assertEqual(len(shard_calls), 2)
+                    self.assertTrue(all(c[1]["timeout"] == 2400 for c in shard_calls))
+                    self.assertEqual(len(merge_calls), 1)
+                    self.assertEqual(merge_calls[0][1]["timeout"], 420)
+
+                    hw.app.remote_calls.clear()
+                    hw.run_heaven_mode(
+                        mode="index-b3",
+                        policy_path=policy_path,
+                        ledger_path=ledger_path,
+                        cache_dir=cache_dir,
+                        out_path=tmp_dir / "b3_override.json",
+                        num_shards=2,
+                        timeout_s=2400,
+                        merge_timeout_s=555,
+                    )
+                    override_merge = [c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"]
+                    self.assertEqual(len(override_merge), 1)
+                    self.assertEqual(override_merge[0][1]["timeout"], 555)
             finally:
                 hw.app._running_app = None
-            merge_calls = [c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"]
-            self.assertEqual(len(merge_calls), 1)
-            self.assertEqual(merge_calls[0][1]["timeout"], 2400)
 
     def test_hf_offline_before_import_and_assemble_cls0_branch_classification(self) -> None:
         # 1. Both image builders bake offline HF env vars into `.env(...)`.
@@ -4131,6 +4171,357 @@ class TestModalWorkers(unittest.TestCase):
                         fw_remote.pilot_f9_online_remote({k: v for k, v in sent_payload.items() if k != "pilot_reference_scores"})
                     with self.assertRaisesRegex(ValueError, "raw_scores_sha256"):
                         fw_remote.pilot_f9_online_remote({**sent_payload, "pilot_reference_scores": bad_ref})
+
+    def test_parallel_shard_dispatch_threadsafe_ledger_and_cap_update(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=True)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            # 1. `update_ledger_cap` preserves all prior entries verbatim and updates `remaining_usd`.
+            cap_ledger = tmp_dir / "cap-ledger.json"
+            hc.load_or_init_ledger(cap_ledger, cap_usd=3.50)
+            hc.reserve_job(cap_ledger, job_id="prior-timeout", phase="pilot", timeout_seconds=600, notes="timeout note")
+            hc.reconcile_job(
+                cap_ledger,
+                job_id="prior-timeout",
+                status="timeout_or_cancelled",
+                local_wall_seconds=610.0,
+                error="TimeoutError: hit 600s",
+            )
+            hc.reserve_job(cap_ledger, job_id="prior-ok", phase="pilot", timeout_seconds=600, notes="ok note")
+            hc.reconcile_job(
+                cap_ledger,
+                job_id="prior-ok",
+                status="completed",
+                container_wall_seconds=250.0,
+                local_wall_seconds=260.0,
+            )
+            before = json.loads(cap_ledger.read_bytes().decode("utf-8"))
+            before_entries = copy.deepcopy(before["entries"])
+            note = "User approved Option 1 post-pilot cap raise from $3.50 to $8.00 USD"
+
+            updated = hc.update_ledger_cap(cap_ledger, new_cap_usd=8.0, note=note)
+            self.assertEqual(updated["entries"], before_entries)
+            self.assertEqual(updated["cap_usd"], 8.0)
+            self.assertEqual(updated["initial_cap_usd"], 3.5)
+            self.assertEqual(updated["cap_adjustment_note"], note)
+            self.assertAlmostEqual(updated["reconciled_usd"], before["reconciled_usd"], places=12)
+            self.assertAlmostEqual(updated["remaining_usd"], 8.0 - before["reconciled_usd"], places=12)
+
+            persisted = json.loads(cap_ledger.read_bytes().decode("utf-8"))
+            self.assertEqual(persisted["entries"], before_entries)
+            self.assertEqual(persisted["cap_usd"], 8.0)
+            self.assertEqual(persisted["initial_cap_usd"], 3.5)
+            self.assertEqual(persisted["cap_adjustment_note"], note)
+
+            with self.assertRaises(hc.BudgetExceededError):
+                hc.update_ledger_cap(cap_ledger, new_cap_usd=0.05, note="below committed")
+
+            # Subsequent reserve/reconcile must preserve initial_cap_usd and cap_adjustment_note.
+            hc.reserve_job(cap_ledger, job_id="post-raise", phase="B1", timeout_seconds=300)
+            after_post = hc.reconcile_job(
+                cap_ledger,
+                job_id="post-raise",
+                status="completed",
+                container_wall_seconds=50.0,
+                local_wall_seconds=52.0,
+            )
+            self.assertEqual(after_post["cap_usd"], 8.0)
+            self.assertEqual(after_post["initial_cap_usd"], 3.5)
+            self.assertEqual(after_post["cap_adjustment_note"], note)
+
+            # 2. Concurrent `index-b3` (8 shards) runs in waves of max_workers=4, orders results 0..7,
+            #    uses merge timeout <= 600s, and cleanly reserves & reconciles all 9 jobs under _LEDGER_LOCK.
+            cache_dir = tmp_dir / "cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cohort_obj = {
+                "queries": {"q0": "hello"},
+                "pages": [
+                    {"page_id": f"doc0_page_{i:04d}", "document_id": "doc0", "page_number": i}
+                    for i in range(1, 17)
+                ],
+            }
+            cohort_bytes = json.dumps(cohort_obj).encode("utf-8")
+            (cache_dir / "cohort.json").write_bytes(cohort_bytes)
+            (cache_dir / "heaven-queries.json").write_text(
+                json.dumps([{"id": "q0", "query": "hello", "doc_ids": []}]), encoding="utf-8"
+            )
+            policy_path = tmp_dir / "policy.json"
+            policy_path.write_text(
+                json.dumps({"qrels_read": False, "pilot": {"documents": {"document_ids": ["doc0"]}, "queries": []}}),
+                encoding="utf-8",
+            )
+            ledger_path = tmp_dir / "concurrent-ledger.json"
+            out_path = tmp_dir / "b3-8shards.json"
+
+            state_lock = threading.Lock()
+            active_shards = 0
+            max_active_shards = 0
+            merge_seen_after_shards = False
+
+            def _concurrent_handler(fn_name: str, opts: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+                nonlocal active_shards, max_active_shards, merge_seen_after_shards
+                if fn_name == "index_b3_dse_shard_remote":
+                    with state_lock:
+                        active_shards += 1
+                        max_active_shards = max(max_active_shards, active_shards)
+                    try:
+                        # Variable sleep encourages out-of-order completion across threads.
+                        s_idx = int(payload["shard_index"])
+                        time.sleep(0.05 if s_idx % 2 == 0 else 0.015)
+                        return {
+                            "shard_index": s_idx,
+                            "num_shards": payload["num_shards"],
+                            "container_wall_seconds": 1.0 + 0.1 * s_idx,
+                        }
+                    finally:
+                        with state_lock:
+                            active_shards -= 1
+                if fn_name == "index_b3_dse_merge_remote":
+                    with state_lock:
+                        merge_seen_after_shards = active_shards == 0
+                    return {"stage": "B3_DSE_MERGE", "container_wall_seconds": 2.5}
+                raise AssertionError(f"Unexpected remote call: {fn_name}")
+
+            hw.app.remote_calls.clear()
+            hw.app.run_calls = 0
+            hw.app._running_app = None
+            hw.app.remote_handler = _concurrent_handler
+
+            with mock.patch.dict(hw.hc.FROZEN_INPUT_SHA256, {"cohort.json": hashlib.sha256(cohort_bytes).hexdigest()}):
+                res = hw.run_heaven_mode(
+                    mode="index-b3",
+                    policy_path=policy_path,
+                    ledger_path=ledger_path,
+                    cache_dir=cache_dir,
+                    out_path=out_path,
+                    num_shards=8,
+                    timeout_s=1800,
+                )
+
+            self.assertEqual(hw.app.run_calls, 1)
+            self.assertGreaterEqual(max_active_shards, 2)
+            self.assertLessEqual(max_active_shards, 4)
+            self.assertTrue(merge_seen_after_shards)
+            self.assertEqual([s["shard_index"] for s in res["shards"]], list(range(8)))
+
+            merge_calls = [c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"]
+            self.assertEqual(len(merge_calls), 1)
+            self.assertLessEqual(merge_calls[0][1]["timeout"], 600)
+
+            ledger_summary = hc.load_or_init_ledger(ledger_path)
+            self.assertEqual(len(ledger_summary["entries"]), 9)
+            self.assertEqual(ledger_summary["active_jobs"], 0)
+            self.assertEqual(ledger_summary["completed_jobs"], 9)
+            self.assertEqual(ledger_summary["active_reserved_usd"], 0.0)
+            merge_entries = [e for e in ledger_summary["entries"] if "-merge-" in e["job_id"]]
+            self.assertEqual(len(merge_entries), 1)
+            self.assertLessEqual(merge_entries[0]["timeout_seconds"], 600)
+
+            # Verify B1 (2 shards) and B4 (4 shards) also dispatch in parallel and clamp merge timeout <= 600s.
+            for mode_name, n_sh, shard_fn, merge_fn in (
+                ("index-b1", 2, "index_b1_dla_shard_remote", "index_b1_dla_merge_remote"),
+                ("index-b4", 4, "index_b4_colqwen_shard_remote", "index_b4_colqwen_merge_remote"),
+            ):
+                mode_ledger = tmp_dir / f"{mode_name}-ledger.json"
+                hw.app.remote_calls.clear()
+                hw.app.remote_handler = lambda fn, opts, payload: {
+                    "shard_index": payload.get("shard_index"),
+                    "container_wall_seconds": 1.0,
+                }
+                with mock.patch.dict(hw.hc.FROZEN_INPUT_SHA256, {"cohort.json": hashlib.sha256(cohort_bytes).hexdigest()}):
+                    mode_res = hw.run_heaven_mode(
+                        mode=mode_name,
+                        policy_path=policy_path,
+                        ledger_path=mode_ledger,
+                        cache_dir=cache_dir,
+                        out_path=tmp_dir / f"{mode_name}.json",
+                        num_shards=n_sh,
+                        timeout_s=1800,
+                    )
+                self.assertEqual([s["shard_index"] for s in mode_res["shards"]], list(range(n_sh)))
+                mode_merges = [c for c in hw.app.remote_calls if c[0] == merge_fn]
+                self.assertEqual(len(mode_merges), 1)
+                self.assertLessEqual(mode_merges[0][1]["timeout"], 600)
+                mode_shards = [c for c in hw.app.remote_calls if c[0] == shard_fn]
+                self.assertEqual(len(mode_shards), n_sh)
+
+            # 3. If a shard fails, merge MUST NOT run and all started shards reconcile cleanly (active_jobs == 0).
+            fail_ledger = tmp_dir / "fail-ledger.json"
+
+            def _failing_shard_handler(fn_name: str, opts: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+                if fn_name == "index_b3_dse_merge_remote":
+                    raise AssertionError("Merge must not execute after shard failure")
+                if int(payload["shard_index"]) == 1:
+                    raise RuntimeError("simulated_shard_failure")
+                time.sleep(0.03)
+                return {"shard_index": payload["shard_index"], "container_wall_seconds": 1.0}
+
+            hw.app.remote_calls.clear()
+            hw.app.remote_handler = _failing_shard_handler
+            with mock.patch.dict(hw.hc.FROZEN_INPUT_SHA256, {"cohort.json": hashlib.sha256(cohort_bytes).hexdigest()}):
+                with self.assertRaisesRegex(RuntimeError, "simulated_shard_failure"):
+                    hw.run_heaven_mode(
+                        mode="index-b3",
+                        policy_path=policy_path,
+                        ledger_path=fail_ledger,
+                        cache_dir=cache_dir,
+                        out_path=tmp_dir / "b3-fail.json",
+                        num_shards=6,
+                        timeout_s=1800,
+                    )
+            self.assertEqual([c for c in hw.app.remote_calls if c[0] == "index_b3_dse_merge_remote"], [])
+            fail_summary = hc.load_or_init_ledger(fail_ledger)
+            self.assertEqual(fail_summary["active_jobs"], 0)
+            self.assertGreaterEqual(fail_summary["timeout_or_cancelled_jobs"], 1)
+
+    def test_shard_remote_idempotent_resume_skips_reencoding_for_b1_b3_b4(self) -> None:
+        hw = _import_worker_with_stub("modal_heaven_worker.py", is_local=False)
+        pages = [
+            {
+                "page_id": f"pid_{i:04d}",
+                "document_id": f"doc{i // 100:02d}",
+                "page_number": (i % 100) + 1,
+            }
+            for i in range(hc.PAGE_COUNT)
+        ]
+
+        class _SpyVol:
+            def __init__(self) -> None:
+                self.reloads = 0
+                self.commits = 0
+
+            def reload(self) -> None:
+                self.reloads += 1
+
+            def commit(self) -> None:
+                self.commits += 1
+
+        with tempfile.TemporaryDirectory() as tmp:
+            jev_base = Path(tmp) / "jev_base"
+            b1_dir = jev_base / "shards" / "b1_dla"
+            b3_dir = jev_base / "benchmark" / hw.DEFAULT_DATASET_DIR / "shards_dse"
+            b4_dir = jev_base / "benchmark" / hw.DEFAULT_DATASET_DIR / "shards_colqwen25"
+            b1_dir.mkdir(parents=True, exist_ok=True)
+            b3_dir.mkdir(parents=True, exist_ok=True)
+            b4_dir.mkdir(parents=True, exist_ok=True)
+
+            specs = [
+                ("b1", hw.index_b1_dla_shard_remote, 2, 1, b1_dir / "shard_01.json", b1_dir / "shard_01.meta.json"),
+                ("b3", hw.index_b3_dse_shard_remote, 8, 3, b3_dir / "shard_03_of_08.pt", b3_dir / "shard_03_of_08.meta.json"),
+                ("b4", hw.index_b4_colqwen_shard_remote, 4, 2, b4_dir / "shard_02_of_04.pt", b4_dir / "shard_02_of_04.meta.json"),
+            ]
+
+            for label, fn, n_shards, s_idx, shard_path, meta_path in specs:
+                start, stop = hw.plan_sharded_ranges(hc.PAGE_COUNT, n_shards)[s_idx]
+                shard_pages = hw._slice_sorted_cohort_pages(pages, start, stop)
+                expected_files = [f"{r['document_id']}_{r['page_number']}.png" for r in shard_pages]
+                shard_path.write_bytes(f"artifact-{label}".encode("utf-8"))
+                meta_payload = {
+                    "schema_version": hw.SCHEMA_VERSION,
+                    "qrels_read": False,
+                    "shard_index": s_idx,
+                    "num_shards": n_shards,
+                    "start": start,
+                    "stop": stop,
+                    "page_count": stop - start,
+                    "filenames": expected_files,
+                    "shard_size_bytes": shard_path.stat().st_size,
+                    "layout_keys": stop - start,
+                    "shape": [stop - start, 1536],
+                    "max_tokens": 712,
+                }
+                meta_path.write_text(json.dumps(meta_payload), encoding="utf-8")
+
+                spy_vol = _SpyVol()
+                with (
+                    mock.patch.dict(sys.modules, {"torch": None}),
+                    mock.patch.object(hw, "JEV_BENCHMARK_BASE", str(jev_base)),
+                    mock.patch.object(hw, "jev_volume", spy_vol),
+                    mock.patch.object(hw, "_verify_repo_clean", return_value=hc.HEAVEN_COMMIT),
+                    mock.patch.object(
+                        hw,
+                        "_hydrate_and_pin_hf_repos",
+                        side_effect=AssertionError(f"{label} should have resumed without HF staging/encoding"),
+                    ),
+                ):
+                    res = fn(
+                        {
+                            "pages": pages,
+                            "shard_index": s_idx,
+                            "num_shards": n_shards,
+                            "start": start,
+                            "stop": stop,
+                        }
+                    )
+                self.assertEqual(spy_vol.reloads, 1)
+                self.assertEqual(spy_vol.commits, 0)
+                self.assertTrue(res["resumed_from_volume"])
+                self.assertIs(res["qrels_read"], False)
+                self.assertEqual(res["shard_index"], s_idx)
+                self.assertEqual(res["num_shards"], n_shards)
+                self.assertEqual(res["start"], start)
+                self.assertEqual(res["stop"], stop)
+
+                # Also verify `_write_shard_meta_receipt` emits a receipt accepted by resume.
+                meta_path.unlink()
+                hw._write_shard_meta_receipt(
+                    shard_path,
+                    stage=f"{label.upper()}_SHARD",
+                    shard_index=s_idx,
+                    num_shards=n_shards,
+                    start=start,
+                    stop=stop,
+                    filenames=expected_files,
+                )
+                with (
+                    mock.patch.dict(sys.modules, {"torch": None}),
+                    mock.patch.object(hw, "JEV_BENCHMARK_BASE", str(jev_base)),
+                    mock.patch.object(hw, "jev_volume", _SpyVol()),
+                    mock.patch.object(hw, "_verify_repo_clean", return_value=hc.HEAVEN_COMMIT),
+                    mock.patch.object(
+                        hw,
+                        "_hydrate_and_pin_hf_repos",
+                        side_effect=AssertionError(f"{label} receipt written by _write_shard_meta_receipt should resume"),
+                    ),
+                ):
+                    res2 = fn(
+                        {
+                            "pages": pages,
+                            "shard_index": s_idx,
+                            "num_shards": n_shards,
+                            "start": start,
+                            "stop": stop,
+                        }
+                    )
+                self.assertTrue(res2["resumed_from_volume"])
+
+                # Tampered metadata (wrong num_shards) must NOT resume and must fall through to encoding path.
+                bad_meta = dict(meta_payload, num_shards=n_shards + 1)
+                meta_path.write_text(json.dumps(bad_meta), encoding="utf-8")
+                fake_torch = types.ModuleType("torch")
+                fake_torch.cuda = types.SimpleNamespace(reset_peak_memory_stats=lambda: None)
+                with (
+                    mock.patch.dict(sys.modules, {"torch": fake_torch}),
+                    mock.patch.object(hw, "JEV_BENCHMARK_BASE", str(jev_base)),
+                    mock.patch.object(hw, "jev_volume", _SpyVol()),
+                    mock.patch.object(hw, "_verify_repo_clean", return_value=hc.HEAVEN_COMMIT),
+                    mock.patch.object(
+                        hw,
+                        "_hydrate_and_pin_hf_repos",
+                        side_effect=RuntimeError("entered_fresh_encode_path"),
+                    ),
+                ):
+                    with self.assertRaisesRegex(RuntimeError, "entered_fresh_encode_path"):
+                        fn(
+                            {
+                                "pages": pages,
+                                "shard_index": s_idx,
+                                "num_shards": n_shards,
+                                "start": start,
+                                "stop": stop,
+                            }
+                        )
 
 
 if __name__ == "__main__":

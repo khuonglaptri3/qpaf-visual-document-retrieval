@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from types import SimpleNamespace
 from typing import Any, Iterator, Sequence
@@ -44,6 +45,7 @@ LOCAL_HF_HOME: str = "/tmp/hf_home"
 LOCAL_HF_HUB: str = "/tmp/hf_home/hub"
 LOCAL_HEAVEN_RUNTIME_ROOT: str = "/tmp/heaven_runtime"
 DEFAULT_DATASET_DIR: str = "ViDoSeek"
+DEFAULT_MERGE_TIMEOUT_S: int = 420
 
 HEAVEN_HF_REPOS: tuple[str, ...] = (
     "juliozhao/DocLayout-YOLO-DocStructBench",
@@ -653,6 +655,80 @@ def _verify_benchmark_page_files(dataset_dir: Path, expected_count: int) -> list
     if len(files) != expected_count:
         raise RuntimeError(f"Expected {expected_count} files in {pages_dir}, found {len(files)}")
     return files
+
+
+def _shard_meta_path(shard_path: Path) -> Path:
+    return shard_path.with_suffix(".meta.json")
+
+
+def _load_verified_shard_resume_meta(
+    shard_path: Path,
+    *,
+    shard_index: int,
+    num_shards: int,
+    start: int,
+    stop: int,
+    expected_files: Sequence[str],
+) -> dict[str, Any] | None:
+    """Return verified shard metadata receipt when artifact + metadata already exist on `/jev`."""
+    meta_path = _shard_meta_path(shard_path)
+    if not shard_path.is_file() or not meta_path.is_file():
+        return None
+    try:
+        size_bytes = shard_path.stat().st_size
+        if size_bytes <= 0:
+            return None
+        meta = json.loads(meta_path.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(meta, dict):
+        return None
+    if (
+        meta.get("shard_index") != shard_index
+        or meta.get("num_shards") != num_shards
+        or meta.get("start") != start
+        or meta.get("stop") != stop
+        or meta.get("page_count") != (stop - start)
+    ):
+        return None
+    if "filenames" in meta and list(meta["filenames"]) != list(expected_files):
+        return None
+    expected_size = meta.get("shard_size_bytes")
+    if expected_size is not None and expected_size != size_bytes:
+        return None
+    return meta
+
+
+def _write_shard_meta_receipt(
+    shard_path: Path,
+    *,
+    stage: str,
+    shard_index: int,
+    num_shards: int,
+    start: int,
+    stop: int,
+    filenames: Sequence[str],
+    extra: dict[str, Any] | None = None,
+) -> Path:
+    """Persist lightweight JSON metadata receipt beside a completed shard artifact."""
+    meta_path = _shard_meta_path(shard_path)
+    payload: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION,
+        "qrels_read": False,
+        "stage": stage,
+        "shard_index": shard_index,
+        "num_shards": num_shards,
+        "start": start,
+        "stop": stop,
+        "page_count": len(filenames),
+        "filenames": list(filenames),
+        "shard_path": str(shard_path),
+        "shard_size_bytes": shard_path.stat().st_size,
+    }
+    if extra:
+        payload.update(extra)
+    _atomic_write_text(meta_path, json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False))
+    return meta_path
 
 
 def _slice_sorted_cohort_pages(
@@ -1499,10 +1575,7 @@ def index_b1_dla_remote(payload: dict[str, Any]) -> dict[str, Any]:
 )
 def index_b1_dla_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     """B1 Shard: Stage `[start, stop)` PNGs to container-local NVMe, run DLA, save shard JSON to `/jev`."""
-    import torch
-
     started = time.perf_counter()
-    torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
 
@@ -1511,8 +1584,44 @@ def index_b1_dla_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
     start = hc._require_non_bool_int(payload["start"], "start", minimum=0)
     stop = hc._require_non_bool_int(payload["stop"], "stop", minimum=1)
-    hf_refs = _hydrate_and_pin_hf_repos(hydrate=False, repos=DLA_HF_REPOS)
     shard_pages = _slice_sorted_cohort_pages(cohort_pages, start, stop)
+    expected_files = [f"{r['document_id']}_{r['page_number']}.png" for r in shard_pages]
+
+    shard_dir = Path(JEV_BENCHMARK_BASE) / "shards" / "b1_dla"
+    shard_path = shard_dir / f"shard_{shard_index:02d}.json"
+    resume_meta = _load_verified_shard_resume_meta(
+        shard_path,
+        shard_index=shard_index,
+        num_shards=num_shards,
+        start=start,
+        stop=stop,
+        expected_files=expected_files,
+    )
+    if resume_meta is not None:
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "qrels_read": False,
+            "stage": "B1_DLA_SHARD",
+            "shard_index": shard_index,
+            "num_shards": num_shards,
+            "start": start,
+            "stop": stop,
+            "page_count": len(expected_files),
+            "layout_keys": int(resume_meta.get("layout_keys", len(expected_files))),
+            "error_cnt": 0,
+            "shard_path": str(shard_path),
+            "hf_refs_verified": True,
+            "dla_seconds": 0.0,
+            "dla_pages_per_s": 0.0,
+            "peak_vram_gb": 0.0,
+            "resumed_from_volume": True,
+            "container_wall_seconds": float(time.perf_counter() - started),
+        }
+
+    import torch
+
+    torch.cuda.reset_peak_memory_stats()
+    hf_refs = _hydrate_and_pin_hf_repos(hydrate=False, repos=DLA_HF_REPOS)
 
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
     runtime_ds = _build_runtime_pages_shadow(
@@ -1544,9 +1653,7 @@ def index_b1_dla_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     if empty_keys:
         raise RuntimeError(f"B1 DLA shard {shard_index} error_cnt={len(empty_keys)} (e.g. {empty_keys[:3]})")
 
-    shard_dir = Path(JEV_BENCHMARK_BASE) / "shards" / "b1_dla"
     shard_dir.mkdir(parents=True, exist_ok=True)
-    shard_path = shard_dir / f"shard_{shard_index:02d}.json"
     _atomic_write_text(
         shard_path,
         json.dumps(
@@ -1560,6 +1667,16 @@ def index_b1_dla_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
             },
             ensure_ascii=False,
         ),
+    )
+    _write_shard_meta_receipt(
+        shard_path,
+        stage="B1_DLA_SHARD",
+        shard_index=shard_index,
+        num_shards=num_shards,
+        start=start,
+        stop=stop,
+        filenames=files,
+        extra={"layout_keys": len(layout_data)},
     )
     jev_volume.commit()
 
@@ -1579,6 +1696,7 @@ def index_b1_dla_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "dla_seconds": float(dla_elapsed),
         "dla_pages_per_s": float(len(files) / max(dla_elapsed, 1e-6)),
         "peak_vram_gb": float(torch.cuda.max_memory_allocated() / (1024**3)),
+        "resumed_from_volume": False,
         "container_wall_seconds": float(time.perf_counter() - started),
     }
 
@@ -1742,23 +1860,52 @@ def index_b2_assemble_vspage_remote(payload: dict[str, Any]) -> dict[str, Any]:
 )
 def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     """B3 Shard: Encode DSE single-vector embeddings for page range `[start, stop)`."""
-    import torch
-
     started = time.perf_counter()
-    torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _hydrate_and_pin_hf_repos(hydrate=False, repos=DSE_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     shard_index = hc._require_non_bool_int(payload["shard_index"], "shard_index", minimum=0)
     num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
     start = hc._require_non_bool_int(payload["start"], "start", minimum=0)
     stop = hc._require_non_bool_int(payload["stop"], "stop", minimum=1)
-
     shard_pages = _slice_sorted_cohort_pages(cohort_pages, start, stop)
+    expected_files = [f"{r['document_id']}_{r['page_number']}.png" for r in shard_pages]
 
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
+    shard_dir = ds_durable / "shards_dse"
+    shard_path = shard_dir / f"shard_{shard_index:02d}_of_{num_shards:02d}.pt"
+    resume_meta = _load_verified_shard_resume_meta(
+        shard_path,
+        shard_index=shard_index,
+        num_shards=num_shards,
+        start=start,
+        stop=stop,
+        expected_files=expected_files,
+    )
+    if resume_meta is not None:
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "qrels_read": False,
+            "stage": "B3_DSE_SHARD",
+            "shard_index": shard_index,
+            "num_shards": num_shards,
+            "start": start,
+            "stop": stop,
+            "encoded_pages": len(expected_files),
+            "page_count": len(expected_files),
+            "shape": list(resume_meta.get("shape", [len(expected_files), 1536])),
+            "encode_seconds": 0.0,
+            "peak_vram_gb": 0.0,
+            "resumed_from_volume": True,
+            "container_wall_seconds": float(time.perf_counter() - started),
+        }
+
+    import torch
+
+    torch.cuda.reset_peak_memory_stats()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=DSE_HF_REPOS)
+
     runtime_ds = _build_runtime_pages_shadow(
         ds_durable,
         shard_pages,
@@ -1787,9 +1934,7 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     if not torch.isfinite(stacked).all():
         raise RuntimeError(f"Non-finite DSE embeddings in shard {shard_index}")
 
-    shard_dir = ds_durable / "shards_dse"
     shard_dir.mkdir(parents=True, exist_ok=True)
-    shard_path = shard_dir / f"shard_{shard_index:02d}_of_{num_shards:02d}.pt"
     tmp_path = shard_path.with_name(f"{shard_path.name}.{uuid.uuid4().hex}.tmp")
     torch.save(
         {
@@ -1803,6 +1948,16 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
         tmp_path,
     )
     os.replace(tmp_path, shard_path)
+    _write_shard_meta_receipt(
+        shard_path,
+        stage="B3_DSE_SHARD",
+        shard_index=shard_index,
+        num_shards=num_shards,
+        start=start,
+        stop=stop,
+        filenames=shard_files,
+        extra={"shape": list(stacked.shape)},
+    )
     jev_volume.commit()
 
     return {
@@ -1814,9 +1969,11 @@ def index_b3_dse_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "start": start,
         "stop": stop,
         "encoded_pages": len(shard_files),
+        "page_count": len(shard_files),
         "shape": list(stacked.shape),
         "encode_seconds": float(encode_elapsed),
         "peak_vram_gb": float(torch.cuda.max_memory_allocated() / (1024**3)),
+        "resumed_from_volume": False,
         "container_wall_seconds": float(time.perf_counter() - started),
     }
 
@@ -1919,23 +2076,52 @@ def index_b3_dse_merge_remote(payload: dict[str, Any]) -> dict[str, Any]:
 )
 def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     """B4 Shard: Encode ColQwen2.5 multi-vector page embeddings & input_ids for `[start, stop)`."""
-    import torch
-
     started = time.perf_counter()
-    torch.cuda.reset_peak_memory_stats()
     jev_volume.reload()
     _verify_repo_clean()
-    _hydrate_and_pin_hf_repos(hydrate=False, repos=COLQWEN_SHARD_HF_REPOS)
 
     cohort_pages: list[dict[str, Any]] = list(payload["pages"])
     shard_index = hc._require_non_bool_int(payload["shard_index"], "shard_index", minimum=0)
     num_shards = hc._require_non_bool_int(payload["num_shards"], "num_shards", minimum=1)
     start = hc._require_non_bool_int(payload["start"], "start", minimum=0)
     stop = hc._require_non_bool_int(payload["stop"], "stop", minimum=1)
-
     shard_pages = _slice_sorted_cohort_pages(cohort_pages, start, stop)
+    expected_files = [f"{r['document_id']}_{r['page_number']}.png" for r in shard_pages]
 
     ds_durable = Path(JEV_BENCHMARK_BASE) / "benchmark" / DEFAULT_DATASET_DIR
+    shard_dir = ds_durable / "shards_colqwen25"
+    shard_path = shard_dir / f"shard_{shard_index:02d}_of_{num_shards:02d}.pt"
+    resume_meta = _load_verified_shard_resume_meta(
+        shard_path,
+        shard_index=shard_index,
+        num_shards=num_shards,
+        start=start,
+        stop=stop,
+        expected_files=expected_files,
+    )
+    if resume_meta is not None:
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "qrels_read": False,
+            "stage": "B4_COLQWEN_SHARD",
+            "shard_index": shard_index,
+            "num_shards": num_shards,
+            "start": start,
+            "stop": stop,
+            "encoded_pages": len(expected_files),
+            "page_count": len(expected_files),
+            "max_tokens": int(resume_meta.get("max_tokens", 0)),
+            "encode_seconds": 0.0,
+            "peak_vram_gb": 0.0,
+            "resumed_from_volume": True,
+            "container_wall_seconds": float(time.perf_counter() - started),
+        }
+
+    import torch
+
+    torch.cuda.reset_peak_memory_stats()
+    _hydrate_and_pin_hf_repos(hydrate=False, repos=COLQWEN_SHARD_HF_REPOS)
+
     runtime_ds = _build_runtime_pages_shadow(
         ds_durable,
         shard_pages,
@@ -1967,9 +2153,8 @@ def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
     gc.collect()
     torch.cuda.empty_cache()
 
-    shard_dir = ds_durable / "shards_colqwen25"
+    max_tokens = max(int(e.shape[0]) for e in embs_list)
     shard_dir.mkdir(parents=True, exist_ok=True)
-    shard_path = shard_dir / f"shard_{shard_index:02d}_of_{num_shards:02d}.pt"
     tmp_path = shard_path.with_name(f"{shard_path.name}.{uuid.uuid4().hex}.tmp")
     torch.save(
         {
@@ -1984,6 +2169,16 @@ def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
         tmp_path,
     )
     os.replace(tmp_path, shard_path)
+    _write_shard_meta_receipt(
+        shard_path,
+        stage="B4_COLQWEN_SHARD",
+        shard_index=shard_index,
+        num_shards=num_shards,
+        start=start,
+        stop=stop,
+        filenames=shard_files,
+        extra={"max_tokens": max_tokens},
+    )
     jev_volume.commit()
 
     return {
@@ -1995,9 +2190,11 @@ def index_b4_colqwen_shard_remote(payload: dict[str, Any]) -> dict[str, Any]:
         "start": start,
         "stop": stop,
         "encoded_pages": len(shard_files),
-        "max_tokens": max(int(e.shape[0]) for e in embs_list),
+        "page_count": len(shard_files),
+        "max_tokens": max_tokens,
         "encode_seconds": float(encode_elapsed),
         "peak_vram_gb": float(torch.cuda.max_memory_allocated() / (1024**3)),
+        "resumed_from_volume": False,
         "container_wall_seconds": float(time.perf_counter() - started),
     }
 
@@ -2348,6 +2545,7 @@ def run_heaven_online_c1b_remote(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 _IN_MODAL_ENTRYPOINT: bool = False
+_LEDGER_LOCK: threading.Lock = threading.Lock()
 
 
 def _is_app_running(app_obj: Any) -> bool:
@@ -2375,14 +2573,15 @@ def _run_guarded_modal_call(
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     """Reserve worst-case USD escrow before invoking Modal and always reconcile in `finally`."""
-    hc.load_or_init_ledger(ledger_path)
-    hc.reserve_job(
-        ledger_path,
-        job_id=job_id,
-        phase=phase,
-        timeout_seconds=timeout_s,
-        notes=notes,
-    )
+    with _LEDGER_LOCK:
+        hc.load_or_init_ledger(ledger_path)
+        hc.reserve_job(
+            ledger_path,
+            job_id=job_id,
+            phase=phase,
+            timeout_seconds=timeout_s,
+            notes=notes,
+        )
     local_started = time.perf_counter()
     container_wall_s: float | None = None
     reconciled = False
@@ -2395,27 +2594,116 @@ def _run_guarded_modal_call(
         local_wall_s = time.perf_counter() - local_started
         container_wall_s = float(result.get("container_wall_seconds", local_wall_s))
         try:
-            hc.reconcile_job(
-                ledger_path,
-                job_id=job_id,
-                status="completed",
-                container_wall_seconds=container_wall_s,
-                local_wall_seconds=local_wall_s,
-            )
+            with _LEDGER_LOCK:
+                hc.reconcile_job(
+                    ledger_path,
+                    job_id=job_id,
+                    status="completed",
+                    container_wall_seconds=container_wall_s,
+                    local_wall_seconds=local_wall_s,
+                )
         finally:
             reconciled = True
         return result
     except BaseException as exc:
         if not reconciled:
-            hc.reconcile_job(
-                ledger_path,
-                job_id=job_id,
-                status="timeout_or_cancelled",
-                container_wall_seconds=container_wall_s,
-                local_wall_seconds=time.perf_counter() - local_started,
-                error=f"{type(exc).__name__}: {exc}",
-            )
+            with _LEDGER_LOCK:
+                hc.reconcile_job(
+                    ledger_path,
+                    job_id=job_id,
+                    status="timeout_or_cancelled",
+                    container_wall_seconds=container_wall_s,
+                    local_wall_seconds=time.perf_counter() - local_started,
+                    error=f"{type(exc).__name__}: {exc}",
+                )
         raise
+
+
+def _resolve_merge_timeout_s(timeout_s: int, merge_timeout_s: int | None) -> int:
+    if merge_timeout_s is not None:
+        return hc._require_non_bool_int(merge_timeout_s, "merge_timeout_s", minimum=1)
+    t_s = hc._require_non_bool_int(timeout_s, "timeout_s", minimum=1)
+    return min(t_s, DEFAULT_MERGE_TIMEOUT_S)
+
+
+def _run_sharded_index_stage(
+    *,
+    ledger_path: Path,
+    out_file: Path,
+    pages: list[dict[str, Any]],
+    num_shards: int,
+    timeout_s: int,
+    merge_timeout_s: int | None,
+    run_suffix: str,
+    phase: str,
+    job_prefix: str,
+    label: str,
+    shard_remote_fn: Any,
+    merge_remote_fn: Any,
+    merge_notes: str,
+    merge_extra_payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Run index shards in waves of `max_workers=4`, then merge only if all shards succeed."""
+    shards_i = hc._require_non_bool_int(num_shards, "num_shards", minimum=1)
+    ranges = plan_sharded_ranges(hc.PAGE_COUNT, shards_i)
+    effective_merge_timeout = _resolve_merge_timeout_s(timeout_s, merge_timeout_s)
+
+    def _run_one_shard(idx: int, start: int, stop: int) -> dict[str, Any]:
+        return _run_guarded_modal_call(
+            ledger_path=ledger_path,
+            job_id=f"{job_prefix}-shard-{idx}-{run_suffix}",
+            phase=phase,
+            timeout_s=timeout_s,
+            notes=f"{label} shard {idx}/{shards_i} [{start}:{stop})",
+            remote_fn=shard_remote_fn,
+            payload={
+                "pages": pages,
+                "shard_index": idx,
+                "num_shards": shards_i,
+                "start": start,
+                "stop": stop,
+            },
+        )
+
+    already_running = _is_app_running(app)
+    output_ctx = nullcontext() if already_running else modal.enable_output()
+    app_ctx = nullcontext() if already_running else app.run()
+    with output_ctx, app_ctx:
+        ordered_results: list[dict[str, Any] | None] = [None] * len(ranges)
+        first_exc: BaseException | None = None
+        with ThreadPoolExecutor(max_workers=min(4, len(ranges))) as pool:
+            futures = [
+                pool.submit(_run_one_shard, idx, s, e)
+                for idx, (s, e) in enumerate(ranges)
+            ]
+            for idx, fut in enumerate(futures):
+                try:
+                    ordered_results[idx] = fut.result()
+                except BaseException as exc:
+                    if first_exc is None:
+                        first_exc = exc
+                    for pending in futures:
+                        pending.cancel()
+        if first_exc is not None:
+            raise first_exc
+
+        shard_results = [res for res in ordered_results if res is not None]
+        merge_payload: dict[str, Any] = {"pages": pages, "num_shards": shards_i}
+        if merge_extra_payload:
+            merge_payload.update(merge_extra_payload)
+        merge_res = _run_guarded_modal_call(
+            ledger_path=ledger_path,
+            job_id=f"{job_prefix}-merge-{run_suffix}",
+            phase=phase,
+            timeout_s=effective_merge_timeout,
+            notes=merge_notes,
+            remote_fn=merge_remote_fn,
+            payload=merge_payload,
+        )
+
+    combined = {"qrels_read": False, "shards": shard_results, "merge": merge_res}
+    hc._atomic_write_json(out_file, combined)
+    return combined
 
 
 def _load_cohort_and_queries(cache_dir: Path) -> tuple[bytes, dict[str, Any], list[dict[str, str]]]:
@@ -2440,6 +2728,7 @@ def run_heaven_mode(
     out_path: Path,
     num_shards: int = 2,
     timeout_s: int = 1800,
+    merge_timeout_s: int | None = None,
 ) -> dict[str, Any]:
     """Execute one local->Modal HEAVEN stage with escrow enforcement and durable outputs."""
     policy = json.loads(Path(policy_path).read_bytes().decode("utf-8"))
@@ -2485,31 +2774,22 @@ def run_heaven_mode(
             hc._atomic_write_json(out_file, res)
             return res
 
-        ranges = plan_sharded_ranges(hc.PAGE_COUNT, shards_i)
-        shard_results = [
-            _run_guarded_modal_call(
-                ledger_path=ledger_path,
-                job_id=f"b1-dla-shard-{idx}-{run_suffix}",
-                phase="B1",
-                timeout_s=timeout_s,
-                notes=f"DLA shard {idx}/{shards_i} [{s}:{e})",
-                remote_fn=index_b1_dla_shard_remote,
-                payload={"pages": pages, "shard_index": idx, "num_shards": shards_i, "start": s, "stop": e},
-            )
-            for idx, (s, e) in enumerate(ranges)
-        ]
-        merge_res = _run_guarded_modal_call(
+        return _run_sharded_index_stage(
             ledger_path=ledger_path,
-            job_id=f"b1-dla-merge-{run_suffix}",
-            phase="B1",
+            out_file=out_file,
+            pages=pages,
+            num_shards=shards_i,
             timeout_s=timeout_s,
-            notes="DLA merge -> layout.json + test.json",
-            remote_fn=index_b1_dla_merge_remote,
-            payload={"pages": pages, "heaven_queries": hq_rows, "num_shards": shards_i},
+            merge_timeout_s=merge_timeout_s,
+            run_suffix=run_suffix,
+            phase="B1",
+            job_prefix="b1-dla",
+            label="DLA",
+            shard_remote_fn=index_b1_dla_shard_remote,
+            merge_remote_fn=index_b1_dla_merge_remote,
+            merge_notes="DLA merge -> layout.json + test.json",
+            merge_extra_payload={"heaven_queries": hq_rows},
         )
-        combined = {"qrels_read": False, "shards": shard_results, "merge": merge_res}
-        hc._atomic_write_json(out_file, combined)
-        return combined
 
     if mode == "index-b2":
         res = _run_guarded_modal_call(
@@ -2525,60 +2805,38 @@ def run_heaven_mode(
         return res
 
     if mode == "index-b3":
-        num_shards = hc._require_non_bool_int(num_shards, "num_shards", minimum=1)
-        ranges = plan_sharded_ranges(hc.PAGE_COUNT, num_shards)
-        shard_results = [
-            _run_guarded_modal_call(
-                ledger_path=ledger_path,
-                job_id=f"b3-dse-shard-{idx}-{run_suffix}",
-                phase="B3",
-                timeout_s=timeout_s,
-                notes=f"DSE shard {idx}/{num_shards} [{s}:{e})",
-                remote_fn=index_b3_dse_shard_remote,
-                payload={"pages": pages, "shard_index": idx, "num_shards": num_shards, "start": s, "stop": e},
-            )
-            for idx, (s, e) in enumerate(ranges)
-        ]
-        merge_res = _run_guarded_modal_call(
+        return _run_sharded_index_stage(
             ledger_path=ledger_path,
-            job_id=f"b3-dse-merge-{run_suffix}",
-            phase="B3",
+            out_file=out_file,
+            pages=pages,
+            num_shards=num_shards,
             timeout_s=timeout_s,
-            notes="DSE merge + query_embeddings_dse",
-            remote_fn=index_b3_dse_merge_remote,
-            payload={"pages": pages, "num_shards": num_shards},
+            merge_timeout_s=merge_timeout_s,
+            run_suffix=run_suffix,
+            phase="B3",
+            job_prefix="b3-dse",
+            label="DSE",
+            shard_remote_fn=index_b3_dse_shard_remote,
+            merge_remote_fn=index_b3_dse_merge_remote,
+            merge_notes="DSE merge + query_embeddings_dse",
         )
-        combined = {"qrels_read": False, "shards": shard_results, "merge": merge_res}
-        hc._atomic_write_json(out_file, combined)
-        return combined
 
     if mode == "index-b4":
-        num_shards = hc._require_non_bool_int(num_shards, "num_shards", minimum=1)
-        ranges = plan_sharded_ranges(hc.PAGE_COUNT, num_shards)
-        shard_results = [
-            _run_guarded_modal_call(
-                ledger_path=ledger_path,
-                job_id=f"b4-colqwen-shard-{idx}-{run_suffix}",
-                phase="B4",
-                timeout_s=timeout_s,
-                notes=f"ColQwen2.5 shard {idx}/{num_shards} [{s}:{e})",
-                remote_fn=index_b4_colqwen_shard_remote,
-                payload={"pages": pages, "shard_index": idx, "num_shards": num_shards, "start": s, "stop": e},
-            )
-            for idx, (s, e) in enumerate(ranges)
-        ]
-        merge_res = _run_guarded_modal_call(
+        return _run_sharded_index_stage(
             ledger_path=ledger_path,
-            job_id=f"b4-colqwen-merge-{run_suffix}",
-            phase="B4",
+            out_file=out_file,
+            pages=pages,
+            num_shards=num_shards,
             timeout_s=timeout_s,
-            notes="ColQwen2.5 merge + query_embeddings + QueryPreprocessor",
-            remote_fn=index_b4_colqwen_merge_remote,
-            payload={"pages": pages, "num_shards": num_shards},
+            merge_timeout_s=merge_timeout_s,
+            run_suffix=run_suffix,
+            phase="B4",
+            job_prefix="b4-colqwen",
+            label="ColQwen2.5",
+            shard_remote_fn=index_b4_colqwen_shard_remote,
+            merge_remote_fn=index_b4_colqwen_merge_remote,
+            merge_notes="ColQwen2.5 merge + query_embeddings + QueryPreprocessor",
         )
-        combined = {"qrels_read": False, "shards": shard_results, "merge": merge_res}
-        hc._atomic_write_json(out_file, combined)
-        return combined
 
     if mode == "run-c1a":
         res = _run_guarded_modal_call(
@@ -2624,6 +2882,7 @@ def main(
     out_path: str,
     num_shards: int = 2,
     timeout_s: int = 1800,
+    merge_timeout_s: int = 0,
 ) -> None:
     """Modal CLI entrypoint for HEAVEN pilot, B1..B4 indexing, C1a batch, and C1b online."""
     global _IN_MODAL_ENTRYPOINT
@@ -2638,6 +2897,7 @@ def main(
             out_path=Path(out_path),
             num_shards=num_shards,
             timeout_s=timeout_s,
+            merge_timeout_s=merge_timeout_s if merge_timeout_s > 0 else None,
         )
     finally:
         _IN_MODAL_ENTRYPOINT = prev_entry
