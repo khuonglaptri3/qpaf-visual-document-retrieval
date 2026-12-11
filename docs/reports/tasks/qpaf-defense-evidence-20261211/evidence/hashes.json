@@ -1,15 +1,15 @@
 {
+  "README.md": "6803368a6243009696c6c959e2431f37fc397ffed1e95ae336e5412fe984cca5",
   "evidence/bge-qwen-paired.json": "575dab080630e65b32e1faf03b7f846cc480d487449bdcb4b0486354d953b47e",
   "evidence/sources.json": "3403db0bf6d76153f22a928e4f66c805f627928ea5d2b705a2bd091dd21d0113",
   "evidence/test172-routing-budget-curve.csv": "2e72712188a91a93a0fc5299df3ac6b07d9764b47e91fc1ec3dd81c9878e2873",
   "evidence/test172-routing-replay.json": "d1414324ee65773bd14fb1b60dc0c44e8c790c024481bff60e8d8f7b0cd9aff5",
-  "evidence/verification.json": "2ac31862ca05590f67006cc63e5b859d260efbdb1d58c6104635742a4e5f3367",
+  "evidence/verification.json": "f2a28651f011ffd575a9805fce0e2537909a7e14240ed95540b046bb29d2d23e",
   "evidence/vidore-cs-live-predictions.json": "38f914a0fa7dbc003997b1999cb9209be0a38435b78ea043efd697a6267365d2",
   "evidence/vidore-cs-live-results.json": "b97978adfbeec591e200aeb72c6f89215f6d2604054f54146327d995f2d34620",
   "evidence/vidoseek-l4-evaluation.json": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c",
   "evidence/vidoseek-l4-timings.json": "c7ab712269d95f2ee9d898e9dc7e3de4abf4a7bc513f7d7c221eac3bfa3d058f",
-  "evidence/workflow.md": "220089cfe0d198921a3a8bbdf04b7d93d5352478a93f5b28ae07b04e95483242",
-  "README.md": "472e05a06eda6394bd5566b56da7155e34cf1a0d5f1c5c4656c5ae2450b33dbe",
-  "superpowers/plan.md": "e721f20b111da8aec5a635b2acfcfa39691581bb1e95d455746efd374a4efa7c",
-  "superpowers/spec.md": "8f3b3e0c5195fa5668f315d6052fb6f3a0fd91c32c5d6fbcf63ba21c6b6e270c"
+  "evidence/workflow.md": "84e7c7d6e3d8d33bf65b550c7706ef806316216388eec26f5187ca25f4f8aae7",
+  "superpowers/plan.md": "e4ea3aaa898df3db7e7cdbdcbb03d59adcc14de644a8c546c78ce584a529a4d7",
+  "superpowers/spec.md": "e3a1eb3a258a7f0a2723ff9e3a73399332b3ab7be3a492a3eae4eada385a7c36"
 }
