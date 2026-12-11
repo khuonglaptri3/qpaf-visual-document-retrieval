@@ -1,0 +1,100 @@
+{
+  "cohort": "ViDoSeek TEST-172",
+  "qwen_route_count": 38,
+  "qwen_route_fraction": 0.22093023255813954,
+  "timing_scope": "warm model OCR reranking sequential per query; cascade composed from separate runs",
+  "timings": {
+    "bge": {
+      "queries": 172,
+      "mean_ms": 153.64881429069797,
+      "p50_ms": 145.6651395000037,
+      "p95_ms": 274.4568570499993,
+      "total_s": 26.42759605800005
+    },
+    "qwen-4b": {
+      "queries": 172,
+      "mean_ms": 2134.991482517445,
+      "p50_ms": 2032.1473780000047,
+      "p95_ms": 3464.244517699989,
+      "total_s": 367.2185349930005
+    },
+    "rsi-2b": {
+      "queries": 172,
+      "mean_ms": 1335.427012331389,
+      "p50_ms": 1271.0571955000773,
+      "p95_ms": 2158.0641919000127,
+      "total_s": 229.69344612099889
+    },
+    "cascade_replay": {
+      "queries": 172,
+      "mean_ms": 645.9263668837217,
+      "p50_ms": 171.78953549999852,
+      "p95_ms": 3156.471314549996,
+      "total_s": 111.09933510400015
+    }
+  },
+  "cascade_mean_latency_reduction": 0.6974571691864144,
+  "fresh_qwen_archived_f9_top1_matches": 170,
+  "score_caches": {
+    "bge": {
+      "sha256": "5528f973f140fcb3e808d2be0c7751094ce09224a16907c100a42016b613ba5f",
+      "manifest": {
+        "model": "BAAI/bge-reranker-v2-m3",
+        "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+        "backend": "bge",
+        "device": "cuda",
+        "precision": "fp16",
+        "gpu": "NVIDIA L4",
+        "torch": "2.8.0+cu128",
+        "synthetic": false,
+        "load_seconds": 10.879576056000001,
+        "input_cap": 1024,
+        "batch_size": 4,
+        "scope": "sequential query OCR reranking, one worker for this model",
+        "score_seconds": 26.43167002,
+        "truncated_pairs_measured": null,
+        "peak_cuda_allocated_bytes": 1240698368
+      }
+    },
+    "qwen-4b": {
+      "sha256": "2136d4ac13f4c174eb8aab6c51b99eca50598cad863b92fe821ec5011546bd76",
+      "manifest": {
+        "model": "Qwen/Qwen3-Reranker-4B",
+        "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+        "backend": "qwen-4b",
+        "device": "cuda",
+        "precision": "bf16",
+        "gpu": "NVIDIA L4",
+        "torch": "2.8.0+cu128",
+        "synthetic": false,
+        "load_seconds": 7.170146686999999,
+        "input_cap": 1024,
+        "batch_size": 4,
+        "scope": "sequential query OCR reranking, one worker for this model",
+        "score_seconds": 367.222692032,
+        "truncated_pairs_measured": null,
+        "peak_cuda_allocated_bytes": 8432290816
+      }
+    },
+    "rsi-2b": {
+      "sha256": "94ce3b3790514d95e9b490cee347232bff95ad1787995872e8238a7ef305374a",
+      "manifest": {
+        "model": "shgao/rsi-jev-v3.0-qwen3.5-2b",
+        "revision": "c778b68dd5c20e67ac7ca8d8ef1f9a1258a687a5",
+        "backend": "rsi-2b",
+        "device": "cuda",
+        "precision": "bf16",
+        "gpu": "NVIDIA L4",
+        "torch": "2.8.0+cu128",
+        "synthetic": false,
+        "load_seconds": 12.764323048999984,
+        "input_cap": 1024,
+        "batch_size": 4,
+        "scope": "sequential query OCR reranking, one worker for this model",
+        "score_seconds": 229.69816288599998,
+        "truncated_pairs_measured": null,
+        "peak_cuda_allocated_bytes": 4906812416
+      }
+    }
+  }
+}

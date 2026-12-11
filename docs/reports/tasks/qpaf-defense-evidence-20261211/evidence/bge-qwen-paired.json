@@ -1,0 +1,21 @@
+{
+  "cohort": "ViDoSeek TEST-172, matched warm L4 reranking",
+  "queries": 172,
+  "source": "vidoseek-l4-evaluation.json",
+  "source_sha256": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c",
+  "method": "Join per_query rows on query ID. A query hits at k when mrr@10 >= (1 / k) - 1e-12.",
+  "counts": {
+    "top_1": {
+      "both": 115,
+      "bge_only": 9,
+      "qwen_only": 25,
+      "neither": 23
+    },
+    "top_3": {
+      "both": 155,
+      "bge_only": 4,
+      "qwen_only": 4,
+      "neither": 9
+    }
+  }
+}

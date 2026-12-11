@@ -1,0 +1,11 @@
+{
+  "overall_passed": true,
+  "baseline": "64653974415b4a492ae66be3394f5bb3b5179c30",
+  "router_bundle_strict_checks": "8/8",
+  "published_source_hashes_verified": 6,
+  "historical_replay_budgets_verified": 173,
+  "computer_science_call_and_latency_recomputed": true,
+  "bge_qwen_paired_counts_verified": true,
+  "relative_links_verified": 25,
+  "bundle_layout_verified": true
+}

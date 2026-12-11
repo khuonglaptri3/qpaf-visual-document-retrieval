@@ -1,0 +1,38 @@
+{
+  "test172-routing-replay.json": {
+    "source_path": "docs/reports/tasks/qpaf-static-routing-replay-20261209/evidence/replay-result.json",
+    "source_sha256": "39cc73a2f079595bd9067405d57279d945c1a39f8151d7c9eded1c582ec117f6",
+    "published_sha256": "d1414324ee65773bd14fb1b60dc0c44e8c790c024481bff60e8d8f7b0cd9aff5",
+    "transform": "Replace local input paths with basenames, retaining input hashes and analysis fields."
+  },
+  "test172-routing-budget-curve.csv": {
+    "source_path": "docs/reports/tasks/qpaf-static-routing-replay-20261209/evidence/budget-curve.csv",
+    "source_sha256": "2e72712188a91a93a0fc5299df3ac6b07d9764b47e91fc1ec3dd81c9878e2873",
+    "published_sha256": "2e72712188a91a93a0fc5299df3ac6b07d9764b47e91fc1ec3dd81c9878e2873",
+    "transform": "Byte-identical archival copy."
+  },
+  "vidore-cs-live-results.json": {
+    "source_path": "docs/reports/tasks/qpaf-live-external-benchmark-20261209/evidence/live-results.json",
+    "source_sha256": "b97978adfbeec591e200aeb72c6f89215f6d2604054f54146327d995f2d34620",
+    "published_sha256": "b97978adfbeec591e200aeb72c6f89215f6d2604054f54146327d995f2d34620",
+    "transform": "Byte-identical archival copy."
+  },
+  "vidore-cs-live-predictions.json": {
+    "source_path": "docs/reports/tasks/qpaf-live-external-benchmark-20261209/evidence/live-predictions.json",
+    "source_sha256": "38f914a0fa7dbc003997b1999cb9209be0a38435b78ea043efd697a6267365d2",
+    "published_sha256": "38f914a0fa7dbc003997b1999cb9209be0a38435b78ea043efd697a6267365d2",
+    "transform": "Byte-identical archival copy."
+  },
+  "vidoseek-l4-evaluation.json": {
+    "source_path": "docs/reports/tasks/jev-khuong-full-evaluation-20261122/evidence/vidoseek-evaluation.json",
+    "source_sha256": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c",
+    "published_sha256": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c",
+    "transform": "Byte-identical archival copy."
+  },
+  "vidoseek-l4-timings.json": {
+    "source_path": "docs/reports/tasks/jev-khuong-full-evaluation-20261122/evidence/vidoseek-timings.json",
+    "source_sha256": "c7ab712269d95f2ee9d898e9dc7e3de4abf4a7bc513f7d7c221eac3bfa3d058f",
+    "published_sha256": "c7ab712269d95f2ee9d898e9dc7e3de4abf4a7bc513f7d7c221eac3bfa3d058f",
+    "transform": "Byte-identical archival copy."
+  }
+}

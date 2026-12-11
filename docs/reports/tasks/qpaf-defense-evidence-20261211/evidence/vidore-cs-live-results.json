@@ -1,0 +1,103 @@
+{
+  "dataset": "vidore/vidore_v3_computer_science",
+  "revision": "d5cc75883d92e294f0c0fc2662551c9708a06ebc",
+  "gpu": "NVIDIA L4",
+  "queries": 215,
+  "corpus_pages": 1360,
+  "offline_seconds": {
+    "load_corpus_and_bm25": 114.261564875,
+    "load_models": 21.8161586585,
+    "encode_page_index": 314.51949673449997,
+    "warmup": 8.228265688500016
+  },
+  "prediction_sha256": "38f914a0fa7dbc003997b1999cb9209be0a38435b78ea043efd697a6267365d2",
+  "timing_scope": "warm sequential raw query to ranked pages in the worker",
+  "quality_scope": "page-level hit rates and linear-gain nDCG; all English queries",
+  "paired_query_ci95_qpaf_minus_static": {
+    "qpaf": {
+      "hit1": [
+        -0.06511627906976744,
+        -0.004651162790697674
+      ],
+      "hit3": [
+        -0.023255813953488372,
+        0.009302325581395349
+      ],
+      "ndcg10": [
+        -0.015052270484092672,
+        0.010937946874394873
+      ]
+    },
+    "qpaf_router": {
+      "hit1": [
+        -0.046511627906976744,
+        -0.004651162790697674
+      ],
+      "hit3": [
+        -0.027906976744186046,
+        0.018604651162790697
+      ],
+      "ndcg10": [
+        -0.0035755462563052238,
+        0.027598169169597023
+      ]
+    }
+  },
+  "arms": {
+    "static": {
+      "hit1": 0.772093023255814,
+      "hit3": 0.9488372093023256,
+      "ndcg10": 0.71701275821733,
+      "mean_ms": 128.49432719069682,
+      "p50_ms": 127.09199000005356,
+      "p95_ms": 139.34588779994783,
+      "qwen_calls": 0,
+      "qwen_pairs": 0
+    },
+    "qpaf": {
+      "hit1": 0.7395348837209302,
+      "hit3": 0.9441860465116279,
+      "ndcg10": 0.7147966735772451,
+      "mean_ms": 130.39878429303482,
+      "p50_ms": 128.83826899997075,
+      "p95_ms": 139.9203679000038,
+      "qwen_calls": 0,
+      "qwen_pairs": 0
+    },
+    "static_router": {
+      "hit1": 0.8418604651162791,
+      "hit3": 0.9627906976744186,
+      "ndcg10": 0.7277033047927457,
+      "mean_ms": 1683.4133936744222,
+      "p50_ms": 135.6614299999137,
+      "p95_ms": 4145.42689380005,
+      "qwen_calls": 98,
+      "qwen_pairs": 1960
+    },
+    "qpaf_router": {
+      "hit1": 0.8186046511627907,
+      "hit3": 0.958139534883721,
+      "ndcg10": 0.7397522462385118,
+      "mean_ms": 1784.196645474416,
+      "p50_ms": 138.20717099997637,
+      "p95_ms": 4094.756964900023,
+      "qwen_calls": 102,
+      "qwen_pairs": 2040
+    }
+  },
+  "matched_observed_call_quality_replay": {
+    "qwen_calls_per_arm": 98,
+    "quality": {
+      "static": {
+        "hit1": 0.8418604651162791,
+        "hit3": 0.9627906976744186,
+        "ndcg10": 0.7277033047927455
+      },
+      "qpaf": {
+        "hit1": 0.8186046511627907,
+        "hit3": 0.958139534883721,
+        "ndcg10": 0.7404638747531251
+      }
+    }
+  }
+}
