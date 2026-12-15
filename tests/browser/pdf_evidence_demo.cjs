@@ -105,15 +105,41 @@ async function main() {
       await page.screenshot({ path: path.join(process.env.DEMO_SCREENSHOTS, "comparison.png"), fullPage: true });
     }
 
+    const bgeTab = page.getByRole("button", { name: "Trước và sau BGE" });
+    await bgeTab.click({ timeout: 3000 });
+    const bgeId = "00f9525a2659bdcd3f43e08ef8403a11284d1879_2";
+    const bgeRecord = await (await page.request.get("/api/replay?comparison=bge&id=" + bgeId)).json();
+    assert.equal(config.bge_sample, bgeId);
+    assert.equal(await page.locator("#archive-question").inputValue(), bgeId);
+    assert.deepEqual(bgeRecord.movement, { page: 7, before_rank: 3, relevant: true });
+    assert.equal(bgeRecord.arms.gate.hits[2].page, 7);
+    assert.equal(bgeRecord.arms.bge.hits[0].page, 7);
+    for (const [arm, labelText] of [["gate", "Trước rerank"], ["bge", "QPAF + BGE"]]) {
+      await page.getByRole("button", { name: labelText, exact: true }).click();
+      await page.waitForFunction(ids => [...document.querySelectorAll("[data-page-result]")]
+        .map(item => item.dataset.pageResult).join(",") === ids.join(","),
+      bgeRecord.arms[arm].hits.map(hit => hit.page_id));
+    }
+    assert.match(await page.locator("#replay-compare").textContent(), /Trang bằng chứng 7.+hạng 3.+hạng 1/);
+    assert.match(await source.getAttribute("href"), /#page=7$/);
+    assert.equal((await page.request.get(await source.getAttribute("href"))).status(), 200);
+    assert.match(await page.locator("#result-status").textContent(), /Kết quả đã lưu/);
+    assert.match(await page.locator("#bge-metrics").textContent(), /92,44%/);
+    await page.waitForFunction(() => document.querySelector("#page-preview").naturalWidth > 0);
+    if (process.env.DEMO_SCREENSHOTS) {
+      await page.screenshot({ path: path.join(process.env.DEMO_SCREENSHOTS, "bge-comparison.png") });
+    }
+
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByText("Kết quả trên 172 câu · Bảng 4.13", { exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
-      "The mobile layout has no horizontal scroll");
+      "The mobile layout has no horizontal scroll with the BGE metrics expanded");
     if (process.env.DEMO_SCREENSHOTS) {
       await page.screenshot({ path: path.join(process.env.DEMO_SCREENSHOTS, "mobile-390.png") });
     }
     assert.deepEqual(remoteRequests, [], "The demo works without fetching external assets");
     assert.deepEqual(pageErrors, []);
-    console.log("Browser checks passed: free query, no results, original PDF, both sealed rankings, evidence, mobile, offline.");
+    console.log("Browser checks passed: free query, F9/F7, BGE hydrogen page 7 rank 3 to 1, exact PDF, expanded mobile metrics, offline.");
   } finally {
     await browser.close();
   }

@@ -32,6 +32,7 @@
     <section class="query-panel" aria-label="Câu hỏi và chế độ truy xuất">
       <div class="mode-bar" role="group" aria-label="Chế độ">
         <button class="mode-button" id="search-mode" type="button" aria-pressed="true">Tìm tự do</button>
+        <button class="mode-button" id="bge-mode" type="button" aria-pressed="false">Trước và sau BGE</button>
         <button class="mode-button" id="replay-mode" type="button" aria-pressed="false">Đối chứng F9 / F7</button>
       </div>
 
@@ -50,12 +51,24 @@
           <select id="archive-question"></select>
         </div>
         <div class="replay-controls">
-          <div class="arm-bar" role="group" aria-label="Cấu hình đã chạy">
+          <div class="arm-bar" id="fusion-arms" role="group" aria-label="Cấu hình gộp điểm">
             <button id="method-f9" type="button" aria-pressed="true">F9 · QPAF</button>
             <button id="method-f7" type="button" aria-pressed="false">F7 · Static</button>
           </div>
-          <p class="quiet" id="replay-compare"></p>
+          <div class="arm-bar" id="bge-arms" role="group" aria-label="Cấu hình rerank" hidden>
+            <button id="method-gate" type="button" aria-pressed="true">Trước rerank</button>
+            <button id="method-bge" type="button" aria-pressed="false">QPAF + BGE</button>
+          </div>
+          <p class="quiet" id="replay-compare" role="status"></p>
         </div>
+        <details id="bge-metrics" class="bge-metrics" hidden>
+          <summary>Kết quả trên 172 câu · Bảng 4.13</summary>
+          <table>
+            <thead><tr><th scope="col">Cấu hình</th><th scope="col">nDCG@10</th><th scope="col">R@1</th><th scope="col">R@3</th><th scope="col">Rerank</th></tr></thead>
+            <tbody id="bge-metric-rows"></tbody>
+          </table>
+          <p class="quiet">Thời gian chấm lại OCR trên NVIDIA L4 đã nạp mô hình. QPAF chọn 20 ứng viên; BGE sắp xếp lại cùng 20 trang.</p>
+        </details>
       </div>
     </section>
 

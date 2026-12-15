@@ -1,4 +1,4 @@
-"""Local, two-mode PDF retrieval demo using the archived TEST-172 rankings."""
+"""Local PDF retrieval with archived TEST-172 fusion and reranking comparisons."""
 
 import argparse
 from collections import defaultdict
@@ -21,6 +21,8 @@ from .m11.retrieval import bm25_scores
 
 
 APP_DIR = Path(__file__).resolve().parents[2] / "demo" / "pdf-evidence-search"
+BGE_REPLAY = APP_DIR.parents[1] / "docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/bge-replay.json"
+BGE_REPLAY_SHA = "969704562fff4284aaca58842175049dadbefa6cd16105b397b1acbb4a69979a"
 COHORT_SHA = "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698"
 RANKINGS = {
     "f9": ("f9-live-rankings.jsonl", "e286ba36f142350bae45652914f76d833060071f68e11c3db8261613b0e7a5b1"),
@@ -46,7 +48,7 @@ def search_pages(query, texts, limit=3):
 def checked_bytes(path, expected):
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != expected:
-        raise ValueError(f"SHA-256 mismatch for {path.name}. Use the original TEST-172 cache.")
+        raise ValueError(f"SHA-256 mismatch for {path.name}. Use the verified TEST-172 data.")
     return data
 
 
@@ -71,6 +73,27 @@ def load_rankings(path, expected, page_ids):
             raise ValueError(f"Invalid archived ranking in {path.name}")
         result[query_id] = {"page_ids": order[:3], "latency_ms": latency}
     return result
+
+
+def load_bge_replay(path, expected, query_ids, page_ids):
+    archive = json.loads(checked_bytes(path, expected))
+    rows = archive["rows"]
+    if rows.keys() != query_ids or archive["sample"] not in rows:
+        raise ValueError("The BGE archive and TEST-172 query IDs differ")
+    for row in rows.values():
+        for arm in ("gate", "bge"):
+            top = row[arm]
+            if len(top) != 3 or len(set(top)) != 3 or not set(top) <= page_ids:
+                raise ValueError("Invalid BGE ranking in the archive")
+        before = row["before_rank"]
+        best = row["bge"][0]
+        if best in row["gate"]:
+            valid = before == row["gate"].index(best) + 1
+        else:
+            valid = isinstance(before, int) and 4 <= before <= 20
+        if not valid:
+            raise ValueError("Invalid BGE rank movement in the archive")
+    return archive
 
 
 def pdf_index(pages, documents, cache_path):
@@ -146,6 +169,9 @@ class DemoLibrary:
         }
         if any(self.queries.keys() != archive.keys() for archive in self.rankings.values()):
             raise ValueError("The archived rankings and TEST-172 query IDs differ")
+        self.bge_replay = load_bge_replay(
+            BGE_REPLAY, BGE_REPLAY_SHA, self.queries.keys(), self.pages.keys()
+        )
         index_path = data_root / ".cache/pdf-evidence-demo/native-text-v1.json.gz"
         self.texts, self.titles = pdf_index(self.pages, self.documents, index_path)
         self.page_ids = tuple(self.pages)
@@ -160,6 +186,7 @@ class DemoLibrary:
             (different if f9[0] != f7[0] else similar).append(sample)
         return {"documents": len(self.documents), "pages": len(self.pages),
                 "archive_queries": len(self.queries), "top1_differences": len(different),
+                "bge_sample": self.bge_replay["sample"], "bge_metrics": self.bge_replay["metrics"],
                 "archive": different + similar, "samples": different[:4] + similar[:2]}
 
     def result(self, page_id, query, rank):
@@ -178,8 +205,20 @@ class DemoLibrary:
                 for rank, pos in enumerate(ranked, 1)]
         return {"query": query, "hits": hits, "elapsed_ms": (perf_counter() - started) * 1000}
 
-    def replay(self, qid):
+    def replay(self, qid, comparison="fusion"):
         query = self.queries[qid]
+        if comparison == "bge":
+            row = self.bge_replay["rows"][qid]
+            return {
+                "query": query,
+                "arms": {arm: {"hits": [
+                    self.result(page_id, query, rank)
+                    for rank, page_id in enumerate(row[arm], 1)
+                ]} for arm in ("gate", "bge")},
+                "movement": {"page": self.pages[row["bge"][0]]["page_number"],
+                             "before_rank": row["before_rank"],
+                             "relevant": qid == self.bge_replay["sample"]},
+            }
         return {"query": query, "arms": {
             method: {"latency_ms": archive[qid]["latency_ms"], "hits": [
                 self.result(page_id, query, rank)
@@ -268,8 +307,9 @@ def make_handler(library, documents, web_root):
                     self.json_result(library.search(query))
             elif path == "/api/replay":
                 qid = params.get("id", [""])[0]
-                if qid in library.queries:
-                    self.json_result(library.replay(qid))
+                comparison = params.get("comparison", ["fusion"])[0]
+                if qid in library.queries and comparison in {"fusion", "bge"}:
+                    self.json_result(library.replay(qid, comparison))
                 else:
                     self.send_error(404)
             else:

@@ -2,6 +2,12 @@
 
 const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+const ndcgFormat = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const recallFormat = new Intl.NumberFormat("vi-VN", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const modes = ["search", "bge", "replay"];
+const methods = { replay: ["f9", "f7"], bge: ["gate", "bge"] };
+const selectedMethod = { replay: "f9", bge: "gate" };
+const selectedQuery = {};
 const searchForm = byId("search-form");
 const queryInput = byId("search-query");
 const archiveQuestion = byId("archive-question");
@@ -13,7 +19,6 @@ const previewMessage = byId("preview-message");
 const caption = byId("preview-caption");
 const sourceLink = byId("source-link");
 let mode = "search";
-let method = "f9";
 let serial = 0;
 let replayRecord;
 let archiveSummary = "";
@@ -136,18 +141,30 @@ async function search() {
 }
 
 function renderReplay() {
-  if (mode !== "replay" || !replayRecord) return;
+  if (mode === "search" || !replayRecord) return;
+  const method = selectedMethod[mode];
   const data = replayRecord.arms[method];
-  const name = method === "f9" ? "F9 (λ = 0,9)" : "F7 (λ = 0,8)";
-  status.textContent = "Kết quả đã lưu · TEST-172 hậu nghiệm · " + name + " · " + number.format(data.latency_ms) + " ms trên L4";
-  const sharedFirst = replayRecord.arms.f9.hits[0].page_id === replayRecord.arms.f7.hits[0].page_id;
-  byId("replay-compare").textContent = (sharedFirst ? "Hai cấu hình cùng trang hạng 1."
-    : "Hai cấu hình chọn trang hạng 1 khác nhau.") + archiveSummary;
+  const prefix = "Kết quả đã lưu · TEST-172 hậu nghiệm · ";
+  const comparison = byId("replay-compare");
+  if (mode === "bge") {
+    status.textContent = prefix + (method === "gate" ? "QPAF trước rerank" : "QPAF + BGE (λ = 0,5)");
+    const { page, before_rank: before, relevant } = replayRecord.movement;
+    const subject = relevant ? "Trang bằng chứng " + page : "Trang " + page + " được BGE xếp đầu";
+    comparison.textContent = before === 1
+      ? "Cả hai cấu hình xếp cùng trang ở hạng 1."
+      : subject + " · từ hạng " + before + " lên hạng 1.";
+  } else {
+    const name = method === "f9" ? "F9 (λ = 0,9)" : "F7 (λ = 0,8)";
+    status.textContent = prefix + name + " · " + number.format(data.latency_ms) + " ms trên L4";
+    const sharedFirst = replayRecord.arms.f9.hits[0].page_id === replayRecord.arms.f7.hits[0].page_id;
+    comparison.textContent = (sharedFirst ? "Hai cấu hình cùng trang hạng 1."
+      : "Hai cấu hình chọn trang hạng 1 khác nhau.") + archiveSummary;
+  }
   renderResults(data.hits);
 }
 
 async function replay() {
-  if (mode !== "replay" || !archiveQuestion.value) return;
+  if (mode === "search" || !archiveQuestion.value) return;
   const request = ++serial;
   status.textContent = "Đang đọc kết quả đã lưu…";
   byId("replay-compare").textContent = "";
@@ -156,7 +173,9 @@ async function replay() {
   showPreview(null);
   showMessage("");
   try {
-    const data = await jsonFrom("/api/replay?id=" + encodeURIComponent(archiveQuestion.value));
+    const path = "/api/replay?id=" + encodeURIComponent(archiveQuestion.value)
+      + (mode === "bge" ? "&comparison=bge" : "");
+    const data = await jsonFrom(path);
     if (request !== serial) return;
     replayRecord = data;
     renderReplay();
@@ -169,18 +188,24 @@ async function replay() {
 
 function switchMode(next) {
   if (mode === next) return;
+  if (mode !== "search" && archiveQuestion.value) selectedQuery[mode] = archiveQuestion.value;
   mode = next;
   serial++;
   byId("search-submit").disabled = false;
-  byId("search-mode").setAttribute("aria-pressed", String(mode === "search"));
-  byId("replay-mode").setAttribute("aria-pressed", String(mode === "replay"));
+  for (const item of modes) {
+    byId(item + "-mode").setAttribute("aria-pressed", String(mode === item));
+  }
   searchForm.hidden = mode !== "search";
-  byId("replay-form").hidden = mode !== "replay";
+  byId("replay-form").hidden = mode === "search";
+  byId("bge-arms").hidden = mode !== "bge";
+  byId("fusion-arms").hidden = mode !== "replay";
+  byId("bge-metrics").hidden = mode !== "bge";
   status.textContent = "";
   resultList.replaceChildren();
   showPreview(null);
   showMessage("");
-  if (mode === "replay") {
+  if (mode !== "search") {
+    if (selectedQuery[mode]) archiveQuestion.value = selectedQuery[mode];
     replay();
   } else if (queryInput.value.trim()) {
     search();
@@ -189,21 +214,46 @@ function switchMode(next) {
 
 searchForm.addEventListener("submit", event => { event.preventDefault(); search(); });
 archiveQuestion.addEventListener("change", replay);
-byId("search-mode").addEventListener("click", () => switchMode("search"));
-byId("replay-mode").addEventListener("click", () => switchMode("replay"));
-for (const name of ["f9", "f7"]) {
-  byId("method-" + name).addEventListener("click", () => {
-    method = name;
-    for (const arm of ["f9", "f7"]) {
-      byId("method-" + arm).setAttribute("aria-pressed", String(arm === method));
-    }
-    renderReplay();
-  });
+for (const item of modes) {
+  byId(item + "-mode").addEventListener("click", () => switchMode(item));
+}
+for (const [comparison, arms] of Object.entries(methods)) {
+  for (const name of arms) {
+    byId("method-" + name).addEventListener("click", () => {
+      selectedMethod[comparison] = name;
+      for (const arm of arms) {
+        byId("method-" + arm).setAttribute("aria-pressed", String(arm === name));
+      }
+      renderReplay();
+    });
+  }
+}
+
+function renderBgeMetrics(metrics) {
+  for (const [arm, title] of [["gate", "Trước rerank"], ["bge", "QPAF + BGE"], ["qwen", "QPAF + Qwen4B"]]) {
+    const data = metrics[arm];
+    const row = document.createElement("tr");
+    const heading = label("th", "", title);
+    heading.scope = "row";
+    row.append(heading, label("td", "", ndcgFormat.format(data.ndcg)),
+      label("td", "", recallFormat.format(data.recall1)),
+      label("td", "", recallFormat.format(data.recall3)),
+      label("td", "", data.rerank_ms === null ? "—" : number.format(data.rerank_ms) + " ms"));
+    byId("bge-metric-rows").appendChild(row);
+  }
 }
 
 async function initialize() {
   try {
     const config = await jsonFrom("/api/config");
+    selectedQuery.replay = config.samples[0].id;
+    if (config.bge_metrics) {
+      selectedQuery.bge = config.bge_sample;
+      renderBgeMetrics(config.bge_metrics);
+    } else {
+      byId("bge-mode").hidden = true;
+      if (mode === "bge") switchMode("search");
+    }
     byId("page-count").textContent = number.format(config.pages);
     byId("document-count").textContent = number.format(config.documents);
     archiveSummary = " " + config.top1_differences + "/"
@@ -227,7 +277,8 @@ async function initialize() {
       button.addEventListener("click", () => { queryInput.value = sample.query; search(); });
       byId("search-examples").appendChild(button);
     }
-    if (mode === "replay") {
+    if (mode !== "search") {
+      archiveQuestion.value = selectedQuery[mode];
       await replay();
     } else {
       if (!queryInput.value) queryInput.value = config.samples[0].query;

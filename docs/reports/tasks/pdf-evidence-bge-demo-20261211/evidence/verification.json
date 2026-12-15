@@ -1,0 +1,30 @@
+{
+  "demo_url": "http://127.0.0.1:8766/",
+  "corpus": {
+    "documents": 292,
+    "pages": 5385,
+    "queries": 172
+  },
+  "baseline_demo_units": 4,
+  "demo_units_passed": 5,
+  "external_units_passed": 12,
+  "red": {
+    "unit": "ImportError load_bge_replay",
+    "browser": "BGE button missing"
+  },
+  "browser": {
+    "edge": true,
+    "free_search": true,
+    "f9_f7": true,
+    "bge_top3": true,
+    "before_rank": 3,
+    "after_rank": 1,
+    "relevant_pdf_page": 7,
+    "pdf_200": true,
+    "mobile_expanded_390": true,
+    "remote_asset_requests": 0,
+    "prior_port_8765": true
+  },
+  "archive_reproduced_sha256": "969704562fff4284aaca58842175049dadbefa6cd16105b397b1acbb4a69979a",
+  "tested_scope": "Demo and external cohort suites."
+}

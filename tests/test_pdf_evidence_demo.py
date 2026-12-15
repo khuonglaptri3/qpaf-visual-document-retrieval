@@ -1,5 +1,6 @@
 import hashlib
 from http.server import HTTPServer
+import json
 from pathlib import Path
 import tempfile
 import threading
@@ -9,6 +10,33 @@ from urllib.request import urlopen
 
 
 class PdfEvidenceDemoTest(unittest.TestCase):
+    def test_bge_archive_validates_cohort_and_rank_movement(self):
+        from qpaf.pdf_evidence_demo import load_bge_replay
+
+        archive = {"sample": "q", "rows": {"q": {
+            "gate": ["p1", "p2", "p3"],
+            "bge": ["p3", "p2", "p1"],
+            "before_rank": 3,
+        }}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bge.json"
+            payload = json.dumps(archive).encode()
+            path.write_bytes(payload)
+            digest = hashlib.sha256(payload).hexdigest()
+            pages = {"p1", "p2", "p3"}
+            self.assertEqual(load_bge_replay(path, digest, {"q"}, pages), archive)
+            with self.assertRaisesRegex(ValueError, "query IDs"):
+                load_bge_replay(path, digest, {"other"}, pages)
+            with self.assertRaisesRegex(ValueError, "BGE ranking"):
+                load_bge_replay(path, digest, {"q"}, {"p1", "p2"})
+            archive["rows"]["q"]["before_rank"] = 1
+            payload = json.dumps(archive).encode()
+            path.write_bytes(payload)
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                load_bge_replay(path, digest, {"q"}, pages)
+            with self.assertRaisesRegex(ValueError, "BGE rank movement"):
+                load_bge_replay(path, hashlib.sha256(payload).hexdigest(), {"q"}, pages)
+
     def test_bm25_prefers_original_page_and_returns_empty_for_no_match(self):
         from qpaf.pdf_evidence_demo import search_pages
 

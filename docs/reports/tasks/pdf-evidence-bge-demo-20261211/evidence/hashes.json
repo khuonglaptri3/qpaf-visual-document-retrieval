@@ -1,0 +1,16 @@
+{
+  "demo/pdf-evidence-search/app.js": "a5102898da3545323c6cd23777721bd816d119a6f485f85cdd3cd68e1fcc6734",
+  "demo/pdf-evidence-search/index.html": "7607d2d082ad6d07bcb7597aaab733d5e561b714d391ba4f80515ad9af368a57",
+  "demo/pdf-evidence-search/run.ps1": "3be9d2d97ac15c3f588d448f38bb2d53eef5a3279deee31bd95bf8bf58bc49a4",
+  "demo/pdf-evidence-search/style.css": "3c4f88625d595ef147a69b731a9640cba13ec2439d88e6b62b31e870bc8cfdbe",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/bge-replay.json": "969704562fff4284aaca58842175049dadbefa6cd16105b397b1acbb4a69979a",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/build-bge-replay.py": "609d367e3e383d43ce9018c20610340a90171673722f6cd48cb292b7421521e4",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/verification.json": "eee6201ca9579eac0c43161e58d4dd1a1b940e3c9eaa064606da853cfe51e1fa",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/workflow.md": "f92d0cdc1a1e4357d42d2ccbc9466ceec147cba69eec40a62c90c8ba91d7d996",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/README.md": "f0b171b2e00964f3bed38ed26f86c666d9bd31588e64ff5b487faa2555669f29",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/superpowers/plan.md": "7370bfc49ba97ef2d8e47bb9a8aed9e2f701dee9ae1a535b193657a25a551a59",
+  "docs/reports/tasks/pdf-evidence-bge-demo-20261211/superpowers/spec.md": "3690230931262b1908ea9abd65a5c493648ed0dbc19bab3faadbe72096ef7600",
+  "src/qpaf/pdf_evidence_demo.py": "fd98be33e341c863bfb33608e5afa17e87f77fba7c57be8d0caec4a740f32946",
+  "tests/browser/pdf_evidence_demo.cjs": "30ede0bbbb2bdcbc60c6119968e3b22dd13ab164bd28915e98df6f4e57f59542",
+  "tests/test_pdf_evidence_demo.py": "b957fe380e01c62e44a597e85dba27ea16e0bd2a712838d46a519942a8528dc1"
+}
