@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 from contextlib import closing
+import csv
 from functools import lru_cache
 import gzip
 import hashlib
@@ -15,9 +16,10 @@ import re
 import shutil
 from tempfile import NamedTemporaryFile
 from time import perf_counter
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .m11.retrieval import bm25_scores
+from .demo_uploads import MAX_BYTES, Uploads, bge_scores
 
 
 APP_DIR = Path(__file__).resolve().parents[2] / "demo" / "pdf-evidence-search"
@@ -35,14 +37,17 @@ def query_terms(query):
     return [word for word in re.findall(r"\w+", query.lower()) if word not in STOPWORDS]
 
 
-def search_pages(query, texts, limit=3):
-    """Index positions ordered by the repository's BM25 score."""
+def bm25_hits(query, texts, limit):
     terms = query_terms(query)
     if not terms or not texts:
         return []
     scores = bm25_scores([" ".join(terms)], texts, k1=1.2, b=0.75)[0]
     hits = [i for i, score in enumerate(scores) if score > 0]
-    return sorted(hits, key=lambda i: (-scores[i], i))[:limit]
+    return [(i, float(scores[i])) for i in sorted(hits, key=lambda i: (-scores[i], i))[:limit]]
+
+
+def search_pages(query, texts, limit=3):
+    return [i for i, _ in bm25_hits(query, texts, limit)]
 
 
 def checked_bytes(path, expected):
@@ -72,6 +77,24 @@ def load_rankings(path, expected, page_ids):
                 or not math.isfinite(latency) or latency < 0):
             raise ValueError(f"Invalid archived ranking in {path.name}")
         result[query_id] = {"page_ids": order[:3], "latency_ms": latency}
+    return result
+
+
+def historical_rankings(pages):
+    """Archived candidate pool from Nov 2. It contains no measured latency."""
+    path = APP_DIR.parents[1] / "results/lab/vidoseek/heldout/test_predictions.csv.gz"
+    data = checked_bytes(path, "3678f4a20bf4c495c27f3de6c7835a22bfaf435423bb5df20aa61361093bca50")
+    groups = defaultdict(list)
+    for row in csv.DictReader(gzip.decompress(data).decode("utf-8").splitlines()):
+        if row["page_id"] not in pages:
+            raise ValueError("Unknown historical page")
+        groups[row["query_id"]].append(row)
+    result = {}
+    for method, field in (("f7", "f7_static_qwen4b"), ("f9", "f9_qpaf_qwen4b")):
+        result[method] = {}
+        for qid, rows in groups.items():
+            top = sorted(rows, key=lambda row: (-float(row[field]), row["page_id"]))[:3]
+            result[method][qid] = {"page_ids": [r["page_id"] for r in top], "latency_ms": None}
     return result
 
 
@@ -138,18 +161,31 @@ def pdf_index(pages, documents, cache_path):
     return texts, titles
 
 
-def snippet(text, query):
+def snippet(text, query, length=190):
     if not text:
         return "Trang không có văn bản trích xuất. Mở PDF để xem nội dung."
     terms = sorted(set(query_terms(query)), key=len, reverse=True)
-    match = re.search(r"\b(?:" + "|".join(map(re.escape, terms)) + r")\b", text, re.I) if terms else None
-    start = max(0, match.start() - 56) if match else 0
-    end = min(len(text), start + 166)
+    # Prefer a passage containing several distinct query terms.
+    matches = re.finditer(r"\b(?:" + "|".join(map(re.escape, terms)) + r")\b", text, re.I) if terms else ()
+    start, best = 0, 0
+    for i, match in enumerate(matches):
+        if i >= 250:
+            break
+        offset = max(0, match.start() - 45)
+        words = set(re.findall(r"\w+", text[offset:offset + length].lower()))
+        count = len(words.intersection(terms))
+        if count > best:
+            start, best = offset, count
+            if count == len(terms):
+                break
+    end = min(len(text), start + length)
     return ("…" if start else "") + text[start:end].strip() + ("…" if end < len(text) else "")
 
 
 class DemoLibrary:
     def __init__(self, data_root):
+        self.assets = data_root / ".cache/pdf-evidence-demo"
+        self.uploads = Uploads(self.assets)
         cache = data_root / ".cache" / "heaven-vidoseek-test172-20261210"
         corpus = data_root / "data/raw/vidoseek-e91a92b/pdfs"
         self.queries, self.pages = load_cohort(cache / "cohort.json", COHORT_SHA)
@@ -163,7 +199,8 @@ class DemoLibrary:
         missing = doc_ids - self.documents.keys()
         if missing:
             raise ValueError(f"Missing {len(missing)} original ViDoSeek PDFs under {corpus}")
-        self.rankings = {
+        self.historical = not any((cache / filename).exists() for filename, _ in RANKINGS.values())
+        self.rankings = historical_rankings(self.pages) if self.historical else {
             method: load_rankings(cache / filename, digest, self.pages.keys())
             for method, (filename, digest) in RANKINGS.items()
         }
@@ -184,7 +221,10 @@ class DemoLibrary:
             f9, f7 = (self.rankings[method][qid]["page_ids"] for method in ("f9", "f7"))
             sample = {"id": qid, "query": query}
             (different if f9[0] != f7[0] else similar).append(sample)
+        different.sort(key=lambda item: "Ahlstrom" not in item["query"])
         return {"documents": len(self.documents), "pages": len(self.pages),
+                "historical": self.historical, "uploads": self.uploads.summary(),
+                "reranker": all((self.assets / "bge" / f).is_file() for f in ("tokenizer.json", "model_int8.onnx")),
                 "archive_queries": len(self.queries), "top1_differences": len(different),
                 "bge_sample": self.bge_replay["sample"], "bge_metrics": self.bge_replay["metrics"],
                 "archive": different + similar, "samples": different[:4] + similar[:2]}
@@ -198,12 +238,34 @@ class DemoLibrary:
                 "pdf_url": f"/pdf/{quote(doc_id)}#page={number}",
                 "preview_url": f"/page/{quote(page_id)}"}
 
-    def search(self, query):
+    def search(self, query, uploaded=False, rerank=False):
         started = perf_counter()
-        ranked = search_pages(query, self.text_list)
-        hits = [self.result(self.page_ids[pos], query, rank)
-                for rank, pos in enumerate(ranked, 1)]
-        return {"query": query, "hits": hits, "elapsed_ms": (perf_counter() - started) * 1000}
+        ids = list(self.uploads.pages) if uploaded else self.page_ids
+        texts = [self.uploads.pages[k]["text"] for k in ids] if uploaded else self.text_list
+        ranked = bm25_hits(query, texts, 8 if rerank else 3)
+        order = list(range(len(ranked)))
+        if rerank and ranked:
+            scores = bge_scores(self.assets / "bge", query, [snippet(texts[i], query, 800) for i, _ in ranked])
+            order.sort(key=lambda j: -scores[j])
+        hits = []
+        for rank, j in enumerate(order[:3], 1):
+            pos, score = ranked[j]
+            key = ids[pos]
+            if uploaded:
+                page = self.uploads.pages[key]
+                doc = self.uploads.files[page["doc"]]
+                pdf = doc["mime"] == "application/pdf"
+                number = page["number"]
+                hit = {"rank": rank, "page_id": key, "title": doc["name"], "page": number,
+                       "snippet": snippet(texts[pos], query), "ocr": page["ocr"], "image": not pdf,
+                       "pdf_url": "/file/" + page["doc"] + (f"#page={number}" if pdf else ""),
+                       "preview_url": "/preview/" + key}
+            else:
+                hit = self.result(key, query, rank)
+            hit.update(bm25=round(score, 3), before=j + 1)
+            hits.append(hit)
+        return {"query": query, "terms": query_terms(query), "hits": hits, "candidates": len(ranked),
+                "elapsed_ms": (perf_counter() - started) * 1000}
 
     def replay(self, qid, comparison="fusion"):
         query = self.queries[qid]
@@ -248,11 +310,31 @@ def make_handler(library, documents, web_root):
               "/app.js": ("app.js", "text/javascript; charset=utf-8")}
 
     class DemoHandler(BaseHTTPRequestHandler):
+        def handle(self):
+            try:
+                super().handle()
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                # Switching results cancels an in-flight preview in the browser.
+                return
+
+        def log_request(self, *args):
+            # Queries and file identifiers should not be persisted in server logs.
+            pass
+
+        def local_request(self):
+            port = self.server.server_port
+            host = self.headers.get("Host", "")
+            return (host in {f"127.0.0.1:{port}", f"localhost:{port}"}
+                    and self.headers.get("Sec-Fetch-Site") not in {"cross-site", "same-site"}
+                    and self.headers.get("Origin", "http://" + host) == "http://" + host)
+
         def respond(self, body, content_type, *, cache="no-store"):
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", cache)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(body)
@@ -264,9 +346,42 @@ def make_handler(library, documents, web_root):
         def do_HEAD(self):
             self.do_GET()
 
+        def do_POST(self):
+            if not self.local_request() or self.headers.get("X-Demo") != "local":
+                self.send_error(403)
+                return
+            try:
+                if self.path == "/api/upload":
+                    length = int(self.headers.get("Content-Length", 0))
+                    if not 0 < length <= MAX_BYTES:
+                        raise ValueError("Tệp trống hoặc lớn hơn 64 MB.")
+                    name = unquote(self.headers.get("X-Filename", ""))[:255]
+                    library.uploads.add(name, self.rfile.read(length))
+                elif self.path.startswith("/api/remove/") and self.path.removeprefix("/api/remove/") in library.uploads.files:
+                    library.uploads.remove(self.path.removeprefix("/api/remove/"))
+                else:
+                    self.send_error(404)
+                    return
+                self.json_result({"files": library.uploads.summary()})
+            except ValueError as exc:
+                self.json_result({"error": str(exc)})
+
         def do_GET(self):
+            if not self.local_request():
+                self.send_error(403)
+                return
             route = urlsplit(self.path)
             path = route.path
+            if path.startswith("/file/") or path.startswith("/preview/"):
+                key = path.split("/", 2)[2]
+                if path.startswith("/file/") and key in library.uploads.files:
+                    item = library.uploads.files[key]
+                    self.respond(item["data"], item["mime"])
+                elif path.startswith("/preview/") and key in library.uploads.pages:
+                    self.respond(library.uploads.preview(key), "image/jpeg")
+                else:
+                    self.send_error(404)
+                return
             if path in assets:
                 filename, mime = assets[path]
                 file = web_root / filename
@@ -304,12 +419,18 @@ def make_handler(library, documents, web_root):
                 if not query or len(query) > 500:
                     self.send_error(400, "Enter a query of 1 to 500 characters")
                 else:
-                    self.json_result(library.search(query))
+                    try:
+                        self.json_result(library.search(query, params.get("scope") == ["uploads"],
+                                                       params.get("rerank") == ["1"]))
+                    except (ImportError, OSError, RuntimeError):
+                        self.json_result({"error": "Không chạy được BGE. Hãy tắt BGE và thử lại."})
             elif path == "/api/replay":
                 qid = params.get("id", [""])[0]
                 comparison = params.get("comparison", ["fusion"])[0]
                 if qid in library.queries and comparison in {"fusion", "bge"}:
-                    self.json_result(library.replay(qid, comparison))
+                    record = library.replay(qid, comparison)
+                    record["terms"] = query_terms(record["query"])
+                    self.json_result(record)
                 else:
                     self.send_error(404)
             else:
@@ -323,6 +444,7 @@ def main():
     parser.add_argument("--data-root", type=Path, required=True,
                         help="Original project checkout with the local PDFs and TEST-172 cache")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args()
     try:
         library = DemoLibrary(args.data_root.resolve())
@@ -331,6 +453,9 @@ def main():
     with HTTPServer(("127.0.0.1", args.port), make_handler(library, library.documents, APP_DIR)) as server:
         print(f"PDF Evidence Search: http://127.0.0.1:{server.server_port}/ "
               f"({len(library.pages)} pages, {len(library.queries)} archived queries).", flush=True)
+        if args.open_browser:
+            import webbrowser
+            webbrowser.open(f"http://127.0.0.1:{server.server_port}/")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

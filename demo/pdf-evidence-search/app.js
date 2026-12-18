@@ -22,6 +22,108 @@ let mode = "search";
 let serial = 0;
 let replayRecord;
 let archiveSummary = "";
+let config, personal = false, uploading = false;
+let files = [];
+const queries = ["", ""];
+const rerank = byId("rerank");
+
+function counts() {
+  const mine = mode === "search" && personal;
+  byId("page-count").textContent = number.format(mine ? files.reduce((n, f) => n + f.pages, 0) : config.pages);
+  byId("document-count").textContent = number.format(mine ? files.length : config.documents);
+}
+
+function clearResults(text) {
+  serial++;
+  resultList.replaceChildren();
+  showPreview(null);
+  status.textContent = "";
+  showMessage(text);
+  byId("search-submit").disabled = uploading || (personal && !files.length);
+}
+
+function renderFiles() {
+  const list = byId("file-list");
+  list.replaceChildren();
+  for (const f of files) {
+    const row = label("span", "file", f.name + " · " + f.pages + " trang" + (f.ocr ? " · OCR " + f.ocr : ""));
+    const remove = label("button", "", "×");
+    remove.type = "button";
+    remove.disabled = uploading;
+    remove.setAttribute("aria-label", "Gỡ " + f.name);
+    remove.onclick = () => changeFiles([f], true);
+    row.append(remove);
+    list.append(row);
+  }
+  counts();
+}
+
+function selectScope(mine) {
+  if (!config || uploading) return;
+  queries[Number(personal)] = queryInput.value;
+  personal = mine;
+  queryInput.value = queries[Number(mine)];
+  byId("sample-scope").setAttribute("aria-pressed", String(!mine));
+  byId("upload-scope").setAttribute("aria-pressed", String(mine));
+  byId("upload-box").hidden = !mine;
+  byId("search-examples").hidden = mine;
+  counts();
+  clearResults(mine && !files.length ? "Thêm PDF hoặc ảnh để bắt đầu." : "Nhập câu hỏi để tìm trang.");
+  if (queryInput.value && (!mine || files.length)) search();
+}
+
+async function changeFiles(items, remove = false) {
+  if (uploading || !items.length || mode !== "search" || !config) return;
+  if (!personal) selectScope(true);
+  uploading = true;
+  clearResults("Đang cập nhật tài liệu…");
+  const notice = byId("upload-status");
+  const errors = [];
+  const controls = document.querySelectorAll(".tools button, .mode-button, #search-query, #rerank");
+  controls.forEach(el => el.disabled = true);
+  renderFiles();
+  for (const [i, file] of items.entries()) {
+    notice.textContent = (remove ? "Đang gỡ " : "Đang đọc " + (i + 1) + "/" + items.length + " · ") + file.name + "…";
+    try {
+      if (!remove && (!file.size || file.size > 64 * 1024 * 1024)) throw new Error("Tệp trống hoặc vượt 64 MB.");
+      const response = await fetch(remove ? "/api/remove/" + file.id : "/api/upload", {
+        method: "POST", body: remove ? null : file,
+        headers: {"X-Demo": "local", "X-Filename": encodeURIComponent(file.name)}});
+      if (!response.ok) throw new Error("Không cập nhật được tệp.");
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+      files = data.files;
+      renderFiles();
+    } catch (err) { errors.push(file.name + " · " + err.message); }
+  }
+  uploading = false;
+  renderFiles();
+  controls.forEach(el => el.disabled = false);
+  notice.textContent = errors.join(" / ");
+  clearResults(files.length ? "Đã sẵn sàng. Nhập câu hỏi để tìm trang." : "Thêm tệp để bắt đầu.");
+  queryInput.focus();
+}
+
+byId("sample-scope").onclick = () => selectScope(false);
+byId("upload-scope").onclick = () => selectScope(true);
+byId("add-files").onclick = () => byId("files").click();
+byId("files").onchange = event => {
+  changeFiles(Array.from(event.target.files));
+  event.target.value = "";
+};
+searchForm.ondragover = event => { event.preventDefault(); searchForm.classList.add("drag"); };
+searchForm.ondragleave = () => searchForm.classList.remove("drag");
+searchForm.ondrop = event => {
+  event.preventDefault();
+  searchForm.classList.remove("drag");
+  changeFiles(Array.from(event.dataTransfer.files));
+};
+rerank.onchange = () => { if (queryInput.value) search(); };
+byId("reset-example").onclick = () => {
+  archiveQuestion.value = mode === "bge" ? config.bge_sample : config.samples[0].id;
+  byId(mode === "bge" ? "method-gate" : "method-f9").click();
+  replay();
+};
 
 async function jsonFrom(path) {
   const response = await fetch(path);
@@ -36,6 +138,8 @@ function showMessage(text) {
 
 function showPreview(hit) {
   preview.hidden = true;
+  byId("viewer-title").textContent = hit ? "Hạng " + hit.rank + "  ·  Trang " + hit.page : "Trang nguồn";
+  byId("zoom").hidden = true;
   if (!hit) {
     preview.removeAttribute("src");
     caption.textContent = "Chọn một kết quả để xem.";
@@ -44,7 +148,8 @@ function showPreview(hit) {
     sourceLink.hidden = true;
     return;
   }
-  caption.textContent = hit.title + " · Trang " + hit.page;
+  caption.textContent = hit.title;
+  sourceLink.textContent = hit.image ? "Mở ảnh gốc ↗" : "Mở PDF gốc ↗";
   caption.title = caption.textContent;
   sourceLink.href = hit.pdf_url;
   sourceLink.hidden = false;
@@ -53,6 +158,7 @@ function showPreview(hit) {
   preview.alt = "Trang " + hit.page + " của " + hit.title;
   if (preview.getAttribute("src") === hit.preview_url && preview.complete && preview.naturalWidth) {
     preview.hidden = false;
+    byId("zoom").hidden = false;
     previewMessage.hidden = true;
   } else {
     preview.src = hit.preview_url;
@@ -61,6 +167,7 @@ function showPreview(hit) {
 
 preview.addEventListener("load", () => {
   preview.hidden = false;
+  byId("zoom").hidden = false;
   previewMessage.hidden = true;
 });
 preview.addEventListener("error", () => {
@@ -76,7 +183,15 @@ function label(tag, className, text) {
   return element;
 }
 
-function renderResults(hits) {
+byId("zoom").onclick = preview.onclick = () => {
+  byId("large-preview").src = preview.src;
+  byId("large-preview").alt = preview.alt;
+  byId("zoom-title").textContent = preview.alt;
+  byId("zoom-dialog").showModal();
+  byId("zoom-dialog").scrollTop = 0;
+};
+
+function renderResults(hits, terms = []) {
   resultList.replaceChildren();
   if (!hits.length) {
     showMessage("Không tìm thấy trang phù hợp");
@@ -92,15 +207,32 @@ function renderResults(hits) {
     button.dataset.pageResult = hit.page_id;
     button.setAttribute("aria-pressed", String(hit.rank === 1));
     const details = document.createElement("span");
-    details.append(label("span", "result-title", hit.title),
-      label("span", "result-meta", "Trang " + hit.page + " · " + hit.document),
-      label("span", "result-snippet", hit.snippet));
+    const meta = ["Trang " + hit.page];
+    if (hit.ocr) meta.push("OCR");
+    if (hit.bm25 !== undefined) {
+      if (rerank.checked) meta.push("BM25 #" + hit.before + " → BGE #" + hit.rank);
+      else meta.push("Điểm BM25 " + hit.bm25.toLocaleString("vi-VN", {maximumFractionDigits: 2}));
+    } else if (mode === "bge" && hit.page_id === replayRecord.arms.bge.hits[0].page_id) {
+      const before = replayRecord.movement.before_rank;
+      if (before !== 1) {
+        meta.push("Hạng " + before + " → 1");
+        button.classList.add("moved");
+      }
+    }
+    if (hit.document && !hit.title.includes(hit.document)) meta.push("Mã " + hit.document);
+    const excerpt = label("span", "result-snippet", "");
+    for (const part of hit.snippet.split(/([\p{L}\p{M}\p{N}_]+)/gu)) {
+      excerpt.append(terms.includes(part.toLowerCase()) ? label("mark", "", part) : part);
+    }
+    details.append(label("span", "result-meta", meta.join("  ·  ")),
+      label("span", "result-title", hit.title), excerpt);
     button.append(label("span", "rank", String(hit.rank)), details);
     button.addEventListener("click", () => {
       for (const item of resultList.querySelectorAll("button")) {
         item.setAttribute("aria-pressed", String(item === button));
       }
       showPreview(hit);
+      if (window.matchMedia("(max-width:780px)").matches) byId("viewer-title").scrollIntoView({block:"start"});
     });
     row.appendChild(button);
     resultList.appendChild(row);
@@ -109,7 +241,7 @@ function renderResults(hits) {
 }
 
 async function search() {
-  if (mode !== "search") return;
+  if (mode !== "search" || uploading || (personal && !files.length)) return;
   const query = queryInput.value.trim();
   if (!query) {
     serial++;
@@ -120,15 +252,18 @@ async function search() {
     showMessage("Nhập câu hỏi hoặc từ khóa để tìm trang.");
     return;
   }
+  clearResults("Đang tìm trang phù hợp…");
   const request = ++serial;
   byId("search-submit").disabled = true;
-  status.textContent = "Đang tìm bằng BM25…";
-  showMessage("");
+  status.textContent = rerank.checked ? "BM25 → BGE · Đang xếp hạng trên CPU…" : "Đang tìm bằng BM25…";
   try {
-    const data = await jsonFrom("/api/search?q=" + encodeURIComponent(query));
+    const data = await jsonFrom("/api/search?q=" + encodeURIComponent(query)
+      + (personal ? "&scope=uploads" : "") + (rerank.checked ? "&rerank=1" : ""));
     if (request !== serial) return;
-    status.textContent = data.hits.length + " trang · BM25 · " + number.format(data.elapsed_ms) + " ms";
-    renderResults(data.hits);
+    if (data.error) throw new Error(data.error);
+    status.textContent = data.hits.length + " trang · BM25" + (rerank.checked ? " → BGE (" + data.candidates + " trang)" : "")
+      + " · " + number.format(data.elapsed_ms) + " ms";
+    renderResults(data.hits, data.terms);
   } catch (error) {
     if (request !== serial) return;
     resultList.replaceChildren();
@@ -155,12 +290,13 @@ function renderReplay() {
       : subject + " · từ hạng " + before + " lên hạng 1.";
   } else {
     const name = method === "f9" ? "F9 (λ = 0,9)" : "F7 (λ = 0,8)";
-    status.textContent = prefix + name + " · " + number.format(data.latency_ms) + " ms trên L4";
+    status.textContent = prefix + name + (data.latency_ms == null ? " · Tập ứng viên 02/11/2026" : " · " + number.format(data.latency_ms) + " ms trên L4");
     const sharedFirst = replayRecord.arms.f9.hits[0].page_id === replayRecord.arms.f7.hits[0].page_id;
     comparison.textContent = (sharedFirst ? "Hai cấu hình cùng trang hạng 1."
-      : "Hai cấu hình chọn trang hạng 1 khác nhau.") + archiveSummary;
+      : "Hạng 1 · F9 chọn trang " + replayRecord.arms.f9.hits[0].page
+        + " / F7 chọn trang " + replayRecord.arms.f7.hits[0].page + ".") + archiveSummary;
   }
-  renderResults(data.hits);
+  renderResults(data.hits, replayRecord.terms);
 }
 
 async function replay() {
@@ -187,9 +323,16 @@ async function replay() {
 }
 
 function switchMode(next) {
-  if (mode === next) return;
+  if (mode === next || !config || uploading) return;
   if (mode !== "search" && archiveQuestion.value) selectedQuery[mode] = archiveQuestion.value;
   mode = next;
+  counts();
+  byId("title").textContent = {search: "Tìm trang bằng chứng", bge: "BGE thay đổi thứ hạng ra sao?", replay: "So sánh F9 và F7"}[mode];
+  byId("intro-copy").textContent = {
+    search: "Tìm trực tiếp bằng BM25. Chọn một kết quả để xem trang gốc.",
+    bge: "QPAF chọn 20 trang. BGE xếp lại 20 trang đó. Chọn hai nút bên dưới để so sánh.",
+    replay: "F9 dùng trọng số theo câu hỏi và trang. F7 dùng trọng số cố định. Cả hai đều xếp lại bằng Qwen4B."
+  }[mode];
   serial++;
   byId("search-submit").disabled = false;
   for (const item of modes) {
@@ -207,8 +350,10 @@ function switchMode(next) {
   if (mode !== "search") {
     if (selectedQuery[mode]) archiveQuestion.value = selectedQuery[mode];
     replay();
-  } else if (queryInput.value.trim()) {
+  } else if (queryInput.value.trim() && (!personal || files.length)) {
     search();
+  } else {
+    clearResults(personal && !files.length ? "Thêm tệp để bắt đầu." : "Nhập câu hỏi để tìm trang.");
   }
 }
 
@@ -245,7 +390,10 @@ function renderBgeMetrics(metrics) {
 
 async function initialize() {
   try {
-    const config = await jsonFrom("/api/config");
+    config = await jsonFrom("/api/config");
+    files = config.uploads || [];
+    byId("rerank-label").hidden = !config.reranker;
+    renderFiles();
     selectedQuery.replay = config.samples[0].id;
     if (config.bge_metrics) {
       selectedQuery.bge = config.bge_sample;
@@ -270,8 +418,11 @@ async function initialize() {
       (exampleIds.has(item.id) ? examples : others).appendChild(option);
     }
     archiveQuestion.append(examples, others);
-    for (const sample of config.samples.slice(0, 3)) {
-      const button = label("button", "", sample.query);
+    byId("search-examples").append(label("span", "quiet", "Thử nhanh"));
+    for (const sample of [{name:"Kế hoạch Ahlstrom", query:"Ahlstrom growth"},
+      {name:"Chi phí hydro", query:"hydrogen cost 2016 NOVEL MEGASTACK"},
+      {name:"Doanh thu Healthfirst", query:"Healthfirst annual revenue"}]) {
+      const button = label("button", "", sample.name);
       button.type = "button";
       button.title = sample.query;
       button.addEventListener("click", () => { queryInput.value = sample.query; search(); });
@@ -281,7 +432,7 @@ async function initialize() {
       archiveQuestion.value = selectedQuery[mode];
       await replay();
     } else {
-      if (!queryInput.value) queryInput.value = config.samples[0].query;
+      if (!queryInput.value) queryInput.value = "Healthfirst annual revenue";
       if (!serial) await search();
     }
   } catch (error) {

@@ -14,7 +14,7 @@ if (-not (Test-Path -LiteralPath $python)) { $python = 'python' }
 $oldModulePath = $env:PYTHONPATH
 try {
     $env:PYTHONPATH = Join-Path $repo 'src'
-    & $python -B -m qpaf.pdf_evidence_demo --data-root $DataRoot --port $Port
+    & $python -B -X utf8 -m qpaf.pdf_evidence_demo --data-root $DataRoot --port $Port
     exit $LASTEXITCODE
 } finally {
     $env:PYTHONPATH = $oldModulePath

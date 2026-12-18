@@ -89,16 +89,8 @@ async function main() {
       assert.match(statusText, /Kết quả đã lưu · TEST-172 hậu nghiệm/);
       assert.match(await source.getAttribute("href"), new RegExp(`#page=${expectedPage}$`));
     }
-    await page.getByRole("link", { name: "Đóng góp của nhóm" }).click();
-    await page.getByText("+0,0815", { exact: true }).waitFor();
-    await page.getByText("+1,26", { exact: true }).waitFor();
-    const contribText = await page.locator("#contributions").textContent();
-    assert.match(await page.locator(".evidence-card").first().textContent(), /QPAF-SA/);
-    assert.match(await page.locator(".accent-card").textContent(), /ViDoRe V3/);
-    assert.match(contribText, /\+13,95/);
-    assert.match(contribText, /5\.385/);
-    assert.match(contribText, /0,001470/);
-    assert.match(contribText, /12,49/);
+    assert.equal(await page.locator('#contributions, a[href="#contributions"]').count(), 0);
+    assert.equal(await page.getByText("Hồ sơ bảo vệ").count(), 0);
     const h1Font = await page.evaluate(() => getComputedStyle(document.querySelector("h1")).fontFamily);
     assert.equal(/^"?Georgia/i.test(h1Font.trim()), false, "Heading font avoids Georgia which breaks Vietnamese ằ on Windows");
     if (process.env.DEMO_SCREENSHOTS) {

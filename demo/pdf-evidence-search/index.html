@@ -12,8 +12,12 @@
   <a class="skip-link" href="#main">Đến nội dung chính</a>
   <header class="topbar">
     <div class="frame topbar-inner">
-      <a class="brand" href="/" aria-label="QPAF · Trang chủ"><span class="brand-mark" aria-hidden="true"></span>QPAF<span class="brand-divider"></span><span class="brand-caption">Demo đồ án</span></a>
-      <a class="jump-link" href="#contributions">Đóng góp của nhóm <span aria-hidden="true">↓</span></a>
+      <a class="brand" href="/" aria-label="QPAF · Trang chủ"><span class="brand-mark" aria-hidden="true"></span>QPAF</a>
+      <div class="mode-bar" role="group" aria-label="Chế độ">
+        <button class="mode-button" id="search-mode" type="button" aria-pressed="true">Tìm tự do</button>
+        <button class="mode-button" id="bge-mode" type="button" aria-pressed="false">Trước và sau BGE</button>
+        <button class="mode-button" id="replay-mode" type="button" aria-pressed="false">Đối chứng F9 / F7</button>
+      </div>
     </div>
   </header>
 
@@ -21,34 +25,49 @@
     <section class="intro" aria-labelledby="title">
       <div class="intro-main">
         <h1 id="title">Tìm trang bằng chứng</h1>
-        <p class="intro-copy">Nhập câu hỏi, xem ba trang phù hợp và mở đúng trang PDF để kiểm tra nguồn.</p>
+        <p class="intro-copy" id="intro-copy">Tìm trực tiếp bằng BM25. Chọn một kết quả để xem trang gốc.</p>
       </div>
       <dl class="corpus">
         <div><dt>Trang</dt><dd id="page-count">—</dd></div>
-        <div><dt>PDF nguồn</dt><dd id="document-count">—</dd></div>
+        <div><dt>Tài liệu</dt><dd id="document-count">—</dd></div>
       </dl>
     </section>
 
     <section class="query-panel" aria-label="Câu hỏi và chế độ truy xuất">
-      <div class="mode-bar" role="group" aria-label="Chế độ">
-        <button class="mode-button" id="search-mode" type="button" aria-pressed="true">Tìm tự do</button>
-        <button class="mode-button" id="bge-mode" type="button" aria-pressed="false">Trước và sau BGE</button>
-        <button class="mode-button" id="replay-mode" type="button" aria-pressed="false">Đối chứng F9 / F7</button>
-      </div>
-
       <form id="search-form">
-        <label for="search-query">Câu hỏi</label>
+        <div class="tools">
+          <div class="collection" role="group" aria-label="Kho tìm kiếm">
+            <button type="button" id="sample-scope" aria-pressed="true">Kho mẫu ViDoSeek</button>
+            <button type="button" id="upload-scope" aria-pressed="false">Tài liệu của tôi</button>
+          </div>
+          <button type="button" id="add-files" class="upload">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 14v6h16v-6"/></svg>
+            Thêm PDF / ảnh
+          </button>
+          <input type="file" hidden id="files" multiple accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg">
+          <label class="rerank" id="rerank-label" hidden><input type="checkbox" id="rerank"> Xếp lại bằng BGE</label>
+        </div>
+        <div id="upload-box" hidden>
+          <div id="file-list"></div>
+          <p class="quiet" id="upload-help">Kéo PDF, JPG hoặc PNG vào đây. Tối đa 64 MB và 200 trang. Tệp chỉ ở trong bộ nhớ máy này đến khi xóa hoặc tắt máy chủ.</p>
+          <p id="upload-status" role="status"></p>
+        </div>
+        <label for="search-query" class="sr-only">Câu hỏi</label>
         <div class="query-row">
-          <input id="search-query" maxlength="500" type="search" placeholder="Nhập câu hỏi hoặc từ khóa trong tài liệu" required autocomplete="off">
+          <div class="search-field">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
+            <input id="search-query" maxlength="500" type="search" placeholder="Nhập câu hỏi hoặc từ khóa trong tài liệu" required autocomplete="off">
+          </div>
           <button class="primary query-submit" id="search-submit" type="submit">Tìm trang <span aria-hidden="true">→</span></button>
         </div>
         <div class="examples" id="search-examples" aria-label="Câu hỏi mẫu"></div>
       </form>
 
       <div id="replay-form" hidden>
-        <label for="archive-question">Câu hỏi trong TEST-172</label>
+        <label for="archive-question">Câu hỏi trong TEST-172 · Kết quả đã lưu</label>
         <div class="query-row">
           <select id="archive-question"></select>
+          <button type="button" id="reset-example" class="source-link">Về câu mẫu</button>
         </div>
         <div class="replay-controls">
           <div class="arm-bar" id="fusion-arms" role="group" aria-label="Cấu hình gộp điểm">
@@ -59,7 +78,7 @@
             <button id="method-gate" type="button" aria-pressed="true">Trước rerank</button>
             <button id="method-bge" type="button" aria-pressed="false">QPAF + BGE</button>
           </div>
-          <p class="quiet" id="replay-compare" role="status"></p>
+          <p id="replay-compare" role="status"></p>
         </div>
         <details id="bge-metrics" class="bge-metrics" hidden>
           <summary>Kết quả trên 172 câu · Bảng 4.13</summary>
@@ -75,7 +94,7 @@
     <section class="workspace" aria-label="Kết quả tìm kiếm và trang nguồn">
       <div class="results-pane">
         <div class="pane-top">
-          <h2>Kết quả</h2>
+          <h2 id="results-title">Kết quả</h2>
           <p class="run-status" id="result-status" role="status"></p>
         </div>
         <ol class="results-list" id="results"></ol>
@@ -85,10 +104,11 @@
       <div class="viewer">
         <div class="pane-top viewer-top">
           <div class="viewer-heading">
-            <h2>Trang nguồn</h2>
+            <h2 id="viewer-title">Trang nguồn</h2>
             <p class="quiet" id="preview-caption">Chọn một kết quả để xem.</p>
           </div>
-          <a class="source-link" id="source-link" href="/" target="_blank" rel="noopener" hidden>Mở PDF gốc <span aria-hidden="true">↗</span></a>
+          <button type="button" id="zoom" class="source-link" hidden>Phóng to</button>
+          <a class="source-link" id="source-link" href="/" target="_blank" rel="noopener" hidden>Mở PDF gốc ↗</a>
         </div>
         <div class="paper-stage" id="paper-stage">
           <p id="preview-message" class="quiet">Ảnh trang sẽ hiển thị ở đây.</p>
@@ -96,37 +116,12 @@
         </div>
       </div>
     </section>
+    <dialog id="zoom-dialog">
+      <form method="dialog"><strong id="zoom-title"></strong><button class="source-link">Đóng ×</button></form>
+      <img id="large-preview" alt="">
+    </dialog>
 
-    <section class="contributions" id="contributions" aria-labelledby="contributions-title">
-      <div class="evidence-heading">
-        <div>
-          <h2 id="contributions-title">Đóng góp của nhóm</h2>
-        </div>
-        <p>Nhóm đề xuất trọng số theo từng cặp câu hỏi–trang và dùng đối chứng để đo riêng tác động của cơ chế chọn ứng viên, rerank và chi phí.</p>
-      </div>
-      <div class="evidence-grid">
-        <article class="evidence-card accent-card">
-          <h3>QPAF-SA tăng độ phủ</h3>
-          <div class="measure"><strong>+1,26</strong><span>điểm % Recall@20</span></div>
-          <p>ViDoRe V3, 965 câu. Đổi shortlist từ static sang QPAF-SA và giữ cách chấm cuối nâng Recall@20 từ 68,11% lên 69,37%.</p>
-          <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/2295b34b48a0ff4d81a4520fa77c59fcd8237f02/docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md" target="_blank" rel="noopener">Phép thử đổi shortlist <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="evidence-card">
-          <h3>Qwen nâng hạng</h3>
-          <div class="measure"><strong>+0,0815</strong><span>nDCG@10</span></div>
-          <p>ViDoRe V3, 965 câu giữ chung 20 ứng viên: thêm Qwen4B vào trọng số cố định tăng +0,0815 nDCG@10.</p>
-          <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/2295b34b48a0ff4d81a4520fa77c59fcd8237f02/docs/reports/tasks/qpaf-controlled-ablation-20261209/README.md" target="_blank" rel="noopener">Phép thử cùng shortlist <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="evidence-card">
-          <h3>Đánh đổi so với bài báo</h3>
-          <div class="measure"><strong>+0,0705</strong><span>nDCG@10</span></div>
-          <p>Trên cùng 172 câu TEST-172 hậu nghiệm và kho 5.385 trang, toàn hệ thống F9 hơn HEAVEN +0,0705 nDCG@10 và +13,95 điểm % Recall@1, với độ trễ warm gấp 12,49 lần trên NVIDIA L4.</p>
-          <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/008e0ddd207df701c34b493156b2abb0d3ad46f4/docs/reports/tasks/heaven-vidoseek-test172-20261210/README.md" target="_blank" rel="noopener">Đối chứng HEAVEN <span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
-      <p class="scope"><strong>Phạm vi kết luận.</strong> Trên ViDoRe V3 khi giữ cùng Qwen và 20 ứng viên, thay QPAF-SA bằng static giảm 0,001470 nDCG@10 (trong dung sai đã định). Đối chứng nhiều seed chưa xác nhận ưu thế tầng 1 ổn định trước static; router khi chuyển miền chưa xác nhận tiết kiệm trong dung sai. Một câu mẫu đổi thứ hạng chỉ cho thấy hai đường ống chọn khác nhau ở câu đó, còn kết luận tổng hợp lấy từ đối chứng cả tập. <a href="https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/8cefb4730cbbdd87b1e59a505d515c159b45cfd4/docs/reports/tasks/qpaf-word-handoff-20261211/README.md" target="_blank" rel="noopener">Hồ sơ bảo vệ <span aria-hidden="true">↗</span></a></p>
-    </section>
   </main>
-  <footer class="footer frame">Demo truy xuất trang · ViDoSeek TEST-172</footer>
+  <footer class="footer frame">QPAF · Truy xuất trang tài liệu</footer>
 </body>
 </html>
