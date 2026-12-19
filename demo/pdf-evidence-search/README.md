@@ -8,8 +8,8 @@ Trên máy đã chuẩn bị dữ liệu, chạy `.\demo\pdf-evidence-search\run
 
 1. Trong **Tìm tự do**, chọn **Doanh thu Healthfirst**. Kết quả đầu là trang 16. Chọn **Phóng to** để đọc số liệu, rồi nhấn Esc. Bật **Xếp lại bằng BGE** để xem thứ hạng BM25 và BGE trên cùng thẻ.
 2. Chọn **Thêm PDF / ảnh** hoặc kéo nhiều tệp vào khung tìm kiếm. Gõ từ khóa có trong tài liệu, bấm **Tìm trang**, chọn kết quả và mở trang gốc. Để quay lại dữ liệu mẫu, chọn **Kho mẫu ViDoSeek**.
-3. Chọn **Trước và sau BGE**, bấm **Về câu mẫu** rồi **QPAF + BGE**. Với câu hỏi về hydro, trang 7 từ hạng 3 lên hạng 1. Mở bảng bên dưới để xem số liệu của cả 172 câu.
-4. Trong **Đối chứng F9 / F7**, chọn **Về câu mẫu**. Với câu Ahlstrom, F9 đưa trang 4 lên đầu, F7 chọn trang 16. Mở trang 4 để xem các lĩnh vực tăng trưởng ở mục *Grow current businesses*.
+3. Chọn **Trước và sau BGE**, bấm **Về câu mẫu** rồi **QPAF + BGE**. Với câu hỏi về hydro, trang 7 từ hạng 3 lên hạng 1. Mở **Kết quả trên 172 câu** để so sánh chất lượng, thời gian và chi phí.
+4. Trong **Đối chứng F9 / F7**, chọn **Về câu mẫu**. Với câu Ahlstrom, F9 đưa trang 4 lên đầu, F7 chọn trang 16. Mở trang 4 để xem các lĩnh vực tăng trưởng ở mục *Grow current businesses*. Mở **Kết quả F9 và F7 trên 172 câu** để so sánh hai cấu hình trên toàn tập.
 
 ### F9 và F7 khác nhau ở đâu?
 
@@ -78,11 +78,11 @@ Các tài nguyên bổ sung nằm dưới `.cache/pdf-evidence-demo/` trong kho 
 
 Các bảng dưới dùng **ViDoSeek TEST-172**, đánh giá hậu nghiệm trên 172 câu hỏi. Bản tiếng Anh của nhóm đánh số hai bảng là 4.5 và 4.7. Bản tiếng Việt sắp xếp Chương 4 theo mục tiêu dùng số 4.12 và 4.21. Khi đối chiếu phiên bản khác, hãy dùng tên tập, cấu hình và phạm vi đo.
 
-| Vị trí | Hiện có trên màn hình | Có thể bổ sung từ báo cáo |
+| Vị trí | Chỉ số hiển thị | Phạm vi đo |
 |---|---|---|
-| Tìm tự do và tài liệu tải lên | Điểm BM25 hoặc thứ hạng trước/sau BGE, số trang và thời gian xử lý trên máy | Chỉ tính chất lượng truy xuất khi có câu hỏi gắn nhãn trang đúng |
-| Trước và sau BGE | Hạng từng trang, nDCG@10, Recall@1, Recall@3 và thời gian chấm lại trung bình | MRR@10, Recall@10, p50, p95, chi phí L4 trên 1.000 câu |
-| Đối chứng F9 / F7 | Trang đầu, số câu khác trang đầu, λ và độ trễ từng câu nếu có bản ghi L4 | nDCG@10, Recall@1, Recall@3, Recall@20, độ trễ trung bình toàn yêu cầu |
+| Tìm tự do và tài liệu tải lên | Điểm BM25 hoặc thứ hạng trước/sau BGE, số trang và thời gian xử lý | Truy vấn hiện tại trên máy, chưa có nhãn trang đúng để tính chất lượng |
+| Trước và sau BGE | nDCG@10, MRR@10, Recall@1/3/10, trung bình, p50, p95 và chi phí L4 ước tính trên 1.000 câu | Chấm lại 20 ứng viên, ba cột tương ứng QPAF, QPAF + BGE và QPAF + Qwen4B |
+| Đối chứng F9 / F7 | nDCG@10, Recall@1/3/20, độ trễ trung bình L4, λ và số câu khác trang đầu | Truy xuất online toàn kho. Nếu máy phát lại dữ liệu lịch sử, bảng lịch sử xuất hiện riêng cạnh bảng online tham khảo |
 
 ### Chấm lại 20 trang do QPAF chọn
 
@@ -103,7 +103,12 @@ Thời gian chỉ tính chấm lại văn bản OCR khi mô hình đã nạp tr�
 
 Dùng [kết quả online tại commit 008e0dd](https://github.com/khuonglaptri3/qpaf-visual-document-retrieval/blob/008e0ddd207df701c34b493156b2abb0d3ad46f4/docs/reports/tasks/heaven-vidoseek-test172-20261210/evidence/test172-comparison-results.json), trường `systems` của `f9-live` và `static-qwen4b-live`. Thời gian bao gồm cả truy xuất và chấm lại. Trong lượt này, F9 và F7 khác trang đầu ở 4/172 câu. Con số đó đếm bất đồng giữa hai hệ thống, chưa cho biết bên nào đúng.
 
-Khi `historical=true`, chỉ dùng [kết quả lịch sử](../../results/lab/vidoseek/heldout/heldout_result.json) tại `mean.f9_qpaf_qwen4b` và `mean.f7_static_qwen4b`. Hai giá trị nDCG@10 tương ứng là 0,8980 và 0,8951. Bản này không ghi độ trễ L4. Giữ kết quả của mỗi lượt đo riêng biệt.
+Khi `historical=true`, các thẻ trang và bảng **Phát lại lịch sử** thuộc [lượt ngày 02/11/2026](../../results/lab/vidoseek/heldout/heldout_result.json), trường `mean.f9_qpaf_qwen4b` và `mean.f7_static_qwen4b`. Lượt này chỉ có nDCG@10, Recall@1 và Recall@3. Bảng online vẫn hiển thị riêng để đối chiếu.
+
+| Lượt lịch sử | nDCG@10 | R@1 | R@3 |
+|---|---:|---:|---:|
+| F9 | 0,8980 | 81,98% | 92,44% |
+| F7 | 0,8951 | 80,23% | 93,02% |
 
 ### Cách đọc nhanh
 
@@ -118,7 +123,8 @@ Khi `historical=true`, chỉ dùng [kết quả lịch sử](../../results/lab/v
 
 1. Đọc [máy chủ Python](../../src/qpaf/pdf_evidence_demo.py) ở `DemoLibrary.configuration()` và `replay()`. Các đường dẫn `/api/config`, `/api/replay` và `/api/search` lần lượt cung cấp cấu hình, thứ hạng lưu sẵn và kết quả tìm trực tiếp. [demo_uploads.py](../../src/qpaf/demo_uploads.py) xử lý tệp, OCR và BGE trên CPU.
 2. Khi thêm chỉ số, lấy giá trị tổng hợp từ cùng lượt đo với thứ hạng đang phát lại. Giữ giá trị dạng số và chỉ định dạng khi hiển thị. Ba trang trả về cho từng câu không đủ để tính lại chỉ số ở hạng 10 hoặc 20. Dùng `null` và dấu “—” khi chưa đo.
-3. Nối dữ liệu vào [app.js](app.js) tại `renderBgeMetrics`, `renderReplay` và `switchMode`. Kiểm tra tiêu đề, đơn vị và độ rộng bảng trong [index.html](index.html) và [style.css](style.css). Nếu đổi bộ dữ liệu phát lại, xem [mã tạo bản lưu](../../docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/build-bge-replay.py) và kiểm tra nguồn trước khi cập nhật SHA-256.
+3. [app.js](app.js) dùng `renderBgeMetrics` để ghép `config.bge_metrics` với MRR@10, R@10, p50 và p95 đã làm tròn từ báo cáo. Chi phí trên 1.000 câu bằng số mili giây trung bình mỗi câu nhân đơn giá GPU theo giây. `renderFusionMetrics` giữ riêng các số đã công bố cho lượt online và lịch sử. Đây là số liệu tổng hợp đã lưu, không tính lại khi đổi câu hỏi.
+4. Khi thay lượt đo, cập nhật các giá trị trong hai hàm trên cùng với README và [kiểm thử trình duyệt](../../tests/browser/pdf_evidence_demo.cjs). Hàm `metricTable` định dạng các ô, còn `switchMode` điều khiển hiển thị. Kiểm tra tiêu đề, đơn vị và độ rộng bảng trong [index.html](index.html) và [style.css](style.css). Nếu đổi bộ dữ liệu phát lại, xem [mã tạo bản lưu](../../docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/build-bge-replay.py) và kiểm tra nguồn trước khi cập nhật SHA-256.
 
 Từ thư mục gốc, dùng một máy chủ thử riêng ở cổng 8879. Bộ thử upload cần OCR, BGE và một bộ tài liệu trống. Các lệnh dưới giả định có Edge trên Windows và Node.js. Chạy máy chủ ở cửa sổ PowerShell thứ nhất.
 

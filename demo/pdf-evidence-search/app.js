@@ -2,7 +2,9 @@
 
 const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
-const ndcgFormat = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const scoreFormat = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const msFormat = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const costFormat = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const recallFormat = new Intl.NumberFormat("vi-VN", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const modes = ["search", "bge", "replay"];
 const methods = { replay: ["f9", "f7"], bge: ["gate", "bge"] };
@@ -346,6 +348,7 @@ function switchMode(next) {
   byId("bge-arms").hidden = mode !== "bge";
   byId("fusion-arms").hidden = mode !== "replay";
   byId("bge-metrics").hidden = mode !== "bge";
+  byId("fusion-metrics").hidden = mode !== "replay";
   status.textContent = "";
   resultList.replaceChildren();
   showPreview(null);
@@ -377,17 +380,68 @@ for (const [comparison, arms] of Object.entries(methods)) {
   }
 }
 
+function metricTable(id, columns, rows) {
+  const table = byId(id);
+  const head = table.createTHead().insertRow();
+  for (const title of ["Chỉ số", ...columns.map(column => column.name)]) {
+    const cell = label("th", "", title);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [title, key, formatter] of rows) {
+    const row = body.insertRow();
+    const cell = label("th", "", title);
+    cell.scope = "row";
+    row.append(cell);
+    for (const column of columns) {
+      const value = column[key];
+      row.insertCell().textContent = value == null ? "—" : formatter(value);
+    }
+  }
+}
+
+// TEST-172 aggregates from the report sources in README.md. The three preview
+// pages alone cannot reproduce metrics at ranks 10 and 20.
+const ndcgRow = ["nDCG@10", "ndcg", scoreFormat.format];
+const recallRows = [
+  ["Recall@1", "recall1", recallFormat.format],
+  ["Recall@3", "recall3", recallFormat.format]
+];
+
 function renderBgeMetrics(metrics) {
-  for (const [arm, title] of [["gate", "Trước rerank"], ["bge", "QPAF + BGE"], ["qwen", "QPAF + Qwen4B"]]) {
-    const data = metrics[arm];
-    const row = document.createElement("tr");
-    const heading = label("th", "", title);
-    heading.scope = "row";
-    row.append(heading, label("td", "", ndcgFormat.format(data.ndcg)),
-      label("td", "", recallFormat.format(data.recall1)),
-      label("td", "", recallFormat.format(data.recall3)),
-      label("td", "", data.rerank_ms === null ? "—" : number.format(data.rerank_ms) + " ms"));
-    byId("bge-metric-rows").appendChild(row);
+  const columns = [
+    {name: "QPAF", ...metrics.gate, mrr: 0.7776, recall10: 0.9709, p50: null, p95: null},
+    {name: "+ BGE", ...metrics.bge, mrr: 0.8254, recall10: 0.9767, p50: 146, p95: 274},
+    {name: "+ Qwen4B", ...metrics.qwen, mrr: 0.8723, recall10: 0.9709, p50: 2032, p95: 3464}
+  ];
+  // Mean ms per query equals GPU seconds per 1,000 queries for this sequential run.
+  for (const item of columns) item.cost = item.rerank_ms === null ? 0 : item.rerank_ms * 0.000206;
+  metricTable("bge-quality", columns, [
+    ndcgRow, ["MRR@10", "mrr", scoreFormat.format],
+    ...recallRows, ["Recall@10", "recall10", recallFormat.format]
+  ]);
+  metricTable("bge-cost", columns, [
+    ["Trung bình (ms)", "rerank_ms", number.format],
+    ["p50 (ms)", "p50", number.format],
+    ["p95 (ms)", "p95", number.format],
+    ["USD / 1.000 câu", "cost", value => value === 0 ? "0" : costFormat.format(value)]
+  ]);
+}
+
+function renderFusionMetrics(historical) {
+  // The online run is a reference when the local replay uses the Nov 2 archive.
+  metricTable("online-scores", [
+    {name: "F9 · QPAF", ndcg: 0.8928, recall1: 0.8081, recall3: 0.9244, recall20: 0.9767, mean: 2319.86},
+    {name: "F7 · Static", ndcg: 0.8926, recall1: 0.7965, recall3: 0.9360, recall20: 0.9767, mean: 2205.02}
+  ], [ndcgRow, ...recallRows, ["Recall@20", "recall20", recallFormat.format], ["Trung bình (ms/câu)", "mean", msFormat.format]]);
+  if (historical) {
+    byId("historical-note").hidden = false;
+    byId("historical-scores").hidden = false;
+    metricTable("historical-scores", [
+      {name: "F9 · QPAF", ndcg: 0.8980, recall1: 0.8198, recall3: 0.9244},
+      {name: "F7 · Static", ndcg: 0.8951, recall1: 0.8023, recall3: 0.9302}
+    ], [ndcgRow, ...recallRows]);
   }
 }
 
@@ -398,6 +452,7 @@ async function initialize() {
     byId("rerank-label").hidden = !config.reranker;
     renderFiles();
     selectedQuery.replay = config.samples[0].id;
+    renderFusionMetrics(config.historical);
     if (config.bge_metrics) {
       selectedQuery.bge = config.bge_sample;
       renderBgeMetrics(config.bge_metrics);

@@ -80,13 +80,23 @@
           </div>
           <p id="replay-compare" role="status"></p>
         </div>
-        <details id="bge-metrics" class="bge-metrics" hidden>
+        <details id="bge-metrics" class="report-metrics" hidden>
           <summary>Kết quả trên 172 câu · ViDoSeek TEST-172</summary>
-          <table>
-            <thead><tr><th scope="col">Cấu hình</th><th scope="col">nDCG@10</th><th scope="col">R@1</th><th scope="col">R@3</th><th scope="col">Rerank</th></tr></thead>
-            <tbody id="bge-metric-rows"></tbody>
-          </table>
-          <p class="quiet">Thời gian chấm lại OCR trên NVIDIA L4 đã nạp mô hình. QPAF chọn 20 ứng viên; BGE sắp xếp lại cùng 20 trang.</p>
+          <div class="metric-tables">
+            <table id="bge-quality"><caption>Chất lượng truy xuất</caption></table>
+            <table id="bge-cost"><caption>Thời gian và chi phí chấm lại trên L4</caption></table>
+          </div>
+          <p class="quiet">QPAF chọn 20 trang. BGE và Qwen4B chấm lại cùng 20 trang đó. Thời gian chỉ tính bước chấm lại mỗi câu khi mô hình đã nạp. Chi phí GPU ước tính theo đơn giá 0,000206 USD/giây.</p>
+          <p class="quiet">p50 là trung vị. 95% lượt chấm hoàn tất trong thời gian p95 hoặc nhanh hơn. Dấu “—” chỉ bước không thực hiện.</p>
+        </details>
+        <details id="fusion-metrics" class="report-metrics" hidden>
+          <summary>Kết quả F9 và F7 trên 172 câu · ViDoSeek TEST-172</summary>
+          <p id="historical-note" class="quiet" hidden>Trang đang xem thuộc lượt ngày 02/11/2026, thiếu số liệu Recall@20 và độ trễ. Bảng online bên dưới dùng một lượt đo riêng để tham khảo.</p>
+          <div class="metric-tables">
+            <table id="historical-scores" hidden><caption>Phát lại lịch sử · 02/11/2026</caption></table>
+            <table id="online-scores"><caption>Truy xuất online · Toàn bộ 5.385 trang</caption></table>
+          </div>
+          <p class="quiet">Độ trễ online trên NVIDIA L4 tính cả truy xuất và chấm lại khi mô hình đã nạp. F9 và F7 tự chọn 20 trang và dùng trọng số Qwen khác nhau, nên kết quả so sánh hai hệ thống.</p>
         </details>
       </div>
     </section>

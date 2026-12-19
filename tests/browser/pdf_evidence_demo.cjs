@@ -13,6 +13,8 @@ async function main() {
   });
   const page = await browser.newPage({ baseURL: url, viewport: { width: 1440, height: 1050 } });
   const pageErrors = [];
+  const rows = selector => page.locator(selector + " tr").evaluateAll(items =>
+    items.map(row => Array.from(row.cells, cell => cell.textContent)));
   const remoteRequests = [];
   page.on("pageerror", err => pageErrors.push(err.message));
   page.on("request", req => { if (!req.url().startsWith(url)) remoteRequests.push(req.url()); });
@@ -69,6 +71,30 @@ async function main() {
     assert.match(await page.locator("#intro-copy").innerText(), /BM25.+Dense.+Visual.+20 trang.+Qwen3-Reranker-4B/);
     assert.match(await page.locator("#method-f9").innerText(), /QPAF.+thích ứng/);
     assert.match(await page.locator("#method-f7").innerText(), /Static.+cố định/);
+    const fusion = page.locator("#fusion-metrics");
+    assert.ok(await fusion.isVisible(), "F9 / F7 report is available in the comparison tab");
+    await fusion.locator("summary").click();
+    assert.deepEqual(await rows("#online-scores"), [
+      ["Chỉ số", "F9 · QPAF", "F7 · Static"],
+      ["nDCG@10", "0,8928", "0,8926"],
+      ["Recall@1", "80,81%", "79,65%"],
+      ["Recall@3", "92,44%", "93,60%"],
+      ["Recall@20", "97,67%", "97,67%"],
+      ["Trung bình (ms/câu)", "2.319,86", "2.205,02"]
+    ]);
+    assert.equal(await page.locator("#historical-scores").isVisible(), config.historical);
+    if (config.historical) {
+      assert.match(await fusion.innerText(), /02\/11\/2026/);
+      assert.deepEqual(await rows("#historical-scores"), [
+        ["Chỉ số", "F9 · QPAF", "F7 · Static"],
+        ["nDCG@10", "0,8980", "0,8951"],
+        ["Recall@1", "81,98%", "80,23%"],
+        ["Recall@3", "92,44%", "93,02%"]
+      ]);
+    }
+    await page.setViewportSize({width: 320, height: 800});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({width: 1440, height: 1050});
     const alternate = config.samples[1];
     await page.waitForFunction(() => document.querySelectorAll("[data-page-result]").length === 3);
     const replayFailure = "**/api/replay?id=" + encodeURIComponent(alternate.id);
@@ -102,6 +128,7 @@ async function main() {
 
     const bgeTab = page.getByRole("button", { name: "Trước và sau BGE" });
     await bgeTab.click({ timeout: 3000 });
+    assert.ok(await fusion.isHidden());
     const bgeId = "00f9525a2659bdcd3f43e08ef8403a11284d1879_2";
     const bgeRecord = await (await page.request.get("/api/replay?comparison=bge&id=" + bgeId)).json();
     assert.equal(config.bge_sample, bgeId);
@@ -129,12 +156,32 @@ async function main() {
     const metricsSummary = page.locator("#bge-metrics summary");
     assert.equal(await metricsSummary.innerText(), "Kết quả trên 172 câu · ViDoSeek TEST-172");
     await metricsSummary.click();
+    assert.deepEqual(await rows("#bge-quality"), [
+      ["Chỉ số", "QPAF", "+ BGE", "+ Qwen4B"],
+      ["nDCG@10", "0,8255", "0,8634", "0,8966"],
+      ["MRR@10", "0,7776", "0,8254", "0,8723"],
+      ["Recall@1", "66,28%", "72,09%", "81,40%"],
+      ["Recall@3", "89,53%", "92,44%", "92,44%"],
+      ["Recall@10", "97,09%", "97,67%", "97,09%"]
+    ]);
+    assert.deepEqual(await rows("#bge-cost"), [
+      ["Chỉ số", "QPAF", "+ BGE", "+ Qwen4B"],
+      ["Trung bình (ms)", "—", "154", "2.135"],
+      ["p50 (ms)", "—", "146", "2.032"],
+      ["p95 (ms)", "—", "274", "3.464"],
+      ["USD / 1.000 câu", "0", "0,032", "0,440"]
+    ]);
+    await page.setViewportSize({width: 320, height: 800});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({width: 390, height: 844});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
       "The mobile layout has no horizontal scroll with the BGE metrics expanded");
     if (process.env.DEMO_SCREENSHOTS) {
       await page.screenshot({ path: path.join(process.env.DEMO_SCREENSHOTS, "mobile-390.png") });
     }
     assert.deepEqual(remoteRequests, [], "The demo works without fetching external assets");
+    await page.locator("#search-mode").click();
+    assert.ok(await fusion.isHidden() && await page.locator("#bge-metrics").isHidden());
     assert.deepEqual(pageErrors, []);
     console.log("Browser checks passed: free query, F9/F7, BGE hydrogen page 7 rank 3 to 1, exact PDF, expanded mobile metrics, offline.");
   } finally {

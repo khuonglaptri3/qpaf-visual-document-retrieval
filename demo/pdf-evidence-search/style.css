@@ -78,14 +78,17 @@ label { display: block; font-weight: 680; font-size: 14px; margin-bottom: 6px; }
 #replay-compare:empty { display: none; }
 #reset-example { white-space: nowrap; }
 .quiet { margin: 0; font-size: 13px; color: var(--muted); }
-.bge-metrics { margin-top: 12px; padding: 0 12px 6px; border: 1px solid var(--border); border-radius: 8px; }
-.bge-metrics summary { cursor: pointer; min-height: 44px; padding-block: 11px; color: var(--accent); font-weight: 720; }
-.bge-metrics table { width: 100%; max-width: 680px; border-collapse: collapse; margin-bottom: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.bge-metrics th, .bge-metrics td { border-bottom: 1px solid var(--border); padding: 6px; text-align: right; }
-.bge-metrics th:first-child { text-align: left; }
-.bge-metrics tbody tr:nth-child(2) { background: var(--accent-light); font-weight: 700; }
-.bge-metrics td { white-space: nowrap; }
-.bge-metrics p { margin-bottom: 6px; }
+.report-metrics { margin-top: 12px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; }
+.report-metrics summary { cursor: pointer; min-height: 44px; padding-block: 11px; color: var(--accent); font-weight: 720; }
+.report-metrics p { margin: 0 0 9px; }
+.metric-tables { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr)); align-items: start; margin: 2px 0 12px; }
+.metric-tables table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.metric-tables caption { text-align: left; font-size: 15px; font-weight: 700; padding-bottom: 8px; }
+.metric-tables th, .metric-tables td { border-bottom: 1px solid var(--border); padding: 6px 9px; text-align: right; }
+.metric-tables thead { background: #f3f6f8; color: var(--muted); }
+.metric-tables th:first-child { text-align: left; font-weight: 600; }
+.metric-tables td { white-space: nowrap; }
+#bge-metrics tr > :nth-child(3) { background: var(--accent-light); color: var(--accent); font-weight: 700; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; margin: 16px 0 34px; }
 .pane-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; padding: 13px 15px; min-height: 59px; }
 .pane-top h2 { font-size: 16px; margin: 0; letter-spacing: -.01em; }
@@ -150,7 +153,9 @@ mark { color: #573b07; background: #ffeba0; border-radius: 2px; }
   .query-submit { padding-inline: 10px; }
   .query-submit span { display: none; }
   .query-row { gap: 7px; }
-  .bge-metrics th, .bge-metrics td { padding-inline: 3px; }
+  .report-metrics { padding-inline: 8px; }
+  .metric-tables table { font-size: clamp(12px, 3.4vw, 14px); }
+  .metric-tables th, .metric-tables td { padding-inline: 3px; }
   #replay-form .query-row { flex-wrap: wrap; }
   .mode-button { padding-inline: 0; font-size: 12px; }
   .examples { gap: 5px; }
