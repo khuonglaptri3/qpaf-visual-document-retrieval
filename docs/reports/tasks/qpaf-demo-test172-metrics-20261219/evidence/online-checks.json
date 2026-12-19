@@ -1,0 +1,18 @@
+{
+  "f7": {
+    "file": "static-qwen4b-live-rankings.jsonl",
+    "sha256": "754d1e42a9bc443edbceaa10cc750869188839f81293baea9169a7ae68502b6d",
+    "mean_ms": 2205.0236331918586
+  },
+  "f9": {
+    "file": "f9-live-rankings.jsonl",
+    "sha256": "e286ba36f142350bae45652914f76d833060071f68e11c3db8261613b0e7a5b1",
+    "mean_ms": 2319.8598009825587
+  },
+  "different_first_pages": 4,
+  "tested_web_assets": [
+    "index.html",
+    "style.css",
+    "app.js"
+  ]
+}

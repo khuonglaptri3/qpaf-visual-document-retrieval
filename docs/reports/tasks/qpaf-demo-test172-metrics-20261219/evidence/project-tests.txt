@@ -1,0 +1,122 @@
+python -B -X utf8 -m unittest discover -s tests -v
+Ran 779 tests in 254.873s
+
+FAILED (failures=3, errors=114, skipped=18)
+
+ERROR test_a005_authorize (unittest.loader._FailedTest.test_a005_authorize) / torch DLL / WinError 126
+ERROR test_a005_model (unittest.loader._FailedTest.test_a005_model) / torch DLL / WinError 126
+ERROR test_a005_probe (unittest.loader._FailedTest.test_a005_probe) / torch DLL / WinError 126
+ERROR test_a005_refine (unittest.loader._FailedTest.test_a005_refine) / pyarrow
+ERROR test_a005_refine_eval (unittest.loader._FailedTest.test_a005_refine_eval) / torch DLL / WinError 126
+ERROR test_a005_stage2 (unittest.loader._FailedTest.test_a005_stage2) / pyarrow
+ERROR test_a005_stage3 (unittest.loader._FailedTest.test_a005_stage3) / pyarrow
+ERROR test_a005_stage4 (unittest.loader._FailedTest.test_a005_stage4) / pyarrow
+ERROR test_a005_stage5 (unittest.loader._FailedTest.test_a005_stage5) / pyarrow
+ERROR test_a005_stage6 (unittest.loader._FailedTest.test_a005_stage6) / torch DLL / WinError 126
+ERROR test_a005_trainer (unittest.loader._FailedTest.test_a005_trainer) / torch DLL / WinError 126
+ERROR test_a005_vimdoc (unittest.loader._FailedTest.test_a005_vimdoc) / pandas
+ERROR test_budget (unittest.loader._FailedTest.test_budget) / pandas
+ERROR test_cache (unittest.loader._FailedTest.test_cache) / pandas
+ERROR test_cli_e2e (unittest.loader._FailedTest.test_cli_e2e) / pandas
+ERROR test_dataset_materialization (unittest.loader._FailedTest.test_dataset_materialization) / pytest
+ERROR test_dse_safetensors_verification (unittest.loader._FailedTest.test_dse_safetensors_verification) / torch DLL / WinError 126
+ERROR test_environment_contract (unittest.loader._FailedTest.test_environment_contract) / pytest
+ERROR test_exploratory12_recovery (unittest.loader._FailedTest.test_exploratory12_recovery) / pytest
+ERROR test_f9 (unittest.loader._FailedTest.test_f9) / torch DLL / WinError 126
+ERROR test_features (unittest.loader._FailedTest.test_features) / pytest
+ERROR test_gradients (unittest.loader._FailedTest.test_gradients) / torch DLL / WinError 126
+ERROR test_lab (unittest.loader._FailedTest.test_lab) / torch DLL / WinError 126
+ERROR test_lab_heldout (unittest.loader._FailedTest.test_lab_heldout) / torch DLL / WinError 126
+ERROR test_lab_rerank (unittest.loader._FailedTest.test_lab_rerank) / torch DLL / WinError 126
+ERROR test_losses (unittest.loader._FailedTest.test_losses) / pytest
+ERROR test_m12_core (unittest.loader._FailedTest.test_m12_core) / torch DLL / WinError 126
+ERROR test_m27_structural_config_is_still_frozen (test_m210_readiness.AuditTests.test_m27_structural_config_is_still_frozen) / torch DLL / WinError 126
+ERROR test_m24_pipeline (unittest.loader._FailedTest.test_m24_pipeline) / torch DLL / WinError 126
+ERROR test_binding_verifies_hashes_handover_and_real_row_batch_order (test_m27_binding.BindingTests.test_binding_verifies_hashes_handover_and_real_row_batch_order) / pandas
+ERROR test_blocked_or_mismatched_handover_is_rejected (test_m27_binding.BindingTests.test_blocked_or_mismatched_handover_is_rejected) / pandas
+ERROR test_changed_bound_file_fails_closed (test_m27_binding.BindingTests.test_changed_bound_file_fails_closed) / pandas
+ERROR test_edited_matched_manifest_is_rejected (test_m27_binding.BindingTests.test_edited_matched_manifest_is_rejected) / pandas
+ERROR test_unknown_or_missing_binding_keys_are_rejected (test_m27_binding.BindingTests.test_unknown_or_missing_binding_keys_are_rejected) / pandas
+ERROR test_committed_configs_pass (test_m27_matched.ParityChecksTests.test_committed_configs_pass) / torch DLL / WinError 126
+ERROR test_data_order_mismatch_fails (test_m27_matched.ParityChecksTests.test_data_order_mismatch_fails) / torch DLL / WinError 126
+ERROR test_initialization_mismatch_fails (test_m27_matched.ParityChecksTests.test_initialization_mismatch_fails) / torch DLL / WinError 126
+ERROR test_m28_bundle (unittest.loader._FailedTest.test_m28_bundle) / pyarrow
+ERROR test_verify_does_not_recreate_missing_handover (test_m28_cli.CliRegressionTests.test_verify_does_not_recreate_missing_handover) / pyarrow
+ERROR test_m28_expansion (unittest.loader._FailedTest.test_m28_expansion) / pyarrow
+ERROR test_develop_finalize_verify_cover_the_baseline_miss (test_m28_expansion_cli.ExpansionCliTests.test_develop_finalize_verify_cover_the_baseline_miss) / pyarrow
+ERROR test_failed_development_blocks_finalize (test_m28_expansion_cli.ExpansionCliTests.test_failed_development_blocks_finalize) / pyarrow
+ERROR test_source_payload_must_match_the_portable_manifest (test_m28_expansion_cli.ExpansionCliTests.test_source_payload_must_match_the_portable_manifest) / pyarrow
+ERROR test_verify_rejects_tampered_bundle_and_never_creates_handover (test_m28_expansion_cli.ExpansionCliTests.test_verify_rejects_tampered_bundle_and_never_creates_handover) / pyarrow
+ERROR test_blocked_d1_cannot_seal (test_m31_seal.SealTests.test_blocked_d1_cannot_seal) / torch DLL / WinError 126
+ERROR test_cannot_replace_an_existing_seal (test_m31_seal.SealTests.test_cannot_replace_an_existing_seal) / torch DLL / WinError 126
+ERROR test_changed_source_payload_is_rejected_before_success (test_m31_seal.SealTests.test_changed_source_payload_is_rejected_before_success) / torch DLL / WinError 126
+ERROR test_different_candidates_are_rejected (test_m31_seal.SealTests.test_different_candidates_are_rejected) / torch DLL / WinError 126
+ERROR test_insufficient_development_coverage_cannot_pass_from_metadata_alone (test_m31_seal.SealTests.test_insufficient_development_coverage_cannot_pass_from_metadata_alone) / torch DLL / WinError 126
+ERROR test_label_column_in_score_cache_is_rejected (test_m31_seal.SealTests.test_label_column_in_score_cache_is_rejected) / torch DLL / WinError 126
+ERROR test_mismatched_runtime_requirements_cannot_seal (test_m31_seal.SealTests.test_mismatched_runtime_requirements_cannot_seal) / torch DLL / WinError 126
+ERROR test_modified_sealed_payload_is_rejected_on_replay (test_m31_seal.SealTests.test_modified_sealed_payload_is_rejected_on_replay) / torch DLL / WinError 126
+ERROR test_parity_detects_row_order_and_labels_independently (test_m31_seal.SealTests.test_parity_detects_row_order_and_labels_independently) / torch DLL / WinError 126
+ERROR test_rewritten_local_manifest_cannot_replace_the_external_pin (test_m31_seal.SealTests.test_rewritten_local_manifest_cannot_replace_the_external_pin) / torch DLL / WinError 126
+ERROR test_seals_and_replays_inputs_without_opening_test_labels (test_m31_seal.SealTests.test_seals_and_replays_inputs_without_opening_test_labels) / torch DLL / WinError 126
+ERROR test_source_code_drift_is_rejected_on_replay (test_m31_seal.SealTests.test_source_code_drift_is_rejected_on_replay) / torch DLL / WinError 126
+ERROR test_cpu_zero_cuda_allocation_cannot_pass_the_gpu_gate (test_m36_integrity.IntegrityTests.test_cpu_zero_cuda_allocation_cannot_pass_the_gpu_gate) / torch DLL / WinError 126
+ERROR test_nonfinite_checkpoint_state_is_rejected (test_m36_integrity.IntegrityTests.test_nonfinite_checkpoint_state_is_rejected) / torch DLL / WinError 126
+ERROR test_m42_active_primary (unittest.loader._FailedTest.test_m42_active_primary) / pyarrow
+ERROR test_success_and_failure_markers (test_m44_evaluation.AttemptTests.test_success_and_failure_markers) / pandas
+ERROR test_oracle_deadline_stops_the_run (test_m44_evaluation.OracleTests.test_oracle_deadline_stops_the_run) / pandas
+ERROR test_oracle_order_and_m24_metric (test_m44_evaluation.OracleTests.test_oracle_order_and_m24_metric) / pandas
+ERROR test_m45_baseline_audit (unittest.loader._FailedTest.test_m45_baseline_audit) / pyarrow
+ERROR test_m46_losses (unittest.loader._FailedTest.test_m46_losses) / torch DLL / WinError 126
+ERROR test_m46_probe (unittest.loader._FailedTest.test_m46_probe) / torch DLL / WinError 126
+ERROR test_m46_trainer (unittest.loader._FailedTest.test_m46_trainer) / torch DLL / WinError 126
+ERROR test_create_verify_is_read_only_and_rejects_receipt_or_input_tampering (test_m52_cache_parity.CacheParityTests.test_create_verify_is_read_only_and_rejects_receipt_or_input_tampering) / pyarrow
+ERROR test_matrix_rejects_seed_substitution_and_nonseed_config_change (test_m52_cache_parity.CacheParityTests.test_matrix_rejects_seed_substitution_and_nonseed_config_change) / pyarrow
+ERROR test_method_and_historical_drift_are_detected (test_m52_cache_parity.CacheParityTests.test_method_and_historical_drift_are_detected) / pyarrow
+ERROR test_production_authority_detects_pinned_record_drift (test_m52_cache_parity.CacheParityTests.test_production_authority_detects_pinned_record_drift) / pyarrow
+ERROR test_records_have_no_label_fields_and_match_frozen_batch_path (test_m52_cache_parity.CacheParityTests.test_records_have_no_label_fields_and_match_frozen_batch_path) / pyarrow
+ERROR test_rejects_changed_candidate_order_and_wrong_normalization (test_m52_cache_parity.CacheParityTests.test_rejects_changed_candidate_order_and_wrong_normalization) / pyarrow
+ERROR test_rejects_changed_raw_cache_hash_before_loading (test_m52_cache_parity.CacheParityTests.test_rejects_changed_raw_cache_hash_before_loading) / pyarrow
+ERROR test_rejects_extra_label_column_before_reading_table_data (test_m52_cache_parity.CacheParityTests.test_rejects_extra_label_column_before_reading_table_data) / pyarrow
+ERROR test_rejects_nonfinite_scores_overlapping_splits_and_missing_query (test_m52_cache_parity.CacheParityTests.test_rejects_nonfinite_scores_overlapping_splits_and_missing_query) / pyarrow
+ERROR test_restore_reads_only_allowlisted_members_and_never_overwrites (test_m52_cache_parity.CacheParityTests.test_restore_reads_only_allowlisted_members_and_never_overwrites) / pyarrow
+ERROR test_restore_rejects_bad_archive_or_member_bytes (test_m52_cache_parity.CacheParityTests.test_restore_rejects_bad_archive_or_member_bytes) / pyarrow
+ERROR test_seed_changes_training_shuffle_but_not_validation (test_m52_cache_parity.CacheParityTests.test_seed_changes_training_shuffle_but_not_validation) / pyarrow
+ERROR test_wrong_numerical_runtime_is_rejected_before_payload_loading (test_m52_cache_parity.CacheParityTests.test_wrong_numerical_runtime_is_rejected_before_payload_loading) / pyarrow
+ERROR test_committed_cpu_authorization_passes_and_bad_pin_or_dirty_source_fails (test_m55_diagnostics.CommittedAuthorizationTests.test_committed_cpu_authorization_passes_and_bad_pin_or_dirty_source_fails) / pandas
+ERROR test_committed_vietnamese_authorization_does_not_depend_on_terminal_encoding (test_m55_diagnostics.CommittedAuthorizationTests.test_committed_vietnamese_authorization_does_not_depend_on_terminal_encoding) / pandas
+ERROR test_config_drift_fails_binding_and_replay_before_any_input_loading (test_m55_diagnostics.CommittedAuthorizationTests.test_config_drift_fails_binding_and_replay_before_any_input_loading) / pandas
+ERROR test_unrelated_committed_change_after_source_is_not_authorized (test_m55_diagnostics.CommittedAuthorizationTests.test_unrelated_committed_change_after_source_is_not_authorized) / pandas
+ERROR test_run_and_replay_are_offline_create_once_and_preserve_all_run_bytes (test_m55_diagnostics.RunAndReplayTests.test_run_and_replay_are_offline_create_once_and_preserve_all_run_bytes) / pandas
+ERROR test_success_cannot_claim_full_completion_and_attempt_head_is_bound (test_m55_diagnostics.RunAndReplayTests.test_success_cannot_claim_full_completion_and_attempt_head_is_bound) / pandas
+ERROR test_tampered_result_and_wrong_external_manifest_pin_are_refused (test_m55_diagnostics.RunAndReplayTests.test_tampered_result_and_wrong_external_manifest_pin_are_refused) / pandas
+ERROR test_m56_ablations (unittest.loader._FailedTest.test_m56_ablations) / torch DLL / WinError 126
+ERROR test_metric_reference (unittest.loader._FailedTest.test_metric_reference) / pytest
+ERROR test_models (unittest.loader._FailedTest.test_models) / torch DLL / WinError 126
+ERROR test_p0_03_finalizer (unittest.loader._FailedTest.test_p0_03_finalizer) / pandas
+ERROR test_preflight (unittest.loader._FailedTest.test_preflight) / pandas
+ERROR test_qpaf (unittest.loader._FailedTest.test_qpaf) / pandas
+ERROR test_qpaf_optimized (unittest.loader._FailedTest.test_qpaf_optimized) / pytest
+ERROR test_sampling (unittest.loader._FailedTest.test_sampling) / pandas
+ERROR test_score_extractor (unittest.loader._FailedTest.test_score_extractor) / pytest
+ERROR test_score_input_probe (unittest.loader._FailedTest.test_score_input_probe) / pandas
+ERROR test_three_channel_contract (unittest.loader._FailedTest.test_three_channel_contract) / pytest
+ERROR test_vidoseek_coverage_audit (unittest.loader._FailedTest.test_vidoseek_coverage_audit) / pytest
+ERROR test_vidoseek_exploratory12 (unittest.loader._FailedTest.test_vidoseek_exploratory12) / pandas
+ERROR test_vidoseek_exploratory24 (unittest.loader._FailedTest.test_vidoseek_exploratory24) / pandas
+ERROR test_vidoseek_exploratory24_w66 (unittest.loader._FailedTest.test_vidoseek_exploratory24_w66) / pandas
+ERROR test_vidoseek_exploratory24_w66_optimized (unittest.loader._FailedTest.test_vidoseek_exploratory24_w66_optimized) / pandas
+ERROR test_vidoseek_extractor (unittest.loader._FailedTest.test_vidoseek_extractor) / pytest
+ERROR test_vidoseek_fixed_profile_audit (unittest.loader._FailedTest.test_vidoseek_fixed_profile_audit) / pandas
+ERROR test_vidoseek_p1_02r (unittest.loader._FailedTest.test_vidoseek_p1_02r) / pytest
+ERROR test_vidoseek_p1_02r_full (unittest.loader._FailedTest.test_vidoseek_p1_02r_full) / pandas
+ERROR test_vidoseek_p1_02r_oracle_protocol (unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_protocol) / pandas
+ERROR test_vidoseek_p1_02r_oracle_safeguards (unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_safeguards) / pandas
+ERROR test_vidoseek_p1_02r_oracle_sharded (unittest.loader._FailedTest.test_vidoseek_p1_02r_oracle_sharded) / pandas
+ERROR test_vidoseek_w66_resource_calibration (unittest.loader._FailedTest.test_vidoseek_w66_resource_calibration) / pandas
+ERROR test_vidoseek_w66_resource_calibration_recovery (unittest.loader._FailedTest.test_vidoseek_w66_resource_calibration_recovery) / pandas
+ERROR test_vimdoc_archive_content_audit (unittest.loader._FailedTest.test_vimdoc_archive_content_audit) / pytest
+ERROR test_vimdoc_m3_preparation (unittest.loader._FailedTest.test_vimdoc_m3_preparation) / pytest
+ERROR test_vimdoc_ocr_page_identity (unittest.loader._FailedTest.test_vimdoc_ocr_page_identity) / pytest
+FAIL test_cli_exports_verified_evidence_and_preserves_existing_output (test_m12_verification.VerificationTests.test_cli_exports_verified_evidence_and_preserves_existing_output) / torch DLL / WinError 126
+FAIL test_output_is_create_once (test_m27_matched.ScriptTests.test_output_is_create_once) / torch DLL / WinError 126
+FAIL test_prints_report_from_any_cwd (test_m27_matched.ScriptTests.test_prints_report_from_any_cwd) / torch DLL / WinError 126

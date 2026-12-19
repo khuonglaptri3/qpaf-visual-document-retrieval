@@ -1,0 +1,20 @@
+{
+  "demo/pdf-evidence-search/README.md": "6608fcbeeceb23d7b84a706a2dd575b0882a2797a8ab04ea9813dfc9cd8de80b",
+  "demo/pdf-evidence-search/app.js": "0fa26b469b7978a1c524b2e3960651ad745a16495ee526325cba4e808f78cfba",
+  "demo/pdf-evidence-search/index.html": "bade18ba7e7aa89cea3638b236d0d39079c0e08099741f9be5463b854089b2c4",
+  "demo/pdf-evidence-search/style.css": "3891e05a7e3439c391993545322252ea1f0f9f2a75d811545978fb4d1d8096f6",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/README.md": "f340df576ceee6ce78941791de7969ca588d5cac3987eb2924224579e06eb452",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/bge-1366.png": "d7b1dca9a44afb9babce8cdeb0b1187ed196dc15533522fc5cbe8872a3aa8419",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/bge-320.png": "98d622595703044e3cbea0f1c1abd1c3231e55e3f9c44d25254cc5540c1bac00",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/check_demo.py": "a6606e62bcf81606c65d420023804e8fbd907499480d8461cbf8ac61af7174b5",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/demo-tests.txt": "4a4f661b9047a591c077a316a9831b07b2eb79f53b2f61d574fdddc65997f75d",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/fusion-1366.png": "03b9c3197397410846c449315695f553a71825fd2330ffa73746a87b184286d7",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/fusion-320.png": "f97dba76ce68b17dc07e992d19205d7506370b7333ec21ef8be1c2e669bf4a28",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/metric-checks.json": "4440b338d33fb19bd0c3f742bb7ca35ab8adb9dc765359f4fb1e0b9321fde90a",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/online-checks.json": "8bb79f98b599b2d0d87c3adc8a1a3f792f5aa95586788c67326deb87432e7efe",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/project-tests.txt": "579caee7b719607e08e6712962996be9f53415a9aa796a802b39b1c59956d9de",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/evidence/workflow.md": "346d885ecab9baab930774ba9c671f2462430f594d0d9b442446a9aced9fe80b",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/superpowers/plan.md": "55d85bffb64556550b9bb15105083107ee525dec087cf3e93d4cc9ffd9b745ce",
+  "docs/reports/tasks/qpaf-demo-test172-metrics-20261219/superpowers/spec.md": "f3af9bb7b154020be5cd891cdc738509e8a9db619a2de604d36ef9cad4cfa2e0",
+  "tests/browser/pdf_evidence_demo.cjs": "6dd1e31635ccb62bddb7c344f001dc880f3a1a1bd2e6402b4e7e3a66e71a37f7"
+}
