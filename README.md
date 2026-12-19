@@ -1,5 +1,9 @@
 # QPAF — Query-Page Adaptive Fusion
 
+**[Demo tìm trang bằng chứng PDF và ảnh](demo/pdf-evidence-search/README.md)** · [Cách chạy sau khi pull](demo/pdf-evidence-search/README.md#cai-dat) · [Chỉ số trong báo cáo](demo/pdf-evidence-search/README.md#chi-so) · [Hướng dẫn phát triển](demo/pdf-evidence-search/README.md#phat-trien)
+
+Nhánh `demo/pdf-evidence-bge` hỗ trợ tìm kiếm cục bộ bằng BM25 và BGE, đọc ảnh bằng OCR, phát lại kết quả trước và sau BGE và so sánh F9 (QPAF thích ứng) với F7 (trọng số cố định). Cần chuẩn bị kho PDF ViDoSeek và `cohort.json` trước khi chạy.
+
 ## Chạy nhanh toolkit Jev
 
 Từ clone sạch của nhánh nghiên cứu tương ứng, dùng Python 3.11 trở lên để tự kiểm tra offline. Không cần cài package hay tải model.

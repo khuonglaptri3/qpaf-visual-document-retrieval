@@ -289,7 +289,7 @@ function renderReplay() {
       ? "Cả hai cấu hình xếp cùng trang ở hạng 1."
       : subject + " · từ hạng " + before + " lên hạng 1.";
   } else {
-    const name = method === "f9" ? "F9 (λ = 0,9)" : "F7 (λ = 0,8)";
+    const name = method === "f9" ? "F9 · Trọng số Qwen λ = 0,9" : "F7 · Trọng số Qwen λ = 0,8";
     status.textContent = prefix + name + (data.latency_ms == null ? " · Tập ứng viên 02/11/2026" : " · " + number.format(data.latency_ms) + " ms trên L4");
     const sharedFirst = replayRecord.arms.f9.hits[0].page_id === replayRecord.arms.f7.hits[0].page_id;
     comparison.textContent = (sharedFirst ? "Hai cấu hình cùng trang hạng 1."
@@ -331,7 +331,10 @@ function switchMode(next) {
   byId("intro-copy").textContent = {
     search: "Tìm trực tiếp bằng BM25. Chọn một kết quả để xem trang gốc.",
     bge: "QPAF chọn 20 trang. BGE xếp lại 20 trang đó. Chọn hai nút bên dưới để so sánh.",
-    replay: "F9 dùng trọng số theo câu hỏi và trang. F7 dùng trọng số cố định. Cả hai đều xếp lại bằng Qwen4B."
+    replay: "F9 dùng QPAF, phương pháp nhóm đề xuất để điều chỉnh trọng số theo từng cặp câu hỏi và trang. "
+      + "F7 là cấu hình đối chứng dùng trọng số cố định. "
+      + "Cả hai kết hợp điểm từ khóa (BM25), ngữ nghĩa (Dense) và hình ảnh (Visual). "
+      + "Mỗi cấu hình tự chọn 20 trang để Qwen3-Reranker-4B xếp hạng lại."
   }[mode];
   serial++;
   byId("search-submit").disabled = false;

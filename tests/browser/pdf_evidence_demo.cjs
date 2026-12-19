@@ -66,6 +66,9 @@ async function main() {
     assert.equal(await page.locator("#page-preview").isVisible(), false, "A whitespace query clears the previous preview");
 
     await page.getByRole("button", { name: "Đối chứng F9 / F7" }).click();
+    assert.match(await page.locator("#intro-copy").innerText(), /BM25.+Dense.+Visual.+20 trang.+Qwen3-Reranker-4B/);
+    assert.match(await page.locator("#method-f9").innerText(), /QPAF.+thích ứng/);
+    assert.match(await page.locator("#method-f7").innerText(), /Static.+cố định/);
     const alternate = config.samples[1];
     await page.waitForFunction(() => document.querySelectorAll("[data-page-result]").length === 3);
     const replayFailure = "**/api/replay?id=" + encodeURIComponent(alternate.id);
@@ -123,7 +126,9 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByText("Kết quả trên 172 câu · Bảng 4.13", { exact: true }).click();
+    const metricsSummary = page.locator("#bge-metrics summary");
+    assert.equal(await metricsSummary.innerText(), "Kết quả trên 172 câu · ViDoSeek TEST-172");
+    await metricsSummary.click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
       "The mobile layout has no horizontal scroll with the BGE metrics expanded");
     if (process.env.DEMO_SCREENSHOTS) {

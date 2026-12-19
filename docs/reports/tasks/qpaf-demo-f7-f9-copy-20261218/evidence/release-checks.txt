@@ -1,0 +1,19 @@
+node --check demo/pdf-evidence-search/app.js (exit 0)
+
+python -B -X utf8 -m unittest discover -s tests -p test_pdf_evidence_demo.py -v (exit 0)
+test_archive_preserves_top_three_and_checks_original_bytes (test_pdf_evidence_demo.PdfEvidenceDemoTest.test_archive_preserves_top_three_and_checks_original_bytes) ... ok
+test_bge_archive_validates_cohort_and_rank_movement (test_pdf_evidence_demo.PdfEvidenceDemoTest.test_bge_archive_validates_cohort_and_rank_movement) ... ok
+test_bm25_prefers_original_page_and_returns_empty_for_no_match (test_pdf_evidence_demo.PdfEvidenceDemoTest.test_bm25_prefers_original_page_and_returns_empty_for_no_match) ... ok
+test_cohort_accepts_the_archived_query_id_to_string_format (test_pdf_evidence_demo.PdfEvidenceDemoTest.test_cohort_accepts_the_archived_query_id_to_string_format) ... ok
+test_pdf_endpoint_only_serves_documents_in_its_catalogue (test_pdf_evidence_demo.PdfEvidenceDemoTest.test_pdf_endpoint_only_serves_documents_in_its_catalogue) ... 127.0.0.1 - - [19/Dec/2026 08:58:30] code 404, message Not Found
+127.0.0.1 - - [19/Dec/2026 08:58:30] code 404, message Not Found
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.734s
+
+OK
+node tests/browser/pdf_evidence_demo.cjs (exit 0)
+Browser checks passed: free query, F9/F7, BGE hydrogen page 7 rank 3 to 1, exact PDF, expanded mobile metrics, offline.
+node tests/browser/pdf_evidence_uploads.cjs (exit 0)
+Upload checks passed: Vietnamese PDF, PNG, scanned PDF, OCR, BGE, zoom, mobile, removal.

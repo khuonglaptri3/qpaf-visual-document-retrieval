@@ -1,0 +1,11 @@
+Trước chỉnh sửa
+F9 dùng trọng số theo câu hỏi và trang. F7 dùng trọng số cố định. Cả hai đều xếp lại bằng Qwen4B. F9 · QPAF
+F7 · Static
+AssertionError [ERR_ASSERTION]: Missing explanation: BM25
+
+Sau chỉnh sửa
+F9 dùng QPAF, phương pháp nhóm đề xuất để điều chỉnh trọng số theo từng cặp câu hỏi và trang. F7 là cấu hình đối chứng dùng trọng số cố định. Cả hai kết hợp điểm từ khóa (BM25), ngữ nghĩa (Dense) và hình ảnh (Visual). Mỗi cấu hình tự chọn 20 trang để Qwen3-Reranker-4B xếp hạng lại. F9 · QPAF (thích ứng)
+F7 · Static (cố định)
+f9 Kết quả đã lưu · TEST-172 hậu nghiệm · F9 · Trọng số Qwen λ = 0,9 · 1.408 ms trên L4 Hạng 1 · Trang 4
+f7 Kết quả đã lưu · TEST-172 hậu nghiệm · F7 · Trọng số Qwen λ = 0,8 · 1.404 ms trên L4 Hạng 1 · Trang 16
+PASS. F9/F7 copy, both original pages, lambdas, 4 widths, switching modes.

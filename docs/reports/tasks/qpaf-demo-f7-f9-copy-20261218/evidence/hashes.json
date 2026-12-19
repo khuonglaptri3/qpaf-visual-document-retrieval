@@ -1,0 +1,17 @@
+{
+  "README.md": "a86377559ff7dcee7cdc14caa3cf34fd4c1d939b6b96a590164080b538215ebe",
+  "demo/pdf-evidence-search/README.md": "4abeb8109325cc33f40da901362b7dfbc6f9720c0defa8af4c018b63243005b2",
+  "demo/pdf-evidence-search/app.js": "c43f1fd3bec8496ad7585482dda993d0ebaa8fe99fde92076e2f235ec03aad3c",
+  "demo/pdf-evidence-search/index.html": "468f0ba6aadf26ab4f5dc185b3187ce30635b53f9ec887219096cd5a503c6b1e",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/README.md": "3d8ae63d614bdf5b5d6afa4c47213f6b120962b9f8492ff49011919b58d65e02",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/copy-checks.txt": "066e139c1c286e78dc04a06ac8d6ebee36d30baff7ba6b37e2205b875d954255",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/metric-checks.json": "5c0b6b93095fd62027b5ee4551be1dec328f3da6543d73371253443e9fdc01d2",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/release-checks.txt": "3f70aa4d540c1a5b3e34a44fbc70c01cd88afa4ebcb3e22f6f98123396c272d1",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/replay-1366.png": "000826dd8268aae5a663d9f8e6825c579cce3d6ec655a691ef5600fe777d4c13",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/replay-390.png": "a70d347c298fed33494ed695241625e531dc187883e1d34345601b756b6759a1",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/verify.cjs": "b4a6cfc6d9e37415051a154f7e6a49fd344ddcaff3937098efd774ea3c8c1e2c",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/evidence/workflow.md": "2f87e7cf8fb533133a156c43943e79fc924229b6989601bdea17f1d243041aaa",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/superpowers/plan.md": "4d812f715057411b5d09587e115f42d927d61c8ecede9a2bb9e7b3c96369f8a6",
+  "docs/reports/tasks/qpaf-demo-f7-f9-copy-20261218/superpowers/spec.md": "eac24545d0ce081704321e6194c84fe877828065d4bc33c25f7360d92191ce73",
+  "tests/browser/pdf_evidence_demo.cjs": "e6c9d8cb4296dfb06b70c1f8e2378f5581c747018278f0bd6e893a0bf9c5824f"
+}
