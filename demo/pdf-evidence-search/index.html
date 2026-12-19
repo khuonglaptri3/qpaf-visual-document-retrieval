@@ -12,40 +12,48 @@
   <a class="skip-link" href="#main">Đến nội dung chính</a>
   <header class="topbar">
     <div class="frame topbar-inner">
-      <a class="brand" href="/" aria-label="QPAF · Trang chủ"><span class="brand-mark" aria-hidden="true"></span>QPAF</a>
+      <a class="brand" href="/" aria-label="QPAF · Trang chủ">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M16.5 2A14.5 14.5 0 1 0 31 16.5 14.5 14.5 0 0 0 16.5 2Zm0 7A7.5 7.5 0 1 0 24 16.5 7.5 7.5 0 0 0 16.5 9Z"/>
+          <path fill="white" d="M14 18h11l10 13H24Z"/>
+          <path d="M16 20h9l10 13h-9z"/>
+        </svg>QPAF
+      </a>
       <div class="mode-bar" role="group" aria-label="Chế độ">
-        <button class="mode-button" id="search-mode" type="button" aria-pressed="true">Tìm tự do</button>
-        <button class="mode-button" id="bge-mode" type="button" aria-pressed="false">Trước và sau BGE</button>
-        <button class="mode-button" id="replay-mode" type="button" aria-pressed="false">Đối chứng F9 / F7</button>
+        <button class="mode-button" id="search-mode" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>Tìm tự do</button>
+        <button class="mode-button" id="bge-mode" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10M4 11h7M4 17h4m10-3V4m-3 3 3-3 3 3M13 10v10m-3-3 3 3 3-3"/></svg>Trước và sau BGE</button>
+        <button class="mode-button" id="replay-mode" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span class="f9-mark">Đối chứng F9 / F7</span></button>
+      </div>
+      <div class="corpus">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16m4-16v16m4-14v14m3-15 5 14"/></svg>
+        <span><strong id="document-count">—</strong> tài liệu</span>
+        <span><strong id="page-count">—</strong> trang</span>
       </div>
     </div>
   </header>
 
   <main id="main" class="frame">
+    <div class="search-column">
     <section class="intro" aria-labelledby="title">
       <div class="intro-main">
-        <h1 id="title">Tìm trang bằng chứng</h1>
-        <p class="intro-copy" id="intro-copy">Tìm trực tiếp bằng BM25. Chọn một kết quả để xem trang gốc.</p>
+        <h1 id="title">QPAF + Qwen3-Reranker-4B</h1>
+        <p id="proposal-label">Phương pháp đề xuất · F9</p>
+        <p class="intro-copy" id="intro-copy"></p>
       </div>
-      <dl class="corpus">
-        <div><dt>Trang</dt><dd id="page-count">—</dd></div>
-        <div><dt>Tài liệu</dt><dd id="document-count">—</dd></div>
-      </dl>
     </section>
 
     <section class="query-panel" aria-label="Câu hỏi và chế độ truy xuất">
-      <form id="search-form">
+      <form id="search-form" hidden>
         <div class="tools">
           <div class="collection" role="group" aria-label="Kho tìm kiếm">
-            <button type="button" id="sample-scope" aria-pressed="true">Kho mẫu ViDoSeek</button>
-            <button type="button" id="upload-scope" aria-pressed="false">Tài liệu của tôi</button>
+            <button type="button" id="sample-scope" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Kho mẫu ViDoSeek</button>
+            <button type="button" id="upload-scope" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Tài liệu của tôi</button>
           </div>
           <button type="button" id="add-files" class="upload">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 14v6h16v-6"/></svg>
             Thêm PDF / ảnh
           </button>
           <input type="file" hidden id="files" multiple accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg">
-          <label class="rerank" id="rerank-label" hidden><input type="checkbox" id="rerank"> Xếp lại bằng BGE</label>
         </div>
         <div id="upload-box" hidden>
           <div id="file-list"></div>
@@ -56,29 +64,44 @@
         <div class="query-row">
           <div class="search-field">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
-            <input id="search-query" maxlength="500" type="search" placeholder="Nhập câu hỏi hoặc từ khóa trong tài liệu" required autocomplete="off">
+            <textarea id="search-query" maxlength="500" role="searchbox" rows="1" placeholder="Nhập câu hỏi hoặc từ khóa" autocomplete="off"></textarea>
           </div>
-          <button class="primary query-submit" id="search-submit" type="submit">Tìm trang <span aria-hidden="true">→</span></button>
+          <button class="primary query-submit" id="search-submit" type="submit">Tìm trang</button>
         </div>
-        <div class="examples" id="search-examples" aria-label="Câu hỏi mẫu"></div>
+        <div id="search-examples" hidden>
+          <p id="question-vi" lang="vi" role="status" hidden></p>
+          <div class="sample-tools">
+            <button type="button" id="choose-question" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg>Chọn câu hỏi mẫu</button>
+            <button type="button" id="random-question"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c7 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2c3 0 4-2 5-4m4-5c1-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Ngẫu nhiên</button>
+            <button type="button" id="browse-documents" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Xem kho tài liệu</button>
+          </div>
+          <div class="examples" id="quick-search"></div>
+        </div>
       </form>
 
-      <div id="replay-form" hidden>
+      <div id="replay-form">
         <label for="archive-question">Câu hỏi trong TEST-172 · Kết quả đã lưu</label>
         <div class="query-row">
-          <select id="archive-question"></select>
-          <button type="button" id="reset-example" class="source-link">Về câu mẫu</button>
+          <button type="button" class="archive-field" id="archive-question" aria-haspopup="dialog" aria-controls="question-picker" aria-describedby="current-question" disabled>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h.1M10.5 9H17M7 15h.1M10.5 15H17"/></svg>
+          <span id="current-question" lang="en"></span>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button type="button" id="reset-example" class="source-link" disabled>Về câu mẫu</button>
         </div>
         <div class="replay-controls">
           <div class="arm-bar" id="fusion-arms" role="group" aria-label="Cấu hình gộp điểm">
-            <button id="method-f9" type="button" aria-pressed="true">F9 · QPAF (thích ứng)</button>
-            <button id="method-f7" type="button" aria-pressed="false">F7 · Static (cố định)</button>
+            <button id="method-f9" type="button" aria-pressed="true">F9 · QPAF (thích ứng)<span id="rank-f9"></span></button>
+            <button id="method-f7" type="button" aria-pressed="false">F7 · Static (cố định)<span id="rank-f7"></span></button>
           </div>
           <div class="arm-bar" id="bge-arms" role="group" aria-label="Cấu hình rerank" hidden>
             <button id="method-gate" type="button" aria-pressed="true">Trước rerank</button>
             <button id="method-bge" type="button" aria-pressed="false">QPAF + BGE</button>
           </div>
-          <p id="replay-compare" role="status"></p>
+          <div class="comparison">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+            <p id="replay-compare" role="status"></p>
+          </div>
         </div>
         <details id="bge-metrics" class="report-metrics" hidden>
           <summary>Kết quả trên 172 câu · ViDoSeek TEST-172</summary>
@@ -101,37 +124,552 @@
       </div>
     </section>
 
-    <section class="workspace" aria-label="Kết quả tìm kiếm và trang nguồn">
-      <div class="results-pane">
+      <section class="results-pane" aria-labelledby="results-title">
         <div class="pane-top">
           <h2 id="results-title">Kết quả</h2>
-          <p class="run-status" id="result-status" role="status"></p>
+          <label class="rerank" id="rerank-label" hidden><input type="checkbox" id="rerank"> Xếp lại bằng BGE</label>
         </div>
+        <p class="run-status" id="result-status" role="status"></p>
+        <p id="reference-status" class="run-status" role="status"></p>
         <ol class="results-list" id="results"></ol>
         <div id="result-message" class="message">Đang nạp kho tài liệu…</div>
-      </div>
+      </section>
+    </div>
 
-      <div class="viewer">
+      <section class="viewer" aria-labelledby="viewer-title">
         <div class="pane-top viewer-top">
           <div class="viewer-heading">
             <h2 id="viewer-title">Trang nguồn</h2>
             <p class="quiet" id="preview-caption">Chọn một kết quả để xem.</p>
           </div>
-          <button type="button" id="zoom" class="source-link" hidden>Phóng to</button>
-          <a class="source-link" id="source-link" href="/" target="_blank" rel="noopener" hidden>Mở PDF gốc ↗</a>
+          <button type="button" id="zoom" class="source-link" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>Phóng to</button>
+          <a class="source-link" id="source-link" href="/" target="_blank" rel="noopener" hidden><span>Mở PDF gốc</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h7v7m0-7L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
         </div>
         <div class="paper-stage" id="paper-stage">
           <p id="preview-message" class="quiet">Ảnh trang sẽ hiển thị ở đây.</p>
           <img id="page-preview" alt="" hidden>
         </div>
+        <div class="filmstrip" id="filmstrip" role="group" aria-label="Chuyển kết quả" hidden>
+          <button id="previous-hit" type="button" aria-label="Kết quả trước"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+          <div id="thumbnails"></div>
+          <button id="next-hit" type="button" aria-label="Kết quả tiếp theo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </section>
+    <dialog class="picker" id="question-picker" aria-labelledby="question-heading">
+      <form method="dialog" class="picker-top">
+        <h2 id="question-heading">Câu hỏi mẫu ViDoSeek</h2>
+        <button class="source-link">Đóng ×</button>
+      </form>
+      <p class="quiet" id="question-help">Chọn câu trong nhóm TEST-172 để đối chiếu trang đúng. Hệ thống tìm bằng tiếng Anh trên toàn kho.</p>
+      <input type="search" id="question-filter" aria-label="Lọc câu hỏi mẫu" placeholder="Tìm bằng tiếng Việt hoặc tiếng Anh…" autocomplete="off" autofocus>
+      <p class="quiet" id="question-count" role="status"></p>
+      <div class="picker-list" id="question-list"></div>
+    </dialog>
+    <dialog class="picker" id="document-picker" aria-labelledby="document-heading">
+      <form method="dialog" class="picker-top">
+        <h2 id="document-heading">Kho tài liệu ViDoSeek</h2>
+        <button class="source-link">Đóng ×</button>
+      </form>
+      <div class="catalog">
+        <div class="catalog-nav">
+          <input type="search" id="document-filter" aria-label="Lọc tài liệu" placeholder="Tên, mã tài liệu hoặc chủ đề…" autocomplete="off" autofocus>
+          <p class="quiet" id="catalog-count" role="status"></p>
+          <div class="picker-list" id="document-list"></div>
+        </div>
+        <section id="catalog-reader" aria-label="Xem trước tài liệu">
+          <h3 id="catalog-title"></h3>
+          <div class="catalog-controls">
+            <button class="source-link" id="prev-page" type="button" aria-label="Trang trước">←</button>
+            <span id="catalog-page" role="status"></span>
+            <button class="source-link" id="next-page" type="button" aria-label="Trang tiếp theo">→</button>
+            <a class="source-link" id="catalog-pdf" target="_blank" rel="noopener">Mở PDF gốc ↗</a>
+          </div>
+          <div id="catalog-paper">
+            <img id="catalog-preview" alt="">
+            <p class="quiet" id="catalog-error" hidden>Không tải được ảnh trang. Bạn có thể mở PDF gốc.</p>
+          </div>
+          <div id="catalog-questions"></div>
+        </section>
       </div>
-    </section>
+    </dialog>
     <dialog id="zoom-dialog">
       <form method="dialog"><strong id="zoom-title"></strong><button class="source-link">Đóng ×</button></form>
       <img id="large-preview" alt="">
     </dialog>
 
   </main>
-  <footer class="footer frame">QPAF · Truy xuất trang tài liệu</footer>
+  <!-- Offline display labels for the pinned ViDoSeek cohort. Keys match cohort.json, independent of display order. -->
+  <script type="application/json" id="vidoseek-documents">
+  [
+    {"id":"0003504fb992941d93dee794e4d017b76bc5e5f8","title":"Eniscope · Energy Savings Plus","pages":15},
+    {"id":"0004b995666f8846b92ffc3d741a930bba0638e3","title":"School and community partnerships","pages":17},
+    {"id":"000787f166f057643ae6a2c248fe104742fade2b","title":"ELIAS · Learning to index and search","pages":24},
+    {"id":"00136f54532dfe44863f718dea07afadc9d9b1bd","title":"DoD · Test and evaluation","pages":22},
+    {"id":"00171a1b5e1078fd6fa76e72d361d1c647d77eb5","title":"Machine learning and causal inference","pages":18},
+    {"id":"001c68b131356935e1ed82a77300a0d40250cfbb","title":"Amazon Business · Requisitioners and approvers","pages":22},
+    {"id":"001d373f0f9c22ae1a7a3a086f7859aa74c140a8","title":"V2G Liberty · Vehicle to Grid at home","pages":20},
+    {"id":"00222bf4bff30ff446c45fee544767a33532ee56","title":"Distribution grids · Q(V) stability","pages":22},
+    {"id":"0022f971d841560d6ab3eee650475ad2218692c2","title":"Memoright · GTR Series SSD","pages":14},
+    {"id":"00291389a275d8392d91e1e9f5b462afa26f3732","title":"Kindergarten · Back to school","pages":24},
+    {"id":"00362e0c00ff5aaff038a11f970f2c0c35addd1e","title":"RIPE 73 · Closing plenary","pages":20},
+    {"id":"0036ac776bf7d6a0e1c550e132d99ba4ea07cada","title":"Local government organisations","pages":13},
+    {"id":"0037474fa0400321fa39f174b2e463c6e1a2c263","title":"Heat consumption on a city scale","pages":22},
+    {"id":"0039d8dff6883e560db3de8ce33e756124864c72","title":"AACR 2023 · Cell-free DNA","pages":16},
+    {"id":"0046a62271522f82bccb449a6da2a2c3b3438d6f","title":"Greenlands Primary · Year 4","pages":13},
+    {"id":"00476779215f7c5dfc33c26f82359defa7fb09a4","title":"Mussels of Texas","pages":19},
+    {"id":"004fa5b659d542cc041ca010cd7d7ee62c6cad65","title":"Savannah Harbor · GIS monitoring","pages":22},
+    {"id":"00514494eaa8512bfe56d31e5ecb4e5f14e3cd3a","title":"HadronPhysics2","pages":18},
+    {"id":"005d1214a22febf782a7f1cc41ff046d6e7c8bc5","title":"Griffith ePress · University publishing","pages":16},
+    {"id":"0060ecefdf2940beb2bb815c0fac9f0dc8879223","title":"Corporate social responsibility · Measuring impact","pages":21},
+    {"id":"00635dc8c9b99e2c839ade4ee486b54a1bf70a67","title":"Liver transplantation","pages":20},
+    {"id":"0065038b9255be3283bedc7bbe75ef5c2660d3a8","title":"BIM Aarhus · MEP routing in Revit","pages":13},
+    {"id":"006708446f8b5d7e63ece4e8794811b0c377b8d5","title":"MSP/IT vendor selection","pages":14},
+    {"id":"007190056808dc4305bf7199977e4d9c296df88c","title":"Women in vascular surgery","pages":20},
+    {"id":"0073d1c9d37a124a69560a42acf492e6fae6fb55","title":"Meaningful work and job design","pages":21},
+    {"id":"0073e9e4899d0c973eab31589057ddbba328be0c","title":"CZ · Iron foundry","pages":18},
+    {"id":"00745bf47a154bf4cbc93be8abc0ec86d502e42a","title":"Self-advocacy · Speaking up for yourself","pages":23},
+    {"id":"00766a8de5a8bc7c777662b534d8014737dcf248","title":"PTOLEMUS · eCall","pages":22},
+    {"id":"007758e589ec783581801f488c13ac03ad616803","title":"ConnectiCare · Healthcare providers","pages":11},
+    {"id":"007b9c939a070ebea56e27391ecb1cf9550909df","title":"Aravind · Biomedical waste management","pages":23},
+    {"id":"007ee14d7991c3debc7ebc7558a8a5e38dfb1109","title":"TSIBA · First semester review","pages":24},
+    {"id":"008179ae43fe6605078e2dfbc1e02a2bfb1f3f48","title":"Innate defense regulators","pages":25},
+    {"id":"008363273c77bfd99cc0bbe473189616006e7c72","title":"Healthfirst · Clinical data and quality measures","pages":23},
+    {"id":"0085b42536c3a3a4806ab799a56df25c6f183dc2","title":"Predicting online article readability","pages":12},
+    {"id":"0092c881cffe1c685ec3bc0fd5d5110c0939c081","title":"Khazanah · Annual review 2019","pages":22},
+    {"id":"009856a0cdcc230d983c3a3e460a0c1b83cb09d4","title":"Georgica Pond · Aquatic vegetation","pages":25},
+    {"id":"009ab62111533e1608fd1d36c955d7d5a85aa77a","title":"Adaptive systems and stakeholders","pages":23},
+    {"id":"009e328fc7136f2a006b114ff3154d3eafd04ecb","title":"Cybersecurity for the water sector","pages":24},
+    {"id":"009fba61d172d2e380aa6271996751b3433cfdf6","title":"Glasgow · Social science methods and fertility","pages":17},
+    {"id":"00a1765f5fa2e5453d308132b37142e8f84ddd23","title":"Kibworth Mead Academy · Year 9","pages":20},
+    {"id":"00a76e3a9a36255616e2dc14a6eb5dde598b321f","title":"Fishing cultures and coastal communities","pages":23},
+    {"id":"00b713b0c29bb3c2332acc9720ee82084e6d2223","title":"Justice agenda for Black women and girls","pages":12},
+    {"id":"00c9161083ca956372a7548e69650556a8c7f358","title":"Aquarius · Ocean salinity","pages":22},
+    {"id":"00d3101e767726159003a7e4aa9e34ed7811ac4d","title":"ICASC · DME/DME flight","pages":19},
+    {"id":"00d651c402c11a65c94ff362c3cc6f116e1408d0","title":"Central Petroleum · Investor update","pages":14},
+    {"id":"00d8d22ded241c20c75d49578359057cd25739d1","title":"Slovenian renal registry 2006","pages":23},
+    {"id":"00e3465b452fe1a062568e4c6df56d4b25091e4a","title":"UNIDO · Energy and climate change","pages":13},
+    {"id":"00e957f8d92df41cce41fa6f0860beeb63a2bc0d","title":"Economics of academic publishing","pages":13},
+    {"id":"00eaa8398ef80dca6f36488467acf600d01f8a98","title":"Shoolini University · Sustainable development goals","pages":22},
+    {"id":"00f09f97f9d5b77133891f15abdf622f1021c828","title":"CORDEX South Asia · Climate research","pages":17},
+    {"id":"00f9525a2659bdcd3f43e08ef8403a11284d1879","title":"Hydrogen · NOVEL and MEGASTACK","pages":25},
+    {"id":"01008ed4462f4cd8ca21bb3f0ba2c9f42adf31e0","title":"29 Sunset · Service improvements","pages":17},
+    {"id":"0102d1ef93ef13b1164524c4f5386ce4208e05c6","title":"RIPE NCC · DNSMON","pages":20},
+    {"id":"01044e66f7113aacd8a9b011f7cc6251a66715cd","title":"Fuel cell electric vehicle modelling","pages":23},
+    {"id":"01054a87c831f60e8cfaead13508fb385ef34f44","title":"Radar · Preliminary design review","pages":24},
+    {"id":"01056efdbb585d355a073b6aba9a906611fc1cc4","title":"Yara Clean Ammonia · Decarbonization","pages":7},
+    {"id":"010590d6cf97f7ade2020f7d8a19467c75998833","title":"Pump specifications","pages":16},
+    {"id":"010a416cae90d4bb404900188fa5b3b588cf4ee6","title":"Irish criminal justice conference","pages":24},
+    {"id":"010aa2ce76c2512f680fb811dfb2b345a728d207","title":"Sustainable tourism","pages":5},
+    {"id":"010b32101467eec8ee7547ff0b4273c6570d1a3e","title":"Flatiron · Clean Streets Program","pages":8},
+    {"id":"010b954baee991271716f3cf02078768ce291cad","title":"MEDUWA · Medicines in water","pages":22},
+    {"id":"0110a283b16e9eb0d864336a69f474f16bc246fc","title":"Novelog · Sustainable freight in Gothenburg","pages":20},
+    {"id":"0112ca2699d66e29e4030467d283e111e8460785","title":"Greater Fool · Onboarding","pages":10},
+    {"id":"0113e646ae1bfb91d3b7e0c7461ef216d49364ec","title":"SNEP Network · Call for participants","pages":13},
+    {"id":"011a2465874f6d9a254213a736098a0a2bb02008","title":"VillageWaters · Wastewater in Poland","pages":13},
+    {"id":"011d63ccb0a9d4bf4acb930130cab628f8257a80","title":"SUSECON23 · SUSE Manager automation","pages":24},
+    {"id":"011e012b28d60278c243b200eaf19952a725370c","title":"TRAIN-TO-NZEB","pages":10},
+    {"id":"01205fc33e82bddd5ac1382b8b99368f54bec83f","title":"Nordic agriculture · Operational sustainability","pages":18},
+    {"id":"0123e4fee5e59cc7a1476402986a2b9fb41162c2","title":"CLC-ULI · Car-lite urban mobility","pages":10},
+    {"id":"012cc40cf7002584e28a0bb878bcee275f0709c3","title":"National Data Repository · Quality metrics","pages":18},
+    {"id":"01308bf277aae0458648b3e45465b72b296bec79","title":"Widar 2.0 · Wi-Fi tracking","pages":22},
+    {"id":"01366bd3d0d29464d17b4b237c57f9212335e065","title":"GeoSmart Asia · Spiral Data Group","pages":16},
+    {"id":"013a76b7d4fff54f05699693f7bcdf0a146db252","title":"Alaska mariculture cluster","pages":15},
+    {"id":"0141423d1458ba94137419fea5eaaa76ff9e66f5","title":"Belgian food chain safety","pages":18},
+    {"id":"014a0f670eefb10fb9b8c82f29e8ec877dd7b2ae","title":"OMEGA · Microelectronics design","pages":17},
+    {"id":"014b7b21bdb3febc039b65199de37a0e67c7b970","title":"Open data and economic impacts","pages":20},
+    {"id":"014da9165faa5601e43d0579cbc08e102729bc2f","title":"C.H.I. · Overhead doors","pages":16},
+    {"id":"014e06ff15aa70dca51689af416805faa0a4584a","title":"Ahlstrom · Capital Markets Day 2012","pages":22},
+    {"id":"014fd451d352ca6afa4520bc065d9223a77220fd","title":"Health plans · Webinar","pages":23},
+    {"id":"015080023c12881bbdaba9a10869fe1b7abb392b","title":"Christian development","pages":20},
+    {"id":"015629bf22e394df0ea1e3e162e3d5bef341415f","title":"OpenAUC · Open-set recognition","pages":15},
+    {"id":"015834912780c3a83a8c27aa66c52252994a8b16","title":"W5 Solutions · Year-end report","pages":17},
+    {"id":"016c6142ccc35a54402cf0838e2c9bd00d0cfe26","title":"IWH · Strategic plan","pages":17},
+    {"id":"016d380720964134f37e5803bc182f7bcb0af024","title":"PNQIN · Stakeholders","pages":14},
+    {"id":"01710452190c12c400325a76e75776f660935e6d","title":"Biofuel crops · Bratislava","pages":20},
+    {"id":"017a22d5906315fd57b67970a5c6829b1de1de5d","title":"Digital educational resources","pages":19},
+    {"id":"017af5182e83e83177be247bf4f05adeddd6105b","title":"Newsela · Summer literacy","pages":14},
+    {"id":"017b534723c463c51f4031ccbba8ce156a502b42","title":"Health of family violence survivors","pages":12},
+    {"id":"017b6f58539aba1651e897c39a8104381e627794","title":"PERSUADE · Metabolic syndrome","pages":25},
+    {"id":"01867e3e7f633451b5d59291fb4ff2bce1d23d4f","title":"Ambit Asset Management","pages":20},
+    {"id":"018c1bacd62f681697487fa8f033c0f332e849a0","title":"CsI readout system","pages":20},
+    {"id":"019628e5cf93e750e1ba161b17b970acaeaaf5bb","title":"Marin Institute · State budgets","pages":21},
+    {"id":"01972440b42f5700a79723eb27cf8f86fb9ca967","title":"Bangladesh · Inequality assessment","pages":13},
+    {"id":"01ada48daaf576de7e173f212b032ab06b742e24","title":"ITSF · World Championship Series","pages":12},
+    {"id":"01adef9a43d47eb468db708906f53c182e01c156","title":"SeaBird Exploration · Q1 2023","pages":24},
+    {"id":"01b0562bad7dae455fb107d2ab7cc9bf85dc28d1","title":"KPI score guide","pages":16},
+    {"id":"01b45067b00e9d6a633241ded31d8359ffecfab3","title":"Consolidated performance metrics","pages":25},
+    {"id":"01d19e89beeb2a6dc209a3d38a8a0b5d1289e1d9","title":"India and USA · Climate and air quality","pages":20},
+    {"id":"01d2cbe048456cbecc7d3049ddb16145b22eeaee","title":"Zoss Water for Offices","pages":18},
+    {"id":"01d4e74b70ac525e54c217dc5a380950b5c1d8e3","title":"Lidar for wind energy","pages":20},
+    {"id":"01d73640c391613eb67e4d6853ebe1b72a334bd8","title":"Oakland · Environmental justice and general plan","pages":25},
+    {"id":"01db33037495b43a964c0527bc3a54bf80f2d7ed","title":"Earnings presentation · Q2 FY22","pages":25},
+    {"id":"01dc52ed80b475c6ac81bc9def3e03dad93e33de","title":"US budget request · FY 2013","pages":21},
+    {"id":"01e5c3da08fc4a64af814dd982ef7f786d59b197","title":"Danish Technological Institute · PV storage","pages":21},
+    {"id":"01ee87da11c9a8aa43f24e6e50814e11410afe71","title":"Atoms and atomic models","pages":25},
+    {"id":"01f51049a9822b8a31158202a65751407a23cd29","title":"Preliminary budget · 2020–2021","pages":23},
+    {"id":"020a45a6a26dd2e033a104b5e827d9f5b48482b7","title":"Ipsos Update · June 2022","pages":14},
+    {"id":"020b7cd1af551afa9f91a0c82ebeca65ce2b70a9","title":"Natural capital risks · E-Risc","pages":21},
+    {"id":"020bcb3e110f77717003542c1d705ccb7f551ea0","title":"IAG · Terrestrial reference frames","pages":16},
+    {"id":"0210a4d56ca2323da785eebec3a8132ba92889eb","title":"GISW · German International Abitur","pages":20},
+    {"id":"02194db1476749b2fd3a5b7004b16bc63f071ffb","title":"Mentor and translator guide","pages":21},
+    {"id":"0219b006cf0a2d4116f8163f9faa75108baa3292","title":"Rozhen · Cosmology and Hubble’s law","pages":24},
+    {"id":"022f9e5d533ac8ccc613bfb3a0797a09f38ce256","title":"Lagoon Catamarans Barcelona · 400 S2","pages":22},
+    {"id":"0234bac525e1d4114cdf7c833a6682a406d038c2","title":"PRISMA · Data and metadata","pages":23},
+    {"id":"023ac0d5e5bb44d48aae7eeddbf102ec6a8064aa","title":"Digital and data investment","pages":19},
+    {"id":"023d52557a93b35d8c8f4d409acc3c699b5afc4a","title":"PRIMA Cyprus · Water management","pages":22},
+    {"id":"0258acc3a8560dbfd515a78c429125106f29abf3","title":"Pre- and post-conditioning procedures","pages":20},
+    {"id":"025d01d4a3c6f6f9930d7188dc1dd779773c109d","title":"San Rafael City Schools · Schematic design","pages":23},
+    {"id":"025d29820e87212c70835c906ec824ed69687b11","title":"Puttshack · Lakeside events and menus","pages":10},
+    {"id":"02702d83f1a8d89b600baac8da0a8076e862f3b0","title":"UNCTAD · Trade","pages":11},
+    {"id":"027dee01b7aced677eb5093c754ebad82a89015d","title":"StochCharMon · Gravitational wave data","pages":17},
+    {"id":"027fc5feacb59ded7d660a1aaccc343994d349cb","title":"Kindergarten art · Found object faces","pages":19},
+    {"id":"02862397eb1a6a6a9011506457d8f88d48654cab","title":"Cubyn · Refund policy","pages":10},
+    {"id":"02901905b0dca6b415e8c505be07cb53224d619a","title":"COVID-19 · Getting back to normal","pages":22},
+    {"id":"02930e06acb93ef2bb4e11c0e1f4677ee25e1aa9","title":"NAVFAC Southwest","pages":21},
+    {"id":"0295f1ca960d29e2327e90a848235693d965d308","title":"Web applications · ISO 27001 and PCI DSS","pages":15},
+    {"id":"029a9ea8732b9dbbba9057e52120245f00770c1b","title":"3D coupled systems · Normal modes","pages":15},
+    {"id":"029bee9c16e36444109f4e8e4eedf938e6b1c170","title":"HPC · Particle simulation with DEM","pages":19},
+    {"id":"029c4114f7ca1441b6c2ece43413d9dbbdba61b2","title":"Cannabis regulation · Complexity case study","pages":22},
+    {"id":"02a5b57a4c7a9cab3f280da70bf789ac74dfdc23","title":"YGR · Corporate presentation","pages":24},
+    {"id":"02c05ed2ea23546d0df9449c70dcaa41103a240c","title":"OECD · Decentralisation trends","pages":22},
+    {"id":"02d59c632786097daf539c0e1c249dece29d678c","title":"Hyperspectral remote sensing · Intertidal zones","pages":14},
+    {"id":"02d9d6c3d872469119ce9ff49442967c9209d1cd","title":"Zenprise · Technical presentation","pages":11},
+    {"id":"02e22d6e970bef1b48efd32bf2a524c6bd3263c7","title":"Wildlife Conservation Society","pages":11},
+    {"id":"02ea7667e98ee1f63c04b3e0ebbd765a4b14d3d6","title":"SOCRATES 2.0 · Traffic management","pages":12},
+    {"id":"02ec82b1931eb6533f83776d2f7adfb8c8054f3e","title":"Climate-smart agriculture","pages":24},
+    {"id":"02f4660e0eab879402f28af77849e932758894d4","title":"CALET · International Space Station","pages":14},
+    {"id":"02fad63af9e5d225ca97805a30691ac4da45871d","title":"EuMW · IHP technologies","pages":22},
+    {"id":"0309cdc068e3874daff521ef28a4cb8c4246eac0","title":"Chatham-Kent Ontario Health Team","pages":24},
+    {"id":"030dfed8672b1e949201e193e0fb7f1b909b620f","title":"HealthWISE · Occupational safety","pages":16},
+    {"id":"030f9aadf5213406f5bbb4ff47e0d1b2202ac3a4","title":"Investor update · Revenue mix","pages":18},
+    {"id":"031271a581b8802789a540ffaeca23b68166195b","title":"Pork industry · Feed efficiency","pages":16},
+    {"id":"0315a7e099d0e42580d92d213ab9d201603934a8","title":"Raising awareness","pages":23},
+    {"id":"03181f25690efd8f9d1f241a4cb9837db4ab9e20","title":"Intel IT · Security challenges","pages":13},
+    {"id":"031acfd29ec690ea84000b928b3da3b67e973a56","title":"CAPAL · AAPI voter engagement","pages":17},
+    {"id":"031b2c2942ecd6ac2726e23505aeddb4314b7392","title":"ArcusGruppen · Nordic brands","pages":17},
+    {"id":"031b7b7d18c37c9bc134212f6ccf7bac1f06e606","title":"Piaggio · Investors","pages":17},
+    {"id":"031c0c13ba27809088357fd6cc8dfd5f79d5d5c5","title":"Acoustic emission of sand","pages":18},
+    {"id":"031e852a852b2ca2fd7f646ece8d87d8d552ac94","title":"Paraprofessional training","pages":25},
+    {"id":"031fea85e1f8e5802aa7e0eb796ee3df76837872","title":"Jeremy Beck · String quartets","pages":6},
+    {"id":"03244446f5499b38d84fb09e3ba09f995eb0692a","title":"CCPC · Current account switching","pages":16},
+    {"id":"032581d016eb696657d7cbc94adeb2d1451e3f3a","title":"GARPUR · System development","pages":18},
+    {"id":"0325f2543fd5aa5598d96e475cebc6135842f554","title":"Digital higher education and accreditation","pages":24},
+    {"id":"0326d17c46b12ae5a6621ac965080b97824083dc","title":"Aviko Potato · Harvest 2013","pages":12},
+    {"id":"032c88c2530df468cd1180a3313ebf4707f9b2f1","title":"Lincoln OptiBlend","pages":8},
+    {"id":"0330f7d99a9decfb3453a864ae658b4e8185a992","title":"Microcontrollers for artists","pages":25},
+    {"id":"0333acd34369002c5edea3756ab6564959a4501e","title":"Japan · Global CO₂ emissions","pages":21},
+    {"id":"03342a0175f5314185dece3b8f2777f36759bf4c","title":"GHG Protocol · Power accounting","pages":19},
+    {"id":"03377aa7680d54b29304cb427153ab26facda5ec","title":"Education for Justice","pages":23},
+    {"id":"03379bd7e36465b4632439f8dad4beae1459b9fe","title":"Africa Investment Index","pages":12},
+    {"id":"033ca8a1636d5112160d47897b766462c4993823","title":"Service systems modelling","pages":23},
+    {"id":"033e2499e1186982a8c8e06254bf19c2005e89c9","title":"UBM Development · ESG 2021","pages":21},
+    {"id":"0340dd45e8c17379a5bddf87dd535c18ec0d6993","title":"Cairngorms · Woodfuel","pages":15},
+    {"id":"0345fadb95b0749d09c43c09cd2867fdaa8914e4","title":"Greensboro · PFAS","pages":10},
+    {"id":"034a1a1dd2c6d0d58c3c9c95754f33fd786527a1","title":"Sound leadership","pages":12},
+    {"id":"03500be8791067ef26bfcd24c65d3cee9c9eb741","title":"BSI · Standards","pages":19},
+    {"id":"035014aaf996fa3b7f8b099068e31c6550a9b19d","title":"DAAD · Summer courses in Germany","pages":19},
+    {"id":"0352bcc00aac47f10ce9a8ef5678ebc1d5b5b22c","title":"SALMON · Installation","pages":9},
+    {"id":"03531d8790adc2cf7d0d656abefc3e334918687c","title":"European coppice woodlands · Root systems","pages":23},
+    {"id":"035347b19e84d7aa4af1636ab7dfc7cc26def123","title":"ATIBT · Tropical timber","pages":15},
+    {"id":"035b9550b3330f2c24630a5f8efa2cd8c252c261","title":"Glacier modelling with GIS","pages":15},
+    {"id":"035c9daea16dcaf9461e25a45e357a9a0db39da5","title":"Employee retention credit","pages":24},
+    {"id":"035f079d15c6f57a75bb44fb68bc36f31d963c5f","title":"CMC working group · Reliability and resilience","pages":16},
+    {"id":"035f7ae44821cbb6191454cffc3a81cbc5cfc9d5","title":"Quant Mutual Fund · VLRT","pages":20},
+    {"id":"0360cec043c089361d69db8a983dde56d21f8c42","title":"Vu Interactive Display","pages":7},
+    {"id":"0362524caefe112f57cbfa547ad8a1b3be756e08","title":"Outdoor activities and bike school","pages":16},
+    {"id":"036d37910cd4b143a98986f1facbe9d84f7e6ca3","title":"AirSensor · PurpleAir data","pages":25},
+    {"id":"03712a39c4aac9d622685456983c12257318df02","title":"TAVR and SAVR · Low-risk patients","pages":21},
+    {"id":"0372940bfd53ea56cbc58ca8db8bf0d3141a467c","title":"NSW · Spatial digital twin","pages":16},
+    {"id":"037565607baae0e594a768a081618926ef9d5658","title":"Cyprus · Invasive plants","pages":15},
+    {"id":"03765e5f537e4f64bf9295e169360c99129f873d","title":"Moriond 2021 · RPV","pages":19},
+    {"id":"0377538b0b6ca5779ea310917023c144c642ae6d","title":"Stockbridge-Munsee · Wetland outreach","pages":17},
+    {"id":"0379df63b26382ced5647b1461294aeab1e3b44b","title":"Announcements · April 2023","pages":13},
+    {"id":"037ba95d73f98278bdb26c4fd691eb4f4a9a3646","title":"Corporate social responsibility · 2021","pages":18},
+    {"id":"0389183e3fe45615b4d7002823fac7fba892c63c","title":"EMI shielding and thermal management","pages":24},
+    {"id":"038c7d9e4cc19a5b729d9d2a7ca5b304e6756ea1","title":"Annual report · Traffic 2022","pages":15},
+    {"id":"0393238e281882c034559a1f3698aed1024cdd22","title":"Thales Alenia Space","pages":17},
+    {"id":"039caf63aeb6da222d15063252e65f0feb2e2b91","title":"CIRCLE-IN · Circular economy","pages":12},
+    {"id":"03a13137407ae65720369c919743d742ea048c00","title":"Systems engineering · Systemigram","pages":17},
+    {"id":"03ac2db287f40c0e0e2a0dc8aea779ec9fe038ad","title":"ILGA-Europe","pages":18},
+    {"id":"03b3eb1e4b96a044ab30ce1c08f7b44447ed856f","title":"Epworth Sleepiness Scale","pages":23},
+    {"id":"03c7d62afbcc088cad1c810c09a71df29a29c968","title":"Nordic Swan Ecolabel · Application guide","pages":24},
+    {"id":"03d43f2433d81ffb6a31706a4b30684459b72a54","title":"John Fredericks Media Network","pages":17},
+    {"id":"03d44d98d4935ae7f685853677e7a1084c223c4a","title":"Animal testing","pages":21},
+    {"id":"03d4791d0dff026024d0ac18a81750c446f09766","title":"Natural gas interchangeability","pages":22},
+    {"id":"03e39ad403954cd1b459ea5b74e6f15db98d1e51","title":"PharmaLedger · Blockchain in healthcare","pages":20},
+    {"id":"03e90a945dafd353e9d86b46ca2774a29149048d","title":"Minamata Convention · Customs codes","pages":17},
+    {"id":"03f0c5d774e9800419a6e2dff3a15d991f4916da","title":"Perovskite PV modules","pages":25},
+    {"id":"03fb6462e17a68dcce166dfd773fc68cd38d738a","title":"Great Plains Conservation · Camp rates","pages":25},
+    {"id":"0403e30c9f87e8e6cb38c6858878e2726542f8e9","title":"Northern Ireland Water","pages":25},
+    {"id":"04142fb786f77442a30674aaddc92cfd16a243c1","title":"MCCCF · Scholarship toolkit","pages":13},
+    {"id":"0417d7d6ead6fe08b9b85792559b45ded94db6b8","title":"ICOS · Dairy farming in Ireland","pages":14},
+    {"id":"041a9646c9f7dfb8cc0207476f0b743730c2b60a","title":"EVAC · Clean energy funding","pages":23},
+    {"id":"0441317ce9deb3da74c85d08fe3a2137d7832df0","title":"Facility operations update","pages":17},
+    {"id":"0445026fe082a0cd33def1e83114f44cb9908248","title":"Data collection and low-level discovery","pages":18},
+    {"id":"04450a0f59f81025574451222aa26322ae7ede42","title":"Seismic strengthening and energy upgrades","pages":21},
+    {"id":"0454efb78bc1e03ae39f9552cb4c165495b11e4b","title":"Development pipeline progress","pages":12},
+    {"id":"04588cc917dbf3cfe0f760b7460baf798270be21","title":"Vito Di Bari · Innovation","pages":13},
+    {"id":"04599c51c70292b98ef78f06b5ccb7cfde95f4ca","title":"Energy security · Roadmap to 2050","pages":24},
+    {"id":"04629a804e43741f6b693ae93e027939d1a1e356","title":"DESIRE · Water in drylands","pages":22},
+    {"id":"046a5a7310a0b0b8e4ca0fe859e0d66301832747","title":"Rosedale Valley Road · Trail improvements","pages":23},
+    {"id":"046ab04bd04d4671ad4a37f44281444f3882b714","title":"EUROCONTROL · COVID-19 and air traffic","pages":24},
+    {"id":"046b484106fa2683e015153dfd8d791b87b3c564","title":"HRMS · Return on investment","pages":14},
+    {"id":"046c8aeae3495fae63c6b029a72b048b5b91ed0a","title":"Accenture · Digital trust","pages":24},
+    {"id":"047733d6ecb0f878c9f6fe1a9fdaa0c2b86eff61","title":"Schneider Electric · Threat detection","pages":7},
+    {"id":"04787b8b2a5d62fdd928d716356ca6c3e7554251","title":"Seagate · Storage","pages":19},
+    {"id":"04799e9a53fbac0a7475a53495b39e9042c168e9","title":"Stochastic scattering theory","pages":24},
+    {"id":"04877fbd1a0ba6c62b516596391983ab8e3f47ef","title":"California and New York · Pay transparency","pages":11},
+    {"id":"0487dcb861f03c1c838213788c0ab0b7e2cb0715","title":"Software development","pages":13},
+    {"id":"048ce9cbabf9b58c9764e8be143b7196b5478ac1","title":"Soweto · Flossie’s Bed and Breakfast","pages":13},
+    {"id":"048f169dbd92ced56925af7dbfaccf18edccb41c","title":"MITR-II · Criticality safety","pages":16},
+    {"id":"048f6cdef44c4bcef8467b703f37c3cb02e65e35","title":"SZ4D · Machine learning workshop","pages":21},
+    {"id":"0490e266aaeced5fafb75d853b07335cfedad365","title":"Built4People · Luxinnovation","pages":25},
+    {"id":"0491caf83d08b02f78c45646359acc12cc2a563c","title":"Privacy Flag","pages":18},
+    {"id":"0495179924a9cbee42a546b067cfedb39cf6e207","title":"Sweden · Resettlement","pages":21},
+    {"id":"04973d056d9522006d5bdaefd92627ebedea7ba1","title":"Educational goals","pages":18},
+    {"id":"04a385633c2c14185d3ca288083efdcc6350420e","title":"Gestamp · Q1 2023 results","pages":24},
+    {"id":"04a6afc745680ef1189d52b6fe27f8f30604ef95","title":"US Social Security · Actuarial metrics","pages":13},
+    {"id":"04ad1ed44c5d12daf9bc5cc290e7eade424ee761","title":"Duncanville · STAR Transit","pages":24},
+    {"id":"04b5c5ab0cf0130a8f8669a9de6eb1da2238e026","title":"SnowPEx · Satellite snow products","pages":19},
+    {"id":"04b7109c3df828764a27acd68e32f0b0928d704d","title":"AInA · Guidebook","pages":23},
+    {"id":"04b864a0038b563f9569725f01e6fc8b50a8696b","title":"XMM Madrid · ULX-7","pages":15},
+    {"id":"04bbb582d8aa03330ebd8a675f6ce0c94a208bea","title":"Copernicus · Microwave radiometer","pages":14},
+    {"id":"04bd2d23667aad4d8daabffaaed6d2c5306f7c6e","title":"NWChem · Molecular dynamics","pages":21},
+    {"id":"04c58e22d7f3e0b2ccd662848c1b1dd76d2cae4f","title":"Carbon accounting and air filtration","pages":12},
+    {"id":"04d03750a51cf1eb204b5f663d42aaf14ee40693","title":"NIST · Mechanical engineering","pages":23},
+    {"id":"04d14102144bfa97bf1f2e41bda7986bd3f712c1","title":"Global electronics industry","pages":24},
+    {"id":"04d8bb0db929110f204723c56e5386c1d8d21587","title":"Lignocellulosic biomass","pages":23},
+    {"id":"04db4a5c08c5cac1e5d49dcaa872e2f24b31ff29","title":"Urban groundwater","pages":10},
+    {"id":"04dc0db4eefee1ab8f9d77c40047cce2d0a5f087","title":"Rural transformation and agriculture","pages":18},
+    {"id":"04e2b6db5fd32c43649acdf45cb23e2b2ebe2bb0","title":"Liberia · Land tenure","pages":25},
+    {"id":"04ef5ceb6b8b0bb055c715259533d21a82475fc4","title":"Partners in Mission · Catholic education","pages":20},
+    {"id":"04fbac4cb4c0de17f371d1ef6de15d535c9c875f","title":"Romanian seismic network","pages":22},
+    {"id":"04fbc940ab77d9025ccd3b061548e5723b2112bc","title":"Burnout · April 2022","pages":17},
+    {"id":"050ae6cc2a1218270b2ce855179862b0201d4683","title":"Perris Valley Towne Center","pages":8},
+    {"id":"050d47be5b55d11f46859b001eeaa5a593644067","title":"CTD-O₂ calibration","pages":20},
+    {"id":"050dee157a41140f7fa4f5be94591267c1bc95b8","title":"Kazakhstan · Business Activity Index","pages":15},
+    {"id":"050f61c6536665c70733bde32b9faf15dbe5b92b","title":"Thin alloy coatings","pages":23},
+    {"id":"0511556fa21cb60820be4c111435e1059a22b4a7","title":"UK · 2011 census","pages":20},
+    {"id":"0512095c193d806b9ac3eb6422636b59df8032e2","title":"Trigger graphs · Reasoning","pages":17},
+    {"id":"0519066b89ed0bf2974792ccbea703d8c1e2a851","title":"Martin’s Château du Lac · VIP menu","pages":16},
+    {"id":"051d54d0f3b1788c764783d1bfc6b9f3cc830ce8","title":"SpecMo · Dijon 2014","pages":11},
+    {"id":"051d7a1acd648d364a5ccaf6a7b5d1ed16f1adeb","title":"CIVA 11 · Pipeline inspection","pages":24},
+    {"id":"052948fcd583b29f7e1cb58e127cce9cd4d0dc0d","title":"EHRs and research","pages":25},
+    {"id":"05308614914cb33b8d38d893d8a33e03becedf19","title":"Stillwater Associates · Renewable propane","pages":25},
+    {"id":"0531b35a448df92e2f0c6288b38918a7dcea5dc9","title":"Privacy at the Table · Consumer rights","pages":23},
+    {"id":"053328d288a9167453f08ade2e36149f95fbf157","title":"Prodrive · Gryphon linear motors","pages":16},
+    {"id":"0534a2c5d71b9cd959659202de9793403f618985","title":"Work environment management","pages":23},
+    {"id":"053cbd81cfa6499b8d7e57705bd4dc162d062ce5","title":"Network of Community Ministries · Food assistance","pages":21},
+    {"id":"0541896ed71e7eb1098ad3dbee66bf4444855b17","title":"Stand effects","pages":25},
+    {"id":"05431d0c73a506ba1e04ca357b7d8bdbf6efa7f5","title":"Healthcare Trust · Portfolio","pages":18},
+    {"id":"054566ec811fd05e25852906ac99a9203548def1","title":"Shanghai · Traditional Chinese medicine standards","pages":24},
+    {"id":"054adbf8327de7348cba0375cbaea22cb7f80813","title":"UNESCO · Oceanographic Commission","pages":21},
+    {"id":"054e98cc2676ed1ab0f94f2ae43010514596aa6b","title":"Lightwing · LED sports lighting","pages":8},
+    {"id":"054ecf499755cfb66feb3a14eb01dc4c4874b9cf","title":"Chikungunya","pages":24},
+    {"id":"055cb083266230b1e3a86e5b94cc72d3a04c9828","title":"Nucleated bubbles in molten glass","pages":21},
+    {"id":"055ee29e45ee28c292471739b57d870f968a89f1","title":"User consultations for digital products","pages":20},
+    {"id":"0560f63f5c697379aca014bcbde62bc56ce002c0","title":"COMPASS · Vector meson production","pages":15},
+    {"id":"0572af235532740f1d436a21d2272953b66b0611","title":"ICLR · Hierarchical variational autoencoders","pages":8},
+    {"id":"057c100be0089a87c17842ca315792a97c357de3","title":"FSMLabs · Clock sync in finance","pages":23},
+    {"id":"058ae0c5cd32f780ae114720509f1ad12b45268c","title":"SICAV · Corporate bonds","pages":11},
+    {"id":"058d35af18dd4adb3b8572e67eb2592f354b2d3e","title":"PREDICT · Weather risks for power plants","pages":13},
+    {"id":"058f6bca5179d3ca48d85a2c29dfd2c727518ac1","title":"WHO · Food marketing policies","pages":16},
+    {"id":"059160027b51c68ce33c9323cf3f6068845bf4b0","title":"Soilscape · Soil resources","pages":19},
+    {"id":"0599c55a8d08459b832c7729c25e60d3fcf0fe34","title":"Rural Ireland · Just transition","pages":20},
+    {"id":"059a0273c9cc2aaf4d9e1d9aad6eebcfa6625c45","title":"Climate change adaptation and mitigation","pages":23},
+    {"id":"05a312877bb2a2360f336e7a99bb52ec6f313339","title":"Key Stage 2 · SATs 2023","pages":25},
+    {"id":"05a3b8bbe4978f54c15901725d146b952aa36fc5","title":"Corporate presentation · Winter 2023","pages":19},
+    {"id":"05b1e568abe5fffd0959b936848d24d0f52e9b8a","title":"OKCL · Learning Companion","pages":21},
+    {"id":"05b3364e2aa2aa8b644a335529979724b658414b","title":"European Network for Earth System Modelling","pages":21},
+    {"id":"05b5634edde537fcd2a63b09ef4fe62cfe0440dd","title":"Sasol · Climate change report","pages":21},
+    {"id":"05b9ceacc63e3172d16670189ec129499b77c7b1","title":"Singulus · Q1 2023","pages":16},
+    {"id":"05c24005dfa4117cda6a29a7bcbfc30d1d66b9e8","title":"Civil engineering survey","pages":22},
+    {"id":"05c7e75a95edb476e7b019fc8e8db82699c06e59","title":"Hydrogen in vehicles","pages":22},
+    {"id":"05d7e37e61e059bcfecd412df67b06d66617bf0f","title":"Shell · Energy scenarios","pages":17},
+    {"id":"05dfc70fd754a46e3c32f9c43d75069ff473dcb0","title":"Brook trout · Population genetics","pages":20},
+    {"id":"05dfdb35c72d6b037174c63608f429d8405a020a","title":"Northeast Corridor · Infrastructure","pages":24},
+    {"id":"05e2b84a57f2dc58f779abed69a889cf801fc6d0","title":"Applied Inverse Problems · Göttingen","pages":15},
+    {"id":"05e2dbaf2d299e33a0e7bf92a434214c84381bf1","title":"Jaffna · Desalination plant procurement","pages":17},
+    {"id":"05e6bd48bfcd3bc62a8b338e09ec5a066779910c","title":"Zastava · Handling and maintenance manual","pages":16},
+    {"id":"05ee4c3bb7067b0b8b5472f18affcd34417266ef","title":"Piper Sandler · Financial services","pages":12},
+    {"id":"05efd4c41b7d1b72b0e3e48b4c915acf83bbae2f","title":"DevOps · Concepts and practices","pages":14}
+  ]
+  </script>
+  <script type="application/json" id="question-translations">
+  {
+    "0003504fb992941d93dee794e4d017b76bc5e5f8_1": "Có thể tích hợp loại công tơ điện nào vào đầu vào của nền tảng quản lý và điều khiển năng lượng Eniscope?",
+    "0003504fb992941d93dee794e4d017b76bc5e5f8_3": "Theo tài liệu Energy Savings Plus, phần cứng Eniscope có bao nhiêu dung lượng lưu trữ tích hợp?",
+    "0004b995666f8846b92ffc3d741a930bba0638e3_1": "Mục tiêu học tập của phần thiết kế và lập kế hoạch hợp tác hiệu quả giữa nhà trường và cộng đồng yêu cầu người học làm quen với điều gì?",
+    "0004b995666f8846b92ffc3d741a930bba0638e3_3": "Trên trang “Making the Implicit Explicit”, màu vàng thể hiện điều gì về các giả định của chúng ta đối với đối tác?",
+    "001d373f0f9c22ae1a7a3a086f7859aa74c140a8_0": "Dự án V2G Liberty nêu ba lợi ích chính nào của công nghệ truyền điện từ xe lên lưới?",
+    "00222bf4bff30ff446c45fee544767a33532ee56_3": "Theo phân tích của Sebastian Krahmer về độ ổn định của điều khiển Q(V) trong lưới phân phối, mô hình lưới tổng hợp sDG1 có bao nhiêu nút?",
+    "00291389a275d8392d91e1e9f5b462afa26f3732_1": "Trong chương trình Being a Reader, việc xây dựng tính tự lập cho học sinh có nghĩa là gì?",
+    "00362e0c00ff5aaff038a11f970f2c0c35addd1e_3": "Theo biểu đồ phân loại tổ chức trong phiên bế mạc RIPE 73 của Hans Petter Holen, người tham dự thuộc khối chính phủ chiếm bao nhiêu phần trăm?",
+    "0039d8dff6883e560db3de8ce33e756124864c72_0": "Trong bài trình bày tại AACR 2023 về phân mảnh DNA tự do để theo dõi đáp ứng điều trị ung thư đại trực tràng di căn, WGS và ddPCR dùng những loại mẫu nào?",
+    "0046a62271522f82bccb449a6da2a2c3b3438d6f_0": "Theo thời khóa biểu Autumn 1 của khối Year 4 tại trường tiểu học Greenlands Community, thứ Hai có những môn nào?",
+    "0046a62271522f82bccb449a6da2a2c3b3438d6f_3": "Theo hướng dẫn đọc sách, trẻ cần đọc bao nhiêu lần để được một chiếc bánh quy?",
+    "004fa5b659d542cc041ca010cd7d7ee62c6cad65_1": "Dự án mở rộng cảng Savannah (SHEP) đề ra những biện pháp giảm thiểu và công cụ giám sát tác động môi trường nào?",
+    "005d1214a22febf782a7f1cc41ff046d6e7c8bc5_3": "Theo tài liệu Information Online tháng 2/2015 của Đại học Griffith về Griffith ePress, bộ phận Hệ thống thông tin doanh nghiệp đảm nhiệm những công việc nào?",
+    "0065038b9255be3283bedc7bbe75ef5c2660d3a8_1": "Theo bài trình bày BIM Aarhus Netværksmøde, vì sao người ta dùng Excel khi lập kế hoạch đi tuyến MEP trong Revit theo cách truyền thống?",
+    "0065038b9255be3283bedc7bbe75ef5c2660d3a8_2": "Theo Michael Porskaer-Orbicon tại BIM Aarhus Netværksmøde, bước cuối cùng khi lập kế hoạch đi tuyến MEP theo cách truyền thống là gì?",
+    "0065038b9255be3283bedc7bbe75ef5c2660d3a8_3": "Theo bài trình bày của Michael Porskaer-Orbicon về đi tuyến MEP trong Revit, hoạt động nào không được xem là quy trình BIM?",
+    "006708446f8b5d7e63ece4e8794811b0c377b8d5_0": "Trong cẩm nang đánh giá và lựa chọn nhà cung cấp MSP/IT năm 2022, “greenhouse” được định nghĩa như thế nào?",
+    "007190056808dc4305bf7199977e4d9c296df88c_0": "Theo Journal of the American Heart Association được trích tại ESCVS 70 và IMAD 7, nam giới có nguy cơ cao hoặc đã mắc bệnh tim mạch thường dùng những thuốc tim mạch nào nhất?",
+    "0073e9e4899d0c973eab31589057ddbba328be0c_1": "Bộ phận đúc gang của CZ a.s. sử dụng những máy móc sản xuất nào?",
+    "0073e9e4899d0c973eab31589057ddbba328be0c_2": "Giám đốc điều hành bộ phận đúc gang của CZ a.s. ở Strakonice tên là gì?",
+    "0073e9e4899d0c973eab31589057ddbba328be0c_3": "Theo tài liệu về chế tạo lõi của xưởng đúc CZ a.s., lõi Cold-Box dùng cho nguyên mẫu, sản lượng nhỏ hoặc mục đích đặc biệt có nguồn gốc từ đâu?",
+    "00745bf47a154bf4cbc93be8abc0ec86d502e42a_2": "Trong buổi học số 5 của The Arc Wisconsin về kỹ năng tự lên tiếng, Chris muốn được khuyên điều gì để trình bày ý kiến của mình tại cuộc họp?",
+    "00766a8de5a8bc7c777662b534d8014737dcf248_0": "PTOLEMUS Consulting Group cung cấp những dịch vụ tư vấn nào liên quan đến TPS eCall?",
+    "007758e589ec783581801f488c13ac03ad616803_1": "Theo tài liệu giới thiệu ConnectiCare, công ty có bao nhiêu khách hàng thuộc nhóm lớn?",
+    "007758e589ec783581801f488c13ac03ad616803_2": "Trong số các nhà cung cấp dịch vụ y tế được liệt kê trong bài trình bày của ConnectiCare, công ty nào có điểm NPS thấp nhất?",
+    "007b9c939a070ebea56e27391ecb1cf9550909df_0": "Quy trình quản lý chất thải y tế của Aravind Eye Care System gồm những bước nào bên ngoài bệnh viện?",
+    "008363273c77bfd99cc0bbe473189616006e7c72_3": "Theo số liệu Healthfirst trong bài trình bày tại RISE, tổ chức này có bao nhiêu thành viên?",
+    "009856a0cdcc230d983c3a3e460a0c1b83cb09d4_3": "Khảo sát sinh khối khô SAV tháng 6/2022 tại hồ Georgica ghi nhận những loài thực vật thủy sinh nào?",
+    "009fba61d172d2e380aa6271996751b3433cfdf6_1": "Theo dữ liệu Eurostat do Đại học Glasgow trình bày, tổng tỷ suất sinh của Pháp năm 2011 thay đổi thế nào so với năm 1994?",
+    "009fba61d172d2e380aa6271996751b3433cfdf6_2": "Theo biểu đồ của khối Khoa học xã hội Đại học Glasgow, tổng tỷ suất sinh ở Vương quốc Anh thay đổi thế nào từ năm 1970 đến năm 1980?",
+    "00a1765f5fa2e5453d308132b37142e8f84ddd23_1": "Trong tài liệu Year 9 Options 2023 của Kibworth Mead Academy, trường nào có số văn bằng tối đa có thể đạt được cao nhất và con số đó là bao nhiêu?",
+    "00c9161083ca956372a7548e69650556a8c7f358_2": "Biểu đồ kiểm chứng dữ liệu độ mặn bề mặt biển Aquarius bằng phép đo tại chỗ của thí nghiệm SPURS cho thấy giá trị RMS nào?",
+    "00c9161083ca956372a7548e69650556a8c7f358_3": "Biểu đồ kiểm chứng dữ liệu độ mặn bề mặt biển Aquarius bằng thí nghiệm SPURS hiển thị bao nhiêu điểm dữ liệu đo tại chỗ?",
+    "00d8d22ded241c20c75d49578359057cd25739d1_0": "Theo báo cáo năm 2006 của hệ thống đăng ký điều trị thay thế thận Slovenia, đến ngày 31/12/2006 Slovenia có bao nhiêu trung tâm thận học?",
+    "00d8d22ded241c20c75d49578359057cd25739d1_4": "Trong số bệnh nhân được ghép thận, nam giới chiếm bao nhiêu phần trăm?",
+    "00eaa8398ef80dca6f36488467acf600d01f8a98_0": "Theo các sáng kiến của Đại học Shoolini cho Mục tiêu phát triển bền vững số 1 về xóa nghèo, bao nhiêu phần trăm sinh viên có hoàn cảnh khó khăn sẽ được hỗ trợ tài chính?",
+    "00f9525a2659bdcd3f43e08ef8403a11284d1879_2": "Theo các dự án NOVEL và MEGASTACK, chi phí hydro năm 2016 nằm trong khoảng nào?",
+    "0102d1ef93ef13b1164524c4f5386ce4208e05c6_2": "Wolfgang Nagele nêu những cải tiến nào của DNSMON về tốc độ xử lý dữ liệu, tạo biểu đồ và giao diện mới trong bài trình bày của RIPE NCC?",
+    "01056efdbb585d355a073b6aba9a906611fc1cc4_0": "Theo bài trình bày của Yara Clean Ammonia về giảm phát thải carbon, những ngành nào chiếm tỷ trọng phát thải khí nhà kính lớn nhất?",
+    "01056efdbb585d355a073b6aba9a906611fc1cc4_1": "Theo báo cáo của Yara Clean Ammonia, nông nghiệp chiếm bao nhiêu phần trăm lượng phát thải khí nhà kính?",
+    "01056efdbb585d355a073b6aba9a906611fc1cc4_3": "Theo bài trình bày của Yara Clean Ammonia, YCA sở hữu và thuê tổng cộng bao nhiêu tàu chuyên chở amoniac?",
+    "010b32101467eec8ee7547ff0b4273c6570d1a3e_2": "Theo báo cáo thường niên năm 2007 của Flatiron/23rd Street Partnership, chương trình Clean Streets dùng bao nhiêu sơn để bảo dưỡng tiện ích đường phố?",
+    "010b954baee991271716f3cf02078768ce291cad_1": "Theo dự án MEDUWA, các chất được truyền từ mẹ sang con qua tử cung và sữa mẹ như thế nào?",
+    "010b954baee991271716f3cf02078768ce291cad_3": "Theo dữ liệu dự án MEDUWA, nồng độ carbamazepine trong nước tiểu là bao nhiêu?",
+    "0110a283b16e9eb0d864336a69f474f16bc246fc_0": "Dự án Novelog về logistics đô thị bền vững do EU tài trợ trong chương trình HORIZON có bao nhiêu đối tác?",
+    "0110a283b16e9eb0d864336a69f474f16bc246fc_3": "Dự án Novelog thu thập những loại dữ liệu nào để phân tích tại thành phố Gothenburg?",
+    "0110a283b16e9eb0d864336a69f474f16bc246fc_4": "Bảng thống kê chung của dự án Novelog tại Gothenburg liệt kê tổng cộng bao nhiêu công ty theo ngành?",
+    "011a2465874f6d9a254213a736098a0a2bb02008_0": "Theo bài trình bày VillageWaters của Đại học Khoa học sự sống Poznań thuộc chương trình Interreg Baltic Sea Region, có bao nhiêu người sống ở vùng nông thôn Ba Lan?",
+    "011a2465874f6d9a254213a736098a0a2bb02008_1": "Theo số liệu năm 2016 của Cơ quan Thống kê Trung ương, tỷ lệ dân thành thị được kết nối với nhà máy xử lý nước thải cao nhất là bao nhiêu?",
+    "011d63ccb0a9d4bf4acb930130cab628f8257a80_0": "Theo bài trình bày SUSECON23 về tự động hóa SUSE Manager, HTTP API có những đặc điểm gì?",
+    "011d63ccb0a9d4bf4acb930130cab628f8257a80_2": "Trong lộ trình tại SUSECON23, phiên bản 0.1.1 có gì mới liên quan đến vai trò máy khách được bổ sung?",
+    "01205fc33e82bddd5ac1382b8b99368f54bec83f_3": "Sơ đồ về sự đa dạng và liên kết trong nông nghiệp Bắc Âu minh họa những nhóm nông nghiệp chính nào?",
+    "0123e4fee5e59cc7a1476402986a2b9fb41162c2_1": "Theo ấn phẩm chung CLC-ULI về đô thị đáng sống và giảm phụ thuộc ô tô, hệ sinh thái giao thông tương lai với mô hình di chuyển đô thị mới có những chủ đề gì?",
+    "0123e4fee5e59cc7a1476402986a2b9fb41162c2_4": "Trong phần “Get the Fundamentals Right”, ý tưởng số 5 đề xuất mở rộng tiện ích giao thông công cộng thế nào để kết nối chặng đầu và chặng cuối?",
+    "012cc40cf7002584e28a0bb878bcee275f0709c3_2": "Theo báo cáo hiện trạng chỉ số chất lượng dữ liệu của Kho dữ liệu quốc gia, hành trình xây dựng các chỉ báo chất lượng dữ liệu bắt đầu khi nào?",
+    "01366bd3d0d29464d17b4b237c57f9212335e065_1": "Theo bài trình bày của Spiral Data Group, tiến bộ công nghệ nào sau ô tô đã tác động đến lĩnh vực phân phối?",
+    "013a76b7d4fff54f05699693f7bcdf0a146db252_3": "Dự án Mariculture RLF dành bao nhiêu phần trăm nguồn vốn cho các cộng đồng bản địa?",
+    "014b7b21bdb3febc039b65199de37a0e67c7b970_1": "Ủy ban châu Âu nêu những ứng dụng dựa trên dữ liệu nào trong tự động hóa gia đình, y tế, viễn thông, quản lý vòng đời, nghiên cứu và giao dịch thông tin, giao thông, nước và năng lượng?",
+    "014e06ff15aa70dca51689af416805faa0a4584a_2": "Theo buổi gặp gỡ thị trường vốn năm 2012 của Ahlstrom, công ty muốn phát triển các hoạt động kinh doanh hiện có ở những lĩnh vực nào?",
+    "015080023c12881bbdaba9a10869fe1b7abb392b_2": "Trong hình giải thích tính cách, sự tuân thủ và niềm tin vững chắc, “conviction” được định nghĩa như thế nào?",
+    "015629bf22e394df0ea1e3e162e3d5bef341415f_0": "Theo bài trình bày OpenAUC, những lớp đã biết nào được đưa vào giai đoạn huấn luyện và kiểm thử của bài toán nhận dạng tập mở (OSR)?",
+    "016d380720964134f37e5803bc182f7bcb0af024_0": "Theo bộ tài liệu khởi động cải tiến chất lượng của mạng lưới chu sinh và sơ sinh Massachusetts (PNQIN), các bên liên quan được định nghĩa như thế nào?",
+    "016d380720964134f37e5803bc182f7bcb0af024_1": "Bộ tài liệu khởi động cải tiến chất lượng của PNQIN nêu những ví dụ nào về các bên liên quan bên ngoài?",
+    "01710452190c12c400325a76e75776f660935e6d_0": "Theo bài trình bày về cây nguyên liệu nhiên liệu sinh học, những nhóm cây trồng nào được dùng để sản xuất nhiên liệu sinh học thế hệ hai?",
+    "01710452190c12c400325a76e75776f660935e6d_3": "Theo tài liệu hội thảo tại Bratislava, Slovakia ngày 29/5/2015, cây Sida hermaphrodita trồng trên đất thịt đạt năng suất cao nhất vào năm nào?",
+    "017af5182e83e83177be247bf4f05adeddd6105b_2": "Theo tài liệu thử thách đọc viết mùa hè 2023 dành cho học sinh trung học cơ sở, cách học đọc tin tức trên Newsela là gì?",
+    "017b6f58539aba1651e897c39a8104381e627794_3": "Bước 2 trong chương trình hỗ trợ đồng đẳng PERSUADE dành cho người lớn mắc hội chứng chuyển hóa là gì?",
+    "01867e3e7f633451b5d59291fb4ff2bce1d23d4f_0": "Trong danh mục Ambit Coffee Can, quản trị rủi ro được hiểu như thế nào?",
+    "01867e3e7f633451b5d59291fb4ff2bce1d23d4f_1": "Theo phần giới thiệu đội ngũ Ambit Asset Management, bộ phận kinh doanh có tổng cộng bao nhiêu thành viên?",
+    "019628e5cf93e750e1ba161b17b970acaeaaf5bb_0": "Theo bài trình bày của Marin Institute, năm 2010 có bao nhiêu bang của Hoa Kỳ bị thiếu hụt ngân sách?",
+    "01d73640c391613eb67e4d6853ebe1b72a334bd8_2": "Hợp phần An toàn trong bản cập nhật Quy hoạch tổng thể Oakland 2045 có mục đích gì?",
+    "01e5c3da08fc4a64af814dd982ef7f786d59b197_1": "Trong cấu hình thí nghiệm tại Viện Công nghệ Đan Mạch, hệ thống quang điện mặt trời có thể tạo ra gì?",
+    "01e5c3da08fc4a64af814dd982ef7f786d59b197_3": "Theo báo cáo của Viện Công nghệ Đan Mạch về lưu trữ nhiệt và điện mặt trời kết hợp trong hộ gia đình, biểu đồ tiêu thụ điện mặt trời có những đặc điểm nào?",
+    "020a45a6a26dd2e033a104b5e827d9f5b48482b7_3": "Theo Ipsos Update tháng 6/2022, tổng hợp khảo sát tại Na Uy cho thấy gì về việc gia nhập EU?",
+    "020b7cd1af551afa9f91a0c82ebeca65ce2b70a9_2": "Theo biểu đồ sáng kiến E-Risc của Natural Capital Declaration, Nhật Bản được xếp hạng tín dụng ở mức nào?",
+    "020bcb3e110f77717003542c1d705ccb7f551ea0_0": "Bảng trong bài trình bày của Fritsche và cộng sự tại Đại hội khoa học IAG 2013 so sánh hai loại khung quy chiếu mặt đất (TRF) nào?",
+    "0219b006cf0a2d4116f8163f9faa75108baa3292_2": "Theo dòng thời gian các cột mốc vũ trụ học, định luật Hubble được xây dựng vào năm nào?",
+    "022f9e5d533ac8ccc613bfb3a0797a09f38ce256_2": "Du thuyền Lagoon Catamarans Barcelona 400 S2 đời 2015 có bao nhiêu khoang ngủ?",
+    "0234bac525e1d4114cdf7c833a6682a406d038c2_1": "Theo bài trình bày PRISMA Days của D. Barghini và nhóm PRISMA, máy chủ nào thu thập dữ liệu thô cho cơ sở dữ liệu PRISMA?",
+    "023d52557a93b35d8c8f4d409acc3c699b5afc4a_2": "Theo phần quản lý nước trong bài trình bày PRIMA Cyprus Infoday 2023, khan hiếm nước, hạn hán và lũ lụt dẫn đến những hệ quả gì?",
+    "025d01d4a3c6f6f9930d7188dc1dd779773c109d_2": "Phòng thay đồ nữ có tổng cộng bao nhiêu tủ khóa?",
+    "025d29820e87212c70835c906ec824ed69687b11_1": "Theo thực đơn gói dịch vụ nhóm của Puttshack, món CRISPY PRAWNS có bao nhiêu calo?",
+    "025d29820e87212c70835c906ec824ed69687b11_2": "Gói chay số 1 trong chương trình Social Events & Celebrations Lakeside của Puttshack phục vụ được bao nhiêu người?",
+    "027dee01b7aced677eb5093c754ebad82a89015d_1": "Trục hoành của biểu đồ trong bài trình bày StochCharMon có nhãn gì?",
+    "027fc5feacb59ded7d660a1aaccc343994d349cb_2": "Phần “Before You Begin” của bài học mỹ thuật mẫu giáo về chân dung khuôn mặt từ đồ vật tìm được nêu những bước nào?",
+    "02862397eb1a6a6a9011506457d8f88d48654cab_0": "Điều lệ hoàn tiền của Cubyn ngày 15/1/2023 liệt kê những trường hợp nào trong mục “Parcel Not Delivered”?",
+    "02862397eb1a6a6a9011506457d8f88d48654cab_2": "Theo điều lệ hoàn tiền Cubyn ngày 15/1/2023, cần làm gì nếu giá trị đơn hàng dưới 150 euro?",
+    "02862397eb1a6a6a9011506457d8f88d48654cab_3": "Theo điều lệ hoàn tiền Cubyn ngày 15/1/2023, cần báo cáo theo trường hợp nào nếu đơn hàng bị hư hỏng?",
+    "02c05ed2ea23546d0df9449c70dcaa41103a240c_3": "Theo báo cáo OECD về xu hướng phân quyền tại các nước thành viên, chức năng kinh tế nào chiếm tỷ trọng lớn nhất trong chi tiêu của chính quyền địa phương (SNG)?",
+    "02d59c632786097daf539c0e1c249dece29d678c_0": "Theo bài trình bày về viễn thám siêu phổ vùng gian triều của Benjamin D. Hennig tại GI Forum Salzburg, khu vực nghiên cứu có những quần xã sinh vật nào?",
+    "02d59c632786097daf539c0e1c249dece29d678c_2": "Theo sơ đồ quy trình của Khoa Địa lý Đại học Cologne, giai đoạn tiền xử lý ảnh siêu phổ gồm những gì?",
+    "02ea7667e98ee1f63c04b3e0ebbd765a4b14d3d6_1": "Theo khung mô hình chữ V, hoạt động 1 trong bước thiết lập dự án SOCRATES 2.0 có nội dung gì?",
+    "02ea7667e98ee1f63c04b3e0ebbd765a4b14d3d6_3": "Bảng chiến lược có chức năng gì trong luồng thông tin tổng quan của dự án SOCRATES 2.0?",
+    "02ec82b1931eb6533f83776d2f7adfb8c8054f3e_5": "Tài liệu về nông nghiệp thông minh với khí hậu của Tiến sĩ Emmalea Emest nêu những biện pháp nào để giảm phát thải CO₂?",
+    "02f4660e0eab879402f28af77849e932758894d4_2": "Theo bài trình bày của Caterina Checchia tại ICRC lần thứ 38, độ phân giải không gian cao nhất của CHD thuộc IMC (Imaging Calorimeter) trong thiết bị CALET là bao nhiêu?",
+    "02fad63af9e5d225ca97805a30691ac4da45871d_3": "Trong các công nghệ IHP thương mại (MPW), dải điện áp V_CE của SG13S là bao nhiêu?",
+    "030dfed8672b1e949201e193e0fb7f1b909b620f_1": "Theo sơ đồ quy trình đào tạo của HealthWISE, khóa đào tạo ba ngày ban đầu kéo dài bao lâu?",
+    "030f9aadf5213406f5bbb4ff47e0d1b2202ac3a4_1": "Theo bản cập nhật nhà đầu tư quý I/2015, tỷ trọng doanh thu cao nhất trong phần chuyển đổi cơ cấu doanh thu từ năm 2014 đến thời điểm báo cáo là bao nhiêu?",
+    "031271a581b8802789a540ffaeca23b68166195b_1": "Theo tài liệu về hiệu quả ở cấp độ vật nuôi của Institut du porc, thức ăn có hàm lượng protein nào giúp lợn sử dụng nitơ hiệu quả nhất?",
+    "03181f25690efd8f9d1f241a4cb9837db4ab9e20_2": "Theo dòng thời gian “A Day in the Life” của Intel IT, cuộc gọi video với khách hàng diễn ra lúc mấy giờ?",
+    "031acfd29ec690ea84000b928b3da3b67e973a56_0": "Theo phần tỷ lệ đi bầu của cử tri AAPI trong tài liệu hội nghị CAPAL về lãnh đạo người Mỹ gốc Á và Thái Bình Dương, tỷ lệ cử tri da đen đi bầu là bao nhiêu?",
+    "031b2c2942ecd6ac2726e23505aeddb4314b7392_2": "Theo bài trình bày của ArcusGruppen, những thương hiệu lớn nhất tại các thị trường Bắc Âu lân cận là gì?",
+    "032581d016eb696657d7cbc94adeb2d1451e3f3a_0": "Khung phân tích phát triển hệ thống GARPUR nhấn mạnh ba thành phần nào?",
+    "0325f2543fd5aa5598d96e475cebc6135842f554_2": "Phần phát triển chương trình đào tạo (SF) và đánh giá, kiểm định chương trình đề cập ba loại kiểm định nào?",
+    "0326d17c46b12ae5a6621ac965080b97824083dc_0": "Theo báo cáo Harvest 2013 của Aviko Potato, sản lượng khoai tây đã thu hoạch ở Vương quốc Anh năm 2013 là bao nhiêu?",
+    "0333acd34369002c5edea3756ab6564959a4501e_0": "Theo dữ liệu phát thải CO₂ toàn cầu năm 2007, quốc gia nào có tỷ trọng phát thải CO₂ theo số liệu IEA cao nhất?",
+    "0333acd34369002c5edea3756ab6564959a4501e_1": "Theo dữ liệu và dự báo phát thải CO₂ toàn cầu, phát thải carbon của các nước đang phát triển và các nước phát triển khác nhau thế nào?",
+    "03342a0175f5314185dece3b8f2777f36759bf4c_0": "Theo hướng dẫn hạch toán điện năng của GHG Protocol, dấu chân phát thải theo dòng điện vật lý và theo hợp đồng khác nhau thế nào?",
+    "033e2499e1186982a8c8e06254bf19c2005e89c9_1": "Trong phần chuỗi giá trị của báo cáo ESG 2021 của UBM Development AG, bước tiếp theo của công tác lập kế hoạch là gì?",
+    "033e2499e1186982a8c8e06254bf19c2005e89c9_2": "Trong bản tóm tắt báo cáo ESG 2021 của UBM Development, phần chữ màu xanh lá trong chương UBM & Sustainability ghi những nội dung gì?",
+    "03531d8790adc2cf7d0d656abefc3e334918687c_2": "Theo tài liệu về đặc tính hệ rễ trong rừng chồi, việc đốn hạ cây dẻ gai ảnh hưởng thế nào đến hệ rễ của nó?",
+    "035347b19e84d7aa4af1636ab7dfc7cc26def123_0": "Theo hình minh họa, ATIBT có bao nhiêu năm kinh nghiệm trong ngành thương mại gỗ nhiệt đới?",
+    "035c9daea16dcaf9461e25a45e357a9a0db39da5_3": "Theo hướng dẫn của CliftonLarsonAllen LLP về tín dụng thuế giữ chân nhân viên, tiền lương đủ điều kiện bao gồm những khoản nào?",
+    "035f7ae44821cbb6191454cffc3a81cbc5cfc9d5_3": "Trong chiến lược đầu tư của quant Mutual Fund, chữ T trong khung VLRT là viết tắt của từ gì?",
+    "035f7ae44821cbb6191454cffc3a81cbc5cfc9d5_4": "Theo khung VLRT của quant Mutual Fund, quản lý vốn linh hoạt gồm những thành phần nào?",
+    "0360cec043c089361d69db8a983dde56d21f8c42_2": "Màn hình tương tác Vu hỗ trợ bao nhiêu điểm chạm?",
+    "037565607baae0e594a768a081618926ef9d5658_0": "Trong tài liệu ghi nhận thực vật xâm lấn và ngoại lai tại các khu căn cứ thuộc Anh ở Síp, mục “Xylotimbo Forest” ghi ngày nào?",
+    "037565607baae0e594a768a081618926ef9d5658_2": "Theo tài liệu ghi nhận thực vật xâm lấn và ngoại lai tại các khu căn cứ thuộc Anh ở Síp, làm thế nào để cảnh báo sớm?",
+    "03765e5f537e4f64bf9295e169360c99129f873d_0": "Theo bài trình bày Moriond 2021 của Scarlet Norberg, thông tin nền về ttbar trong mục Controller (2) của RPV/Stealth Stop là gì?",
+    "0377538b0b6ca5779ea310917023c144c642ae6d_3": "Theo bài trình bày của bộ phận Dịch vụ địa không gian Đại học Saint Mary’s Minnesota, cộng đồng Stockbridge-Munsee là cộng đồng như thế nào?",
+    "037ba95d73f98278bdb26c4fd691eb4f4a9a3646_1": "Theo phần ISO 26000 và Sáng kiến Báo cáo Toàn cầu trong báo cáo trách nhiệm xã hội doanh nghiệp 2021, những cơ quan nào chủ trì sáng kiến này?",
+    "039caf63aeb6da222d15063252e65f0feb2e2b91_2": "Bài trình bày về dự án CIRCLE-IN thúc đẩy đầu tư kinh tế tuần hoàn tại khu vực biên giới Hy Lạp và Ý được thực hiện vào ngày nào?",
+    "039caf63aeb6da222d15063252e65f0feb2e2b91_3": "Sự kiện thuộc dự án CIRCLE-IN do EU và Quỹ Phát triển Khu vực châu Âu đồng tài trợ có bao nhiêu người tham dự?",
+    "03a13137407ae65720369c919743d742ea048c00_2": "Hãy giới thiệu quy trình phát triển lặp mô hình Systemigram trong phần phương pháp của bài trình bày tại Trung tâm nghiên cứu kỹ thuật hệ thống do Georgia Tech và Đại học Alabama ở Huntsville thực hiện.",
+    "03c7d62afbcc088cad1c810c09a71df29a29c968_1": "Theo hướng dẫn trên cổng Nordic Ecolabelling, nên dùng trình duyệt nào khi đăng ký giấy phép Nordic Swan Ecolabel?",
+    "03e39ad403954cd1b459ea5b74e6f15db98d1e51_1": "Theo tài liệu về ứng dụng blockchain trong y tế, mục tiêu chính của PharmaLedger là gì?",
+    "03e90a945dafd353e9d86b46ca2774a29149048d_0": "Với mục 4(a)(iii) về mã hải quan trong chương trình nghị sự COP-4.2, hạn gửi ý kiến và câu hỏi qua diễn đàn tài liệu kỹ thuật trực tuyến là khi nào?",
+    "03e90a945dafd353e9d86b46ca2774a29149048d_2": "Theo tài liệu Công ước Minamata về thủy ngân, Hệ thống hài hòa mô tả và mã hóa hàng hóa có thể phân chia thêm theo những loại nào sau cấp 6 chữ số?",
+    "03f0c5d774e9800419a6e2dff3a15d991f4916da_4": "Bảng trong tài liệu phương pháp kiểm tra đặc tuyến dòng điện và điện áp của mô-đun quang điện perovskite liệt kê những loại tế bào tham chiếu c-Si nào?",
+    "0403e30c9f87e8e6cb38c6858878e2726542f8e9_0": "Theo tài liệu “Delivering what matters”, Northern Ireland Water cung cấp bao nhiêu nước uống mỗi ngày?",
+    "0417d7d6ead6fe08b9b85792559b45ded94db6b8_2": "Theo biểu đồ của ICOS (Irish Cooperative Organisation Society), sản lượng sữa dự kiến năm 2020 là bao nhiêu?",
+    "041a9646c9f7dfb8cc0207476f0b743730c2b60a_1": "Trong biểu đồ phân bổ ngân sách “Very rough estimates”, hạng mục nào có vẻ được phân bổ nhiều nhất?",
+    "04450a0f59f81025574451222aa26322ae7ede42_3": "Theo dòng thời gian trong tài liệu của Ủy ban châu Âu, hướng dẫn kỹ thuật được dự kiến công bố vào thời điểm nào trong tháng 2/2022?",
+    "04588cc917dbf3cfe0f760b7460baf798270be21_3": "Theo bài trình bày về tác động của AI và robot đến thị trường lao động, đến năm 2030 robot sẽ thay thế bao nhiêu việc làm?",
+    "046a5a7310a0b0b8e4ca0fe859e0d66301832747_4": "Lịch đấu thầu và thi công dự án cải thiện đường mòn đa dụng Rosedale Valley Road như thế nào?",
+    "046ab04bd04d4671ad4a37f44281444f3882b714_1": "Theo đánh giá tác động COVID-19 của EUROCONTROL, lưu lượng hàng không nội địa tại châu Âu giảm bao nhiêu phần trăm so với năm 2019?",
+    "046ab04bd04d4671ad4a37f44281444f3882b714_3": "Theo báo cáo 10 sân bay bận rộn nhất của EUROCONTROL, sân bay IGA Istanbul có trung bình bao nhiêu chuyến bay mỗi ngày trong tuần 8–14/4?",
+    "046ab04bd04d4671ad4a37f44281444f3882b714_4": "Theo đánh giá tác động COVID-19 của EUROCONTROL, ngày 14/4 có bao nhiêu chuyến bay nội vùng châu Âu?",
+    "04799e9a53fbac0a7475a53495b39e9042c168e9_1": "Trong Hình 2 so sánh hàm đáp ứng tuyến tính của mô hình không dừng và mô hình Anderson–Kubo, N0 = 0 biểu thị điều gì?",
+    "04877fbd1a0ba6c62b516596391983ab8e3f47ef_2": "Theo SB 1162, báo cáo chênh lệch tiền lương trong dự luật minh bạch tiền lương của California gồm nội dung gì?",
+    "048f169dbd92ced56925af7dbfaccf18edccb41c_0": "Theo hướng dẫn an toàn tới hạn của MIT, giới hạn lưu trữ các phần tử 20–60# trong kho an toàn tới hạn là bao nhiêu?",
+    "048f6cdef44c4bcef8467b703f37c3cb02e65e35_3": "Trong bài trình bày tại hội thảo trực tuyến SZ4D về ML/AI, phần lớn giá trị chuẩn L2 nằm trong khoảng nào?",
+    "04a385633c2c14185d3ca288083efdcc6350420e_3": "Theo tổng quan chi đầu tư quý I/2023 của Gestamp, bao nhiêu phần trăm vốn đầu tư tăng trưởng liên quan đến xe điện?",
+    "04a6afc745680ef1189d52b6fe27f8f30604ef95_1": "Dựa trên xu hướng dài hạn của tỷ lệ khả năng thanh toán giai đoạn 2002–2013 trong tài liệu đánh giá tính bền vững của hệ thống an sinh xã hội Hoa Kỳ, năm nào có tỷ lệ cao hơn khi dùng kỳ dự báo 25 năm?",
+    "04ad1ed44c5d12daf9bc5cc290e7eade424ee761_2": "Theo bài trình bày về dịch vụ di chuyển mới ở Duncanville, STAR Transit có thể đến những đâu trong khu vực phục vụ?",
+    "04b864a0038b563f9569725f01e6fc8b50a8696b_0": "Kết luận chính về việc phát hiện tín hiệu vô tuyến tại ULX-7 trong bài trình bày ngày 10/6/2015 của Hannah Earnshaw là gì?",
+    "04d8bb0db929110f204723c56e5386c1d8d21587_0": "Theo bảng thành phần hóa học của cây dương lai, hàm lượng cellulose cao nhất là bao nhiêu phần trăm?",
+    "04db4a5c08c5cac1e5d49dcaa872e2f24b31ff29_0": "Theo bài trình bày của Hiệp hội Nước Quốc tế và BGR, nước ngầm đô thị có những chức năng nào?",
+    "04fbc940ab77d9025ccd3b061548e5723b2112bc_0": "Theo trang trình chiếu ngày 1/4/2022, ba khía cạnh đặc trưng của tình trạng kiệt sức là gì?",
+    "050ae6cc2a1218270b2ce855179862b0201d4683_0": "Trong phần dự báo tăng trưởng khu vực của tài liệu Perris Valley Towne Center, tổng số người làm việc ban ngày năm 2022 là bao nhiêu?",
+    "050dee157a41140f7fa4f5be94591267c1bc95b8_2": "Theo báo cáo chỉ số hoạt động kinh doanh tổng hợp theo nền kinh tế tháng 3/2021, ngành nào có chỉ số hoạt động kinh doanh cao nhất?",
+    "0519066b89ed0bf2974792ccbea703d8c1e2a851_1": "Thực đơn VIP tại Martin’s Château du Lac có loại phô mai nào?",
+    "0519066b89ed0bf2974792ccbea703d8c1e2a851_2": "Thực đơn VIP gồm ba món tại Martin’s Château du Lac có giá bao nhiêu?",
+    "051d7a1acd648d364a5ccaf6a7b5d1ed16f1adeb_3": "Khi kiểm tra mối hàn vòng đường ống bằng PA UT với PipeWizard và Rotoscan, những phép kiểm tra nào dựa vào phương pháp phân biệt theo vùng?",
+    "05308614914cb33b8d38d893d8a33e03becedf19_0": "Theo báo cáo về góc nhìn của cơ quan quản lý và nhà máy lọc dầu đối với propane tái tạo, Stillwater Associates làm việc với những ngành nào?",
+    "05308614914cb33b8d38d893d8a33e03becedf19_3": "Theo báo cáo của Stillwater Associates LLC về propane tái tạo, mã RIN được sử dụng thế nào trong chuỗi giá trị nhiên liệu tái tạo?",
+    "0531b35a448df92e2f0c6288b38918a7dcea5dc9_0": "Theo bài trình bày Privacy at the Table của Helen Goff Foster và Aaron Colby, bản tổng quan quyền người tiêu dùng mới có những phần nào?",
+    "053328d288a9167453f08ade2e36149f95fbf157_2": "Trong danh mục động cơ tuyến tính Gryphon của Prodrive Technologies, khối lượng của cụm cuộn dây được tính bằng đơn vị nào?",
+    "053cbd81cfa6499b8d7e57705bd4dc162d062ce5_0": "Theo báo cáo của Network of Community Ministries, có bao nhiêu người riêng biệt được phục vụ trong năm tài chính 2018–2019?",
+    "053cbd81cfa6499b8d7e57705bd4dc162d062ce5_1": "Theo dữ liệu hỗ trợ thực phẩm, số người riêng biệt được phục vụ tăng bao nhiêu từ năm tài chính 2018–2019 sang 2019–2020?",
+    "05431d0c73a506ba1e04ca357b7d8bdbf6efa7f5_1": "Theo bản tổng quan danh mục tài sản ngày 31/3/2017, tỷ lệ cho thuê của nhóm bệnh viện là bao nhiêu?",
+    "05431d0c73a506ba1e04ca357b7d8bdbf6efa7f5_4": "Theo bài trình bày của AR Global HTI Healthcare Trust Inc. về lĩnh vực y tế, loại hình chăm sóc nào có cường độ dịch vụ cao nhất?",
+    "054566ec811fd05e25852906ac99a9203548def1_3": "Theo tài liệu y học cổ truyền Trung Quốc ISO 21316:2019, ấn phẩm được phát hành khi nào trong quá trình xây dựng tiêu chuẩn rễ Isatis indigotica?",
+    "054566ec811fd05e25852906ac99a9203548def1_4": "Theo tiêu chuẩn y học cổ truyền Trung Quốc ISO 23193:2020, những kết quả nào đã đạt được đối với quả Lycium barbarum và Lycium chinense?",
+    "054adbf8327de7348cba0375cbaea22cb7f80813_2": "Kỳ họp Đại hội đồng IOC lần thứ 28 tại trụ sở UNESCO ở Paris, Pháp diễn ra từ ngày nào đến ngày nào?",
+    "058d35af18dd4adb3b8572e67eb2592f354b2d3e_1": "Các kết quả được ứng dụng thế nào khi xây dựng đường cong nguy cơ và đánh giá rủi ro theo xác suất cho nhà máy điện hạt nhân?",
+    "058f6bca5179d3ca48d85a2c29dfd2c727518ac1_2": "Trong tài liệu của Tổ chức Y tế Thế giới về các chính sách đã đánh giá, Tiêu chuẩn truyền hình dành cho trẻ em của Úc thuộc loại chính sách nào?",
+    "059160027b51c68ce33c9323cf3f6068845bf4b0_1": "Hệ thống suy luận Soilscape hỗ trợ đánh giá đất như thế nào trong quá trình chuyển dữ liệu thô thành thông tin phục vụ hoạch định chính sách?",
+    "05a312877bb2a2360f336e7a99bb52ec6f313339_0": "Theo lịch kiểm tra Key Stage 2 trong tuần bắt đầu ngày 8/5/2023, bài đọc hiểu tiếng Anh diễn ra vào những ngày nào?",
+    "05dfc70fd754a46e3c32f9c43d75069ff473dcb0_3": "Sơ đồ quy trình nghiên cứu trong bài trình bày tổng hợp dữ liệu cá hồi suối để lập kế hoạch bảo tồn toàn vùng phân bố trong bối cảnh biến đổi khí hậu nêu hai phương pháp thu thập dữ liệu nào?",
+    "05e2dbaf2d299e33a0e7bf92a434214c84381bf1_3": "Trong hồ sơ mua sắm nhà máy khử mặn quy mô vừa tại Jaffna, Sri Lanka, mục so sánh hồ sơ dự thầu xem xét những yếu tố nào?",
+    "05e6bd48bfcd3bc62a8b338e09ec5a066779910c_0": "Theo hướng dẫn sử dụng và bảo dưỡng của Zastava Oružje, súng thể thao M70 có sức chứa 5 viên được cung cấp với những cỡ đạn nào?"
+  }
+  </script>
 </body>
 </html>

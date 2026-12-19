@@ -24,13 +24,32 @@ Hệ số λ dùng ở bước trộn điểm cuối. Vì hai cấu hình có th
 
 ## Cách đọc kết quả
 
-- **Tìm tự do** chạy BM25 trực tiếp trên văn bản. BGE tùy chọn dùng bge-reranker-v2-m3 INT8 trên CPU, chấm tối đa 8 trang có từ khóa khớp. Mỗi trang dùng đoạn văn gần từ khóa, tối đa 800 ký tự, giới hạn cặp đầu vào 256 token. Điểm BM25 dùng để so các trang trong cùng truy vấn. Chế độ này không chạy cổng QPAF và không sinh câu trả lời.
-- **Trước và sau BGE** phát lại thứ hạng QPAF và QPAF + BGE trên 20 ứng viên đã lưu. **Đối chứng F9 / F7** ưu tiên hai tệp xếp hạng gốc có độ trễ. Khi cả hai cùng vắng mặt, ứng dụng dùng bảng điểm đã niêm phong ngày 02/11/2026 trong `results/lab/vidoseek/heldout/`, có nhãn riêng và không hiển thị độ trễ L4. Dữ liệu sai SHA-256 sẽ báo lỗi.
+Demo mở ở **Đối chứng F9 / F7** với câu hỏi về Ahlstrom. F9 xếp trang 4 ở hạng 1, F7 xếp trang 4 ở hạng 2. Trong **Tìm tự do**, chọn **Chi phí hydro** để tìm theo chữ trong bảng (`H2 cost SoA2016`). BM25 xếp trang 7 ở hạng 2.
+
+Trong cả ba tab, dấu **✓ Trang đúng** cho biết kết quả khớp cả tài liệu và số trang theo nhãn gốc ViDoSeek. Dòng dưới **Kết quả** cho biết thứ hạng của trang đúng trong cấu hình đang xem. Nếu trang đó nằm ngoài Top 3, bấm liên kết để mở đúng trang trong PDF gốc. Việc đối chiếu diễn ra sau khi xếp hạng.
+
+Trong **Tìm tự do**, chọn **Ngẫu nhiên** hoặc dùng nguyên văn câu hỏi tiếng Anh trong nhóm **ViDoSeek · TEST-172** để xem nhãn. Năm gợi ý, các từ khóa thử nhanh, câu hỏi khác và tài liệu cá nhân hiển thị **Chưa có nhãn đối chiếu**.
+
+Trong **Tìm tự do → Kho mẫu ViDoSeek**, chọn **Chọn câu hỏi mẫu** để lọc bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Có 5 gợi ý để bắt đầu và 172 câu hỏi gốc. **Ngẫu nhiên** chọn một câu trong TEST-172 khác câu hiện tại. Mỗi lần chọn, ứng dụng dùng câu tiếng Anh để tìm trên toàn kho bằng BM25 và BGE nếu bật. Bản dịch chỉ hỗ trợ đọc hiểu. Thứ hạng có thể khác hai tab phát lại.
+
+**Xem kho tài liệu** cho phép lọc 292 PDF theo tên ngắn, mã hoặc nội dung câu hỏi liên quan, lật trang và mở PDF đúng trang đang xem. Với tài liệu có câu hỏi mẫu, chọn câu bên dưới ảnh để tìm trên toàn kho. Tên ngắn và bản dịch trong `index.html` gắn với mã tài liệu và mã câu hỏi của bộ dữ liệu cố định.
+
+Khi bật BGE, bạn có thể đọc kết quả BM25 ngay trong lúc đợi CPU chấm điểm. Khi chấm xong, các thẻ hiển thị cả hai thứ hạng. Nếu BGE gặp lỗi, giao diện giữ kết quả BM25 và báo lỗi. Máy chủ lưu tạm điểm BGE của tối đa 32 truy vấn kho mẫu trong bộ nhớ. Khi có nhãn **Đã dùng lại điểm BGE**, thời gian hiển thị là thời gian trả kết quả đã lưu. Tài liệu tải lên được chấm lại mỗi lần tìm.
+
+Các tab mở cùng địa chỉ demo cập nhật danh sách khi thêm hoặc gỡ tệp. Nếu bộ tài liệu thay đổi ở tab khác, hãy bấm **Tìm trang** để chạy lại câu hỏi trên bộ mới.
+
+- **Tìm tự do** chạy BM25 trực tiếp trên văn bản. BGE tùy chọn dùng bge-reranker-v2-m3 INT8 trên CPU, chấm tối đa 8 trang có từ khóa khớp. Mỗi trang dùng đoạn văn gần từ khóa, tối đa 800 ký tự. Để giảm thời gian chấm trên CPU, mỗi cặp câu hỏi và đoạn văn được giới hạn ở 128 token. Nội dung vượt giới hạn có thể bị cắt. Điểm BM25 dùng để so các trang trong cùng truy vấn. Chế độ này không chạy cổng QPAF và không sinh câu trả lời.
+- **Đối chứng F9 / F7** phát lại kết quả F9 và F7, ưu tiên hai tệp xếp hạng gốc có độ trễ. Khi cả hai cùng vắng mặt, ứng dụng dùng bảng điểm đã niêm phong ngày 02/11/2026 trong `results/lab/vidoseek/heldout/`, có nhãn riêng. Độ trễ L4 trong bảng online khi đó chỉ dùng để tham khảo. Dữ liệu sai SHA-256 sẽ báo lỗi.
+- **Trước và sau BGE** phát lại thứ hạng QPAF và QPAF + BGE trên 20 ứng viên đã lưu.
 - **Tài liệu của tôi** dùng chung giữa các tab của máy chủ cục bộ này. Tối đa 200 trang và 64 MB tổng cộng. Ảnh PNG/JPG và trang PDF không có lớp chữ được đọc bằng OCR tiếng Việt và tiếng Anh. Kết quả phụ thuộc chất lượng bản quét. Gỡ tệp bằng dấu × hoặc dừng máy chủ để bỏ bộ tài liệu trong bộ nhớ. Bản gốc trên máy vẫn nguyên vẹn.
 
 <a id="cai-dat"></a>
 
 ## Cài đặt sau khi pull
+
+Để hiển thị nhãn, đặt tệp gốc `vidoseek.json` ở `data/raw/vidoseek-e91a92b/` cạnh thư mục `pdfs`. Máy chủ kiểm tra SHA-256 và đối chiếu mã câu hỏi, nội dung câu hỏi và mã trang với TEST-172 khi khởi động. Nếu thiếu tệp, demo vẫn chạy và báo chưa có nhãn.
+
+Xem [hướng dẫn chuẩn bị kho ViDoSeek](../../docs/reports/tasks/pdf-evidence-demo-20261211/README.md) và [lệnh tạo cohort](../../docs/reports/tasks/external-vidoseek-test172-20261202/README.md). Đặt `cohort.json` trong `.cache/heaven-vidoseek-test172-20261210/`.
 
 Chạy bằng PowerShell từ thư mục dự án. Nếu đang phát triển ở nhánh khác, lưu các thay đổi của bạn trước khi chuyển nhánh. Với bản clone mới, dùng Python 3.11 và tạo môi trường một lần.
 
@@ -80,7 +99,7 @@ Các bảng dưới dùng **ViDoSeek TEST-172**, đánh giá hậu nghiệm trê
 
 | Vị trí | Chỉ số hiển thị | Phạm vi đo |
 |---|---|---|
-| Tìm tự do và tài liệu tải lên | Điểm BM25 hoặc thứ hạng trước/sau BGE, số trang và thời gian xử lý | Truy vấn hiện tại trên máy, chưa có nhãn trang đúng để tính chất lượng |
+| Tìm tự do và tài liệu tải lên | Điểm BM25 hoặc thứ hạng trước/sau BGE, số trang và thời gian xử lý | Với câu hỏi gốc TEST-172 trên kho mẫu có nhãn, demo hiển thị thêm thứ hạng trang đúng |
 | Trước và sau BGE | nDCG@10, MRR@10, Recall@1/3/10, trung bình, p50, p95 và chi phí L4 ước tính trên 1.000 câu | Chấm lại 20 ứng viên, ba cột tương ứng QPAF, QPAF + BGE và QPAF + Qwen4B |
 | Đối chứng F9 / F7 | nDCG@10, Recall@1/3/20, độ trễ trung bình L4, λ và số câu khác trang đầu | Truy xuất online toàn kho. Nếu máy phát lại dữ liệu lịch sử, bảng lịch sử xuất hiện riêng cạnh bảng online tham khảo |
 
@@ -126,7 +145,7 @@ Khi `historical=true`, các thẻ trang và bảng **Phát lại lịch sử** t
 3. [app.js](app.js) dùng `renderBgeMetrics` để ghép `config.bge_metrics` với MRR@10, R@10, p50 và p95 đã làm tròn từ báo cáo. Chi phí trên 1.000 câu bằng số mili giây trung bình mỗi câu nhân đơn giá GPU theo giây. `renderFusionMetrics` giữ riêng các số đã công bố cho lượt online và lịch sử. Đây là số liệu tổng hợp đã lưu, không tính lại khi đổi câu hỏi.
 4. Khi thay lượt đo, cập nhật các giá trị trong hai hàm trên cùng với README và [kiểm thử trình duyệt](../../tests/browser/pdf_evidence_demo.cjs). Hàm `metricTable` định dạng các ô, còn `switchMode` điều khiển hiển thị. Kiểm tra tiêu đề, đơn vị và độ rộng bảng trong [index.html](index.html) và [style.css](style.css). Nếu đổi bộ dữ liệu phát lại, xem [mã tạo bản lưu](../../docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/build-bge-replay.py) và kiểm tra nguồn trước khi cập nhật SHA-256.
 
-Từ thư mục gốc, dùng một máy chủ thử riêng ở cổng 8879. Bộ thử upload cần OCR, BGE và một bộ tài liệu trống. Các lệnh dưới giả định có Edge trên Windows và Node.js. Chạy máy chủ ở cửa sổ PowerShell thứ nhất.
+Từ thư mục gốc, dùng một máy chủ thử riêng ở cổng 8879. Bộ thử giao diện cần tệp nhãn gốc `vidoseek.json`. Bộ thử upload cần OCR, BGE và một bộ tài liệu trống. Các lệnh dưới giả định có Edge trên Windows và Node.js. Chạy máy chủ ở cửa sổ PowerShell thứ nhất.
 
 ```powershell
 .\demo\pdf-evidence-search\run.ps1 -Port 8879

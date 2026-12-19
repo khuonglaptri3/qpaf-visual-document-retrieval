@@ -1,15 +1,105 @@
 import hashlib
-from http.server import HTTPServer
+from http.server import HTTPServer, ThreadingHTTPServer
 import json
 from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
 
 class PdfEvidenceDemoTest(unittest.TestCase):
+    def test_references_require_matching_question_and_full_page_id(self):
+        from qpaf.pdf_evidence_demo import load_references
+
+        data = json.dumps({"examples": [{"uid": "q", "query": "Annual revenue?",
+                                       "meta_info": {"file_name": "doc.pdf", "reference_page": [7]}}]}).encode()
+        pages = {"doc_page_0007": {"document_id": "doc", "page_number": 7}}
+        queries = {"q": "Annual revenue?"}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "vidoseek.json"
+            self.assertEqual(load_references(path, queries, pages), {})
+            path.write_bytes(data)
+            with patch("qpaf.pdf_evidence_demo.ANNOTATIONS_SHA", hashlib.sha256(data).hexdigest()):
+                refs = load_references(path, queries, pages)
+                self.assertEqual(refs["Annual revenue?"]["pdf_url"], "/pdf/doc#page=7")
+                self.assertNotIn("Annual revenue", refs)
+                with self.assertRaisesRegex(ValueError, "reference"):
+                    load_references(path, queries, {"other_page_0007": {}})
+                with self.assertRaisesRegex(ValueError, "reference"):
+                    load_references(path, {"q": "Another question?"}, pages)
+
+    def test_slow_bge_does_not_block_other_requests_and_sample_scores_are_cached(self):
+        from qpaf.pdf_evidence_demo import DemoLibrary, Uploads, make_handler
+
+        library = DemoLibrary.__new__(DemoLibrary)
+        library.assets = Path(".")
+        library.uploads = Uploads(library.assets)
+        library.page_ids = ["p1", "p2"]
+        library.references = {"annual": {"page_id": "p2"}}
+        library.text_list = ["annual revenue", "annual costs"]
+        library.result = lambda key, query, rank: {"page_id": key}
+        started, release = threading.Event(), threading.Event()
+
+        def score(folder, query, passages):
+            started.set()
+            if not release.wait(10):
+                raise RuntimeError("Blocked while waiting for another request")
+            return [0, 1]
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), make_handler(library, {}, Path("."))) as server:
+            base = f"http://127.0.0.1:{server.server_port}"
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+
+            def get(path):
+                with urlopen(base + path, timeout=15) as response:
+                    return json.load(response)
+
+            results = []
+            path = "/api/search?q=annual&rerank=1"
+            with patch("qpaf.pdf_evidence_demo.bge_scores", side_effect=score) as scorer:
+                worker = threading.Thread(target=lambda: results.append(get(path)))
+                worker.start()
+                try:
+                    self.assertTrue(started.wait(10))
+                    self.assertEqual(get("/api/uploads"), {"files": []})
+                    initial = get("/api/search?q=annual")
+                    self.assertEqual(initial["hits"][0]["page_id"], "p1")
+                    self.assertEqual(initial["reference"]["page_id"], "p2")
+                    release.set()
+                    worker.join(10)
+                    self.assertFalse(results[0]["cached"])
+                    self.assertEqual(results[0]["hits"][0]["page_id"], "p2")
+                    self.assertEqual(initial["reference"], results[0]["reference"])
+                    self.assertTrue(get(path)["cached"])
+                    scorer.assert_called_once()
+                finally:
+                    release.set()
+                    server.shutdown()
+                    worker.join(10)
+                    thread.join(10)
+
+    def test_upload_scores_are_not_reused_after_replacing_files(self):
+        from qpaf.pdf_evidence_demo import DemoLibrary, Uploads
+
+        library = DemoLibrary.__new__(DemoLibrary)
+        library.assets = Path(".")
+        library.uploads = Uploads(library.assets)
+        with patch("qpaf.pdf_evidence_demo.bge_scores", return_value=[1]) as scorer:
+            for key in ("first", "second"):
+                library.uploads.files[key] = {"name": key, "mime": "image/png"}
+                library.uploads.pages[key] = {"text": "annual", "doc": key, "number": 1, "ocr": True}
+                result = library.search("annual", uploaded=True, rerank=True)
+                self.assertIsNone(result["reference"])
+                self.assertEqual(result["hits"][0]["title"], key)
+                self.assertFalse(result["cached"])
+                library.uploads.remove(key)
+            self.assertEqual(scorer.call_count, 2)
+            self.assertEqual(library.search("annual", uploaded=True)["hits"], [])
+
     def test_bge_archive_validates_cohort_and_rank_movement(self):
         from qpaf.pdf_evidence_demo import load_bge_replay
 

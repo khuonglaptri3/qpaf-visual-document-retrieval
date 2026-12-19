@@ -19,6 +19,8 @@ async function main() {
     await page.setContent('<img width="700" src="data:image/png;base64,' + png.toString("base64") + '">');
     const scan = await page.pdf({format:"A4"});
     await page.goto(process.env.DEMO_URL || "http://127.0.0.1:8879/");
+    await page.locator("#archive-question:enabled").waitFor();
+    await page.locator("#search-mode").click();
     await page.waitForSelector("#results button");
     await page.locator("#files").setInputFiles([
       {name:"Kinh doanh 2025.pdf",mimeType:"application/pdf",buffer:pdf},

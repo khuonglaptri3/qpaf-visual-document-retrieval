@@ -113,9 +113,10 @@ def bge_model(folder):
     import onnxruntime as ort
 
     tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-    tokenizer.enable_truncation(max_length=256)
+    tokenizer.enable_truncation(max_length=128)
     options = ort.SessionOptions()
     options.intra_op_num_threads = 4
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
     session = ort.InferenceSession(str(folder / "model_int8.onnx"), options,
                                    providers=["CPUExecutionProvider"])
     return tokenizer, session

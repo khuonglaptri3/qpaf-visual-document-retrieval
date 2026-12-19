@@ -7,7 +7,7 @@ import csv
 from functools import lru_cache
 import gzip
 import hashlib
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
 import math
@@ -15,10 +15,12 @@ from pathlib import Path
 import re
 import shutil
 from tempfile import NamedTemporaryFile
+from threading import Lock
 from time import perf_counter
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .m11.retrieval import bm25_scores
+from .m13.vidoseek import parse_vidoseek_annotations
 from .demo_uploads import MAX_BYTES, Uploads, bge_scores
 
 
@@ -26,11 +28,15 @@ APP_DIR = Path(__file__).resolve().parents[2] / "demo" / "pdf-evidence-search"
 BGE_REPLAY = APP_DIR.parents[1] / "docs/reports/tasks/pdf-evidence-bge-demo-20261211/evidence/bge-replay.json"
 BGE_REPLAY_SHA = "969704562fff4284aaca58842175049dadbefa6cd16105b397b1acbb4a69979a"
 COHORT_SHA = "96cb42e46d2d2309d4dd35dfcf5288b286921424e3dba20a90e3df311f3d6698"
+ANNOTATIONS_SHA = "ca4949bfc16231d129cd7565f20e07683854ab5aa8d05f05a86a12a9b71a7fab"
 RANKINGS = {
     "f9": ("f9-live-rankings.jsonl", "e286ba36f142350bae45652914f76d833060071f68e11c3db8261613b0e7a5b1"),
     "f7": ("static-qwen4b-live-rankings.jsonl", "754d1e42a9bc443edbceaa10cc750869188839f81293baea9169a7ae68502b6d"),
 }
 STOPWORDS = set("a an the and of for to in is are does what which how when where who by on at nào là có trong của cho bao nhiêu như thế".split())
+# PDFium must never be called concurrently, even for different documents.
+PDF_LOCK = Lock()
+BGE_LOCK = Lock()
 
 
 def query_terms(query):
@@ -64,6 +70,27 @@ def load_cohort(path, expected):
         raise ValueError("The cohort must map query IDs to non-empty question strings")
     pages = {page["page_id"]: page for page in cohort["pages"]}
     return queries, pages
+
+
+def load_references(path, queries, pages):
+    """Each original TEST-172 question has one unique text and one reference page."""
+    if not path.is_file():
+        return {}
+    annotations = parse_vidoseek_annotations(json.loads(checked_bytes(path, ANNOTATIONS_SHA)))
+    originals = {row["query_id"]: row["text"] for row in annotations.queries}
+    references = {}
+    for qid, query in queries.items():
+        labels = annotations.qrels.get(qid, {})
+        if (originals.get(qid) != query or query in references or len(labels) != 1
+                or not labels.keys() <= pages.keys()):
+            raise ValueError(f"Invalid ViDoSeek reference for {qid}")
+        page_id = next(iter(labels))
+        page = pages[page_id]
+        references[query] = {
+            "page_id": page_id, "page": page["page_number"],
+            "pdf_url": f"/pdf/{quote(page['document_id'])}#page={page['page_number']}",
+        }
+    return references
 
 
 def load_rankings(path, expected, page_ids):
@@ -189,6 +216,7 @@ class DemoLibrary:
         cache = data_root / ".cache" / "heaven-vidoseek-test172-20261210"
         corpus = data_root / "data/raw/vidoseek-e91a92b/pdfs"
         self.queries, self.pages = load_cohort(cache / "cohort.json", COHORT_SHA)
+        self.references = load_references(corpus.parent / "vidoseek.json", self.queries, self.pages)
         doc_ids = {p["document_id"] for p in self.pages.values()}
         self.documents = {}
         for path in corpus.rglob("*.pdf"):
@@ -214,6 +242,10 @@ class DemoLibrary:
         self.page_ids = tuple(self.pages)
         self.text_list = [self.texts[page_id] for page_id in self.page_ids]
 
+    def upload_summary(self):
+        with PDF_LOCK:
+            return self.uploads.summary()
+
     def configuration(self):
         different = []
         similar = []
@@ -223,7 +255,7 @@ class DemoLibrary:
             (different if f9[0] != f7[0] else similar).append(sample)
         different.sort(key=lambda item: "Ahlstrom" not in item["query"])
         return {"documents": len(self.documents), "pages": len(self.pages),
-                "historical": self.historical, "uploads": self.uploads.summary(),
+                "historical": self.historical, "uploads": self.upload_summary(),
                 "reranker": all((self.assets / "bge" / f).is_file() for f in ("tokenizer.json", "model_int8.onnx")),
                 "archive_queries": len(self.queries), "top1_differences": len(different),
                 "bge_sample": self.bge_replay["sample"], "bge_metrics": self.bge_replay["metrics"],
@@ -238,25 +270,49 @@ class DemoLibrary:
                 "pdf_url": f"/pdf/{quote(doc_id)}#page={number}",
                 "preview_url": f"/page/{quote(page_id)}"}
 
+    @lru_cache(maxsize=32)
+    def sample_candidates(self, query):
+        return bm25_hits(query, self.text_list, 8)
+
+    @lru_cache(maxsize=32)
+    def sample_scores(self, query, passages):
+        return bge_scores(self.assets / "bge", query, passages)
+
     def search(self, query, uploaded=False, rerank=False):
         started = perf_counter()
-        ids = list(self.uploads.pages) if uploaded else self.page_ids
-        texts = [self.uploads.pages[k]["text"] for k in ids] if uploaded else self.text_list
-        ranked = bm25_hits(query, texts, 8 if rerank else 3)
+        if uploaded:
+            # Snapshot text and metadata only. Do not hold the PDF lock during scoring.
+            with PDF_LOCK:
+                pages = self.uploads.pages.copy()
+                docs = {k: (f["name"], f["mime"]) for k, f in self.uploads.files.items()}
+            ids = list(pages)
+            texts = [pages[k]["text"] for k in ids]
+            ranked = bm25_hits(query, texts, 8 if rerank else 3)
+        else:
+            ids, texts = self.page_ids, self.text_list
+            ranked = self.sample_candidates(query)[:8 if rerank else 3]
         order = list(range(len(ranked)))
+        cached = False
         if rerank and ranked:
-            scores = bge_scores(self.assets / "bge", query, [snippet(texts[i], query, 800) for i, _ in ranked])
+            passages = tuple(snippet(texts[i], query, 800) for i, _ in ranked)
+            with BGE_LOCK:
+                if uploaded:
+                    scores = bge_scores(self.assets / "bge", query, passages)
+                else:
+                    hits_before = self.sample_scores.cache_info().hits
+                    scores = self.sample_scores(query, passages)
+                    cached = self.sample_scores.cache_info().hits > hits_before
             order.sort(key=lambda j: -scores[j])
         hits = []
         for rank, j in enumerate(order[:3], 1):
             pos, score = ranked[j]
             key = ids[pos]
             if uploaded:
-                page = self.uploads.pages[key]
-                doc = self.uploads.files[page["doc"]]
-                pdf = doc["mime"] == "application/pdf"
+                page = pages[key]
+                title, mime = docs[page["doc"]]
+                pdf = mime == "application/pdf"
                 number = page["number"]
-                hit = {"rank": rank, "page_id": key, "title": doc["name"], "page": number,
+                hit = {"rank": rank, "page_id": key, "title": title, "page": number,
                        "snippet": snippet(texts[pos], query), "ocr": page["ocr"], "image": not pdf,
                        "pdf_url": "/file/" + page["doc"] + (f"#page={number}" if pdf else ""),
                        "preview_url": "/preview/" + key}
@@ -265,23 +321,25 @@ class DemoLibrary:
             hit.update(bm25=round(score, 3), before=j + 1)
             hits.append(hit)
         return {"query": query, "terms": query_terms(query), "hits": hits, "candidates": len(ranked),
-                "elapsed_ms": (perf_counter() - started) * 1000}
+                "reference": None if uploaded else self.references.get(query),
+                "cached": cached, "elapsed_ms": (perf_counter() - started) * 1000}
 
     def replay(self, qid, comparison="fusion"):
         query = self.queries[qid]
+        reference = self.references.get(query)
         if comparison == "bge":
             row = self.bge_replay["rows"][qid]
             return {
-                "query": query,
+                "query": query, "reference": reference,
                 "arms": {arm: {"hits": [
                     self.result(page_id, query, rank)
                     for rank, page_id in enumerate(row[arm], 1)
                 ]} for arm in ("gate", "bge")},
                 "movement": {"page": self.pages[row["bge"][0]]["page_number"],
                              "before_rank": row["before_rank"],
-                             "relevant": qid == self.bge_replay["sample"]},
+                             "relevant": reference is not None and row["bge"][0] == reference["page_id"]},
             }
-        return {"query": query, "arms": {
+        return {"query": query, "reference": reference, "arms": {
             method: {"latency_ms": archive[qid]["latency_ms"], "hits": [
                 self.result(page_id, query, rank)
                 for rank, page_id in enumerate(archive[qid]["page_ids"], 1)
@@ -356,13 +414,18 @@ def make_handler(library, documents, web_root):
                     if not 0 < length <= MAX_BYTES:
                         raise ValueError("Tệp trống hoặc lớn hơn 64 MB.")
                     name = unquote(self.headers.get("X-Filename", ""))[:255]
-                    library.uploads.add(name, self.rfile.read(length))
-                elif self.path.startswith("/api/remove/") and self.path.removeprefix("/api/remove/") in library.uploads.files:
-                    library.uploads.remove(self.path.removeprefix("/api/remove/"))
+                    data = self.rfile.read(length)
+                    with PDF_LOCK:
+                        library.uploads.add(name, data)
+                elif self.path.startswith("/api/remove/"):
+                    key = self.path.removeprefix("/api/remove/")
+                    with PDF_LOCK:
+                        if key in library.uploads.files:
+                            library.uploads.remove(key)
                 else:
                     self.send_error(404)
                     return
-                self.json_result({"files": library.uploads.summary()})
+                self.json_result({"files": library.upload_summary()})
             except ValueError as exc:
                 self.json_result({"error": str(exc)})
 
@@ -374,11 +437,14 @@ def make_handler(library, documents, web_root):
             path = route.path
             if path.startswith("/file/") or path.startswith("/preview/"):
                 key = path.split("/", 2)[2]
-                if path.startswith("/file/") and key in library.uploads.files:
-                    item = library.uploads.files[key]
-                    self.respond(item["data"], item["mime"])
-                elif path.startswith("/preview/") and key in library.uploads.pages:
-                    self.respond(library.uploads.preview(key), "image/jpeg")
+                with PDF_LOCK:
+                    if path.startswith("/file/"):
+                        item = library.uploads.files.get(key)
+                        result = (item["data"], item["mime"]) if item else None
+                    else:
+                        result = (library.uploads.preview(key), "image/jpeg") if key in library.uploads.pages else None
+                if result:
+                    self.respond(*result)
                 else:
                     self.send_error(404)
                 return
@@ -407,13 +473,17 @@ def make_handler(library, documents, web_root):
             if path.startswith("/page/"):
                 page_id = path.removeprefix("/page/")
                 if page_id in library.pages:
-                    self.respond(library.preview(page_id), "image/jpeg", cache="private, max-age=3600")
+                    with PDF_LOCK:
+                        image = library.preview(page_id)
+                    self.respond(image, "image/jpeg", cache="private, max-age=3600")
                 else:
                     self.send_error(404)
                 return
             params = parse_qs(route.query)
             if path == "/api/config":
                 self.json_result(library.configuration())
+            elif path == "/api/uploads":
+                self.json_result({"files": library.upload_summary()})
             elif path == "/api/search":
                 query = params.get("q", [""])[0].strip()
                 if not query or len(query) > 500:
@@ -450,7 +520,7 @@ def main():
         library = DemoLibrary(args.data_root.resolve())
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Cannot load demo data: {exc}\n")
-    with HTTPServer(("127.0.0.1", args.port), make_handler(library, library.documents, APP_DIR)) as server:
+    with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(library, library.documents, APP_DIR)) as server:
         print(f"PDF Evidence Search: http://127.0.0.1:{server.server_port}/ "
               f"({len(library.pages)} pages, {len(library.queries)} archived queries).", flush=True)
         if args.open_browser:
