@@ -1,0 +1,170 @@
+{
+  "dataset": "vidoseek",
+  "document_groups": 131,
+  "paired_document_bootstrap": {
+    "cascade - gate_bge": {
+      "ci95": [
+        -0.012193840188674449,
+        0.02956178419269863
+      ],
+      "delta": 0.008151383966872582,
+      "win_tie_loss": {
+        "loss": 10,
+        "tie": 151,
+        "win": 11
+      }
+    },
+    "cascade - gate_qwen": {
+      "ci95": [
+        -0.04875764111325242,
+        -0.0012924836390950612
+      ],
+      "delta": -0.025063664184144387,
+      "win_tie_loss": {
+        "loss": 17,
+        "tie": 147,
+        "win": 8
+      }
+    },
+    "gate_bge - gate": {
+      "ci95": [
+        0.01454427301858513,
+        0.0622834065009965
+      ],
+      "delta": 0.03791118296227254,
+      "win_tie_loss": {
+        "loss": 11,
+        "tie": 125,
+        "win": 36
+      }
+    },
+    "gate_qwen - gate": {
+      "ci95": [
+        0.0369464324233035,
+        0.10575496870140486
+      ],
+      "delta": 0.07112623111328951,
+      "win_tie_loss": {
+        "loss": 13,
+        "tie": 121,
+        "win": 38
+      }
+    },
+    "gate_rsi - gate": {
+      "ci95": [
+        0.01215378823395498,
+        0.07966278410365824
+      ],
+      "delta": 0.04594281458452885,
+      "win_tie_loss": {
+        "loss": 16,
+        "tie": 113,
+        "win": 43
+      }
+    },
+    "gate_rsi - gate_bge": {
+      "ci95": [
+        -0.02352734864317128,
+        0.03848607831296813
+      ],
+      "delta": 0.008031631622256303,
+      "win_tie_loss": {
+        "loss": 22,
+        "tie": 122,
+        "win": 28
+      }
+    }
+  },
+  "provenance": {
+    "source_branch": "origin/demo/pdf-evidence-bge",
+    "source_path": "docs/reports/tasks/qpaf-defense-evidence-20261211/evidence/vidoseek-l4-evaluation.json",
+    "source_sha256": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c"
+  },
+  "queries": 172,
+  "reports": {
+    "archived_f9": {
+      "dataset": "vidoseek",
+      "k": 10,
+      "label_unit": "page",
+      "mean": {
+        "mrr@10": 0.8742409560723514,
+        "ndcg@10": 0.8979961978347776,
+        "recall@10": 0.9709302325581395,
+        "recall@20": 0.9767441860465116
+      },
+      "queries": 172,
+      "ranking_scope": "provided_candidate_pool",
+      "synthetic": false
+    },
+    "cascade": {
+      "dataset": "vidoseek",
+      "k": 10,
+      "label_unit": "page",
+      "mean": {
+        "mrr@10": 0.8382913436692506,
+        "ndcg@10": 0.8715479959014641,
+        "recall@10": 0.9709302325581395,
+        "recall@20": 0.9767441860465116
+      },
+      "queries": 172,
+      "ranking_scope": "provided_candidate_pool",
+      "synthetic": false
+    },
+    "gate": {
+      "dataset": "vidoseek",
+      "k": 10,
+      "label_unit": "page",
+      "mean": {
+        "mrr@10": 0.7776462716869693,
+        "ndcg@10": 0.825485428972319,
+        "recall@10": 0.9709302325581395,
+        "recall@20": 0.9767441860465116
+      },
+      "queries": 172,
+      "ranking_scope": "provided_candidate_pool",
+      "synthetic": false
+    },
+    "gate_bge": {
+      "dataset": "vidoseek",
+      "k": 10,
+      "label_unit": "page",
+      "mean": {
+        "mrr@10": 0.8254037467700258,
+        "ndcg@10": 0.8633966119345915,
+        "recall@10": 0.9767441860465116,
+        "recall@20": 0.9767441860465116
+      },
+      "queries": 172,
+      "ranking_scope": "provided_candidate_pool",
+      "synthetic": false
+    },
+    "gate_qwen": {
+      "dataset": "vidoseek",
+      "k": 10,
+      "label_unit": "page",
+      "mean": {
+        "mrr@10": 0.8723029715762274,
+        "ndcg@10": 0.8966116600856084,
+        "recall@10": 0.9709302325581395,
+        "recall@20": 0.9767441860465116
+      },
+      "queries": 172,
+      "ranking_scope": "provided_candidate_pool",
+      "synthetic": false
+    },
+    "gate_rsi": {
+      "dataset": "vidoseek",
+      "k": 10,
+      "label_unit": "page",
+      "mean": {
+        "mrr@10": 0.8376453488372093,
+        "ndcg@10": 0.8714282435568478,
+        "recall@10": 0.9709302325581395,
+        "recall@20": 0.9767441860465116
+      },
+      "queries": 172,
+      "ranking_scope": "provided_candidate_pool",
+      "synthetic": false
+    }
+  }
+}

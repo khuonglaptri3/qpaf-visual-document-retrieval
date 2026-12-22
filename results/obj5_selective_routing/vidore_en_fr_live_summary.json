@@ -1,0 +1,2031 @@
+{
+  "cluster_counts_by_domain": {
+    "energy": 26,
+    "physics": 19
+  },
+  "live_arms": {
+    "qpaf_sa_0": {
+      "call_rate": 0.0,
+      "called_queries": 0,
+      "gpu_s_per_1000q": 123.32645889507558,
+      "hit1": 0.41639344262295086,
+      "hit3": 0.659016393442623,
+      "l4_usd_per_1000q": 0.025405250532385567,
+      "mean_ms": 123.32645889507558,
+      "ndcg10": 0.46191150802618675,
+      "p50_ms": 132.66805700004625,
+      "p95_ms": 143.94372854993662,
+      "queries": 610,
+      "recall1": 0.18161581867418486,
+      "recall20": 0.6653459319506656
+    },
+    "qpaf_sa_100": {
+      "call_rate": 1.0,
+      "called_queries": 610,
+      "gpu_s_per_1000q": 3312.498576908201,
+      "hit1": 0.5475409836065575,
+      "hit3": 0.7934426229508197,
+      "l4_usd_per_1000q": 0.6823747068430893,
+      "mean_ms": 3312.498576908201,
+      "ndcg10": 0.5645951079904687,
+      "p50_ms": 3445.2619835001315,
+      "p95_ms": 4858.66667355001,
+      "queries": 610,
+      "recall1": 0.25842254641243323,
+      "recall20": 0.6653459319506656
+    },
+    "qpaf_sa_router_25pct": {
+      "call_rate": 0.2967213114754098,
+      "called_queries": 181,
+      "gpu_s_per_1000q": 1000.5056360442665,
+      "hit1": 0.45901639344262296,
+      "hit3": 0.6967213114754098,
+      "l4_usd_per_1000q": 0.2061041610251189,
+      "mean_ms": 1000.5056360442665,
+      "ndcg10": 0.4921478451869432,
+      "p50_ms": 136.34664149998343,
+      "p95_ms": 4771.604406449978,
+      "queries": 610,
+      "recall1": 0.20454570376509873,
+      "recall20": 0.6653459319506656
+    },
+    "qpaf_sa_router_tol": {
+      "call_rate": 0.8704918032786885,
+      "called_queries": 531,
+      "gpu_s_per_1000q": 2866.926041027867,
+      "hit1": 0.5426229508196722,
+      "hit3": 0.7868852459016393,
+      "l4_usd_per_1000q": 0.5905867644517406,
+      "mean_ms": 2866.926041027867,
+      "ndcg10": 0.5572499911595865,
+      "p50_ms": 2378.640879000045,
+      "p95_ms": 4852.078665350018,
+      "queries": 610,
+      "recall1": 0.25323584331589405,
+      "recall20": 0.6653459319506656
+    },
+    "static_0": {
+      "call_rate": 0.0,
+      "called_queries": 0,
+      "gpu_s_per_1000q": 121.88834802131446,
+      "hit1": 0.42295081967213116,
+      "hit3": 0.6639344262295083,
+      "l4_usd_per_1000q": 0.025108999692390777,
+      "mean_ms": 121.88834802131446,
+      "ndcg10": 0.4591111731926461,
+      "p50_ms": 131.21738450001885,
+      "p95_ms": 141.44456454995975,
+      "queries": 610,
+      "recall1": 0.18599774443845088,
+      "recall20": 0.6525730922711257
+    },
+    "static_100": {
+      "call_rate": 1.0,
+      "called_queries": 610,
+      "gpu_s_per_1000q": 3276.99672741147,
+      "hit1": 0.5295081967213116,
+      "hit3": 0.7754098360655739,
+      "l4_usd_per_1000q": 0.6750613258467628,
+      "mean_ms": 3276.99672741147,
+      "ndcg10": 0.5516286240954851,
+      "p50_ms": 3305.2898955000956,
+      "p95_ms": 4849.086337750055,
+      "queries": 610,
+      "recall1": 0.2515288845187713,
+      "recall20": 0.6525730922711257
+    },
+    "static_router_25pct": {
+      "call_rate": 0.3344262295081967,
+      "called_queries": 204,
+      "gpu_s_per_1000q": 1085.6444569918121,
+      "hit1": 0.4770491803278689,
+      "hit3": 0.7081967213114755,
+      "l4_usd_per_1000q": 0.22364275814031329,
+      "mean_ms": 1085.6444569918121,
+      "ndcg10": 0.49408999750374233,
+      "p50_ms": 134.94547049998573,
+      "p95_ms": 4798.80646765007,
+      "queries": 610,
+      "recall1": 0.21235070386518082,
+      "recall20": 0.6525730922711257
+    },
+    "static_router_tol": {
+      "call_rate": 0.8868852459016393,
+      "called_queries": 541,
+      "gpu_s_per_1000q": 2886.7419131098404,
+      "hit1": 0.5213114754098361,
+      "hit3": 0.7688524590163935,
+      "l4_usd_per_1000q": 0.5946688341006271,
+      "mean_ms": 2886.7419131098404,
+      "ndcg10": 0.542953539052766,
+      "p50_ms": 2359.4423255000265,
+      "p95_ms": 4845.181000550087,
+      "queries": 610,
+      "recall1": 0.24597332896321575,
+      "recall20": 0.6525730922711257
+    }
+  },
+  "live_contrasts_tau_tol": {
+    "calls_qpaf_sa_tol_minus_static_tol": {
+      "bootstrap_std": 0.005608089322909506,
+      "bootstrap_var": 3.145066585373159e-05,
+      "ci95": [
+        -0.029550078798131756,
+        -0.007227473973914084
+      ],
+      "clusters": 45,
+      "mean": -0.01639344262295082,
+      "queries": 610,
+      "variance_contributions": {
+        "energy": 1.3622416337751824e-05,
+        "physics": 1.7981995344151737e-05
+      },
+      "weights": {
+        "energy": 0.5049180327868853,
+        "physics": 0.49508196721311476
+      }
+    },
+    "latency_ms_qpaf_sa_tol_minus_static_tol": {
+      "bootstrap_std": 20.394003115440324,
+      "bootstrap_var": 415.9153630725897,
+      "ci95": [
+        -61.8219067312134,
+        18.816957821809613
+      ],
+      "clusters": 45,
+      "mean": -19.815872081973374,
+      "queries": 610,
+      "variance_contributions": {
+        "energy": 343.27489855187014,
+        "physics": 76.24359972875565
+      },
+      "weights": {
+        "energy": 0.5049180327868853,
+        "physics": 0.49508196721311476
+      }
+    },
+    "qpaf_sa_tol_vs_qpaf_sa_100": {
+      "hit1": {
+        "bootstrap_std": 0.004116141383288062,
+        "bootstrap_var": 1.6942619887216564e-05,
+        "ci95": [
+          -0.014251726930195665,
+          0.0021556935658753307
+        ],
+        "clusters": 45,
+        "mean": -0.004918032786885247,
+        "queries": 610,
+        "variance_contributions": {
+          "energy": 1.59744525289914e-05,
+          "physics": 9.708325560347436e-07
+        },
+        "weights": {
+          "energy": 0.5049180327868853,
+          "physics": 0.49508196721311476
+        }
+      },
+      "ndcg10": {
+        "bootstrap_std": 0.0028791439675368595,
+        "bootstrap_var": 8.289469985803887e-06,
+        "ci95": [
+          -0.014295619655833359,
+          -0.0031808268870343044
+        ],
+        "clusters": 45,
+        "mean": -0.0073451168308823565,
+        "queries": 610,
+        "variance_contributions": {
+          "energy": 7.368465329542244e-06,
+          "physics": 8.60610386854168e-07
+        },
+        "weights": {
+          "energy": 0.5049180327868853,
+          "physics": 0.49508196721311476
+        }
+      }
+    },
+    "qpaf_sa_tol_vs_static_tol": {
+      "hit1": {
+        "bootstrap_std": 0.006601090384732904,
+        "bootstrap_var": 4.35743942674132e-05,
+        "ci95": [
+          0.00682312299858154,
+          0.03232075770943032
+        ],
+        "clusters": 45,
+        "mean": 0.021311475409836068,
+        "queries": 610,
+        "variance_contributions": {
+          "energy": 2.3083399448353764e-05,
+          "physics": 2.0522466486940775e-05
+        },
+        "weights": {
+          "energy": 0.5049180327868853,
+          "physics": 0.49508196721311476
+        }
+      },
+      "ndcg10": {
+        "bootstrap_std": 0.003725098518833025,
+        "bootstrap_var": 1.3876358975011999e-05,
+        "ci95": [
+          0.0072726726362120206,
+          0.02219993938698743
+        ],
+        "clusters": 45,
+        "mean": 0.014296452106820555,
+        "queries": 610,
+        "variance_contributions": {
+          "energy": 1.1382810705288168e-05,
+          "physics": 2.6310149052943207e-06
+        },
+        "weights": {
+          "energy": 0.5049180327868853,
+          "physics": 0.49508196721311476
+        }
+      }
+    },
+    "static_tol_vs_static_100": {
+      "hit1": {
+        "bootstrap_std": 0.003433883741422996,
+        "bootstrap_var": 1.1791557549609191e-05,
+        "ci95": [
+          -0.01613939366719066,
+          -0.002427200172562559
+        ],
+        "clusters": 45,
+        "mean": -0.00819672131147541,
+        "queries": 610,
+        "variance_contributions": {
+          "energy": 1.1791557549609191e-05,
+          "physics": 0.0
+        },
+        "weights": {
+          "energy": 0.5049180327868853,
+          "physics": 0.49508196721311476
+        }
+      },
+      "ndcg10": {
+        "bootstrap_std": 0.003970138236413383,
+        "bootstrap_var": 1.5761997616231564e-05,
+        "ci95": [
+          -0.018622139577634214,
+          -0.0033821163832372515
+        ],
+        "clusters": 45,
+        "mean": -0.008675085042719176,
+        "queries": 610,
+        "variance_contributions": {
+          "energy": 1.321455764446032e-05,
+          "physics": 2.365021233089797e-06
+        },
+        "weights": {
+          "energy": 0.5049180327868853,
+          "physics": 0.49508196721311476
+        }
+      }
+    }
+  },
+  "provenance": {
+    "source_branch": "origin/demo/pdf-evidence-bge",
+    "source_path": "docs/reports/tasks/qpaf-router-live-20261210/evidence/live-results.json",
+    "source_sha256": "daf9e442291c0cf352d247fade77f1ee2f44c1faaebafe252586ef23dcc57470"
+  },
+  "replay_matched_budget": {
+    "tau_25pct": {
+      "contrast_qpaf_sa_minus_static": {
+        "hit1": {
+          "cluster_counts": {
+            "energy": 26,
+            "physics": 19
+          },
+          "domains": [
+            "physics",
+            "energy"
+          ],
+          "macro2": {
+            "bootstrap_std": 0.006545101997421095,
+            "bootstrap_var": 4.283836015664561e-05,
+            "ci95": [
+              -0.028910875668872127,
+              -0.0029922160862437463
+            ],
+            "clusters": 45,
+            "domain_count": 2,
+            "mean": -0.014674894641782059,
+            "queries": 610
+          },
+          "per_domain": {
+            "energy": {
+              "bootstrap_std": 0.01090194280516303,
+              "bootstrap_var": 0.00011885235692704596,
+              "ci95": [
+                -0.04838709677419355,
+                -0.005479452054794521
+              ],
+              "clusters": 26,
+              "mean": -0.022727272727272728,
+              "queries": 308,
+              "weight": 0.5049180327868853
+            },
+            "physics": {
+              "bootstrap_std": 0.007385142618265001,
+              "bootstrap_var": 5.4540331492114035e-05,
+              "ci95": [
+                -0.020690548508129354,
+                0.01058627752176133
+              ],
+              "clusters": 19,
+              "mean": -0.006622516556291391,
+              "queries": 302,
+              "weight": 0.49508196721311476
+            }
+          },
+          "pooled": {
+            "bootstrap_std": 0.0065695427532457005,
+            "bootstrap_var": 4.31588919867231e-05,
+            "ci95": [
+              -0.029075642621626766,
+              -0.003074976469039714
+            ],
+            "clusters": 45,
+            "mean": -0.014754098360655738,
+            "queries": 610,
+            "variance_contributions": {
+              "energy": 3.030048370741008e-05,
+              "physics": 1.3368170904076239e-05
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "pooled_ci_conditional_on_single_cluster_domains": false,
+          "query_counts": {
+            "energy": 308,
+            "physics": 302
+          },
+          "seed": 20261209,
+          "single_cluster_domains": [],
+          "variance_contributions": {
+            "energy": 3.030048370741008e-05,
+            "physics": 1.3368170904076239e-05
+          },
+          "weights": {
+            "energy": 0.5049180327868853,
+            "physics": 0.49508196721311476
+          }
+        },
+        "ndcg10": {
+          "cluster_counts": {
+            "energy": 26,
+            "physics": 19
+          },
+          "domains": [
+            "physics",
+            "energy"
+          ],
+          "macro2": {
+            "bootstrap_std": 0.004602362387375351,
+            "bootstrap_var": 2.118173954472734e-05,
+            "ci95": [
+              -0.009255881974695757,
+              0.008631296739244218
+            ],
+            "clusters": 45,
+            "domain_count": 2,
+            "mean": 0.0007287962172912931,
+            "queries": 610
+          },
+          "per_domain": {
+            "energy": {
+              "bootstrap_std": 0.00809000636738385,
+              "bootstrap_var": 6.544820302431122e-05,
+              "ci95": [
+                -0.013558901744834503,
+                0.01753050696466266
+              ],
+              "clusters": 26,
+              "mean": 0.004414365017129998,
+              "queries": 308,
+              "weight": 0.5049180327868853
+            },
+            "physics": {
+              "bootstrap_std": 0.0044991555128396435,
+              "bootstrap_var": 2.0242400328715358e-05,
+              "ci95": [
+                -0.012608264106041264,
+                0.006649904152792277
+              ],
+              "clusters": 19,
+              "mean": -0.0029567725825474117,
+              "queries": 302,
+              "weight": 0.49508196721311476
+            }
+          },
+          "pooled": {
+            "bootstrap_std": 0.004626679054665417,
+            "bootstrap_var": 2.140615907487968e-05,
+            "ci95": [
+              -0.00929093683116635,
+              0.008705356655053786
+            ],
+            "clusters": 45,
+            "mean": 0.0007650477136831495,
+            "queries": 610,
+            "variance_contributions": {
+              "energy": 1.6685510163123515e-05,
+              "physics": 4.961536897554839e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "pooled_ci_conditional_on_single_cluster_domains": false,
+          "query_counts": {
+            "energy": 308,
+            "physics": 302
+          },
+          "seed": 20261209,
+          "single_cluster_domains": [],
+          "variance_contributions": {
+            "energy": 1.6685510163123515e-05,
+            "physics": 4.961536897554839e-06
+          },
+          "weights": {
+            "energy": 0.5049180327868853,
+            "physics": 0.49508196721311476
+          }
+        }
+      },
+      "contrast_vs_random": {
+        "qpaf_sa": {
+          "hit1": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.008750028594063533,
+              "bootstrap_var": 7.656300039692943e-05,
+              "ci95": [
+                -0.010241754345330248,
+                0.02415629650992632
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.008190215726824114,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.014752461927749675,
+                "bootstrap_var": 0.00021763513292970366,
+                "ci95": [
+                  -0.016864939936258073,
+                  0.040702910350743145
+                ],
+                "clusters": 26,
+                "mean": 0.016950581885646823,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.009551191538070316,
+                "bootstrap_var": 9.122525979690603e-05,
+                "ci95": [
+                  -0.01756504629478426,
+                  0.022774902921019972
+                ],
+                "clusters": 19,
+                "mean": -0.0005701504319985966,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.008785910414267776,
+              "bootstrap_var": 7.719222180753896e-05,
+              "ci95": [
+                -0.010300145586302987,
+                0.024233090317569827
+              ],
+              "clusters": 45,
+              "mean": 0.008276383262812534,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 5.548438390283099e-05,
+                "physics": 2.235987260015323e-05
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 5.548438390283099e-05,
+              "physics": 2.235987260015323e-05
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "ndcg10": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.00497479011425496,
+              "bootstrap_var": 2.4748536680888882e-05,
+              "ci95": [
+                -0.007931143024943584,
+                0.011679125101522175
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.002254455009862912,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.008676467448451903,
+                "bootstrap_var": 7.528108738404547e-05,
+                "ci95": [
+                  -0.009105779660775722,
+                  0.025028831738538194
+                ],
+                "clusters": 26,
+                "mean": 0.009522300848199279,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.005039527027448706,
+                "bootstrap_var": 2.5396832660385993e-05,
+                "ci95": [
+                  -0.014712264975631783,
+                  0.0069094020501836145
+                ],
+                "clusters": 19,
+                "mean": -0.005013390828473455,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.0049996344774598965,
+              "bootstrap_var": 2.4996344908205694e-05,
+              "ci95": [
+                -0.007944792035706813,
+                0.011791638446666615
+              ],
+              "clusters": 45,
+              "mean": 0.002325942018108844,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 1.9192327529159073e-05,
+                "physics": 6.224919983762011e-06
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 1.9192327529159073e-05,
+              "physics": 6.224919983762011e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          }
+        },
+        "static": {
+          "hit1": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.008065946061837335,
+              "bootstrap_var": 6.505948587246921e-05,
+              "ci95": [
+                0.0054838617028448,
+                0.03734393070028813
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.023112694959296017,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.01270562290269952,
+                "bootstrap_var": 0.0001614328533456026,
+                "ci95": [
+                  0.007040429808286954,
+                  0.05844155844155843
+                ],
+                "clusters": 26,
+                "mean": 0.032256704334626414,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.00994459848489085,
+                "bootstrap_var": 9.88950390256934e-05,
+                "ci95": [
+                  -0.012309193510155088,
+                  0.028645189864025082
+                ],
+                "clusters": 19,
+                "mean": 0.013968685583965619,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.008085378632577984,
+              "bootstrap_var": 6.537334763214864e-05,
+              "ci95": [
+                0.0056120142957948,
+                0.03751109896715081
+              ],
+              "clusters": 45,
+              "mean": 0.02320263603511894,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 4.1156049985964116e-05,
+                "physics": 2.423978269094152e-05
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 4.1156049985964116e-05,
+              "physics": 2.423978269094152e-05
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "ndcg10": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.003979201683404216,
+              "bootstrap_var": 1.583404603720695e-05,
+              "ci95": [
+                -0.0014771217796302103,
+                0.01441293809350262
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.007034813604350996,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.006376005560095944,
+                "bootstrap_var": 4.06534469023744e-05,
+                "ci95": [
+                  0.0012883912475449022,
+                  0.026722131012603477
+                ],
+                "clusters": 26,
+                "mean": 0.014067078649989023,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.004747660756477047,
+                "bootstrap_var": 2.2540282658592202e-05,
+                "ci95": [
+                  -0.012094028991751205,
+                  0.007298191552316877
+                ],
+                "clusters": 19,
+                "mean": 2.548558712969773e-06,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.003990570409972906,
+              "bootstrap_var": 1.5924652196951324e-05,
+              "ci95": [
+                -0.001398597935121442,
+                0.014490886471896188
+              ],
+              "clusters": 45,
+              "mean": 0.0071039834244720265,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 1.03642799971697e-05,
+                "physics": 5.524761998372059e-06
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 1.03642799971697e-05,
+              "physics": 5.524761998372059e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          }
+        }
+      },
+      "latency_note": "replay_only_no_live_latency",
+      "live_latency_ms": null,
+      "macro2": {
+        "qpaf_sa": {
+          "domain_count": 2,
+          "hit1": 0.45893179668014106,
+          "ndcg10": 0.4918920390676679,
+          "routed_rate": 0.29721768297927237
+        },
+        "static": {
+          "domain_count": 2,
+          "hit1": 0.4736066913219231,
+          "ndcg10": 0.4911632428503766,
+          "routed_rate": 0.29721768297927237
+        }
+      },
+      "per_domain": {
+        "energy": {
+          "qpaf_sa": {
+            "hit1": 0.4675324675324675,
+            "ndcg10": 0.517898994527324,
+            "queries": 308,
+            "routed_count": 76,
+            "routed_rate": 0.24675324675324675
+          },
+          "static": {
+            "hit1": 0.4902597402597403,
+            "ndcg10": 0.5134846295101939,
+            "queries": 308,
+            "routed_count": 76,
+            "routed_rate": 0.24675324675324675
+          }
+        },
+        "physics": {
+          "qpaf_sa": {
+            "hit1": 0.4503311258278146,
+            "ndcg10": 0.46588508360801173,
+            "queries": 302,
+            "routed_count": 105,
+            "routed_rate": 0.347682119205298
+          },
+          "static": {
+            "hit1": 0.45695364238410596,
+            "ndcg10": 0.46884185619055924,
+            "queries": 302,
+            "routed_count": 105,
+            "routed_rate": 0.347682119205298
+          }
+        }
+      },
+      "pooled": {
+        "qpaf_sa": {
+          "hit1": 0.45901639344262296,
+          "ndcg10": 0.4921478451869432,
+          "queries": 610,
+          "routed_count": 181,
+          "routed_rate": 0.2967213114754098
+        },
+        "static": {
+          "hit1": 0.4737704918032787,
+          "ndcg10": 0.4913827974732601,
+          "queries": 610,
+          "routed_count": 181,
+          "routed_rate": 0.2967213114754098
+        }
+      },
+      "quotas_by_domain": {
+        "energy": 76,
+        "physics": 105
+      },
+      "random_baseline": {
+        "by_family": {
+          "qpaf_sa": {
+            "hit1": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.45074158095331696,
+                "mc_mean": 0.4503959748860411,
+                "mc_p5": 0.43597714371720997,
+                "mc_p50": 0.45071815601616927,
+                "mc_p95": 0.4654253031736476,
+                "mc_std": 0.008800704262509004
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 76,
+                  "exact_expectation": 0.4505818856468207,
+                  "mc_mean": 0.45080519480519476,
+                  "mc_p5": 0.4318181818181818,
+                  "mc_p50": 0.4512987012987013,
+                  "mc_p95": 0.4707792207792208,
+                  "mc_std": 0.012276375462717091,
+                  "mean_after": 0.6168831168831169,
+                  "mean_before": 0.3961038961038961,
+                  "rate": 0.24675324675324675,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 105,
+                  "exact_expectation": 0.4509012762598132,
+                  "mc_mean": 0.4499867549668874,
+                  "mc_p5": 0.43029801324503314,
+                  "mc_p50": 0.4503311258278146,
+                  "mc_p95": 0.47019867549668876,
+                  "mc_std": 0.012765827866789998,
+                  "mean_after": 0.4768211920529801,
+                  "mean_before": 0.4370860927152318,
+                  "rate": 0.347682119205298,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 181,
+                "exact_expectation": 0.45074001017981047,
+                "mc_mean": 0.45039999999999997,
+                "mc_p5": 0.4360655737704918,
+                "mc_p50": 0.4508196721311476,
+                "mc_p95": 0.46557377049180326,
+                "mc_std": 0.008797715371267114,
+                "rate": 0.2967213114754098,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 76,
+                "physics": 105
+              },
+              "seed": 20261209
+            },
+            "ndcg10": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.4896375840578049,
+                "mc_mean": 0.48957366700587635,
+                "mc_p5": 0.4834669953684041,
+                "mc_p50": 0.4894991677718681,
+                "mc_p95": 0.49596922080442113,
+                "mc_std": 0.0038333859806556785
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 76,
+                  "exact_expectation": 0.5083766936791247,
+                  "mc_mean": 0.5083561029342224,
+                  "mc_p5": 0.4990626845092235,
+                  "mc_p50": 0.5081094715239014,
+                  "mc_p95": 0.5184391472354617,
+                  "mc_std": 0.006048076680044383,
+                  "mean_after": 0.6235325875017945,
+                  "mean_before": 0.4706532112199743,
+                  "rate": 0.24675324675324675,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 105,
+                  "exact_expectation": 0.4708984744364851,
+                  "mc_mean": 0.47079123107753024,
+                  "mc_p5": 0.46325967471651835,
+                  "mc_p50": 0.4706231179677701,
+                  "mc_p95": 0.4788518879106686,
+                  "mc_std": 0.0047444433235768165,
+                  "mean_after": 0.5044866851775934,
+                  "mean_before": 0.45299612861000604,
+                  "rate": 0.347682119205298,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 181,
+                "exact_expectation": 0.48982190316883434,
+                "mc_mean": 0.4897584122773027,
+                "mc_p5": 0.4836621243655524,
+                "mc_p50": 0.4896752091418961,
+                "mc_p95": 0.49617125772959975,
+                "mc_std": 0.0038425875345774927,
+                "rate": 0.2967213114754098,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 76,
+                "physics": 105
+              },
+              "seed": 20261209
+            }
+          },
+          "static": {
+            "hit1": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.4504939963626271,
+                "mc_mean": 0.4500090737077492,
+                "mc_p5": 0.43601100885869093,
+                "mc_p50": 0.4493366732605143,
+                "mc_p95": 0.4638664315816634,
+                "mc_std": 0.00832081475339179
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 76,
+                  "exact_expectation": 0.4580030359251138,
+                  "mc_mean": 0.45775324675324675,
+                  "mc_p5": 0.4383116883116883,
+                  "mc_p50": 0.4577922077922078,
+                  "mc_p95": 0.4772727272727273,
+                  "mc_std": 0.011564940533917345,
+                  "mean_after": 0.5974025974025974,
+                  "mean_before": 0.41233766233766234,
+                  "rate": 0.24675324675324675,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 105,
+                  "exact_expectation": 0.44298495680014033,
+                  "mc_mean": 0.44226490066225166,
+                  "mc_p5": 0.4205298013245033,
+                  "mc_p50": 0.44370860927152317,
+                  "mc_p95": 0.46357615894039733,
+                  "mc_std": 0.012476856343365227,
+                  "mean_after": 0.4602649006622517,
+                  "mean_before": 0.4337748344370861,
+                  "rate": 0.347682119205298,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 181,
+                "exact_expectation": 0.4505678557681597,
+                "mc_mean": 0.45008524590163934,
+                "mc_p5": 0.4360655737704918,
+                "mc_p50": 0.44918032786885254,
+                "mc_p95": 0.4639344262295082,
+                "mc_std": 0.00831477219835647,
+                "rate": 0.2967213114754098,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 76,
+                "physics": 105
+              },
+              "seed": 20261209
+            },
+            "ndcg10": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.4841284292460255,
+                "mc_mean": 0.48400390135414695,
+                "mc_p5": 0.47778250649189574,
+                "mc_p50": 0.48386728479562857,
+                "mc_p95": 0.4901757240633812,
+                "mc_std": 0.003769723518870998
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 76,
+                  "exact_expectation": 0.49941755086020495,
+                  "mc_mean": 0.49922767459227935,
+                  "mc_p5": 0.4900270990089202,
+                  "mc_p50": 0.49891680406593963,
+                  "mc_p95": 0.5099775802483624,
+                  "mc_std": 0.00602492429974632,
+                  "mean_after": 0.6028694237192923,
+                  "mean_before": 0.46552814423395217,
+                  "rate": 0.24675324675324675,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 105,
+                  "exact_expectation": 0.4688393076318461,
+                  "mc_mean": 0.4687801281160145,
+                  "mc_p5": 0.46129345321973253,
+                  "mc_p50": 0.46851096211652243,
+                  "mc_p95": 0.47688977564411805,
+                  "mc_std": 0.004833408293693862,
+                  "mean_after": 0.49936979534007886,
+                  "mean_before": 0.45256671266045306,
+                  "rate": 0.347682119205298,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 181,
+                "exact_expectation": 0.484278814048788,
+                "mc_mean": 0.48415364338599737,
+                "mc_p5": 0.4779218468295708,
+                "mc_p50": 0.48402085745763934,
+                "mc_p95": 0.49039313766015463,
+                "mc_std": 0.0037783535455416122,
+                "rate": 0.2967213114754098,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 76,
+                "physics": 105
+              },
+              "seed": 20261209
+            }
+          }
+        },
+        "quotas_by_domain": {
+          "energy": 76,
+          "physics": 105
+        }
+      }
+    },
+    "tau_tol": {
+      "contrast_qpaf_sa_minus_static": {
+        "hit1": {
+          "cluster_counts": {
+            "energy": 26,
+            "physics": 19
+          },
+          "domains": [
+            "physics",
+            "energy"
+          ],
+          "macro2": {
+            "bootstrap_std": 0.006042771977407498,
+            "bootstrap_var": 3.651509317094133e-05,
+            "ci95": [
+              0.006521562101685314,
+              0.030184001727342327
+            ],
+            "clusters": 45,
+            "domain_count": 2,
+            "mean": 0.019641782059000603,
+            "queries": 610
+          },
+          "per_domain": {
+            "energy": {
+              "bootstrap_std": 0.009515442778815195,
+              "bootstrap_var": 9.054365127690624e-05,
+              "ci95": [
+                0.004273504273504274,
+                0.04182737187222509
+              ],
+              "clusters": 26,
+              "mean": 0.022727272727272728,
+              "queries": 308,
+              "weight": 0.5049180327868853
+            },
+            "physics": {
+              "bootstrap_std": 0.007472139202349446,
+              "bootstrap_var": 5.583286425928742e-05,
+              "ci95": [
+                0.0,
+                0.025083761882499608
+              ],
+              "clusters": 19,
+              "mean": 0.016556291390728478,
+              "queries": 302,
+              "weight": 0.49508196721311476
+            }
+          },
+          "pooled": {
+            "bootstrap_std": 0.0060571734350026,
+            "bootstrap_var": 3.668935002170119e-05,
+            "ci95": [
+              0.006577777894597341,
+              0.030310584082290235
+            ],
+            "clusters": 45,
+            "mean": 0.019672131147540985,
+            "queries": 610,
+            "variance_contributions": {
+              "energy": 2.3083399448353764e-05,
+              "physics": 1.3684978639892636e-05
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "pooled_ci_conditional_on_single_cluster_domains": false,
+          "query_counts": {
+            "energy": 308,
+            "physics": 302
+          },
+          "seed": 20261209,
+          "single_cluster_domains": [],
+          "variance_contributions": {
+            "energy": 2.3083399448353764e-05,
+            "physics": 1.3684978639892636e-05
+          },
+          "weights": {
+            "energy": 0.5049180327868853,
+            "physics": 0.49508196721311476
+          }
+        },
+        "ndcg10": {
+          "cluster_counts": {
+            "energy": 26,
+            "physics": 19
+          },
+          "domains": [
+            "physics",
+            "energy"
+          ],
+          "macro2": {
+            "bootstrap_std": 0.0037372934410237497,
+            "bootstrap_var": 1.396736226431914e-05,
+            "ci95": [
+              0.008026792768892366,
+              0.02306067153614744
+            ],
+            "clusters": 45,
+            "domain_count": 2,
+            "mean": 0.014967181410237436,
+            "queries": 610
+          },
+          "per_domain": {
+            "energy": {
+              "bootstrap_std": 0.006781874080571961,
+              "bootstrap_var": 4.599381604473378e-05,
+              "ci95": [
+                0.010046786133829463,
+                0.03729769982728595
+              ],
+              "clusters": 26,
+              "mean": 0.023040644127940373,
+              "queries": 308,
+              "weight": 0.5049180327868853
+            },
+            "physics": {
+              "bootstrap_std": 0.003234595984052729,
+              "bootstrap_var": 1.0462611180050042e-05,
+              "ci95": [
+                0.0014860248709092393,
+                0.015203310407220309
+              ],
+              "clusters": 19,
+              "mean": 0.0068937186925344986,
+              "queries": 302,
+              "weight": 0.49508196721311476
+            }
+          },
+          "pooled": {
+            "bootstrap_std": 0.003760782578972032,
+            "bootstrap_var": 1.4143485606299528e-05,
+            "ci95": [
+              0.008061905708795431,
+              0.023176961163638515
+            ],
+            "clusters": 45,
+            "mean": 0.015046592518936154,
+            "queries": 610,
+            "variance_contributions": {
+              "energy": 1.1725765561052476e-05,
+              "physics": 2.564450389855641e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "pooled_ci_conditional_on_single_cluster_domains": false,
+          "query_counts": {
+            "energy": 308,
+            "physics": 302
+          },
+          "seed": 20261209,
+          "single_cluster_domains": [],
+          "variance_contributions": {
+            "energy": 1.1725765561052476e-05,
+            "physics": 2.564450389855641e-06
+          },
+          "weights": {
+            "energy": 0.5049180327868853,
+            "physics": 0.49508196721311476
+          }
+        }
+      },
+      "contrast_vs_random": {
+        "qpaf_sa": {
+          "hit1": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.0038023946112291144,
+              "bootstrap_var": 1.4458204779504209e-05,
+              "ci95": [
+                0.005414195648859693,
+                0.020265856189602326
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.013819840052968355,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.0067299528617453,
+                "bootstrap_var": 4.529226552131376e-05,
+                "ci95": [
+                  0.00538096717182207,
+                  0.03220806588047966
+                ],
+                "clusters": 26,
+                "mean": 0.01998650699949401,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.003613484003831894,
+                "bootstrap_var": 1.3057266645948975e-05,
+                "ci95": [
+                  -0.0019340092598019107,
+                  0.011852764515632217
+                ],
+                "clusters": 19,
+                "mean": 0.0076531731064427,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.0038233704190763908,
+              "bootstrap_var": 1.4618161361468374e-05,
+              "ci95": [
+                0.0054395220725172826,
+                0.020381326399818805
+              ],
+              "clusters": 45,
+              "mean": 0.013880495793425984,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 1.1546910713286506e-05,
+                "physics": 3.200416412730799e-06
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 1.1546910713286506e-05,
+              "physics": 3.200416412730799e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "ndcg10": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.0025922746339580127,
+              "bootstrap_var": 6.719887777862148e-06,
+              "ci95": [
+                0.0009295687474134153,
+                0.011213133748486396
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.006935307789975858,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.004819171583909127,
+                "bootstrap_var": 2.3224414755157207e-05,
+                "ci95": [
+                  -0.0010802307951711988,
+                  0.01782352632379718
+                ],
+                "clusters": 26,
+                "mean": 0.01036541728507678,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.0019122177572231,
+                "bootstrap_var": 3.6565767510393433e-06,
+                "ci95": [
+                  -0.0003157449376569041,
+                  0.007849350867035846
+                ],
+                "clusters": 19,
+                "mean": 0.0035051982948749367,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.0026108951057760036,
+              "bootstrap_var": 6.816773253365088e-06,
+              "ci95": [
+                0.0009222818732616746,
+                0.011273308704541357
+              ],
+              "clusters": 45,
+              "mean": 0.006969046571894885,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 5.92088385201084e-06,
+                "physics": 8.962494652023442e-07
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 5.92088385201084e-06,
+              "physics": 8.962494652023442e-07
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          }
+        },
+        "static": {
+          "hit1": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.003503481075283755,
+              "bootstrap_var": 1.2274379644871417e-05,
+              "ci95": [
+                0.0007107861112342783,
+                0.01460063726052918
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.008805835076947302,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.006461898509578067,
+                "bootstrap_var": 4.175613234808724e-05,
+                "ci95": [
+                  -0.00313757269208003,
+                  0.02279305640702045
+                ],
+                "clusters": 26,
+                "mean": 0.011405801990217573,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.00278048644971875,
+                "bootstrap_var": 7.73110489706958e-06,
+                "ci95": [
+                  -0.0012931541204592657,
+                  0.009105960264900662
+                ],
+                "clusters": 19,
+                "mean": 0.006205868163677032,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.0035274526533607413,
+              "bootstrap_var": 1.2442922221701734e-05,
+              "ci95": [
+                0.0006480221609502265,
+                0.014668087037513367
+              ],
+              "clusters": 45,
+              "mean": 0.008831408521995862,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 1.0645401072477691e-05,
+                "physics": 1.8949413894983444e-06
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 1.0645401072477691e-05,
+              "physics": 1.8949413894983444e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          },
+          "ndcg10": {
+            "cluster_counts": {
+              "energy": 26,
+              "physics": 19
+            },
+            "domains": [
+              "physics",
+              "energy"
+            ],
+            "macro2": {
+              "bootstrap_std": 0.0036506997392901663,
+              "bootstrap_var": 1.3327608586453288e-05,
+              "ci95": [
+                -0.005608389758637382,
+                0.00857695235543024
+              ],
+              "clusters": 45,
+              "domain_count": 2,
+              "mean": 0.003441737060833808,
+              "queries": 610
+            },
+            "per_domain": {
+              "energy": {
+                "bootstrap_std": 0.006671612713469816,
+                "bootstrap_var": 4.451041619853208e-05,
+                "ci95": [
+                  -0.010695968083677067,
+                  0.015083907698685063
+                ],
+                "clusters": 26,
+                "mean": 0.005667312093411049,
+                "queries": 308,
+                "weight": 0.5049180327868853
+              },
+              "physics": {
+                "bootstrap_std": 0.0029181092570759125,
+                "bootstrap_var": 8.515361636232135e-06,
+                "ci95": [
+                  -0.006979838562765899,
+                  0.004580407446976422
+                ],
+                "clusters": 19,
+                "mean": 0.0012161620282565668,
+                "queries": 302,
+                "weight": 0.49508196721311476
+              }
+            },
+            "pooled": {
+              "bootstrap_std": 0.0036750386524375426,
+              "bootstrap_var": 1.350590909690995e-05,
+              "ci95": [
+                -0.005676863758208416,
+                0.008635902199077866
+              ],
+              "clusters": 45,
+              "mean": 0.0034636279627935844,
+              "queries": 610,
+              "variance_contributions": {
+                "energy": 1.1347584311361321e-05,
+                "physics": 2.0871675427866584e-06
+              },
+              "weights": {
+                "energy": 0.5049180327868853,
+                "physics": 0.49508196721311476
+              }
+            },
+            "pooled_ci_conditional_on_single_cluster_domains": false,
+            "query_counts": {
+              "energy": 308,
+              "physics": 302
+            },
+            "seed": 20261209,
+            "single_cluster_domains": [],
+            "variance_contributions": {
+              "energy": 1.1347584311361321e-05,
+              "physics": 2.0871675427866584e-06
+            },
+            "weights": {
+              "energy": 0.5049180327868853,
+              "physics": 0.49508196721311476
+            }
+          }
+        }
+      },
+      "latency_note": "replay_only_no_live_latency",
+      "live_latency_ms": null,
+      "macro2": {
+        "qpaf_sa": {
+          "domain_count": 2,
+          "hit1": 0.5420142771136149,
+          "ndcg10": 0.5567154012969313,
+          "routed_rate": 0.8706889137352714
+        },
+        "static": {
+          "domain_count": 2,
+          "hit1": 0.5223724950546142,
+          "ndcg10": 0.5417482198866941,
+          "routed_rate": 0.8706889137352714
+        }
+      },
+      "per_domain": {
+        "energy": {
+          "qpaf_sa": {
+            "hit1": 0.6038961038961039,
+            "ndcg10": 0.6110653706668592,
+            "queries": 308,
+            "routed_count": 262,
+            "routed_rate": 0.8506493506493507
+          },
+          "static": {
+            "hit1": 0.5811688311688312,
+            "ndcg10": 0.5880247265389189,
+            "queries": 308,
+            "routed_count": 262,
+            "routed_rate": 0.8506493506493507
+          }
+        },
+        "physics": {
+          "qpaf_sa": {
+            "hit1": 0.48013245033112584,
+            "ndcg10": 0.5023654319270036,
+            "queries": 302,
+            "routed_count": 269,
+            "routed_rate": 0.890728476821192
+          },
+          "static": {
+            "hit1": 0.46357615894039733,
+            "ndcg10": 0.49547171323446915,
+            "queries": 302,
+            "routed_count": 269,
+            "routed_rate": 0.890728476821192
+          }
+        }
+      },
+      "pooled": {
+        "qpaf_sa": {
+          "hit1": 0.5426229508196722,
+          "ndcg10": 0.5572499911595865,
+          "queries": 610,
+          "routed_count": 531,
+          "routed_rate": 0.8704918032786885
+        },
+        "static": {
+          "hit1": 0.5229508196721312,
+          "ndcg10": 0.5422033986406504,
+          "queries": 610,
+          "routed_count": 531,
+          "routed_rate": 0.8704918032786885
+        }
+      },
+      "quotas_by_domain": {
+        "energy": 262,
+        "physics": 269
+      },
+      "random_baseline": {
+        "by_family": {
+          "qpaf_sa": {
+            "hit1": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.5281944370606465,
+                "mc_mean": 0.5280936935580975,
+                "mc_p5": 0.5175330050743958,
+                "mc_p50": 0.5274361400189215,
+                "mc_p95": 0.5387352713511654,
+                "mc_std": 0.0063539301767435545
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 262,
+                  "exact_expectation": 0.5839095968966099,
+                  "mc_mean": 0.5840681818181819,
+                  "mc_p5": 0.5681818181818182,
+                  "mc_p50": 0.5844155844155845,
+                  "mc_p95": 0.6006493506493507,
+                  "mc_std": 0.009778901164987955,
+                  "mean_after": 0.6168831168831169,
+                  "mean_before": 0.3961038961038961,
+                  "rate": 0.8506493506493507,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 269,
+                  "exact_expectation": 0.47247927722468314,
+                  "mc_mean": 0.47211920529801327,
+                  "mc_p5": 0.4602649006622517,
+                  "mc_p50": 0.47350993377483447,
+                  "mc_p95": 0.48344370860927155,
+                  "mc_std": 0.008020903788988547,
+                  "mean_after": 0.4768211920529801,
+                  "mean_before": 0.4370860927152318,
+                  "rate": 0.890728476821192,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 531,
+                "exact_expectation": 0.5287424550262462,
+                "mc_mean": 0.528644262295082,
+                "mc_p5": 0.5180327868852459,
+                "mc_p50": 0.5278688524590165,
+                "mc_p95": 0.539344262295082,
+                "mc_std": 0.006366329858880813,
+                "rate": 0.8704918032786885,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 262,
+                "physics": 269
+              },
+              "seed": 20261209
+            },
+            "ndcg10": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.5497800935069554,
+                "mc_mean": 0.5498447470857366,
+                "mc_p5": 0.5450450274334264,
+                "mc_p50": 0.5498455928119504,
+                "mc_p95": 0.5545479768446494,
+                "mc_std": 0.002942861617392016
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 262,
+                  "exact_expectation": 0.6006999533817824,
+                  "mc_mean": 0.60082433874606,
+                  "mc_p5": 0.592484004896684,
+                  "mc_p50": 0.6009823978526809,
+                  "mc_p95": 0.6086839315188748,
+                  "mc_std": 0.0049894732644770925,
+                  "mean_after": 0.6235325875017945,
+                  "mean_before": 0.4706532112199743,
+                  "rate": 0.8506493506493507,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 269,
+                  "exact_expectation": 0.4988602336321286,
+                  "mc_mean": 0.49886515542541315,
+                  "mc_p5": 0.4935280518198975,
+                  "mc_p50": 0.49894010988512494,
+                  "mc_p95": 0.5038720203089122,
+                  "mc_std": 0.0031815049217711485,
+                  "mean_after": 0.5044866851775934,
+                  "mean_before": 0.45299612861000604,
+                  "rate": 0.890728476821192,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 531,
+                "exact_expectation": 0.5502809445876915,
+                "mc_mean": 0.5503461856922315,
+                "mc_p5": 0.5455272060415836,
+                "mc_p50": 0.5503462294312057,
+                "mc_p95": 0.5550369763034142,
+                "mc_std": 0.002955324683182587,
+                "rate": 0.8704918032786885,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 262,
+                "physics": 269
+              },
+              "seed": 20261209
+            }
+          },
+          "static": {
+            "hit1": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.5135666599776669,
+                "mc_mean": 0.513316816461684,
+                "mc_p5": 0.5043524769932055,
+                "mc_p50": 0.512696740345747,
+                "mc_p95": 0.5226036380837705,
+                "mc_std": 0.006088046243660227
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 262,
+                  "exact_expectation": 0.5697630291786135,
+                  "mc_mean": 0.5696071428571429,
+                  "mc_p5": 0.5551948051948052,
+                  "mc_p50": 0.5681818181818181,
+                  "mc_p95": 0.5844155844155844,
+                  "mc_std": 0.009308775627161862,
+                  "mean_after": 0.5974025974025974,
+                  "mean_before": 0.41233766233766234,
+                  "rate": 0.8506493506493507,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 269,
+                  "exact_expectation": 0.4573702907767203,
+                  "mc_mean": 0.45702649006622514,
+                  "mc_p5": 0.44370860927152317,
+                  "mc_p50": 0.45695364238410596,
+                  "mc_p95": 0.47019867549668876,
+                  "mc_std": 0.007718511084338952,
+                  "mean_after": 0.4602649006622517,
+                  "mean_before": 0.4337748344370861,
+                  "rate": 0.890728476821192,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 531,
+                "exact_expectation": 0.5141194111501353,
+                "mc_mean": 0.5138704918032786,
+                "mc_p5": 0.5049180327868852,
+                "mc_p50": 0.5131147540983607,
+                "mc_p95": 0.5230327868852459,
+                "mc_std": 0.006099259364415505,
+                "rate": 0.8704918032786885,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 262,
+                "physics": 269
+              },
+              "seed": 20261209
+            },
+            "ndcg10": {
+              "domains": [
+                "physics",
+                "energy"
+              ],
+              "macro2": {
+                "domain_count": 2,
+                "exact_expectation": 0.5383064828258601,
+                "mc_mean": 0.5382710901173273,
+                "mc_p5": 0.5331913637413154,
+                "mc_p50": 0.538291509411482,
+                "mc_p95": 0.5430592702336314,
+                "mc_std": 0.0029648481020171764
+              },
+              "per_domain": {
+                "energy": {
+                  "budget": 262,
+                  "exact_expectation": 0.5823574144455077,
+                  "mc_mean": 0.5822983809184106,
+                  "mc_p5": 0.5733642228042305,
+                  "mc_p50": 0.5823861018092413,
+                  "mc_p95": 0.5903793277540241,
+                  "mc_std": 0.0050485975301934015,
+                  "mean_after": 0.6028694237192923,
+                  "mean_before": 0.46552814423395217,
+                  "rate": 0.8506493506493507,
+                  "total_queries": 308
+                },
+                "physics": {
+                  "budget": 269,
+                  "exact_expectation": 0.49425555120621245,
+                  "mc_mean": 0.4942437993162441,
+                  "mc_p5": 0.48906166240214344,
+                  "mc_p50": 0.4943605842713925,
+                  "mc_p95": 0.49901854277691265,
+                  "mc_std": 0.0031297050886412814,
+                  "mean_after": 0.49936979534007886,
+                  "mean_before": 0.45256671266045306,
+                  "rate": 0.890728476821192,
+                  "total_queries": 302
+                }
+              },
+              "pooled": {
+                "budget": 531,
+                "exact_expectation": 0.5387397706778566,
+                "mc_mean": 0.5387041454366822,
+                "mc_p5": 0.5335938129559612,
+                "mc_p50": 0.538714916889395,
+                "mc_p95": 0.5435158905426134,
+                "mc_std": 0.0029779792985956946,
+                "rate": 0.8704918032786885,
+                "total_queries": 610,
+                "weights": {
+                  "energy": 0.5049180327868853,
+                  "physics": 0.49508196721311476
+                }
+              },
+              "quotas_by_domain": {
+                "energy": 262,
+                "physics": 269
+              },
+              "seed": 20261209
+            }
+          }
+        },
+        "quotas_by_domain": {
+          "energy": 262,
+          "physics": 269
+        }
+      }
+    }
+  },
+  "total_locked_queries": 610,
+  "verdicts": {
+    "call_saving_verdict": "CALL_SAVING_NOT_CONFIRMED",
+    "cluster_counts": {
+      "energy": 26,
+      "physics": 19
+    },
+    "k1_guard_triggered": false,
+    "live_latency_verdict": "LIVE_LATENCY_FASTER_NOT_CONFIRMED",
+    "non_single_cluster_domains": [
+      "physics",
+      "energy"
+    ],
+    "per_domain_conditions": {
+      "energy": {
+        "CallsReduced": false,
+        "DirectNI": true,
+        "LatencyFaster": false,
+        "SelfRetain(qpaf_sa)": false,
+        "SelfRetain(static)": false
+      },
+      "physics": {
+        "CallsReduced": true,
+        "DirectNI": true,
+        "LatencyFaster": false,
+        "SelfRetain(qpaf_sa)": false,
+        "SelfRetain(static)": false
+      }
+    },
+    "per_domain_point_estimate_checks": {
+      "energy": {
+        "CallsReduced_point": true,
+        "DirectNI_point": true,
+        "LatencyFaster_point": true,
+        "SelfRetain(qpaf_sa)_point": false,
+        "SelfRetain(static)_point": false
+      },
+      "physics": {
+        "CallsReduced_point": true,
+        "DirectNI_point": true,
+        "LatencyFaster_point": false,
+        "SelfRetain(qpaf_sa)_point": true,
+        "SelfRetain(static)_point": true
+      }
+    },
+    "pooled_conditions": {
+      "CallsReduced": true,
+      "DirectNI": true,
+      "LatencyFaster": false,
+      "SelfRetain(qpaf_sa)": false,
+      "SelfRetain(static)": false
+    },
+    "pooled_point_estimate_checks": {
+      "CallsReduced_point": true,
+      "DirectNI_point": true,
+      "LatencyFaster_point": true,
+      "SelfRetain(qpaf_sa)_point": false,
+      "SelfRetain(static)_point": false
+    },
+    "raw_latency_faster": false,
+    "single_cluster_domains": [],
+    "tol_hit1": -0.01,
+    "tol_ndcg10": -0.005
+  }
+}

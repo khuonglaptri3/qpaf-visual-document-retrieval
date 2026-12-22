@@ -1,0 +1,1216 @@
+{
+  "lambda_transfer": 0.8,
+  "provenance": {
+    "source_branch": "origin/demo/pdf-evidence-bge",
+    "source_path": "docs/reports/tasks/qpaf-router-live-20261210/evidence/offline-router-analysis.json",
+    "source_sha256": "bad217c0991c6d036d4ec3d14da7769835323061ffeb2e82a2bcb45ff0e6e915"
+  },
+  "tol_hit1": -0.01,
+  "tol_ndcg10": -0.005,
+  "vidore_v3_dev_calibration": {
+    "arms": {
+      "qpaf_sa": {
+        "aurc_hit1": {
+          "aurc_margin": 0.5874017099518339,
+          "aurc_random": 0.566321243523316,
+          "aurc_vs_random": 0.021080466428517807,
+          "mean_after": 0.6259067357512953,
+          "mean_before": 0.5067357512953368,
+          "sampled_grid": [
+            {
+              "budget": 0,
+              "diff_vs_random": 0.0,
+              "margin": 0.5067357512953368,
+              "pct": 0,
+              "random_expectation": 0.5067357512953368,
+              "rate": 0.0
+            },
+            {
+              "budget": 96,
+              "diff_vs_random": 0.009906306209562676,
+              "margin": 0.5284974093264249,
+              "pct": 10,
+              "random_expectation": 0.5185911031168622,
+              "rate": 0.09948186528497409
+            },
+            {
+              "budget": 241,
+              "diff_vs_random": 0.025160406990791695,
+              "margin": 0.5616580310880829,
+              "pct": 25,
+              "random_expectation": 0.5364976240972912,
+              "rate": 0.24974093264248703
+            },
+            {
+              "budget": 482,
+              "diff_vs_random": 0.035813041960857994,
+              "margin": 0.6020725388601036,
+              "pct": 50,
+              "random_expectation": 0.5662594968992456,
+              "rate": 0.49948186528497407
+            },
+            {
+              "budget": 723,
+              "diff_vs_random": 0.02366774946978445,
+              "margin": 0.6196891191709845,
+              "pct": 75,
+              "random_expectation": 0.5960213697012,
+              "rate": 0.7492227979274612
+            },
+            {
+              "budget": 868,
+              "diff_vs_random": 0.011978845069666288,
+              "margin": 0.6259067357512953,
+              "pct": 90,
+              "random_expectation": 0.613927890681629,
+              "rate": 0.8994818652849741
+            },
+            {
+              "budget": 965,
+              "diff_vs_random": 0.0,
+              "margin": 0.6259067357512953,
+              "pct": 100,
+              "random_expectation": 0.6259067357512953,
+              "rate": 1.0
+            }
+          ],
+          "total_queries": 965
+        },
+        "aurc_ndcg10": {
+          "aurc_margin": 0.5784494688347673,
+          "aurc_random": 0.5708512405048092,
+          "aurc_vs_random": 0.0075982283299582225,
+          "mean_after": 0.6123034513949452,
+          "mean_before": 0.529399029614673,
+          "sampled_grid": [
+            {
+              "budget": 0,
+              "diff_vs_random": 0.0,
+              "margin": 0.529399029614673,
+              "pct": 0,
+              "random_expectation": 0.529399029614673,
+              "rate": 0.0
+            },
+            {
+              "budget": 96,
+              "diff_vs_random": 0.0020419997057241623,
+              "margin": 0.5396885158394709,
+              "pct": 10,
+              "random_expectation": 0.5376465161337467,
+              "rate": 0.09948186528497409
+            },
+            {
+              "budget": 241,
+              "diff_vs_random": 0.006374945784833552,
+              "margin": 0.5564786030150979,
+              "pct": 25,
+              "random_expectation": 0.5501036572302643,
+              "rate": 0.24974093264248703
+            },
+            {
+              "budget": 482,
+              "diff_vs_random": 0.014030831097541996,
+              "margin": 0.5848391159433975,
+              "pct": 50,
+              "random_expectation": 0.5708082848458556,
+              "rate": 0.49948186528497407
+            },
+            {
+              "budget": 723,
+              "diff_vs_random": 0.010409339624024905,
+              "margin": 0.6019222520854718,
+              "pct": 75,
+              "random_expectation": 0.5915129124614469,
+              "rate": 0.7492227979274612
+            },
+            {
+              "budget": 868,
+              "diff_vs_random": 0.005557472979741629,
+              "margin": 0.6095275265377061,
+              "pct": 90,
+              "random_expectation": 0.6039700535579645,
+              "rate": 0.8994818652849741
+            },
+            {
+              "budget": 965,
+              "diff_vs_random": 0.0,
+              "margin": 0.6123034513949452,
+              "pct": 100,
+              "random_expectation": 0.6123034513949452,
+              "rate": 1.0
+            }
+          ],
+          "total_queries": 965
+        },
+        "budget_grid_vs_random": [
+          {
+            "budget": 96,
+            "hit1": {
+              "diff_ci95": [
+                -0.00025225673868558575,
+                0.02666490549403087
+              ],
+              "diff_margin_minus_random": 0.010332964481600298,
+              "margin": 0.5284974093264249,
+              "random_exact": 0.5181644448448246,
+              "random_mc_mean": 0.5182300518134715,
+              "random_mc_p5": 0.5108808290155441,
+              "random_mc_p95": 0.5253886010362694
+            },
+            "label": "10pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.0008023227563381401,
+                0.008331173837333002
+              ],
+              "diff_margin_minus_random": 0.0024117314607374736,
+              "margin": 0.5396885158394709,
+              "random_exact": 0.5372767843787334,
+              "random_mc_mean": 0.5372890372563582,
+              "random_mc_p5": 0.5343889726155898,
+              "random_mc_p95": 0.5403341797875018
+            },
+            "quotas_by_domain": {
+              "hr": 29,
+              "industrial": 20,
+              "pharmaceuticals": 47
+            },
+            "rate": 0.09948186528497409
+          },
+          {
+            "budget": 241,
+            "hit1": {
+              "diff_ci95": [
+                0.009521397163583864,
+                0.045411686034019946
+              ],
+              "diff_margin_minus_random": 0.02603450053685941,
+              "margin": 0.5616580310880829,
+              "random_exact": 0.5356235305512235,
+              "random_mc_mean": 0.5357077720207255,
+              "random_mc_p5": 0.5253367875647668,
+              "random_mc_p95": 0.5471502590673575
+            },
+            "label": "25pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.00038937101676846114,
+                0.011815076964741116
+              ],
+              "diff_margin_minus_random": 0.006963372557645076,
+              "margin": 0.5564786030150979,
+              "random_exact": 0.5495152304574529,
+              "random_mc_mean": 0.5495559896606943,
+              "random_mc_p5": 0.545013394523423,
+              "random_mc_p95": 0.5541600214853328
+            },
+            "quotas_by_domain": {
+              "hr": 82,
+              "industrial": 52,
+              "pharmaceuticals": 107
+            },
+            "rate": 0.24974093264248703
+          },
+          {
+            "budget": 482,
+            "hit1": {
+              "diff_ci95": [
+                0.02182584317302866,
+                0.04686493639892469
+              ],
+              "diff_margin_minus_random": 0.0364467052458169,
+              "margin": 0.6020725388601036,
+              "random_exact": 0.5656258336142868,
+              "random_mc_mean": 0.565757512953368,
+              "random_mc_p5": 0.5544041450777202,
+              "random_mc_p95": 0.5782383419689119
+            },
+            "label": "50pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.005545466310302592,
+                0.01927113713799347
+              ],
+              "diff_margin_minus_random": 0.01438766431099684,
+              "margin": 0.5848391159433975,
+              "random_exact": 0.5704514516324009,
+              "random_mc_mean": 0.5704549144062148,
+              "random_mc_p5": 0.5651525786280917,
+              "random_mc_p95": 0.5757111954673984
+            },
+            "quotas_by_domain": {
+              "hr": 164,
+              "industrial": 127,
+              "pharmaceuticals": 191
+            },
+            "rate": 0.49948186528497407
+          },
+          {
+            "budget": 723,
+            "hit1": {
+              "diff_ci95": [
+                0.013778677156799366,
+                0.032715867419835884
+              ],
+              "diff_margin_minus_random": 0.023613973627204216,
+              "margin": 0.6196891191709845,
+              "random_exact": 0.5960751455437803,
+              "random_mc_mean": 0.5962145077720207,
+              "random_mc_p5": 0.5854922279792747,
+              "random_mc_p95": 0.6072538860103627
+            },
+            "label": "75pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.0028141820615431388,
+                0.016465568308972816
+              ],
+              "diff_margin_minus_random": 0.010015068448836874,
+              "margin": 0.6019222520854719,
+              "random_exact": 0.591907183636635,
+              "random_mc_mean": 0.5919129380357384,
+              "random_mc_p5": 0.5875405728111428,
+              "random_mc_p95": 0.5964235395849539
+            },
+            "quotas_by_domain": {
+              "hr": 255,
+              "industrial": 209,
+              "pharmaceuticals": 259
+            },
+            "rate": 0.7492227979274612
+          },
+          {
+            "budget": 868,
+            "hit1": {
+              "diff_ci95": [
+                0.006665485771623016,
+                0.014636424890472005
+              ],
+              "diff_margin_minus_random": 0.01159555221273326,
+              "margin": 0.6259067357512953,
+              "random_exact": 0.6143111835385621,
+              "random_mc_mean": 0.61439792746114,
+              "random_mc_p5": 0.6072538860103627,
+              "random_mc_p95": 0.6217616580310881
+            },
+            "label": "90pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.0016803980821302855,
+                0.006720295264876992
+              ],
+              "diff_margin_minus_random": 0.00506440795365679,
+              "margin": 0.6095275265377061,
+              "random_exact": 0.6044631185840493,
+              "random_mc_mean": 0.6044517967320455,
+              "random_mc_p5": 0.6013143898022009,
+              "random_mc_p95": 0.607490309786229
+            },
+            "quotas_by_domain": {
+              "hr": 296,
+              "industrial": 260,
+              "pharmaceuticals": 312
+            },
+            "rate": 0.8994818652849741
+          },
+          {
+            "budget": 801,
+            "hit1": {
+              "diff_ci95": [
+                0.01418466691371646,
+                0.027503180087276768
+              ],
+              "diff_margin_minus_random": 0.02011653250834309,
+              "margin": 0.6259067357512953,
+              "random_exact": 0.6057902032429523,
+              "random_mc_mean": 0.6059512953367877,
+              "random_mc_p5": 0.5968911917098445,
+              "random_mc_p95": 0.6155440414507772
+            },
+            "label": "k_tol",
+            "ndcg10": {
+              "diff_ci95": [
+                0.004735148010545213,
+                0.012263319465205933
+              ],
+              "diff_margin_minus_random": 0.008692040952588078,
+              "margin": 0.607324986647151,
+              "random_exact": 0.5986329456945628,
+              "random_mc_mean": 0.5986560280362405,
+              "random_mc_p5": 0.5948864341179945,
+              "random_mc_p95": 0.6024100800741699
+            },
+            "quotas_by_domain": {
+              "hr": 279,
+              "industrial": 234,
+              "pharmaceuticals": 288
+            },
+            "rate": 0.8300518134715026
+          }
+        ],
+        "help_harm_hit1": {
+          "conditional_mean_gain_helped": 1.0,
+          "conditional_mean_loss_hurt": -1.0,
+          "helped_count": 168,
+          "helped_rate": 0.17409326424870467,
+          "hurt_count": 53,
+          "hurt_rate": 0.054922279792746116,
+          "mean_after": 0.6259067357512953,
+          "mean_before": 0.5067357512953368,
+          "net_mean_delta": 0.11917098445595854,
+          "tol": 1e-12,
+          "total_queries": 965,
+          "unchanged_count": 744,
+          "unchanged_rate": 0.7709844559585493
+        },
+        "help_harm_ndcg10": {
+          "conditional_mean_gain_helped": 0.2085203841521134,
+          "conditional_mean_loss_hurt": -0.12019436711750643,
+          "helped_count": 488,
+          "helped_rate": 0.505699481865285,
+          "hurt_count": 181,
+          "hurt_rate": 0.18756476683937823,
+          "mean_after": 0.6123034513949452,
+          "mean_before": 0.529399029614673,
+          "net_mean_delta": 0.08290442178027221,
+          "tol": 1e-12,
+          "total_queries": 965,
+          "unchanged_count": 296,
+          "unchanged_rate": 0.3067357512953368
+        },
+        "tau_25pct": {
+          "dev_rate_actual": 0.24974093264248703,
+          "feasible_threshold_count": 966,
+          "routed_count": 241,
+          "target_count": 241,
+          "target_fraction": 0.25,
+          "tau": 0.02482960860324862,
+          "total_queries": 965
+        },
+        "tau_tol": {
+          "delta_vs_ref100_hit1": 0.0,
+          "delta_vs_ref100_ndcg10": -0.004978464747794287,
+          "feasible_curve_count": 966,
+          "hit1": 0.6259067357512953,
+          "ndcg10": 0.607324986647151,
+          "ref100_hit1": 0.6259067357512953,
+          "ref100_ndcg10": 0.6123034513949452,
+          "routed_count": 801,
+          "routed_rate": 0.8300518134715026,
+          "tau": 0.13878557301258398,
+          "tol_hit1": -0.01,
+          "tol_ndcg10": -0.005,
+          "total_queries": 965
+        }
+      },
+      "qpaf_v1": {
+        "aurc_hit1": {
+          "aurc_margin": 0.5883414325405765,
+          "aurc_random": 0.5689119170984456,
+          "aurc_vs_random": 0.019429515442130896,
+          "mean_after": 0.6310880829015544,
+          "mean_before": 0.5067357512953368,
+          "sampled_grid": [
+            {
+              "budget": 0,
+              "diff_vs_random": 0.0,
+              "margin": 0.5067357512953368,
+              "pct": 0,
+              "random_expectation": 0.5067357512953368,
+              "rate": 0.0
+            },
+            {
+              "budget": 96,
+              "diff_vs_random": 0.00628204784021047,
+              "margin": 0.5253886010362694,
+              "pct": 10,
+              "random_expectation": 0.5191065531960589,
+              "rate": 0.09948186528497409
+            },
+            {
+              "budget": 241,
+              "diff_vs_random": 0.018685065370882437,
+              "margin": 0.5564766839378238,
+              "pct": 25,
+              "random_expectation": 0.5377916185669414,
+              "rate": 0.24974093264248703
+            },
+            {
+              "budget": 482,
+              "diff_vs_random": 0.03529759188166126,
+              "margin": 0.6041450777202072,
+              "pct": 50,
+              "random_expectation": 0.5688474858385459,
+              "rate": 0.49948186528497407
+            },
+            {
+              "budget": 723,
+              "diff_vs_random": 0.01771322720073032,
+              "margin": 0.6176165803108808,
+              "pct": 75,
+              "random_expectation": 0.5999033531101505,
+              "rate": 0.7492227979274612
+            },
+            {
+              "budget": 868,
+              "diff_vs_random": 0.010427125560417694,
+              "margin": 0.6290155440414508,
+              "pct": 90,
+              "random_expectation": 0.6185884184810331,
+              "rate": 0.8994818652849741
+            },
+            {
+              "budget": 965,
+              "diff_vs_random": 0.0,
+              "margin": 0.6310880829015544,
+              "pct": 100,
+              "random_expectation": 0.6310880829015544,
+              "rate": 1.0
+            }
+          ],
+          "total_queries": 965
+        },
+        "aurc_ndcg10": {
+          "aurc_margin": 0.5824763934295492,
+          "aurc_random": 0.5751018212035667,
+          "aurc_vs_random": 0.007374572225982636,
+          "mean_after": 0.6177836296345212,
+          "mean_before": 0.5324200127726121,
+          "sampled_grid": [
+            {
+              "budget": 0,
+              "diff_vs_random": 0.0,
+              "margin": 0.5324200127726121,
+              "pct": 0,
+              "random_expectation": 0.5324200127726121,
+              "rate": 0.0
+            },
+            {
+              "budget": 96,
+              "diff_vs_random": 0.0008902756726935079,
+              "margin": 0.5418024202782001,
+              "pct": 10,
+              "random_expectation": 0.5409121446055066,
+              "rate": 0.09948186528497409
+            },
+            {
+              "budget": 241,
+              "diff_vs_random": 0.005266069281367192,
+              "margin": 0.5590048713428084,
+              "pct": 25,
+              "random_expectation": 0.5537388020614412,
+              "rate": 0.24974093264248703
+            },
+            {
+              "budget": 482,
+              "diff_vs_random": 0.013549924327153073,
+              "margin": 0.5886075156774233,
+              "pct": 50,
+              "random_expectation": 0.5750575913502702,
+              "rate": 0.49948186528497407
+            },
+            {
+              "budget": 723,
+              "diff_vs_random": 0.008202514099336256,
+              "margin": 0.6045788947384356,
+              "pct": 75,
+              "random_expectation": 0.5963763806390994,
+              "rate": 0.7492227979274612
+            },
+            {
+              "budget": 868,
+              "diff_vs_random": 0.005658528256577089,
+              "margin": 0.614861566351611,
+              "pct": 90,
+              "random_expectation": 0.609203038095034,
+              "rate": 0.8994818652849741
+            },
+            {
+              "budget": 965,
+              "diff_vs_random": 0.0,
+              "margin": 0.6177836296345212,
+              "pct": 100,
+              "random_expectation": 0.6177836296345212,
+              "rate": 1.0
+            }
+          ],
+          "total_queries": 965
+        },
+        "budget_grid_vs_random": [
+          {
+            "budget": 96,
+            "hit1": {
+              "diff_ci95": [
+                -0.0023540035864210804,
+                0.020131169647059223
+              ],
+              "diff_margin_minus_random": 0.006357940232322874,
+              "margin": 0.5253886010362694,
+              "random_exact": 0.5190306608039466,
+              "random_mc_mean": 0.5190756476683938,
+              "random_mc_p5": 0.5119170984455959,
+              "random_mc_p95": 0.5264248704663212
+            },
+            "label": "10pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.0018661135054325035,
+                0.006053139155156471
+              ],
+              "diff_margin_minus_random": 0.0009100353399090395,
+              "margin": 0.5418024202782001,
+              "random_exact": 0.5408923849382912,
+              "random_mc_mean": 0.5408996823939258,
+              "random_mc_p5": 0.5377908934187395,
+              "random_mc_p95": 0.543906066572185
+            },
+            "quotas_by_domain": {
+              "hr": 33,
+              "industrial": 26,
+              "pharmaceuticals": 37
+            },
+            "rate": 0.09948186528497409
+          },
+          {
+            "budget": 241,
+            "hit1": {
+              "diff_ci95": [
+                0.0061186362155278215,
+                0.03525702896963853
+              ],
+              "diff_margin_minus_random": 0.019459120349715135,
+              "margin": 0.5564766839378238,
+              "random_exact": 0.5370175635881087,
+              "random_mc_mean": 0.5371264248704662,
+              "random_mc_p5": 0.5264248704663212,
+              "random_mc_p95": 0.5481865284974093
+            },
+            "label": "25pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.0001435982799789984,
+                0.01106248159235382
+              ],
+              "diff_margin_minus_random": 0.005655030442865564,
+              "margin": 0.5590048713428084,
+              "random_exact": 0.5533498408999429,
+              "random_mc_mean": 0.5533950184819417,
+              "random_mc_p5": 0.5489965036366851,
+              "random_mc_p95": 0.5576281200637871
+            },
+            "quotas_by_domain": {
+              "hr": 84,
+              "industrial": 54,
+              "pharmaceuticals": 103
+            },
+            "rate": 0.24974093264248703
+          },
+          {
+            "budget": 482,
+            "hit1": {
+              "diff_ci95": [
+                0.011557762261792935,
+                0.047355420665394214
+              ],
+              "diff_margin_minus_random": 0.03598805769043717,
+              "margin": 0.6041450777202072,
+              "random_exact": 0.5681570200297701,
+              "random_mc_mean": 0.5682518134715026,
+              "random_mc_p5": 0.5564248704663212,
+              "random_mc_p95": 0.5803626943005181
+            },
+            "label": "50pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.0005475543117770752,
+                0.019165177817981528
+              ],
+              "diff_margin_minus_random": 0.013915404434130587,
+              "margin": 0.5886075156774233,
+              "random_exact": 0.5746921112432928,
+              "random_mc_mean": 0.5747164958227404,
+              "random_mc_p5": 0.569639953406159,
+              "random_mc_p95": 0.5798956343223075
+            },
+            "quotas_by_domain": {
+              "hr": 162,
+              "industrial": 127,
+              "pharmaceuticals": 193
+            },
+            "rate": 0.49948186528497407
+          },
+          {
+            "budget": 723,
+            "hit1": {
+              "diff_ci95": [
+                0.004489579800077337,
+                0.024829841016396306
+              ],
+              "diff_margin_minus_random": 0.01735862502431742,
+              "margin": 0.6176165803108808,
+              "random_exact": 0.6002579552865634,
+              "random_mc_mean": 0.6004404145077721,
+              "random_mc_p5": 0.5896373056994819,
+              "random_mc_p95": 0.6113989637305699
+            },
+            "label": "75pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.0005671355549967579,
+                0.011986491391735883
+              ],
+              "diff_margin_minus_random": 0.007646032647990378,
+              "margin": 0.6045788947384356,
+              "random_exact": 0.5969328620904454,
+              "random_mc_mean": 0.5969272139324344,
+              "random_mc_p5": 0.5927057708888273,
+              "random_mc_p95": 0.6013277400123476
+            },
+            "quotas_by_domain": {
+              "hr": 255,
+              "industrial": 209,
+              "pharmaceuticals": 259
+            },
+            "rate": 0.7492227979274612
+          },
+          {
+            "budget": 868,
+            "hit1": {
+              "diff_ci95": [
+                0.005917969520098578,
+                0.012764177654737672
+              ],
+              "diff_margin_minus_random": 0.009786533739080491,
+              "margin": 0.6290155440414508,
+              "random_exact": 0.6192290103023703,
+              "random_mc_mean": 0.619318134715026,
+              "random_mc_p5": 0.61139896373057,
+              "random_mc_p95": 0.6269430051813472
+            },
+            "label": "90pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.0013642290358722537,
+                0.006722565993670971
+              ],
+              "diff_margin_minus_random": 0.005040420785063681,
+              "margin": 0.614861566351611,
+              "random_exact": 0.6098211455665474,
+              "random_mc_mean": 0.6098093368011923,
+              "random_mc_p5": 0.6067156375293482,
+              "random_mc_p95": 0.6127330851922688
+            },
+            "quotas_by_domain": {
+              "hr": 297,
+              "industrial": 260,
+              "pharmaceuticals": 311
+            },
+            "rate": 0.8994818652849741
+          },
+          {
+            "budget": 809,
+            "hit1": {
+              "diff_ci95": [
+                0.012277140789335908,
+                0.025123357551789592
+              ],
+              "diff_margin_minus_random": 0.017540494715691544,
+              "margin": 0.6290155440414508,
+              "random_exact": 0.6114750493257592,
+              "random_mc_mean": 0.6116569948186529,
+              "random_mc_p5": 0.6030569948186528,
+              "random_mc_p95": 0.6207253886010363
+            },
+            "label": "k_tol",
+            "ndcg10": {
+              "diff_ci95": [
+                0.003407002819416638,
+                0.011326254916944733
+              ],
+              "diff_margin_minus_random": 0.008232641258796566,
+              "margin": 0.6128098982563701,
+              "random_exact": 0.6045772569975737,
+              "random_mc_mean": 0.6045951589466947,
+              "random_mc_p5": 0.6008570782906112,
+              "random_mc_p95": 0.6083933685325049
+            },
+            "quotas_by_domain": {
+              "hr": 281,
+              "industrial": 238,
+              "pharmaceuticals": 290
+            },
+            "rate": 0.8383419689119171
+          }
+        ],
+        "help_harm_hit1": {
+          "conditional_mean_gain_helped": 1.0,
+          "conditional_mean_loss_hurt": -1.0,
+          "helped_count": 174,
+          "helped_rate": 0.18031088082901556,
+          "hurt_count": 54,
+          "hurt_rate": 0.05595854922279793,
+          "mean_after": 0.6310880829015544,
+          "mean_before": 0.5067357512953368,
+          "net_mean_delta": 0.12435233160621761,
+          "tol": 1e-12,
+          "total_queries": 965,
+          "unchanged_count": 737,
+          "unchanged_rate": 0.7637305699481866
+        },
+        "help_harm_ndcg10": {
+          "conditional_mean_gain_helped": 0.21134283947199473,
+          "conditional_mean_loss_hurt": -0.11258686396132125,
+          "helped_count": 483,
+          "helped_rate": 0.5005181347150259,
+          "hurt_count": 175,
+          "hurt_rate": 0.18134715025906736,
+          "mean_after": 0.6177836296345212,
+          "mean_before": 0.5324200127726121,
+          "net_mean_delta": 0.08536361686190906,
+          "tol": 1e-12,
+          "total_queries": 965,
+          "unchanged_count": 307,
+          "unchanged_rate": 0.31813471502590673
+        },
+        "tau_25pct": {
+          "dev_rate_actual": 0.24974093264248703,
+          "feasible_threshold_count": 966,
+          "routed_count": 241,
+          "target_count": 241,
+          "target_fraction": 0.25,
+          "tau": 0.02287235707287477,
+          "total_queries": 965
+        },
+        "tau_tol": {
+          "delta_vs_ref100_hit1": -0.002072538860103612,
+          "delta_vs_ref100_ndcg10": -0.004973731378151047,
+          "feasible_curve_count": 966,
+          "hit1": 0.6290155440414508,
+          "ndcg10": 0.6128098982563701,
+          "ref100_hit1": 0.6310880829015544,
+          "ref100_ndcg10": 0.6177836296345212,
+          "routed_count": 809,
+          "routed_rate": 0.8383419689119171,
+          "tau": 0.15923402705474116,
+          "tol_hit1": -0.01,
+          "tol_ndcg10": -0.005,
+          "total_queries": 965
+        }
+      },
+      "static": {
+        "aurc_hit1": {
+          "aurc_margin": 0.5930518456537831,
+          "aurc_random": 0.5725388601036269,
+          "aurc_vs_random": 0.0205129855501561,
+          "mean_after": 0.6259067357512953,
+          "mean_before": 0.5191709844559586,
+          "sampled_grid": [
+            {
+              "budget": 0,
+              "diff_vs_random": 0.0,
+              "margin": 0.5191709844559586,
+              "pct": 0,
+              "random_expectation": 0.5191709844559586,
+              "rate": 0.0
+            },
+            {
+              "budget": 96,
+              "diff_vs_random": 0.012179655829686609,
+              "margin": 0.5419689119170984,
+              "pct": 10,
+              "random_expectation": 0.5297892560874118,
+              "rate": 0.09948186528497409
+            },
+            {
+              "budget": 241,
+              "diff_vs_random": 0.021012107707589434,
+              "margin": 0.566839378238342,
+              "pct": 25,
+              "random_expectation": 0.5458272705307525,
+              "rate": 0.24974093264248703
+            },
+            {
+              "budget": 482,
+              "diff_vs_random": 0.027516443394453582,
+              "margin": 0.6,
+              "pct": 50,
+              "random_expectation": 0.5724835566055464,
+              "rate": 0.49948186528497407
+            },
+            {
+              "budget": 723,
+              "diff_vs_random": 0.021585545920695837,
+              "margin": 0.6207253886010362,
+              "pct": 75,
+              "random_expectation": 0.5991398426803404,
+              "rate": 0.7492227979274612
+            },
+            {
+              "budget": 868,
+              "diff_vs_random": 0.00969260919756243,
+              "margin": 0.6248704663212435,
+              "pct": 90,
+              "random_expectation": 0.6151778571236811,
+              "rate": 0.8994818652849741
+            },
+            {
+              "budget": 965,
+              "diff_vs_random": 0.0,
+              "margin": 0.6259067357512953,
+              "pct": 100,
+              "random_expectation": 0.6259067357512953,
+              "rate": 1.0
+            }
+          ],
+          "total_queries": 965
+        },
+        "aurc_ndcg10": {
+          "aurc_margin": 0.5739569429589322,
+          "aurc_random": 0.5673994066751179,
+          "aurc_vs_random": 0.006557536283814349,
+          "mean_after": 0.6081407397316935,
+          "mean_before": 0.5266580736185423,
+          "sampled_grid": [
+            {
+              "budget": 0,
+              "diff_vs_random": 0.0,
+              "margin": 0.5266580736185423,
+              "pct": 0,
+              "random_expectation": 0.5266580736185423,
+              "rate": 0.0
+            },
+            {
+              "budget": 96,
+              "diff_vs_random": 0.0010054756455704084,
+              "margin": 0.5357695968774417,
+              "pct": 10,
+              "random_expectation": 0.5347641212318713,
+              "rate": 0.09948186528497409
+            },
+            {
+              "budget": 241,
+              "diff_vs_random": 0.005024421805473689,
+              "margin": 0.5520320524533108,
+              "pct": 25,
+              "random_expectation": 0.5470076306478371,
+              "rate": 0.24974093264248703
+            },
+            {
+              "budget": 482,
+              "diff_vs_random": 0.008376059329663899,
+              "margin": 0.5757332470067957,
+              "pct": 50,
+              "random_expectation": 0.5673571876771318,
+              "rate": 0.49948186528497407
+            },
+            {
+              "budget": 723,
+              "diff_vs_random": 0.009757976557431602,
+              "margin": 0.5974647212638582,
+              "pct": 75,
+              "random_expectation": 0.5877067447064266,
+              "rate": 0.7492227979274612
+            },
+            {
+              "budget": 868,
+              "diff_vs_random": 0.005591688383887572,
+              "margin": 0.6055419425062798,
+              "pct": 90,
+              "random_expectation": 0.5999502541223922,
+              "rate": 0.8994818652849741
+            },
+            {
+              "budget": 965,
+              "diff_vs_random": -1.1102230246251565e-16,
+              "margin": 0.6081407397316934,
+              "pct": 100,
+              "random_expectation": 0.6081407397316935,
+              "rate": 1.0
+            }
+          ],
+          "total_queries": 965
+        },
+        "budget_grid_vs_random": [
+          {
+            "budget": 96,
+            "hit1": {
+              "diff_ci95": [
+                -0.0028435755290472605,
+                0.021168493277791463
+              ],
+              "diff_margin_minus_random": 0.012330214866722481,
+              "margin": 0.5419689119170984,
+              "random_exact": 0.529638697050376,
+              "random_mc_mean": 0.5297336787564767,
+              "random_mc_p5": 0.522279792746114,
+              "random_mc_p95": 0.5367875647668394
+            },
+            "label": "10pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.004343226308491751,
+                0.006027996758080975
+              ],
+              "diff_margin_minus_random": 0.001171064111181992,
+              "margin": 0.5357695968774419,
+              "random_exact": 0.5345985327662599,
+              "random_mc_mean": 0.5345992536717017,
+              "random_mc_p5": 0.5314759087469574,
+              "random_mc_p95": 0.5376956912821006
+            },
+            "quotas_by_domain": {
+              "hr": 33,
+              "industrial": 21,
+              "pharmaceuticals": 42
+            },
+            "rate": 0.09948186528497409
+          },
+          {
+            "budget": 241,
+            "hit1": {
+              "diff_ci95": [
+                0.00704459119059171,
+                0.03687126099662712
+              ],
+              "diff_margin_minus_random": 0.021178135670051716,
+              "margin": 0.566839378238342,
+              "random_exact": 0.5456612425682903,
+              "random_mc_mean": 0.5458217616580312,
+              "random_mc_p5": 0.5347150259067358,
+              "random_mc_p95": 0.5564766839378239
+            },
+            "label": "25pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.0024192541207790448,
+                0.010990398780359727
+              ],
+              "diff_margin_minus_random": 0.0052326449245578615,
+              "margin": 0.5520320524533109,
+              "random_exact": 0.546799407528753,
+              "random_mc_mean": 0.5468788695123272,
+              "random_mc_p5": 0.5421110128100964,
+              "random_mc_p95": 0.5514446001462547
+            },
+            "quotas_by_domain": {
+              "hr": 80,
+              "industrial": 63,
+              "pharmaceuticals": 98
+            },
+            "rate": 0.24974093264248703
+          },
+          {
+            "budget": 482,
+            "hit1": {
+              "diff_ci95": [
+                0.008280424973902443,
+                0.0406386384176798
+              ],
+              "diff_margin_minus_random": 0.027718249409229158,
+              "margin": 0.6,
+              "random_exact": 0.5722817505907709,
+              "random_mc_mean": 0.5723782383419689,
+              "random_mc_p5": 0.5606217616580311,
+              "random_mc_p95": 0.5845077720207253
+            },
+            "label": "50pct",
+            "ndcg10": {
+              "diff_ci95": [
+                -0.00025897107293532085,
+                0.014012181687315658
+              ],
+              "diff_margin_minus_random": 0.008505381593784578,
+              "margin": 0.5757332470067957,
+              "random_exact": 0.5672278654130112,
+              "random_mc_mean": 0.5672333853223724,
+              "random_mc_p5": 0.5618059899967961,
+              "random_mc_p95": 0.5727326502945447
+            },
+            "quotas_by_domain": {
+              "hr": 164,
+              "industrial": 131,
+              "pharmaceuticals": 187
+            },
+            "rate": 0.49948186528497407
+          },
+          {
+            "budget": 723,
+            "hit1": {
+              "diff_ci95": [
+                0.011808413332230903,
+                0.031183038333705945
+              ],
+              "diff_margin_minus_random": 0.021660771045652318,
+              "margin": 0.6207253886010363,
+              "random_exact": 0.599064617555384,
+              "random_mc_mean": 0.5991575129533679,
+              "random_mc_p5": 0.5886010362694301,
+              "random_mc_p95": 0.6103626943005181
+            },
+            "label": "75pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.002572124947053659,
+                0.015499315185144306
+              ],
+              "diff_margin_minus_random": 0.00942233494398044,
+              "margin": 0.5974647212638582,
+              "random_exact": 0.5880423863198778,
+              "random_mc_mean": 0.5880446248835463,
+              "random_mc_p5": 0.5836199638964693,
+              "random_mc_p95": 0.592379286669088
+            },
+            "quotas_by_domain": {
+              "hr": 254,
+              "industrial": 205,
+              "pharmaceuticals": 264
+            },
+            "rate": 0.7492227979274612
+          },
+          {
+            "budget": 868,
+            "hit1": {
+              "diff_ci95": [
+                0.0051965983550978125,
+                0.013135719378773782
+              ],
+              "diff_margin_minus_random": 0.009539372696398367,
+              "margin": 0.6248704663212435,
+              "random_exact": 0.6153310936248452,
+              "random_mc_mean": 0.6153772020725389,
+              "random_mc_p5": 0.6082383419689119,
+              "random_mc_p95": 0.6227979274611399
+            },
+            "label": "90pct",
+            "ndcg10": {
+              "diff_ci95": [
+                0.0013894708768032418,
+                0.00704361362301185
+              ],
+              "diff_margin_minus_random": 0.005080078762041605,
+              "margin": 0.6055419425062798,
+              "random_exact": 0.6004618637442383,
+              "random_mc_mean": 0.6004330448106832,
+              "random_mc_p5": 0.597298972305436,
+              "random_mc_p95": 0.6034498068271996
+            },
+            "quotas_by_domain": {
+              "hr": 297,
+              "industrial": 259,
+              "pharmaceuticals": 312
+            },
+            "rate": 0.8994818652849741
+          },
+          {
+            "budget": 801,
+            "hit1": {
+              "diff_ci95": [
+                0.01225054887155401,
+                0.02478227715298105
+              ],
+              "diff_margin_minus_random": 0.01806149106632352,
+              "margin": 0.6259067357512953,
+              "random_exact": 0.6078452446849718,
+              "random_mc_mean": 0.6079430051813471,
+              "random_mc_p5": 0.5989637305699482,
+              "random_mc_p95": 0.6176165803108808
+            },
+            "label": "k_tol",
+            "ndcg10": {
+              "diff_ci95": [
+                0.0035459809275997034,
+                0.012725892836607107
+              ],
+              "diff_margin_minus_random": 0.008420361434366641,
+              "margin": 0.603236539835239,
+              "random_exact": 0.5948161784008724,
+              "random_mc_mean": 0.5948192195794311,
+              "random_mc_p5": 0.590928948076809,
+              "random_mc_p95": 0.5986300499189712
+            },
+            "quotas_by_domain": {
+              "hr": 279,
+              "industrial": 235,
+              "pharmaceuticals": 287
+            },
+            "rate": 0.8300518134715026
+          }
+        ],
+        "help_harm_hit1": {
+          "conditional_mean_gain_helped": 1.0,
+          "conditional_mean_loss_hurt": -1.0,
+          "helped_count": 161,
+          "helped_rate": 0.16683937823834197,
+          "hurt_count": 58,
+          "hurt_rate": 0.06010362694300518,
+          "mean_after": 0.6259067357512953,
+          "mean_before": 0.5191709844559586,
+          "net_mean_delta": 0.10673575129533679,
+          "tol": 1e-12,
+          "total_queries": 965,
+          "unchanged_count": 746,
+          "unchanged_rate": 0.7730569948186529
+        },
+        "help_harm_ndcg10": {
+          "conditional_mean_gain_helped": 0.2098457321455503,
+          "conditional_mean_loss_hurt": -0.1165325339302516,
+          "helped_count": 473,
+          "helped_rate": 0.49015544041450776,
+          "hurt_count": 177,
+          "hurt_rate": 0.18341968911917098,
+          "mean_after": 0.6081407397316935,
+          "mean_before": 0.5266580736185423,
+          "net_mean_delta": 0.08148266611315104,
+          "tol": 1e-12,
+          "total_queries": 965,
+          "unchanged_count": 315,
+          "unchanged_rate": 0.32642487046632124
+        },
+        "tau_25pct": {
+          "dev_rate_actual": 0.24974093264248703,
+          "feasible_threshold_count": 966,
+          "routed_count": 241,
+          "target_count": 241,
+          "target_fraction": 0.25,
+          "tau": 0.018971572195876918,
+          "total_queries": 965
+        },
+        "tau_tol": {
+          "delta_vs_ref100_hit1": 0.0,
+          "delta_vs_ref100_ndcg10": -0.00490419989645452,
+          "feasible_curve_count": 966,
+          "hit1": 0.6259067357512953,
+          "ndcg10": 0.603236539835239,
+          "ref100_hit1": 0.6259067357512953,
+          "ref100_ndcg10": 0.6081407397316935,
+          "routed_count": 801,
+          "routed_rate": 0.8300518134715026,
+          "tau": 0.13937075031041435,
+          "tol_hit1": -0.01,
+          "tol_ndcg10": -0.005,
+          "total_queries": 965
+        }
+      }
+    },
+    "cluster_counts_by_domain": {
+      "hr": 6,
+      "industrial": 7,
+      "pharmaceuticals": 23
+    },
+    "dataset": "vidore_v3_dev",
+    "domains": [
+      "hr",
+      "industrial",
+      "pharmaceuticals"
+    ],
+    "graded": true,
+    "lambda_used": 0.8,
+    "query_counts_by_domain": {
+      "hr": 318,
+      "industrial": 283,
+      "pharmaceuticals": 364
+    },
+    "top_k": 20,
+    "total_queries": 965
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "cohort": "ViDoSeek TEST-172, matched warm L4 reranking",
+  "counts": {
+    "top_1": {
+      "bge_only": 9,
+      "both": 115,
+      "neither": 23,
+      "qwen_only": 25
+    },
+    "top_3": {
+      "bge_only": 4,
+      "both": 155,
+      "neither": 9,
+      "qwen_only": 4
+    }
+  },
+  "method": "Join per_query rows on query ID. A query hits at k when mrr@10 >= (1 / k) - 1e-12.",
+  "provenance": {
+    "source_branch": "origin/demo/pdf-evidence-bge",
+    "source_path": "docs/reports/tasks/qpaf-defense-evidence-20261211/evidence/bge-qwen-paired.json",
+    "source_sha256": "575dab080630e65b32e1faf03b7f846cc480d487449bdcb4b0486354d953b47e"
+  },
+  "queries": 172,
+  "source": "vidoseek-l4-evaluation.json",
+  "source_sha256": "44ef55b3046b898afdc8afea0bbfea0ad8a7accb968c635076c0d90ca9a04a2c"
+}

@@ -1,0 +1,804 @@
+{
+  "cluster_counts_by_subset": {
+    "biomedical": 27,
+    "economics": 1,
+    "esg": 30,
+    "finance_en": 1
+  },
+  "dataset": "confirmation_4_subset_en",
+  "locked_queries_by_subset": {
+    "biomedical": 160,
+    "economics": 58,
+    "esg": 57,
+    "finance_en": 309
+  },
+  "provenance": {
+    "source_branch": "origin/demo/pdf-evidence-bge",
+    "source_path": "docs/reports/tasks/qpaf-qarf-multiseed-20261209/evidence/confirmation-results.json",
+    "source_sha256": "7ac0ab5b42c3344661678e631697f1976b1eea226fd76e6b3ed5c97a06435f63"
+  },
+  "seeds": [
+    20260820,
+    20260821,
+    20260822
+  ],
+  "total_locked_queries": 584,
+  "tracks": {
+    "shared_recipe": {
+      "contrasts": {
+        "qpaf_sa - qarf_sa": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.008566102238461782,
+              "bootstrap_var": 7.337810755977996e-05,
+              "ci95": [
+                -0.0668427819567809,
+                -0.03367574485337221
+              ],
+              "ci975": [
+                -0.06869921131684803,
+                -0.03056759722358181
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.050799086757990865,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 4.1202647329224264e-05,
+                "economics": 0.0,
+                "esg": 3.1815953996586216e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 48,
+              "tie": 518,
+              "win": 18
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.002689096143683474,
+              "bootstrap_var": 7.231238069973333e-06,
+              "ci95": [
+                -0.02326007428738337,
+                -0.012744913068808117
+              ],
+              "ci975": [
+                -0.02393727294826707,
+                -0.011916857562526424
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.01812238669705842,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 2.960023543671843e-06,
+                "economics": 0.0,
+                "esg": 4.270939167476237e-06,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 201,
+              "tie": 276,
+              "win": 107
+            }
+          }
+        },
+        "qpaf_sa - trained_static": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.005938935038993318,
+              "bootstrap_var": 3.527094939738257e-05,
+              "ci95": [
+                -0.047107326485882936,
+                -0.023743565133932464
+              ],
+              "ci975": [
+                -0.04870198477799758,
+                -0.021717585429170662
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.03595890410958904,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 2.3872992170258144e-05,
+                "economics": 0.0,
+                "esg": 1.1277002238262514e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 28,
+              "tie": 549,
+              "win": 7
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.0016566277908086513,
+              "bootstrap_var": 2.7444156372795524e-06,
+              "ci95": [
+                -0.010953363005643015,
+                -0.00447304739461716
+              ],
+              "ci975": [
+                -0.011461139052724204,
+                -0.003986865494117659
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.007638856260593437,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 1.6225575929028902e-06,
+                "economics": 0.0,
+                "esg": 1.1015236143703449e-06,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 125,
+              "tie": 357,
+              "win": 102
+            }
+          }
+        },
+        "qpaf_v1 - qarf_v1": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.01660174216005594,
+              "bootstrap_var": 0.00027561784274897887,
+              "ci95": [
+                -0.05692341299410971,
+                0.007583873065969149
+              ],
+              "ci975": [
+                -0.06186208043997791,
+                0.012214112220697874
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.024543378995433778,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 0.00020820297184658885,
+                "economics": 0.0,
+                "esg": 6.698387916112596e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 109,
+              "tie": 383,
+              "win": 92
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.009142399570263797,
+              "bootstrap_var": 8.358346990235967e-05,
+              "ci95": [
+                -0.002192946747681507,
+                0.03378300569986948
+              ],
+              "ci975": [
+                -0.004857639698637732,
+                0.035928651230510665
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": 0.01568831897558186,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 5.6410644250989766e-05,
+                "economics": 0.0,
+                "esg": 2.631722217117031e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 223,
+              "tie": 103,
+              "win": 258
+            }
+          }
+        },
+        "qpaf_v1 - trained_static": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.004491654903639956,
+              "bootstrap_var": 2.0174963773392863e-05,
+              "ci95": [
+                -0.04633683953033268,
+                -0.028825042220858625
+              ],
+              "ci975": [
+                -0.04767123287671233,
+                -0.0272638739525317
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.03767123287671233,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 8.879540443423132e-06,
+                "economics": 0.0,
+                "esg": 1.1277002238262514e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 27,
+              "tie": 552,
+              "win": 5
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.003103714190410982,
+              "bootstrap_var": 9.633041775758497e-06,
+              "ci95": [
+                -0.014309363202637608,
+                -0.0022103795083493766
+              ],
+              "ci975": [
+                -0.015257802388652528,
+                -0.0015444230534137563
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.008148335373252512,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 7.297661899759475e-06,
+                "economics": 0.0,
+                "esg": 2.33415356159388e-06,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 157,
+              "tie": 297,
+              "win": 130
+            }
+          }
+        }
+      },
+      "pooled_means": {
+        "qarf_sa": {
+          "hit1": 0.5062785388127854,
+          "hit3": 0.730593607305936,
+          "ndcg10": 0.5335455853954838,
+          "recall1": 0.23395128622542793,
+          "recall20": 0.6957453925576992
+        },
+        "qarf_v1": {
+          "hit1": 0.47831050228310495,
+          "hit3": 0.6952054794520547,
+          "ndcg10": 0.49922540061018444,
+          "recall1": 0.22069827579933654,
+          "recall20": 0.6636003541467882
+        },
+        "qpaf_sa": {
+          "hit1": 0.4554794520547945,
+          "hit3": 0.7117579908675798,
+          "ndcg10": 0.5154231986984255,
+          "recall1": 0.21692779804310278,
+          "recall20": 0.6958015252114812
+        },
+        "qpaf_v1": {
+          "hit1": 0.4537671232876712,
+          "hit3": 0.7054794520547945,
+          "ndcg10": 0.5149137195857664,
+          "recall1": 0.21649971585132194,
+          "recall20": 0.7021836037605177
+        },
+        "trained_static": {
+          "hit1": 0.4914383561643835,
+          "hit3": 0.7191780821917808,
+          "ndcg10": 0.5230620549590188,
+          "recall1": 0.23060998498928384,
+          "recall20": 0.6812666360701227
+        }
+      }
+    },
+    "tuned": {
+      "contrasts": {
+        "qpaf_sa - qarf_sa": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.00788308469839679,
+              "bootstrap_var": 6.21430243620976e-05,
+              "ci95": [
+                -0.07068660060346399,
+                -0.039708639511324806
+              ],
+              "ci975": [
+                -0.07278985458740649,
+                -0.03720594644805479
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.05593607305936073,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 2.996042160630358e-05,
+                "economics": 0.0,
+                "esg": 3.1815953996586216e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 49,
+              "tie": 519,
+              "win": 16
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.002616091472957344,
+              "bootstrap_var": 6.8439345948801246e-06,
+              "ci95": [
+                -0.02948380301914631,
+                -0.019202768940842392
+              ],
+              "ci975": [
+                -0.030203295300866986,
+                -0.01835549716519628
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.0245223406988636,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 2.4959251431341822e-06,
+                "economics": 0.0,
+                "esg": 4.351493260900571e-06,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 215,
+              "tie": 265,
+              "win": 104
+            }
+          }
+        },
+        "qpaf_sa - trained_static": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.0048286397386364125,
+              "bootstrap_var": 2.331576172553872e-05,
+              "ci95": [
+                -0.048843595649500915,
+                -0.030102457735377258
+              ],
+              "ci975": [
+                -0.050416095801652475,
+                -0.028452799116337746
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.039383561643835614,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 1.1868177139750533e-05,
+                "economics": 0.0,
+                "esg": 1.1277002238262514e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 28,
+              "tie": 551,
+              "win": 5
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.0017164803765954762,
+              "bootstrap_var": 2.946304883237348e-06,
+              "ci95": [
+                -0.01558100361277208,
+                -0.008748688973922192
+              ],
+              "ci975": [
+                -0.01605759763354915,
+                -0.008317628381633356
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.012016881480689069,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 1.5603971989642546e-06,
+                "economics": 0.0,
+                "esg": 1.3647655318086177e-06,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 150,
+              "tie": 348,
+              "win": 86
+            }
+          }
+        },
+        "qpaf_v1 - qarf_v1": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.014119124201464415,
+              "bootstrap_var": 0.00019934966821637815,
+              "ci95": [
+                -0.07490362367854107,
+                -0.02015530401936918
+              ],
+              "ci975": [
+                -0.07876244656134906,
+                -0.016184696154292154
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.04737442922374428,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 0.0001387277056606616,
+                "economics": 0.0,
+                "esg": 6.045756014070141e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 104,
+              "tie": 399,
+              "win": 81
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.008691930723937714,
+              "bootstrap_var": 7.55496597097324e-05,
+              "ci95": [
+                -0.034455209889530256,
+                -0.0006676748126712125
+              ],
+              "ci975": [
+                -0.037073371950363636,
+                0.0021080635217962046
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.01751502165575117,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 5.321497228887209e-05,
+                "economics": 0.0,
+                "esg": 2.1270369571730367e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 253,
+              "tie": 109,
+              "win": 222
+            }
+          }
+        },
+        "qpaf_v1 - trained_static": {
+          "hit1": {
+            "pooled": {
+              "bootstrap_std": 0.0048864851958418,
+              "bootstrap_var": 2.3877737569181073e-05,
+              "ci95": [
+                -0.04774279399609599,
+                -0.028561620053883775
+              ],
+              "ci975": [
+                -0.04898938812134742,
+                -0.027118100407106237
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.03824200913242009,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 1.2540455091850269e-05,
+                "economics": 0.0,
+                "esg": 1.1277002238262514e-05,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 28,
+              "tie": 550,
+              "win": 6
+            }
+          },
+          "ndcg10": {
+            "pooled": {
+              "bootstrap_std": 0.0023502837620108306,
+              "bootstrap_var": 5.523833761971783e-06,
+              "ci95": [
+                -0.01596459023819883,
+                -0.006699774993318913
+              ],
+              "ci975": [
+                -0.016717303706927533,
+                -0.006052417353658089
+              ],
+              "clusters": 59,
+              "finance_en_variance_contribution": 0.0,
+              "mean": -0.011151277956192486,
+              "queries": 584,
+              "variance_contributions": {
+                "biomedical": 3.91096242703436e-06,
+                "economics": 0.0,
+                "esg": 1.6072585318334705e-06,
+                "finance_en": 0.0
+              },
+              "weights": {
+                "biomedical": 0.273972602739726,
+                "economics": 0.09931506849315068,
+                "esg": 0.0976027397260274,
+                "finance_en": 0.5291095890410958
+              }
+            },
+            "wtl_pooled": {
+              "loss": 174,
+              "tie": 297,
+              "win": 113
+            }
+          }
+        }
+      },
+      "pooled_means": {
+        "qarf_sa": {
+          "hit1": 0.5079908675799086,
+          "hit3": 0.7363013698630136,
+          "ndcg10": 0.5355675141771933,
+          "recall1": 0.23417551975445597,
+          "recall20": 0.6997858830793542
+        },
+        "qarf_v1": {
+          "hit1": 0.5005707762557077,
+          "hit3": 0.7277397260273972,
+          "ndcg10": 0.5294257986585774,
+          "recall1": 0.2306075116440335,
+          "recall20": 0.6999005704504689
+        },
+        "qpaf_sa": {
+          "hit1": 0.4520547945205479,
+          "hit3": 0.7049086757990868,
+          "ndcg10": 0.5110451734783298,
+          "recall1": 0.2161572500978973,
+          "recall20": 0.6830660219135996
+        },
+        "qpaf_v1": {
+          "hit1": 0.45319634703196343,
+          "hit3": 0.6980593607305936,
+          "ndcg10": 0.5119107770028264,
+          "recall1": 0.21671291757036573,
+          "recall20": 0.6986696036004177
+        },
+        "trained_static": {
+          "hit1": 0.4914383561643835,
+          "hit3": 0.7191780821917808,
+          "ndcg10": 0.5230620549590188,
+          "recall1": 0.23060998498928384,
+          "recall20": 0.6812666360701227
+        }
+      }
+    }
+  },
+  "verdict": {
+    "axis1": {
+      "reconciliation": {
+        "confirmed_intersection": [],
+        "prohibited_claims": [
+          "tuning-dependent",
+          "disappears when tuned",
+          "statistically different between tracks without direct difference-of-differences CI"
+        ],
+        "requires_direct_did_ci_for_cross_track_claim": true,
+        "shared_recipe_classification": "NEITHER",
+        "standard_statement_vi": "Hai nh\u00e1nh Tuned v\u00e0 Shared-recipe \u0111\u1ed3ng thu\u1eadn: NEITHER.",
+        "token": "CONCORDANT",
+        "tuned_classification": "NEITHER"
+      },
+      "shared_recipe": {
+        "classification": "NEITHER",
+        "sa_meets_g3_0p01_ref": false,
+        "sa_passed": false,
+        "sa_status": "NOT_CONFIRMED",
+        "v1_meets_g3_0p01_ref": true,
+        "v1_passed": false,
+        "v1_status": "NOT_CONFIRMED"
+      },
+      "tuned": {
+        "classification": "NEITHER",
+        "sa_meets_g3_0p01_ref": false,
+        "sa_passed": false,
+        "sa_status": "NOT_CONFIRMED",
+        "v1_meets_g3_0p01_ref": false,
+        "v1_passed": false,
+        "v1_status": "NOT_CONFIRMED"
+      }
+    },
+    "axis2": {
+      "reconciliation": {
+        "confirmed_intersection": [],
+        "prohibited_claims": [
+          "tuning-dependent",
+          "disappears when tuned",
+          "statistically different between tracks without direct difference-of-differences CI"
+        ],
+        "requires_direct_did_ci_for_cross_track_claim": true,
+        "shared_recipe_classification": "DEPLOYABLE_STAGE1_OPEN",
+        "standard_statement_vi": "Hai nh\u00e1nh Tuned v\u00e0 Shared-recipe \u0111\u1ed3ng thu\u1eadn: DEPLOYABLE_STAGE1_OPEN.",
+        "token": "CONCORDANT",
+        "tuned_classification": "DEPLOYABLE_STAGE1_OPEN"
+      },
+      "scope": "stage1_ndcg10_qwen_off",
+      "scope_note": "Strictly scoped to Stage-1 nDCG@10 with Qwen3-Reranker-4B OFF; does not generalize to full Qwen-enabled reranking pipelines.",
+      "shared_recipe": {
+        "classification": "DEPLOYABLE_STAGE1_OPEN",
+        "primary_contrast": "qpaf_sa - trained_static",
+        "sa_static_passed": false,
+        "sa_static_status": "NOT_CONFIRMED",
+        "secondary_v1_static_passed": false,
+        "secondary_v1_static_status": "NOT_CONFIRMED"
+      },
+      "tuned": {
+        "classification": "DEPLOYABLE_STAGE1_OPEN",
+        "primary_contrast": "qpaf_sa - trained_static",
+        "sa_static_passed": false,
+        "sa_static_status": "NOT_CONFIRMED",
+        "secondary_v1_static_passed": false,
+        "secondary_v1_static_status": "NOT_CONFIRMED"
+      }
+    },
+    "bonferroni_static_secondary": {
+      "shared_recipe": {
+        "alpha_per_test": 0.025,
+        "available": true,
+        "ci_key": "ci975",
+        "dual_classification": "NEITHER",
+        "qpaf_sa - trained_static": {
+          "ci": [
+            -0.011461139052724204,
+            -0.003986865494117659
+          ],
+          "mean": -0.007638856260593437,
+          "passed": false,
+          "status": "NOT_CONFIRMED"
+        },
+        "qpaf_v1 - trained_static": {
+          "ci": [
+            -0.015257802388652528,
+            -0.0015444230534137563
+          ],
+          "mean": -0.008148335373252512,
+          "passed": false,
+          "status": "NOT_CONFIRMED"
+        }
+      },
+      "tuned": {
+        "alpha_per_test": 0.025,
+        "available": true,
+        "ci_key": "ci975",
+        "dual_classification": "NEITHER",
+        "qpaf_sa - trained_static": {
+          "ci": [
+            -0.01605759763354915,
+            -0.008317628381633356
+          ],
+          "mean": -0.012016881480689069,
+          "passed": false,
+          "status": "NOT_CONFIRMED"
+        },
+        "qpaf_v1 - trained_static": {
+          "ci": [
+            -0.016717303706927533,
+            -0.006052417353658089
+          ],
+          "mean": -0.011151277956192486,
+          "passed": false,
+          "status": "NOT_CONFIRMED"
+        }
+      }
+    }
+  }
+}

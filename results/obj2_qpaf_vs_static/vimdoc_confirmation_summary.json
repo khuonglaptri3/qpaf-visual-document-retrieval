@@ -1,0 +1,130 @@
+{
+  "amendment": "QPAF-M1.5-A005",
+  "co_strongest": [
+    "train_fitted_static"
+  ],
+  "confirmation_query_count": 8904,
+  "confirmation_sha256": "85cac7d13a1b640b4e7d198557d6689985c38d34ab1853b9e1f2a094273dcae1",
+  "dataset": "ViMDoc",
+  "experiment_id": "QPAF-A005-AGG-001",
+  "independent_review": "WAIVED_BY_A006",
+  "ndcg_at_10": {
+    "baselines": {
+      "bge_m3": 0.8695044394285745,
+      "bm25": 0.8737517036236127,
+      "colqwen25": 0.94857649224044,
+      "rrf_k60": 0.9370712938303059,
+      "train_fitted_static": 0.9589403058061797,
+      "uniform_combsum": 0.9440902160011582
+    },
+    "methods": {
+      "QARF-SA-v2": {
+        "mean_of_seeds": 0.960989502733543,
+        "per_seed": {
+          "20260820": 0.9610505364986978,
+          "20260821": 0.9610677237079945,
+          "20260822": 0.9608502479939369
+        }
+      },
+      "QPAF-SA-v2": {
+        "mean_of_seeds": 0.9607598987979383,
+        "per_seed": {
+          "20260820": 0.9606150134448759,
+          "20260821": 0.9603248785735515,
+          "20260822": 0.9613398043753876
+        }
+      }
+    }
+  },
+  "provenance": {
+    "source_branch": "origin/demo/pdf-evidence-bge",
+    "source_path": "evidence/revisions/a005-s6-001/aggregate.json",
+    "source_sha256": "c30613cd3b2297392736beb57198089d6ff9b74d2803e63c04a11f2258134ed7"
+  },
+  "schema_version": 1,
+  "source_commit": "43841c668cba6baec445a1d9d3e67f12a887269d",
+  "split": "confirmation",
+  "stage": 6,
+  "stage3_sha256": "01c6076819ad15feb7ef574ab23c1445e861a55d6819d47c4d8f9f9830368eac",
+  "unit": "document",
+  "verdict": "QPAF_SA_BEATS_BASELINE",
+  "verdict_rule": "QPAF_SA_BEATS_BASELINE when, for every co-strongest baseline, mean_of_seed_means > 0 and the lower end of ci95 > 0; otherwise NOT_ESTABLISHED",
+  "vs_co_strongest": {
+    "train_fitted_static": {
+      "bootstrap": {
+        "method": "percentile_linear",
+        "resamples": 10000,
+        "seed": 20260820,
+        "unit": "query"
+      },
+      "ci95": [
+        0.0005407004167434324,
+        0.003173404803864279
+      ],
+      "mean_delta": 0.0018195929917585799,
+      "mean_of_seed_means": 0.0018195929917585799,
+      "per_seed_mean_delta": {
+        "20260820": 0.0016747076386962089,
+        "20260821": 0.0013845727673717206,
+        "20260822": 0.0023994985692078106
+      },
+      "query_count": 8904,
+      "sample_std_of_seed_means": 0.0005227450812366995,
+      "seeds": [
+        20260820,
+        20260821,
+        20260822
+      ],
+      "top_5pct_positive_gain_share": 1.0,
+      "wtl": {
+        "fractions": {
+          "losses": 0.02223719676549865,
+          "ties": 0.9526055705300989,
+          "wins": 0.025157232704402517
+        },
+        "losses": 198,
+        "ties": 8482,
+        "tolerance": 1e-12,
+        "wins": 224
+      }
+    }
+  },
+  "vs_qarf_sa": {
+    "bootstrap": {
+      "method": "percentile_linear",
+      "resamples": 10000,
+      "seed": 20260820,
+      "unit": "query"
+    },
+    "ci95": [
+      -0.0013579126285604302,
+      0.0009283953108704633
+    ],
+    "mean_delta": -0.00022960393560467267,
+    "mean_of_seed_means": -0.00022960393560467258,
+    "per_seed_mean_delta": {
+      "20260820": -0.00043552305382178546,
+      "20260821": -0.0007428451344429599,
+      "20260822": 0.0004895563814507276
+    },
+    "query_count": 8904,
+    "sample_std_of_seed_means": 0.0006414868560849472,
+    "seeds": [
+      20260820,
+      20260821,
+      20260822
+    ],
+    "top_5pct_positive_gain_share": 1.0,
+    "wtl": {
+      "fractions": {
+        "losses": 0.024483378256963163,
+        "ties": 0.9521563342318059,
+        "wins": 0.02336028751123091
+      },
+      "losses": 218,
+      "ties": 8478,
+      "tolerance": 1e-12,
+      "wins": 208
+    }
+  }
+}

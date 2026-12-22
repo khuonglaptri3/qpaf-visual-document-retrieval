@@ -1,0 +1,126 @@
+{
+  "base_routing": [
+    {
+      "mean_cost_ms": "62.064502999999505",
+      "mrr": "0.8958333333333334",
+      "ndcg": "0.9215338279036697",
+      "policy": "direct-S",
+      "query_count": "20",
+      "run_id": "direct-S"
+    },
+    {
+      "mean_cost_ms": "1039.7816536499943",
+      "mrr": "0.8291666666666666",
+      "ndcg": "0.8708906749376437",
+      "policy": "direct-T",
+      "query_count": "20",
+      "run_id": "direct-T"
+    },
+    {
+      "mean_cost_ms": "1101.8461566499936",
+      "mrr": "0.8291666666666666",
+      "ndcg": "0.8708906749376437",
+      "policy": "cascade-T",
+      "query_count": "20",
+      "run_id": "cascade-T"
+    },
+    {
+      "mean_cost_ms": "841.21408954999",
+      "mrr": "0.8208333333333334",
+      "ndcg": "0.8643441872590708",
+      "policy": "routed",
+      "query_count": "20",
+      "run_id": "routed-eta-0"
+    },
+    {
+      "mean_cost_ms": "62.953852999999505",
+      "mrr": "0.8958333333333334",
+      "ndcg": "0.9215338279036697",
+      "policy": "routed",
+      "query_count": "20",
+      "run_id": "routed-eta-0.002"
+    },
+    {
+      "mean_cost_ms": "62.62085799999951",
+      "mrr": "0.8958333333333334",
+      "ndcg": "0.9215338279036697",
+      "policy": "routed",
+      "query_count": "20",
+      "run_id": "routed-eta-0.01"
+    }
+  ],
+  "diagnostics": {
+    "action_changes_on_student_substitution": {
+      "0": 9,
+      "0.002": 0,
+      "0.01": 0
+    },
+    "base": {
+      "equal": 14,
+      "oracle_gain_over_student": 0.031546487678572877,
+      "student_better": 4,
+      "teacher_better": 2
+    },
+    "top-kd": {
+      "equal": 16,
+      "oracle_gain_over_student": 0.010012659774903223,
+      "student_better": 3,
+      "teacher_better": 1
+    }
+  },
+  "provenance": {
+    "diagnostics_sha256": "7e5b5b449343c2b15bdda557fb475529836d5ff1c135dafe8877c35eed8d593a",
+    "source_branch": "origin/implementation/adaptive-team-kit-20261128",
+    "source_path": "docs/reports/tasks/adaptive-reranker-team-kit-20261128/evidence/vidoseek-development-20261201/"
+  },
+  "topkd_routing": [
+    {
+      "mean_cost_ms": "62.34379024999157",
+      "mrr": "0.8583333333333334",
+      "ndcg": "0.8930676558073394",
+      "policy": "direct-S",
+      "query_count": "20",
+      "run_id": "top-kd"
+    },
+    {
+      "mean_cost_ms": "1039.7816536499943",
+      "mrr": "0.8291666666666666",
+      "ndcg": "0.8708906749376437",
+      "policy": "direct-T",
+      "query_count": "20",
+      "run_id": "direct-T"
+    },
+    {
+      "mean_cost_ms": "1102.1254438999858",
+      "mrr": "0.8291666666666666",
+      "ndcg": "0.8708906749376437",
+      "policy": "cascade-T",
+      "query_count": "20",
+      "run_id": "cascade-T"
+    },
+    {
+      "mean_cost_ms": "521.806851399994",
+      "mrr": "0.8541666666666666",
+      "ndcg": "0.8896014837110089",
+      "policy": "routed",
+      "query_count": "20",
+      "run_id": "routed-eta-0"
+    },
+    {
+      "mean_cost_ms": "62.85666024999157",
+      "mrr": "0.8583333333333334",
+      "ndcg": "0.8930676558073394",
+      "policy": "routed",
+      "query_count": "20",
+      "run_id": "routed-eta-0.002"
+    },
+    {
+      "mean_cost_ms": "62.97151524999157",
+      "mrr": "0.8583333333333334",
+      "ndcg": "0.8930676558073394",
+      "policy": "routed",
+      "query_count": "20",
+      "run_id": "routed-eta-0.01"
+    }
+  ]
+}
