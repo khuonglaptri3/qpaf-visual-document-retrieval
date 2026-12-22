@@ -1,44 +1,20 @@
-# Local environments and generated files
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
-build/
-dist/
+.venv/
+venv/
 .pytest_cache/
-.ruff_cache/
+dist/
+build/
+
+# Local datasets, PDFs, OCR/model caches, and worktrees
 .cache/
-.coverage
-htmlcov/
-.superpowers/
+data/
 .worktrees/
-.codex/
-.agents/
+
+# OS & editor
 .DS_Store
 Thumbs.db
-
-# Credentials
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
-
-# Research payloads are stored outside Git; manifests remain versioned.
-data/raw/
-data/processed/
-data/external/
-artifacts/
-checkpoints/
-indexes/
-cache/
-*.pt
-*.pth
-*.ckpt
-*.safetensors
-*.npy
-*.npz
-*.parquet
-
+.vscode/
+.idea/
