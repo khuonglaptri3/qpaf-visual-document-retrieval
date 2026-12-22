@@ -1,5 +1,4 @@
 * text=auto eol=lf
-*.xlsx binary
-# Preserve the supplied planning document byte-for-byte for provenance.
-/TIMELINE_fixed.md -text
-
+*.cmd text eol=crlf
+results/demo/bge_replay.json -text
+results/demo/test_predictions.csv.gz binary
