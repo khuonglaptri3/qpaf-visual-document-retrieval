@@ -405,7 +405,13 @@ def listwise_loss(
     m = validate_mask(mask, s.shape)
     if s.ndim != 2 or y.shape != s.shape:
         raise ValueError("scores and labels must align as [batch, candidates]")
+    if not np.isfinite(s[m]).all() or not np.isin(y[m], (0, 1)).all():
+        raise ValueError("Active scores must be finite and labels binary 0/1")
+    if not math.isfinite(log_tau):
+        raise ValueError("log_tau must be finite")
     tau = math.exp(float(log_tau))
+    if not math.isfinite(tau) or tau <= 0.0:
+        raise ValueError("exp(log_tau) must be positive and finite")
 
     losses: list[float] = []
     for qi in range(s.shape[0]):

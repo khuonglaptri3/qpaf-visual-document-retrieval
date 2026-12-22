@@ -176,6 +176,17 @@ class TestFusion(unittest.TestCase):
         self.assertAlmostEqual(bad["shortfall"], 0.25, places=12)
         self.assertFalse(bad["passed"])
 
+    def test_listwise_loss_validates_scores_labels_and_log_tau(self):
+        mask = np.array([[True, True]], dtype=bool)
+        with self.assertRaises(ValueError):
+            listwise_loss(np.array([[float("nan"), 0.5]]), np.array([[1, 0]]), mask)
+        with self.assertRaises(ValueError):
+            listwise_loss(np.array([[0.9, 0.1]]), np.array([[1, -1]]), mask)
+        with self.assertRaises(ValueError):
+            listwise_loss(np.array([[0.9, 0.1]]), np.array([[1, 0]]), mask, log_tau=float("nan"))
+        with self.assertRaises(ValueError):
+            listwise_loss(np.array([[0.9, 0.1]]), np.array([[1, 0]]), mask, log_tau=-1000.0)
+
 
 if __name__ == "__main__":
     unittest.main()

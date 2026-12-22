@@ -5,10 +5,13 @@ import numpy as np
 
 from qpaf.rerank import (
     LAMBDAS,
+    QWEN_PREFIX,
+    QWEN_SUFFIX,
     RERANKER_SPECS,
     TOP_K,
     aggregate_document_scores,
     document_of,
+    encode_qwen_pair_ids,
     fit_lambda,
     format_qwen_prompt,
     interpolate_scores,
@@ -103,6 +106,32 @@ class TestRerank(unittest.TestCase):
             "kalm-reranker-small",
         ):
             self.assertIn(key, RERANKER_SPECS)
+
+    def test_top_kd_loss_rejects_nonfinite_inputs(self):
+        with self.assertRaises(ValueError):
+            top_kd_loss([float("nan"), 1.0], [1.0, 2.0])
+        with self.assertRaises(ValueError):
+            top_kd_loss([1.0, 2.0], [float("inf"), 1.0])
+
+    def test_interpolate_scores_rejects_out_of_unit_interval(self):
+        with self.assertRaises(ValueError):
+            interpolate_scores([10.0, 5.0, 3.0], ["p0", "p1", "p2"], {0: 1.0, 1: 2.0}, lam=0.5, k=2)
+        with self.assertRaises(ValueError):
+            interpolate_scores([-0.2, 0.5, 0.8], ["p0", "p1", "p2"], {1: 1.0, 2: 2.0}, lam=0.5, k=2)
+
+    def test_encode_qwen_pair_ids_preserves_suffix_under_truncation(self):
+        class _CharTokenizer:
+            def encode(self, text, add_special_tokens=False):
+                return [ord(ch) for ch in text]
+
+        tok = _CharTokenizer()
+        prefix_ids = tok.encode(QWEN_PREFIX, add_special_tokens=False)
+        suffix_ids = tok.encode(QWEN_SUFFIX, add_special_tokens=False)
+        max_len = len(prefix_ids) + len(suffix_ids) + 40
+        ids = encode_qwen_pair_ids(tok, "short query", "X" * 500, max_length=max_len)
+        self.assertLessEqual(len(ids), max_len)
+        self.assertEqual(ids[: len(prefix_ids)], prefix_ids)
+        self.assertEqual(ids[-len(suffix_ids) :], suffix_ids)
 
 
 if __name__ == "__main__":

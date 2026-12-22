@@ -64,6 +64,8 @@ def calibrate_margin_threshold(
     qids = sorted(margins)
     if not qids or not (set(qids) == set(full_ndcg) == set(base_ndcg) == set(full_hit1) == set(base_hit1)):
         raise ValueError("All metric maps must share identical non-empty query IDs")
+    if not (math.isfinite(tol_ndcg) and math.isfinite(tol_hit1)) or tol_ndcg < 0.0 or tol_hit1 < 0.0:
+        raise ValueError("tol_ndcg and tol_hit1 must be finite and non-negative")
 
     n = len(qids)
     m_arr = np.array([float(margins[q]) for q in qids], dtype=np.float64)
@@ -71,6 +73,8 @@ def calibrate_margin_threshold(
     bn = np.array([float(base_ndcg[q]) for q in qids], dtype=np.float64)
     fh = np.array([float(full_hit1[q]) for q in qids], dtype=np.float64)
     bh = np.array([float(base_hit1[q]) for q in qids], dtype=np.float64)
+    if not all(np.isfinite(arr).all() for arr in (m_arr, fn, bn, fh, bh)):
+        raise ValueError("margins and metric values must all be finite")
 
     n_full = float(fn.mean())
     h_full = float(fh.mean())

@@ -93,6 +93,21 @@ class TestMetrics(unittest.TestCase):
         with self.assertRaises(ValueError):
             estimate_gpu_cost_per_1k(float("nan"))
 
+    def test_query_metrics_binary_mode_uses_binary_idcg_and_rejects_bool(self):
+        # Perfect ranking of grades [2, 1] under graded=False must yield nDCG@10 = 1.0
+        m = query_metrics([2, 1], relevant_total_gains=[2, 1], graded=False)
+        self.assertAlmostEqual(m["ndcg_at_10"], 1.0, places=12)
+        with self.assertRaises(ValueError):
+            query_metrics([1, 0], relevant_total_gains=True)
+
+    def test_paired_bootstrap_ci_respects_strata_without_clusters(self):
+        a = {"q1": 0.9, "q2": 0.8, "q3": 0.7}
+        b = {"q1": 0.7, "q2": 0.8, "q3": 0.6}
+        strata = {"q1": "s1", "q2": "s2", "q3": "s2"}
+        rep = paired_bootstrap_ci(a, b, strata=strata, resamples=200, seed=20260820)
+        self.assertEqual(rep["bootstrap"]["unit"], "stratified_query")
+        self.assertAlmostEqual(rep["mean_delta"], (0.2 + 0.0 + 0.1) / 3.0, places=12)
+
 
 if __name__ == "__main__":
     unittest.main()

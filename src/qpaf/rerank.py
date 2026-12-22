@@ -110,6 +110,8 @@ def interpolate_scores(
         raise ValueError(f"lam must lie in [0, 1], got {lam!r}")
     first = np.asarray(first_scores, dtype=np.float64)
     top = select_top_k(page_ids, first, k=k)
+    if first.size > 0 and ((first < -1e-12).any() or (first > 1.0 + 1e-12).any()):
+        raise ValueError("first_scores must lie in [0, 1] so shortlisted scores in [2, 3] remain strictly above")
     out = first.copy()
     if not top:
         return out
@@ -203,6 +205,8 @@ def top_kd_loss(
     t = np.asarray(teacher_scores, dtype=np.float64)
     if s.ndim != 1 or t.shape != s.shape or s.size == 0:
         raise ValueError("student_logits and teacher_scores must be aligned non-empty 1D arrays")
+    if not (np.isfinite(s).all() and np.isfinite(t).all()):
+        raise ValueError("student_logits and teacher_scores must be finite")
     s_scaled = (s - s.max()) / temperature
     t_scaled = (t - t.max()) / temperature
     log_ps = s_scaled - float(np.log(np.sum(np.exp(s_scaled))))
@@ -215,6 +219,25 @@ def top_kd_loss(
 def format_qwen_prompt(query: str, page_text: str, instruction: str = QWEN_INSTRUCTION) -> str:
     """Format a query-page pair into the Qwen3-Reranker chat prompt (Table 3.3)."""
     return f"{QWEN_PREFIX}<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {page_text}{QWEN_SUFFIX}"
+
+
+def encode_qwen_pair_ids(
+    tokenizer,
+    query: str,
+    page_text: str,
+    max_length: int = 2048,
+    *,
+    instruction: str = QWEN_INSTRUCTION,
+) -> list[int]:
+    """Encode a Qwen3-Reranker prompt truncating only the body so QWEN_SUFFIX is preserved."""
+    prefix_ids = tokenizer.encode(QWEN_PREFIX, add_special_tokens=False)
+    suffix_ids = tokenizer.encode(QWEN_SUFFIX, add_special_tokens=False)
+    body_budget = max_length - len(prefix_ids) - len(suffix_ids)
+    if body_budget < 1:
+        raise ValueError(f"max_length={max_length} is too small for Qwen prompt prefix+suffix")
+    body = f"<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {page_text}"
+    body_ids = tokenizer.encode(body, add_special_tokens=False)[:body_budget]
+    return list(prefix_ids) + list(body_ids) + list(suffix_ids)
 
 
 def score_pairs_bge(
@@ -252,6 +275,7 @@ def score_pairs_qwen(
     pairs: Sequence[tuple[str, str]],
     model_id: str = "Qwen/Qwen3-Reranker-4B",
     *,
+    revision: str | None = None,
     batch_size: int = 4,
     max_length: int = 2048,
     device: str = "cuda",
@@ -260,22 +284,26 @@ def score_pairs_qwen(
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.bfloat16).to(device).eval()
+    kwargs = {"revision": revision} if revision is not None else {}
+    tokenizer = AutoTokenizer.from_pretrained(model_id, padding_side="left", **kwargs)
+    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.bfloat16, **kwargs).to(device).eval()
+    pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
     yes_id = tokenizer.convert_tokens_to_ids("yes")
     no_id = tokenizer.convert_tokens_to_ids("no")
     scores: list[float] = []
     with torch.inference_mode():
         for start in range(0, len(pairs), batch_size):
-            prompts = [format_qwen_prompt(q, d) for q, d in pairs[start : start + batch_size]]
-            enc = tokenizer(
-                prompts,
-                padding=True,
-                truncation=True,
-                max_length=max_length,
-                return_tensors="pt",
-            ).to(device)
-            next_logits = model(**enc).logits[:, -1, :]
+            batch_ids = [
+                encode_qwen_pair_ids(tokenizer, q, d, max_length=max_length)
+                for q, d in pairs[start : start + batch_size]
+            ]
+            width = max(len(ids) for ids in batch_ids)
+            input_ids = torch.full((len(batch_ids), width), pad_id, dtype=torch.long, device=device)
+            attention_mask = torch.zeros((len(batch_ids), width), dtype=torch.long, device=device)
+            for row_i, ids in enumerate(batch_ids):
+                input_ids[row_i, width - len(ids) :] = torch.tensor(ids, dtype=torch.long, device=device)
+                attention_mask[row_i, width - len(ids) :] = 1
+            next_logits = model(input_ids=input_ids, attention_mask=attention_mask).logits[:, -1, :]
             diff = (next_logits[:, yes_id] - next_logits[:, no_id]).float().cpu().tolist()
             scores.extend(diff)
     return scores

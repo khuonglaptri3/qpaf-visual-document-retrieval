@@ -106,6 +106,16 @@ class TestRouting(unittest.TestCase):
         decisions_high = router.should_call_qwen(X, eta=1.0)
         self.assertFalse(decisions_high.any())
 
+    def test_calibrate_margin_threshold_rejects_nan_and_negative_tolerance(self):
+        m = {"q1": 0.1, "q2": 0.2}
+        u = {"q1": 1.0, "q2": 1.0}
+        with self.assertRaises(ValueError):
+            calibrate_margin_threshold({"q1": float("nan"), "q2": 0.2}, u, u, u, u)
+        with self.assertRaises(ValueError):
+            calibrate_margin_threshold(m, u, u, u, u, tol_ndcg=-0.005)
+        with self.assertRaises(ValueError):
+            calibrate_margin_threshold(m, u, u, u, u, tol_hit1=-0.01)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -58,16 +58,19 @@ def query_metrics(
         ks: Cutoffs for Recall@k and Hit@k.
         graded: If True, DCG uses raw linear gain values; otherwise binary 0/1 indicator.
     """
+    if isinstance(relevant_total_gains, bool):
+        raise ValueError("relevant_total_gains must be a positive int or sequence of grades, not bool")
     if isinstance(relevant_total_gains, int):
         if relevant_total_gains < 1:
             raise ValueError("relevant_total_gains must be positive")
-        ideal_gains = [1.0] * relevant_total_gains
         relevant_count = relevant_total_gains
+        ideal_gains = [1.0] * relevant_count
     else:
-        ideal_gains = sorted((float(g) for g in relevant_total_gains if float(g) > 0.0), reverse=True)
-        if not ideal_gains:
+        raw_ideal = sorted((float(g) for g in relevant_total_gains if float(g) > 0.0), reverse=True)
+        if not raw_ideal:
             raise ValueError("relevant_total_gains must contain at least one positive gain")
-        relevant_count = len(ideal_gains)
+        relevant_count = len(raw_ideal)
+        ideal_gains = raw_ideal if graded else [1.0] * relevant_count
 
     gains = [float(r) if graded else (1.0 if float(r) > 0.0 else 0.0) for r in ranked_rels]
     binary = [1 if float(r) > 0.0 else 0 for r in ranked_rels]
@@ -154,7 +157,7 @@ def paired_bootstrap_ci(
     boot = np.empty(resamples, dtype=np.float64)
     n_queries = len(qids)
 
-    if clusters is None:
+    if clusters is None and strata is None:
         unit = "query"
         for start in range(0, resamples, 256):
             batch_n = min(256, resamples - start)
@@ -176,12 +179,13 @@ def paired_bootstrap_ci(
             idx = rng.integers(0, n_c, size=(batch_n, n_c))
             boot[start : start + batch_n] = c_sums[idx].sum(axis=1) / c_counts[idx].sum(axis=1)
     else:
-        unit = "stratified_cluster"
-        if set(clusters) != set(qids) or set(strata) != set(qids):
+        effective_clusters = {q: q for q in qids} if clusters is None else clusters
+        unit = "stratified_query" if clusters is None else "stratified_cluster"
+        if set(effective_clusters) != set(qids) or set(strata) != set(qids):
             raise ValueError("clusters and strata must cover all query IDs")
         by_stratum_cluster: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
         for i, q in enumerate(qids):
-            by_stratum_cluster[strata[q]][clusters[q]].append(i)
+            by_stratum_cluster[strata[q]][effective_clusters[q]].append(i)
 
         stratum_names = sorted(by_stratum_cluster)
         stratum_weights = []

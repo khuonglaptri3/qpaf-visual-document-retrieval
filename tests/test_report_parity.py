@@ -104,6 +104,40 @@ class TestReportParity(unittest.TestCase):
         self.assertAlmostEqual(sys_map["qpaf_qwen4b"]["ndcg_at_10"], 0.8928, places=4)
         self.assertAlmostEqual(sys_map["qpaf_qwen4b"]["mean_ms"], 2319.86, places=2)
 
+    def test_modal_workers_are_self_contained_on_main(self):
+        import importlib
+        import sys
+        from pathlib import Path
+
+        modal_dir = Path(__file__).resolve().parents[1] / "experiments" / "modal"
+        expected = [
+            "stage1_extract",
+            "train_gates",
+            "rerank_scores",
+            "live_router",
+            "heaven_online",
+        ]
+        # Import every Modal worker cleanly on main with no broken legacy paths/modules
+        for name in expected:
+            path = modal_dir / f"{name}.py"
+            self.assertTrue(path.is_file(), f"Missing modal worker: {path}")
+            src = path.read_text(encoding="utf-8")
+            for forbidden in (
+                "m22-modal.lock",
+                "ablation_math",
+                "router_math",
+                "heaven_common",
+                "qpaf.lab",
+                "qpaf.m12",
+                "qpaf.m24",
+                "qpaf.r7",
+                "scripts/external_test172.py",
+            ):
+                self.assertNotIn(forbidden, src, f"{name}.py still references deleted artifact {forbidden!r}")
+            mod = importlib.import_module(f"experiments.modal.{name}")
+            self.assertTrue(hasattr(mod, "MODAL_SPEC"), f"{name}.py must expose MODAL_SPEC")
+            self.assertTrue(callable(getattr(mod, "build_modal_app", None)), f"{name}.py must expose build_modal_app()")
+
 
 if __name__ == "__main__":
     unittest.main()
