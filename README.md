@@ -40,6 +40,7 @@ Query + Page OCR / Page Images
 |---|---|---|
 | §2.2, §2.4, §3.2, §3.3.1 (**Table 3.1**) | Positive-IDF BM25, min-max normalization, **13 features `φ(q, p)`** | [`src/qpaf/features.py`](src/qpaf/features.py) — `bm25_scores`, `minmax_normalize`, `build_features` |
 | §3.3–§3.4 (**Table 3.2**, Fig. 3.3–3.6) | 66-point static grid, CombSUM, RRF (`k0=60`), Original QPAF/QARF (`Linear(13, 3)`), QPAF-SA/QARF-SA, pairwise / nDCG-weighted / listwise losses, Spearman diagnostic | [`src/qpaf/fusion.py`](src/qpaf/fusion.py) — `simplex_grid`, `fit_static_weights`, `FusionGate`, `AnchoredFusionGate`, `pairwise_logistic_loss`, `ndcg_weighted_pairwise_loss`, `listwise_loss`, `loss_alignment_diagnostic` |
+| §3.7.1 (**Table 3.4**) | ViDoSeek disjoint split by PDF and query family, with 228 test queries across 58 PDFs | [`experiments/split_vidoseek.py`](experiments/split_vidoseek.py) · `build_clean_split`, `_assert_split_invariants` |
 | §3.5 (**Table 3.3**, Fig. 3.7), §3.7.3 | Top-20 shortlist, score interpolation `2 + (1-λ)Sg + λR`, `λ` calibration, ViMDoc document max-pool, Top-KD `T_d^2·KL`, reranker specs & scoring adapters | [`src/qpaf/rerank.py`](src/qpaf/rerank.py) — `select_top_k`, `interpolate_scores`, `fit_lambda`, `aggregate_document_scores`, `top_kd_loss`, `RERANKER_SPECS` |
 | §3.6 (Fig. 3.8), §3.7.3 (Fig. 3.9) | Score margin `d(q)`, tolerance-constrained threshold `τ*`, matched-budget & random control replay, 8-feature `RidgeGainRouter` | [`src/qpaf/routing.py`](src/qpaf/routing.py) — `score_margin`, `calibrate_margin_threshold`, `replay_budget_curve`, `random_control_replay`, `extract_router_features`, `RidgeGainRouter` |
 | §2.7 (**Table 2.1**), §3.8 | Coverage, Recall@k, Hit@k, MRR@10, nDCG@10, 10k-replicate query & stratified cluster bootstrap 95% CI, replay latency & L4 GPU cost (`$0.000206/s`) | [`src/qpaf/metrics.py`](src/qpaf/metrics.py) — `candidate_coverage`, `query_metrics`, `evaluate_rankings`, `paired_bootstrap_ci`, `check_non_inferiority`, `replay_latency_summary`, `estimate_gpu_cost_per_1k` |
@@ -47,7 +48,7 @@ Query + Page OCR / Page Images
 
 ### Chapter 4 — Experiments & Frozen Results (`experiments/` + `results/`)
 
-Every script runs offline without GPU to load provenance-tracked frozen results and print the corresponding report table:
+Every report script below runs offline without GPU to load provenance-tracked frozen results and print the corresponding report table:
 
 | Report Section & Table | Experiment | Command | Frozen Results |
 |---|---|---|---|
@@ -75,7 +76,7 @@ qpaf-visual-document-retrieval/
 │   ├── routing.py
 │   ├── metrics.py
 │   └── demo_app.py
-├── experiments/                  # 6 Chapter 4 verification scripts + Modal GPU workers
+├── experiments/                  # Report scripts, split_vidoseek.py, and Modal GPU workers
 │   ├── obj1_qpaf_vs_qarf.py
 │   ├── obj2_qpaf_vs_static.py
 │   ├── obj3_rerank_ablation.py
@@ -85,7 +86,7 @@ qpaf-visual-document-retrieval/
 │   └── modal/
 ├── demo/pdf-evidence-search/     # Web UI & 1-click launchers (§4.9)
 ├── results/                      # Compact provenance-tracked JSONs + SHA-256 demo archives
-└── tests/                        # 7 offline unittest suites (math, report parity, demo)
+└── tests/                        # Offline unittest suites for math, report parity, splitting, and demo
 ```
 
 ---
@@ -112,6 +113,14 @@ $env:PYTHONPATH = "$PWD\src;$PWD"
 .\.venv\Scripts\python.exe experiments\obj5_selective_routing.py
 .\.venv\Scripts\python.exe experiments\online_heaven_bench.py
 ```
+
+### Inspect the ViDoSeek Disjoint Split (Table 3.4)
+
+```powershell
+.\.venv\Scripts\python.exe experiments\split_vidoseek.py --help
+```
+
+The generator uses the historical ViDoSeek examples, M2.8 relevance judgments, raw scores and OCR inputs.
 
 ### Launch the PDF Evidence Search Demo (§4.9)
 
