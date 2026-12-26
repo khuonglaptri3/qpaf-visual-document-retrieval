@@ -26,3 +26,7 @@ The Superpowers `executing-plans/scripts/task-done` helper ran the 43-test suite
 The reviewer found that the fixture passed even when either PDF linkage was removed. The fixture now gives one query a judgment on a separate PDF and gives the cross-document judgment target its own query. Removing each of the four linkages separately in memory now causes the regression test to fail. The unchanged script passes the strengthened test and the 43-test suite. The quickstart uses the repository's virtual-environment Python and the repository tree lists the restored script. The historical raw data was outside the available review inputs.
 
 The task bundle layout and local links resolve. Scope is limited to the restored code, the defense README entry, the regression test and this task bundle.
+
+## Local integration
+
+Used Superpowers 7.1.0 `finishing-a-development-branch` with the user's selected local integration. Local `main` fast-forwarded to `8aae1dd`. The checked-out script's SHA-256 and tracked Git blob still match the archived source. The CLI help returned exit 0 and all 43 tests passed in the actual main checkout. The exact task bundle layout and local links also passed verification. The task stays local for the user's review before any push.

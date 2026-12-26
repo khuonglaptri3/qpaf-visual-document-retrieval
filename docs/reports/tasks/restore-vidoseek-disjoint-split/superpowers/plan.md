@@ -33,4 +33,4 @@ A source PDF, a positive-judgment PDF, a query family or identical normalized qu
 ## Integration
 
 - [x] Review the change against the spec and confirm all links and required files.
-- [ ] Fast-forward local `main` and rerun the full suite in the main checkout. Verify the script blob and worktree status there.
+- [x] Fast-forward local `main` and rerun the full suite in the main checkout. Verify the script blob and worktree status there.
