@@ -9,6 +9,8 @@ from qpaf.features import (
     FeatureBatch,
     bm25_scores,
     build_features,
+    dense_cosine_score,
+    maxsim_score,
     minmax_normalize,
 )
 
@@ -93,6 +95,19 @@ class TestFeatures(unittest.TestCase):
         # Padded slot must remain strictly zero
         np.testing.assert_allclose(batch.values[0, 1], np.zeros(13), atol=1e-12)
         np.testing.assert_allclose(batch.scores[0, 1], np.zeros(3), atol=1e-12)
+
+    def test_dense_cosine_and_maxsim_channels(self):
+        # §2.3.1 BGE-M3 dense cosine similarity
+        sims = dense_cosine_score(np.array([3.0, 4.0]), np.array([[3.0, 4.0], [-4.0, 3.0]]))
+        np.testing.assert_allclose(sims, [1.0, 0.0], atol=1e-12)
+
+        # §2.3.2 ColQwen2.5 late-interaction MaxSim: sum_i max_j (u_i · v_j)
+        u = np.array([[1.0, 0.0], [0.0, 2.0]])          # 2 query tokens
+        v = np.array([[0.5, 0.0], [2.0, 1.0], [0.0, 3.0]])  # 3 page patches
+        # token 0 max = max(0.5, 2.0, 0.0) = 2.0; token 1 max = max(0.0, 2.0, 6.0) = 6.0 -> sum = 8.0
+        self.assertAlmostEqual(maxsim_score(u, v), 8.0, places=12)
+        with self.assertRaises(ValueError):
+            maxsim_score(np.zeros((0, 2)), v)
 
     def test_build_features_rejects_nonfinite_and_duplicate_page_ids(self):
         bad_raw = np.array([[[math.nan, 1.0, 2.0]]], dtype=np.float64)
