@@ -1,5 +1,6 @@
 """Unit tests for qpaf.demo_app and demo archives (Report §4.9)."""
 from http.server import HTTPServer
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
@@ -66,6 +67,7 @@ class TestDemoApp(unittest.TestCase):
         self.assertEqual(hits[0][0], 1)
         self.assertEqual(len(hits), 2)
 
+    @unittest.skipUnless(importlib.util.find_spec("pypdfium2"), "optional demo extra (pypdfium2) not installed")
     def test_uploads_validation_and_limits(self):
         with tempfile.TemporaryDirectory() as tmp:
             uploads = Uploads(Path(tmp))

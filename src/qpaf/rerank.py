@@ -1,12 +1,14 @@
 """Stage-2 top-20 OCR reranking, +2 score interpolation, Max-Pool, and Top-KD (§3.5, §3.7.3)."""
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Mapping, Sequence
 
 import numpy as np
 
 from .features import minmax_normalize
+from .metrics import query_metrics
 
 TOP_K: int = 20
 LAMBDAS: tuple[float, ...] = tuple(i / 10.0 for i in range(11))
@@ -64,6 +66,28 @@ def interpolate_scores(
     return out
 
 
+def _lambda_table(queries, first_scores, rerank_tables, lambdas, k):
+    if not queries or len(queries) != len(first_scores) or len(queries) != len(rerank_tables):
+        raise ValueError("queries, first_scores, and rerank_tables must be non-empty and aligned")
+    if len(lambdas) == 0:
+        raise ValueError("Provide at least one lambda to fit")
+    scores = np.zeros((len(queries), len(lambdas)), dtype=np.float64)
+    for row, (query, first, table) in enumerate(zip(queries, first_scores, rerank_tables)):
+        relevant_total = int(query["relevant_total"])
+        for col, lam in enumerate(lambdas):
+            final = interpolate_scores(first, query["page_ids"], table, lam=float(lam), k=k)
+            if relevant_total > 0:
+                top = select_top_k(query["page_ids"], final, k=10)
+                ranked_labels = [query["labels"][i] for i in top]
+                scores[row, col] = query_metrics(ranked_labels, min(10, relevant_total), graded=True)["ndcg_at_10"]
+    return scores
+
+
+def _best_lambda_column(scores, lambdas):
+    totals = scores.sum(axis=0)
+    return max(range(len(lambdas)), key=lambda i: (totals[i], -lambdas[i]))
+
+
 def fit_lambda(
     queries: Sequence[Mapping],
     first_scores: Sequence[Sequence[float]],
@@ -71,19 +95,44 @@ def fit_lambda(
     lambdas: Sequence[float] = LAMBDAS,
     k: int = TOP_K,
 ) -> float:
-    """Pick constant ``λ`` maximizing pooled nDCG@10; ties favor smaller ``λ`` (§3.5.2)."""
-    if not queries or len(queries) != len(first_scores) or len(queries) != len(rerank_tables):
-        raise ValueError("queries, first_scores, and rerank_tables must be non-empty and aligned")
-    totals = np.zeros(len(lambdas), dtype=np.float64)
-    for q, first, table in zip(queries, first_scores, rerank_tables):
-        ideal = sum(1.0 / math.log2(i + 2) for i in range(min(10, int(q["relevant_total"]))))
-        for li, lam in enumerate(lambdas):
-            final = interpolate_scores(first, q["page_ids"], table, lam=float(lam), k=k)
-            if ideal > 0:
-                dcg = sum(float(q["labels"][idx]) / math.log2(r + 2) for r, idx in enumerate(select_top_k(q["page_ids"], final, k=10)))
-                totals[li] += dcg / ideal
-    best_idx = max(range(len(lambdas)), key=lambda i: (float(totals[i]), -i))
-    return float(lambdas[best_idx])
+    """Pick the constant lambda maximizing pooled nDCG@10, with smaller lambda winning ties."""
+    scores = _lambda_table(queries, first_scores, rerank_tables, lambdas, k)
+    return float(lambdas[_best_lambda_column(scores, lambdas)])
+
+
+def fit_lambda_oof(
+    queries: Sequence[Mapping],
+    first_scores: Sequence[Sequence[float]],
+    rerank_tables: Sequence[Mapping[int, float]],
+    lambdas: Sequence[float] = LAMBDAS,
+    k: int = TOP_K,
+) -> dict:
+    """Select lambda on the other four development folds and score each held-out fold.
+
+    Each row has a unique query_id and its out-of-fold first-stage and reranker scores.
+    Fold IDs and per-query nDCG@10 are returned in the same order as the input.
+    """
+    scores = _lambda_table(queries, first_scores, rerank_tables, lambdas, k)
+    ids = [query["query_id"] for query in queries]
+    if any(not isinstance(qid, str) or not qid for qid in ids) or len(set(ids)) != len(ids):
+        raise ValueError("OOF calibration requires unique, non-empty query IDs")
+    folds = np.array([int(hashlib.sha256(qid.encode("utf-8")).hexdigest(), 16) % 5 for qid in ids])
+    if len(set(folds)) < 2:
+        raise ValueError("OOF calibration needs queries in at least two folds")
+    order = np.argsort(ids)
+    fitted, selected = np.empty(len(queries)), []
+    for fold in range(5):
+        held_out = folds == fold
+        train = order[~held_out[order]]
+        best = _best_lambda_column(scores[train], lambdas)
+        selected.append(float(lambdas[best]))
+        fitted[held_out] = scores[held_out, best]
+    return {
+        "fold": folds.tolist(),
+        "fold_lambda": selected,
+        "per_query_ndcg_at_10": fitted.tolist(),
+        "ndcg_at_10": float(fitted[order].mean()),
+    }
 
 
 def document_of(page_id: str) -> str:

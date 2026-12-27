@@ -62,7 +62,8 @@ def load_colqwen25(device: str = "cuda") -> tuple[Any, Any]:
 
     processor = ColQwen2_5_Processor.from_pretrained(COLQWEN_ADAPTER_ID, revision=COLQWEN_ADAPTER_REVISION, use_fast=False)
     processor.query_prefix = "Query: "
-    processor.image_processor.max_pixels = 200704
+    processor.image_processor.max_pixels = processor.image_processor.size["longest_edge"] = 200704
+    processor.image_processor.min_pixels = processor.image_processor.size["shortest_edge"] = 3136
     base = ColQwen2_5.from_pretrained(
         COLQWEN_BASE_ID,
         revision=COLQWEN_BASE_REVISION,
@@ -74,31 +75,86 @@ def load_colqwen25(device: str = "cuda") -> tuple[Any, Any]:
     return processor, model
 
 
+def _visual_array(vectors: Any):
+    # The archived shards contain bfloat16 tensors, which NumPy cannot read directly.
+    if hasattr(vectors, "detach"):
+        return vectors.detach().float().cpu().numpy()
+    return vectors
+
+
 def compute_visual_channel(
     queries: Sequence[str],
-    page_images: Sequence[Any],
+    page_images: Sequence[Any] | None = None,
     *,
+    page_vectors: Sequence[Any] | None = None,
+    query_vectors: Sequence[Any] | None = None,
     batch_size: int = 4,
     device: str = "cuda",
 ) -> list[list[float]]:
-    """Encode page images and queries into multi-vectors and score with late-interaction MaxSim."""
-    import torch
+    """Score one MaxSim value per query-page pair with images or unpadded vectors.
 
-    processor, model = load_colqwen25(device=device)
-    page_vecs: list[Any] = []
-    with torch.inference_mode():
-        for start in range(0, len(page_images), batch_size):
-            tokens = processor.process_images(list(page_images[start : start + batch_size])).to(device)
-            for vec in model(**tokens):
-                page_vecs.append(vec[vec.abs().sum(-1) > 0].float().cpu().numpy())
+    Precompute both page and query vectors to score locally without loading the model.
+    """
+    if (page_images is None) == (page_vectors is None):
+        raise ValueError("Provide either page_images or page_vectors")
+    if query_vectors is not None and len(queries) != len(query_vectors):
+        raise ValueError("Provide one precomputed vector matrix per query")
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
 
-        scores: list[list[float]] = []
-        for q in queries:
-            q_tokens = processor.process_queries([q]).to(device)
-            q_vec = model(**q_tokens)[0]
-            q_arr = q_vec[q_vec.abs().sum(-1) > 0].float().cpu().numpy()
-            scores.append([maxsim_score(q_arr, p_arr) for p_arr in page_vecs])
-    return scores
+    page_arrays = [_visual_array(vec) for vec in page_vectors] if page_vectors is not None else []
+    query_arrays = [_visual_array(vec) for vec in query_vectors] if query_vectors is not None else []
+    if page_images is not None or query_vectors is None:
+        import torch
+
+        processor, model = load_colqwen25(device=device)
+        with torch.inference_mode():
+            if page_images is not None:
+                for start in range(0, len(page_images), batch_size):
+                    tokens = processor.process_images(list(page_images[start:start + batch_size])).to(device)
+                    page_arrays.extend(_visual_array(vec[vec.abs().sum(-1) > 0]) for vec in model(**tokens))
+            if query_vectors is None:
+                for query in queries:
+                    tokens = processor.process_queries([query]).to(device)
+                    vec = model(**tokens)[0]
+                    query_arrays.append(_visual_array(vec[vec.abs().sum(-1) > 0]))
+
+    return [[maxsim_score(query, page) for page in page_arrays] for query in query_arrays]
+
+
+def score_stage1_text_channels(queries: list[str], page_texts: list[str], batch_size: int = 32) -> dict:
+    return {
+        "bm25": compute_lexical_channel(queries, page_texts),
+        "bge_m3": compute_dense_channel(queries, page_texts, batch_size=batch_size),
+    }
+
+
+def score_stage1_visual_channel(
+    queries: list[str],
+    image_bytes_list: list[bytes] | None = None,
+    batch_size: int = 4,
+    *,
+    page_vectors: Sequence[Any] | None = None,
+    query_vectors: Sequence[Any] | None = None,
+) -> dict:
+    """Score ordered pages from serialized image bytes or precomputed embeddings."""
+    if image_bytes_list is None:
+        return {"colqwen25": compute_visual_channel(
+            queries, page_vectors=page_vectors, query_vectors=query_vectors, batch_size=batch_size,
+        )}
+
+    from contextlib import ExitStack
+    from io import BytesIO
+    from PIL import Image
+
+    with ExitStack() as stack:
+        images = []
+        for raw in image_bytes_list:
+            with Image.open(BytesIO(raw)) as image:
+                images.append(stack.enter_context(image.convert("RGB")))
+        return {"colqwen25": compute_visual_channel(
+            queries, images, page_vectors=page_vectors, query_vectors=query_vectors, batch_size=batch_size,
+        )}
 
 
 # --- Modal L4 Cloud Entrypoint ---
@@ -106,40 +162,19 @@ def build_modal_app():
     """Construct the Modal App lazily so CPU-only environments can import this module."""
     import modal
 
-    repo_src = Path(__file__).resolve().parents[2] / "src"
+    repo = Path(__file__).resolve().parents[2]
     image = (
         modal.Image.debian_slim(python_version="3.11")
         .pip_install(
-            "numpy>=1.26", "torch>=2.5", "transformers>=4.48",
-            "sentence-transformers>=3.0", "colpali-engine>=0.3", "peft>=0.13", "pillow>=10.0",
+            "numpy>=1.26", "torch==2.7.1", "torchvision==0.22.1",
+            "transformers==4.53.3", "sentence-transformers==3.4.1",
+            "colpali-engine==0.3.12", "peft==0.16.0", "huggingface-hub==0.34.4", "Pillow==11.3.0",
         )
-        .add_local_dir(str(repo_src), remote_path="/root/src")
-        .env({"PYTHONPATH": "/root/src"})
+        .env({"PYTHONPATH": "/root/src:/root"})
+        .add_local_dir(str(repo / "src"), remote_path="/root/src")
+        .add_local_dir(str(repo / "experiments"), remote_path="/root/experiments")
     )
     app = modal.App(MODAL_SPEC["app_name"], image=image)
-
-    @app.function(gpu=MODAL_SPEC["gpu"], timeout=1800)
-    def score_stage1_text_channels(queries: list[str], page_texts: list[str], batch_size: int = 32) -> dict:
-        import sys
-
-        sys.path.insert(0, "/root/src")
-        return {
-            "bm25": compute_lexical_channel(queries, page_texts),
-            "bge_m3": compute_dense_channel(queries, page_texts, batch_size=batch_size),
-        }
-
-    @app.function(gpu=MODAL_SPEC["gpu"], timeout=1800)
-    def score_stage1_visual_channel(queries: list[str], image_bytes_list: list[bytes], batch_size: int = 4) -> dict:
-        import io
-        import sys
-        from PIL import Image
-
-        sys.path.insert(0, "/root/src")
-        images = [Image.open(io.BytesIO(raw)).convert("RGB") for raw in image_bytes_list]
-        try:
-            return {"colqwen25": compute_visual_channel(queries, images, batch_size=batch_size)}
-        finally:
-            for img in images:
-                img.close()
-
+    app.function(gpu=MODAL_SPEC["gpu"], timeout=1800)(score_stage1_text_channels)
+    app.function(gpu=MODAL_SPEC["gpu"], timeout=1800)(score_stage1_visual_channel)
     return app

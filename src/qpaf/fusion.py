@@ -120,6 +120,27 @@ class FusionGate:
         self.weights_matrix = rng.uniform(-bound, bound, size=(3, len(FEATURE_NAMES)))
         self.bias = rng.uniform(-bound, bound, size=(3,))
 
+    @classmethod
+    def from_checkpoint(cls, path):
+        """Load an original QPAF or QARF gate from its PyTorch checkpoint."""
+        import torch
+
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        method = checkpoint["method"]
+        if (checkpoint["format"] != "qpaf-m24-checkpoint-v1"
+                or method not in ("QPAF", "QARF")
+                or tuple(checkpoint["feature_names"]) != FEATURE_NAMES):
+            raise ValueError("Expected an original QPAF or QARF checkpoint with the standard features")
+        gate = cls(granularity="page" if method == "QPAF" else "query")
+        state = checkpoint["model_state"]
+        weight = state["gate.weight"].numpy()
+        bias = state["gate.bias"].numpy()
+        if weight.shape != gate.weights_matrix.shape or bias.shape != gate.bias.shape:
+            raise ValueError("Checkpoint weights do not match the fusion gate")
+        gate.weights_matrix = weight.copy()
+        gate.bias = bias.copy()
+        return gate
+
     @property
     def parameter_count(self) -> int:
         return int(self.weights_matrix.size + self.bias.size)

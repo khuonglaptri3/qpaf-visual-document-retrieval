@@ -17,6 +17,7 @@ FEATURE_NAMES: tuple[str, ...] = (
     "query_length",
 )
 _TOKEN_RE = re.compile(r"\w+")
+_PAGE_ID = re.compile(r"(.+)_page_(\d{4})")
 
 
 @dataclass(frozen=True)
@@ -76,6 +77,62 @@ def maxsim_score(query_vecs: np.ndarray, page_patch_vecs: np.ndarray) -> float:
     if u.ndim != 2 or v.ndim != 2 or u.shape[1] != v.shape[1] or u.size == 0 or v.size == 0:
         raise ValueError("query_vecs [L_q, D] and page_patch_vecs [L_p, D] must be non-empty 2D with same D")
     return float((u @ v.T).max(axis=1).sum())
+
+
+def select_candidates(
+    raw_scores: np.ndarray,
+    page_ids: Sequence[str],
+    *,
+    top_k: int = 200,
+    expand_document: bool = False,
+) -> np.ndarray:
+    """Return page-ID-sorted row indices into one query's [page, BM25/dense/visual] scores.
+
+    The union takes the top k pages per channel. Expansion follows A003 and
+    requires canonical {document}_page_{NNNN} IDs. Index raw_scores with the
+    result before min-max normalizing the final candidate pool.
+    """
+    if isinstance(top_k, (bool, np.bool_)) or not isinstance(top_k, (int, np.integer)) or top_k < 1:
+        raise ValueError("top_k must be a positive integer")
+    if (len(page_ids) == 0
+            or any(not isinstance(p, str) or not p or p != p.strip() or any(c in p for c in "\r\n\t")
+                   for p in page_ids) or len(set(page_ids)) != len(page_ids)):
+        raise ValueError("page_ids must be unique, non-empty, unpadded strings")
+    raw = np.asarray(raw_scores)
+    if raw.shape != (len(page_ids), 3) or raw.dtype.kind not in "fiu":
+        raise ValueError("raw_scores must be a real [pages, 3] array")
+    raw = raw.astype(np.float64, copy=False)
+    if not np.isfinite(raw).all():
+        raise ValueError("Every full-corpus score must be finite")
+
+    names = np.asarray(page_ids)
+    depth = min(top_k, len(names))
+    orders = [np.lexsort((names, -channel)) for channel in raw.T]
+    candidates = set(np.concatenate([order[:depth] for order in orders]))
+
+    if expand_document:
+        documents = []
+        for page_id in page_ids:
+            match = _PAGE_ID.fullmatch(page_id)
+            if match is None:
+                raise ValueError(f"Non-canonical page ID for document expansion: {page_id!r}")
+            documents.append(match.group(1))
+
+        # Sum reciprocal ranks in BM25, dense, visual order over the full corpus.
+        rrf = np.zeros(len(names), dtype=np.float64)
+        reciprocal_ranks = 1.0 / (60 + np.arange(1, len(names) + 1))
+        for order in orders:
+            rrf[order] += reciprocal_ranks
+
+        best_by_document: dict[str, float] = {}
+        for document, score in zip(documents, rrf):
+            best_by_document[document] = max(best_by_document.get(document, 0.0), float(score))
+        selected = min(best_by_document, key=lambda document: (-best_by_document[document], document))
+        missing = [i for i, document in enumerate(documents) if document == selected and i not in candidates]
+        missing.sort(key=lambda i: (-rrf[i], names[i]))
+        candidates.update(missing[:3 * depth - len(candidates)])
+
+    return np.array(sorted(candidates, key=names.__getitem__), dtype=np.intp)
 
 
 def minmax_normalize(values: np.ndarray | Sequence[float]) -> np.ndarray:
