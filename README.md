@@ -4,8 +4,6 @@
 **Members:** Tran Dinh Khuong (23110035) · Bui Tran Tan Phat (23110052) · Tran Huynh Xuan Thanh (23110060)  
 **Instructor:** Assoc. Prof. Hoang Van Dung · **Reviewer:** PhD. Nguyen Thanh Tuan
 
-Repository structured **1-to-1 with the final report & 22-slide presentation** so every equation, split, checkpoint, experiment, and live demo can be opened directly during Q&A.
-
 ---
 
 ## 1. Quick 22-Slide Defense Index (`23110035_23110060_23110052_TLCN.pptx`)
