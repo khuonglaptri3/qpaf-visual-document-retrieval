@@ -39,7 +39,7 @@ Query + Page OCR / Page Images
 | Report Section / Table | Concept / Equation | File & Key Symbols |
 |---|---|---|
 | §2.2–§2.4, §3.2, §3.3.1 (**Table 3.1**) | Positive-IDF BM25, BGE-M3 dense cosine, ColQwen2.5 MaxSim, min-max norm, **13 features `φ(q, p)`** | [`src/qpaf/features.py`](src/qpaf/features.py) — `bm25_scores`, `dense_cosine_score`, `maxsim_score`, `minmax_normalize`, `build_features` |
-| §3.3–§3.4 (**Table 3.2**, Fig. 3.3–3.6) | 66-point static grid, CombSUM, RRF (`k0=60`), Original QPAF/QARF (`Linear(13, 3)`), QPAF-SA/QARF-SA, pairwise / nDCG-weighted / listwise losses, Spearman diagnostic | [`src/qpaf/fusion.py`](src/qpaf/fusion.py) — `simplex_grid`, `fit_static_weights`, `FusionGate`, `AnchoredFusionGate`, `pairwise_logistic_loss`, `ndcg_weighted_pairwise_loss`, `listwise_loss`, `loss_alignment_diagnostic` |
+| §3.3–§3.4 (**Table 3.2**, Fig. 3.3–3.6) | 66-point static grid, CombSUM, RRF (`k0=60`), Original QPAF/QARF (`Linear(13, 3)`), QPAF-SA/QARF-SA, pairwise / nDCG-weighted / listwise losses, Spearman diagnostic | [`src/qpaf/fusion.py`](src/qpaf/fusion.py) — `simplex_grid`, `fit_static_weights`, `FusionGate`, `AnchoredFusionGate`, `pairwise_logistic_loss`, `ndcg_weighted_pairwise_loss`, `listwise_loss`, `loss_alignment_diagnostic` · Trained `.pt` weights in [`checkpoints/`](checkpoints/README.md) |
 | §3.7.1 (**Table 3.4**) | ViDoSeek disjoint split by PDF and query family, with 228 test queries across 58 PDFs | [`experiments/split_vidoseek.py`](experiments/split_vidoseek.py) · `build_clean_split`, `_assert_split_invariants` |
 | §3.5 (**Table 3.3**, Fig. 3.7), §3.7.3 | Top-20 shortlist, score interpolation `2 + (1-λ)Sg + λR`, `λ` calibration, ViMDoc document max-pool, Top-KD `T_d^2·KL`, reranker specs & scoring adapters | [`src/qpaf/rerank.py`](src/qpaf/rerank.py) — `select_top_k`, `interpolate_scores`, `fit_lambda`, `aggregate_document_scores`, `top_kd_loss`, `RERANKER_SPECS` |
 | §3.6 (Fig. 3.8), §3.7.3 (Fig. 3.9) | Score margin `d(q)`, tolerance-constrained threshold `τ*`, matched-budget & random control replay, 8-feature `RidgeGainRouter` | [`src/qpaf/routing.py`](src/qpaf/routing.py) — `score_margin`, `calibrate_margin_threshold`, `replay_budget_curve`, `random_control_replay`, `extract_router_features`, `RidgeGainRouter` |
@@ -85,6 +85,7 @@ qpaf-visual-document-retrieval/
 │   ├── online_heaven_bench.py
 │   └── modal/
 ├── demo/pdf-evidence-search/     # Web UI & 1-click launchers (§4.9)
+├── checkpoints/                  # 23 trained QPAF/QARF/QPAF-SA PyTorch checkpoints (.pt)
 ├── results/                      # Compact provenance-tracked JSONs + SHA-256 demo archives
 └── tests/                        # Offline unittest suites for math, report parity, splitting, and demo
 ```
